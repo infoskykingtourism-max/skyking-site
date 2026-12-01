@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sky King – Fiyat Yönetimi</title>
+<link rel="stylesheet" href="style.css">
+<style>
+ body{direction:ltr}
+ .tbl td input[type=number]{width:78px}
+ .tbl td input.w{min-width:170px}
+ .tbl td input.ar{direction:rtl;min-width:200px}
+ .sec{margin-top:16px}
+ .sec h2{font-size:17px;color:var(--gold);margin:0 0 10px}
+ .stick{position:sticky;top:83px;z-index:10}
+ dialog{background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:640px;width:94%}
+ dialog::backdrop{background:rgba(0,0,0,.6)}
+ .cb{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--mut);margin:0 4px}
+ .calc b{color:#5fe0a8}
+ td.calc{background:rgba(54,192,138,.10)!important}
+ th.c{background:#36c08a!important;color:#05301a}
+ details.card>summary{cursor:pointer;list-style:none}
+ details.card>summary::-webkit-details-marker{display:none}
+ details.card>summary h2:before{content:'▸ ';color:var(--mut)}
+ details[open].card>summary h2:before{content:'▾ '}
+ .stick{top:83px}
+ .wrap{max-width:1500px}
+ .tbl td input.w{min-width:150px}
+ .tbl td input.m{min-width:110px}
+ .kid{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+ .kid select{width:160px!important;min-width:0}
+ .kid input[type=number]{width:70px!important}
+ th.g1{background:#9fd3f5!important} th.g2{background:#f5b7a0!important} th.g3{background:#b8e3b0!important}
+ .tbl td{padding:6px 5px}
+ .dirty{outline:2px solid var(--gold);}
+</style>
+</head>
+<body>
+<div class="top"><img id="logo" alt="" onerror="this.style.display='none'"><h1>Fiyat Yönetimi</h1><span class="sp"></span>
+  <span class="pill" id="state">Kilitli</span>
+  <button class="btn sm ghost hide" id="bSet">⚙️ Ayarlar</button>
+  <button class="btn sm ghost hide" id="bBak">⬇️ Yedek</button>
+  <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
+<div class="wrap" id="app"></div>
+<dialog id="dlg"></dialog>
+<script src="common.js"></script>
+<script>
+(function(){
+const {$,$$,esc} = SK;
+const app = $('#app');
+let A = null, PASS = '', cur = 0, testPkg = null, testT = 300, dirty = false;
+const LS_GH = 'sk_gh', LS_DRAFT = 'sk_draft';
+const gh = () => Object.assign({ owner:'infoskykingtourism-max', repo:'skyking-site', branch:'main', dir:'fiyat', token:'' }, JSON.parse(SK.ls.get(LS_GH)||'{}'));
+
+/* ---------- Giriş ---------- */
+function lock(msg){
+  app.innerHTML = `<div class="card" style="max-width:420px;margin:50px auto">
+    <h2 style="margin-top:0;color:var(--gold)">Yönetici girişi</h2>
+    <label>Şifre</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" id="go" style="width:100%;justify-content:center;margin-top:12px">Aç</button>
+    <p class="mut" id="msg" style="font-size:13px">${esc(msg||'')}</p>
+    <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Yedek dosyasından aç</summary>
+      <input type="file" id="file" accept=".json" style="margin-top:8px"></details></div>`;
+  const go = async () => {
+    PASS = $('#pw').value; $('#msg').textContent = 'Açılıyor…';
+    try {
+      let box;
+      const draft = SK.ls.get(LS_DRAFT);
+      if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); if (PASS !== SK.DEMO.pass) throw new Error('pw'); }
+      else {
+        const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' });
+        if (!r.ok) throw new Error('Yönetici dosyası bulunamadı (' + r.status + ')');
+        box = await r.json(); A = await SK.decrypt(box, PASS);
+        if (draft) { try { const d = await SK.decrypt(JSON.parse(draft), PASS); if (d._savedAt > (A._savedAt||0) && SK.ask('Bu cihazda kaydedilmemiş bir taslak var. Taslaktan devam edilsin mi?')) A = d; } catch(e){} }
+      }
+      start();
+    } catch(e) { $('#msg').textContent = e.message === 'pw' || e.name === 'OperationError' ? 'Şifre yanlış.' : e.message; }
+  };
+  $('#go').onclick = go; $('#pw').onkeydown = e => { if (e.key==='Enter') go(); }; $('#pw').focus();
+  $('#file').onchange = async e => { try { A = JSON.parse(await e.target.files[0].text()); PASS = $('#pw').value || SK.ask('Bu veri için bir yönetici şifresi belirleyin:', '') || ''; if (!PASS) return; start(); } catch(err){ $('#msg').textContent = 'Dosya okunamadı.'; } };
+}
+
+function start(){
+  ['bSet','bBak','bSave'].forEach(id => $('#'+id).classList.remove('hide'));
+  $('#state').textContent = 'Açık';
+  $('#logo').src = A.settings.logo || '';
+  render();
+}
+
+/* ---------- Yardımcılar ---------- */
+const D = () => A.dests[cur];
+const get = (o, p) => p.split('.').reduce((a,k) => a == null ? a : a[k], o);
+const set = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a,k) => (a[k] = a[k] ?? {}), o); t[last] = v; };
+function mark(){ dirty = true; $('#bSave').classList.add('dirty'); $('#state').textContent = 'Kaydedilmedi'; clearTimeout(mark._t); mark._t = setTimeout(async () => { A._savedAt = Date.now(); if (!SK.DEMO) SK.ls.set(LS_DRAFT, JSON.stringify(await SK.encrypt(A, PASS))); }, 800); }
+const inp = (path, type='text', cls='', attrs='') => { const v = get(D(), path); return `<input type="${type}" class="${cls}" data-k="${path}" value="${esc(v ?? '')}" ${attrs}>`; };
+const chk = (path, label='') => `<label class="cb"><input type="checkbox" data-k="${path}" data-t="b" ${get(D(),path)?'checked':''}>${label}</label>`;
+const sel = (path, opts) => `<select data-k="${path}">${opts.map(([v,l]) => `<option value="${v}" ${String(get(D(),path)??'')===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+const childCell = (path, minus=true) => `<span class="kid">${sel(path+'.m', [['none','Yok'],['fixed','Sabit $'], ...(minus?[['minus',"Double'dan düş $"]]:[])])} ${inp(path+'.v','number')} ${chk(path+'.tk','+bilet')}</span>`;
+
+/* ---------- Ana ekran ---------- */
+function render(){
+  const d = D();
+  app.innerHTML = `
+  <div class="sec card"><h2>🏨 ${esc(d.name.tr||'')} – oteller ve fiyatlar</h2>
+    <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik "Kaydet ve Yayınla"dan sonra çalışan sayfasına, fiyat görseline ve müşteri sayfasına otomatik yansır.</p>
+    <datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>
+    <div class="scroll"><table class="tbl"><thead>
+      <tr><th colspan="4" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($)</th><th colspan="4" style="background:#c9a24a">Görünüm</th></tr>
+      <tr><th>Sıra</th><th>Göster</th><th>Otel adı</th><th>Bölge</th>
+        <th class="g1">Single</th><th class="g1">Double</th><th class="g1">Triple</th><th class="g1">Family</th><th class="g1">Connection</th>
+        <th class="g2">Ne zamana kadar?</th>
+        <th class="g3">Pas</th><th class="g3">Transfer</th><th class="g3">Komisyon</th><th class="g3">Transfer<br>single</th>
+        <th>Yıldız</th><th>Havuz · Mutfak · Otopark</th><th>Satır rengi</th><th></th></tr></thead>
+    <tbody>${d.hotels.map((h,i) => `<tr class="b${h.band||1}">
+      <td style="white-space:nowrap"><button class="btn sm ghost" data-up="${i}" title="Yukarı">▲</button><button class="btn sm ghost" data-dn="${i}" title="Aşağı">▼</button></td>
+      <td>${chk(`hotels.${i}.active`)}</td>
+      <td>${inp(`hotels.${i}.name`,'text','w')}</td><td>${inp(`hotels.${i}.loc`,'text','w')}</td>
+      <td>${inp(`hotels.${i}.sgl`,'number')}</td><td>${inp(`hotels.${i}.dbl`,'number')}</td><td>${inp(`hotels.${i}.tpl`,'number')}</td>
+      <td>${inp(`hotels.${i}.fam`,'text','m')}</td><td>${inp(`hotels.${i}.con`,'text','m')}</td>
+      <td>${inp(`hotels.${i}.valid`,'text','m','list="dlValid" placeholder="örn. 31.12.2026"')}</td>
+      <td>${inp(`hotels.${i}.bus`,'number')}</td><td>${inp(`hotels.${i}.trD`,'number')}</td><td>${inp(`hotels.${i}.com`,'number')}</td><td>${inp(`hotels.${i}.trS`,'number')}</td>
+      <td>${sel(`hotels.${i}.stars`,[['0','-'],['3','3★'],['4','4★'],['5','5★']])}</td>
+      <td style="white-space:nowrap">${['pool','kitchen','park'].map(t => `<label class="cb" title="${({pool:'Havuz',kitchen:'Mutfak',park:'Otopark'})[t]}"><input type="checkbox" data-tag="${i}" value="${t}" ${(h.tags||[]).includes(t)?'checked':''}>${({pool:'🏊',kitchen:'🍳',park:'🅿️'})[t]}</label>`).join('')}</td>
+      <td>${sel(`hotels.${i}.band`,[['1','Mavi'],['2','Krem'],['3','Lacivert']])}</td>
+      <td><button class="btn sm red" data-delh="${i}">Sil</button></td></tr>`).join('')}</tbody></table></div>
+    <button class="btn ghost" id="addHotel" style="margin-top:12px">+ Otel ekle</button>
+    <p class="mut" style="font-size:13px">Single ve Double fiyatı boş olan ya da "Göster" işareti kaldırılan oteller müşteriye görünmez. Triple, Family, Connection ve geçerlilik sadece sizin ve çalışanların bilgisi içindir. Fotoğraf ve video sitenizdeki aynı isimli otelden otomatik gelir.</p></div>
+
+  <details class="sec card"><summary><h2 style="display:inline">🧳 Gidiş şekilleri ve çocuk fiyatları</h2> <span class="mut">– nadiren değişir</span></summary>
+    <p class="mut" style="font-size:13px;margin-top:10px">Çalışan gidiş şeklini ve gece sayısını (4–14, normalde 6) kendisi seçer; fiyat seçilen gece sayısına göre hesaplanır. Paket adı ve müşteriye yazılan "fiyata dahil" bilgileri otomatik oluşur.<br>Çocuk fiyatı: "Double'dan düş" = double fiyatından şu kadar düşülür · "Sabit" = her zaman bu fiyat · "+bilet" = bilet fiyatı da eklenir.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Açık</th><th>Gidiş şekli</th><th>Fiyata giren masraflar</th><th>0-2 yaş</th><th>2-6 yaş</th><th>6-12 yaş</th></tr></thead>
+    <tbody>${(d.rules||[]).map((r,i) => `<tr>
+      <td>${chk(`rules.${i}.active`)}</td><td class="l"><b>${esc(SK.TYPES[r.type].tr)}</b></td>
+      <td class="l mut" style="font-size:12px">${r.type==='bus'?'Bilet (otobüs) + oda + komisyon':r.type==='erbil'?'Bilet + oda + komisyon + transfer':'Bilet + oda + komisyon + transfer + pas'}</td>
+      <td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td></tr>`).join('')}</tbody></table></div>
+  </details>`;
+  bind();
+}
+
+const e_render = el => /\.(band)$/.test(el.dataset.k);
+function bind(){
+  $$('[data-k]').forEach(el => el.onchange = el.oninput = () => {
+    let v = el.dataset.t === 'b' ? el.checked : el.value;
+    if (el.type === 'number' && v !== '') v = +v;
+    if (el.type === 'number' && v === '') v = null;
+    if (el.dataset.k === 'active' && el.dataset.t !== 'b') v = v === 'true';
+    if (/\.(band|stars)$/.test(el.dataset.k)) v = +v;
+    set(D(), el.dataset.k, v); mark();
+    if (el.tagName === 'SELECT' && el.type === 'select-one' && e_render(el)) render();
+  });
+  $$('[data-tag]').forEach(el => el.onchange = () => { const h = D().hotels[+el.dataset.tag]; h.tags = h.tags||[]; h.tags = el.checked ? [...new Set([...h.tags, el.value])] : h.tags.filter(t => t !== el.value); mark(); });
+  $('#addHotel').onclick = () => { const d = D(), last = d.hotels[d.hotels.length-1] || {}, c = d.costs || {}; d.hotels.push({ id: SK.uid(), active:true, band: last.band || 1, name:'', loc:'', stars:0, tags:[], sgl:null, dbl:null, tpl:null, fam:'', con:'', valid:'', bus: last.bus ?? c.bus, trD: last.trD ?? c.trD, com: last.com ?? c.com, trS: last.trS ?? c.trS }); mark(); render(); setTimeout(() => { const ins = $$(`[data-k="hotels.${d.hotels.length-1}.name"]`); ins[0]?.focus(); ins[0]?.scrollIntoView({block:'center'}); }, 50); };
+  $$('[data-delh]').forEach(b => b.onclick = () => { const h = D().hotels[+b.dataset.delh]; if (SK.ask(`"${h.name}" silinsin mi?`)) { D().hotels.splice(+b.dataset.delh,1); mark(); render(); } });
+  const mv = (i, j) => { const hs = D().hotels; if (j < 0 || j >= hs.length) return; [hs[i], hs[j]] = [hs[j], hs[i]]; mark(); render(); };
+  $$('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up-1));
+  $$('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn+1));
+}
+
+/* ---------- Kaydet ---------- */
+$('#bSave').onclick = async () => {
+  const c = gh();
+  if (SK.DEMO) { SK.DEMO.admin = structuredClone(A); dirty = false; $('#bSave').classList.remove('dirty'); $('#state').textContent = 'Kaydedildi (önizleme)'; SK.toast('Önizleme: kaydedildi ✓ (gerçek sitede GitHub\'a yazılır)'); return; }
+  if (!c.token) { SK.toast('Önce Ayarlar > GitHub anahtarını girin'); return settings(); }
+  const b = $('#bSave'); b.disabled = true; b.textContent = 'Kaydediliyor…';
+  try {
+    A._savedAt = Date.now();
+    const box = await SK.encrypt(A, PASS);
+    await SK.gh.put(c, c.dir + '/admin.enc.json', JSON.stringify(box), 'Fiyat yönetimi: veri güncellendi');
+    await SK.gh.put(c, c.dir + '/public.json', JSON.stringify(SK.buildPublic(A)), 'Fiyat yönetimi: yayın fiyatları güncellendi');
+    SK.ls.del(LS_DRAFT); dirty = false; b.classList.remove('dirty');
+    $('#state').textContent = 'Kaydedildi ' + new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    SK.toast('Kaydedildi ✓ Site 1-2 dakika içinde güncellenir.', 4000);
+  } catch(e) { SK.toast('Kaydedilemedi: ' + e.message, 8000); }
+  b.disabled = false; b.textContent = '💾 Kaydet ve Yayınla';
+};
+$('#bBak').onclick = () => { if (SK.DEMO) return SK.toast('Önizlemede yedek indirilemez; gerçek sitede .json dosyası iner'); SK.saveBlob(new Blob([JSON.stringify(A,null,1)],{type:'application/json'}), `skyking-fiyat-yedek-${SK.today()}.json`); };
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Ayarlar ---------- */
+$('#bSet').onclick = () => settings();
+function settings(){
+  const c = gh(), s = A.settings, dlg = $('#dlg');
+  dlg.innerHTML = `<h2 style="margin-top:0;color:var(--gold)">Ayarlar</h2>
+   <div class="grid g2">
+     <div><label>WhatsApp numaraları (virgülle, 964 ile)</label><input id="sWa" type="text" value="${esc((s.wa||[]).join(', '))}"></div>
+     <div><label>Fiyat linki kaç gün geçerli (varsayılan)</label><input id="sDays" type="number" value="${esc(s.validityDays||3)}"></div>
+     <div style="grid-column:1/-1"><label>Logo adresi</label><input id="sLogo" type="text" value="${esc(s.logo||'')}"></div>
+     <div><label>Çalışan PIN'i ${s.pinHash?'(şu an var)':'(şu an kodsuz)'}</label><input id="sPin" type="text" inputmode="numeric" placeholder="${s.pinHash?'değişmesin':'kodsuz kalsın'}"><label class="cb"><input type="checkbox" id="sPinX">PIN'i kaldır (kodsuz)</label></div>
+     <div><label>Yönetici şifresi ${PASS===SK.CFG.autoPass?'(şu an kodsuz)':'(şu an var)'}</label><input id="sPass" type="password" placeholder="${PASS===SK.CFG.autoPass?'kodsuz kalsın':'değişmesin'}"><label class="cb"><input type="checkbox" id="sPassX">Şifreyi kaldır (kodsuz)</label></div>
+   </div>
+   <h3 style="color:var(--gold);font-size:15px;margin:18px 0 6px">GitHub (sadece bu cihazda saklanır)</h3>
+   <div class="grid g2">
+     <div><label>Hesap</label><input id="gO" type="text" value="${esc(c.owner)}"></div>
+     <div><label>Depo (repo)</label><input id="gR" type="text" value="${esc(c.repo)}"></div>
+     <div><label>Dal (branch)</label><input id="gB" type="text" value="${esc(c.branch)}"></div>
+     <div><label>Klasör</label><input id="gD" type="text" value="${esc(c.dir)}"></div>
+     <div style="grid-column:1/-1"><label>Anahtar (token) ${c.token?'– kayıtlı ✓':''}</label><input id="gT" type="password" placeholder="${c.token?'değişmesin':'github_pat_…'}"></div>
+   </div>
+   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" id="sX">Vazgeç</button><button class="btn" id="sOk">Tamam</button></div>`;
+  dlg.showModal();
+  $('#sX').onclick = () => dlg.close();
+  $('#sOk').onclick = async () => {
+    s.wa = $('#sWa').value.split(/[,\s]+/).map(x => x.replace(/\D/g,'')).filter(Boolean);
+    s.validityDays = Math.max(1, +$('#sDays').value || 3); s.logo = $('#sLogo').value.trim();
+    if ($('#sPinX').checked) s.pinHash = ''; else if ($('#sPin').value.trim()) s.pinHash = await SK.sha($('#sPin').value.trim());
+    if ($('#sPassX').checked) PASS = SK.CFG.autoPass; else if ($('#sPass').value) { PASS = $('#sPass').value; SK.toast('Yeni şifre bir sonraki kayıtta geçerli olur'); }
+    const n = { owner:$('#gO').value.trim(), repo:$('#gR').value.trim(), branch:$('#gB').value.trim()||'main', dir:$('#gD').value.trim().replace(/^\/|\/$/g,''), token: $('#gT').value.trim() || c.token };
+    SK.ls.set(LS_GH, JSON.stringify(n));
+    $('#logo').src = s.logo; mark(); dlg.close();
+  };
+}
+
+(async () => {
+  // Şimdilik kodsuz: varsayılan anahtarla otomatik açılır. Ayarlar'dan şifre konursa giriş ekranı gelir.
+  const auto = SK.DEMO ? SK.DEMO.pass : SK.CFG.autoPass;
+  try {
+    if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); PASS = auto; return start(); }
+    const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' });
+    if (r.ok) { A = await SK.decrypt(await r.json(), auto); PASS = auto; return start(); }
+  } catch(e) {}
+  lock();
+})();
+})();
+</script>
+</body>
+</html>
