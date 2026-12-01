@@ -118,11 +118,13 @@
     const rule = (dest.rules || []).find(r => r.type === type) || { type };
     const P = SK.pkgAuto(dest, type, nights);
     const rows = dest.hotels.filter(h => h.active !== false && (SK.num(h.dbl) != null || SK.num(h.sgl) != null)).map(h => {
-      let ov = over && over[h.id] != null ? over[h.id] : null;
-      if (ov != null && typeof ov !== 'object') ov = { com: ov };
+      let own = over && over[h.id] != null ? over[h.id] : null;
+      if (own != null && typeof own !== 'object') own = { com: own };
+      const all = over && over['*'] ? over['*'] : null;   // pas / transfer: bütün oteller için
+      const ov = (own || all) ? Object.assign({}, all || {}, own || {}) : null;
       const base = SK.costsOf(dest, h);
       const cur = Object.assign({}, base, ov || {});
-      return { h, com: cur.com, cost: cur, base, changed: !!ov && Object.keys(ov).length > 0, v: SK.calc(dest, rule, h, P.nights, ticket, ov) };
+      return { h, com: cur.com, cost: cur, base, changed: !!own && Object.keys(own).length > 0, v: SK.calc(dest, rule, h, P.nights, ticket, ov) };
     });
     return { P, rule, cols: SK.cols(rule), rows };
   };

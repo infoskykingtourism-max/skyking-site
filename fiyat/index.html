@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796137244">
+<link rel="stylesheet" href="style.css?v=1796137931">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -30,7 +30,7 @@
 <div class="top"><img id="logo" alt="" onerror="this.style.display='none'"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><span class="pill" id="upd"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <dialog id="admDlg" style="background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:340px;width:90%"><form method="dialog" id="admForm" style="margin:0"><label style="direction:ltr;text-align:left">Yönetici kodu</label><input id="admCode" type="password" inputmode="numeric" class="big" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost" value="x" type="button" id="admX">✕</button><button class="btn" id="admGo" type="submit">Gir</button></div></form></dialog>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796137244"></script>
+<script src="common.js?v=1796137931"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -81,7 +81,8 @@ function main(){
 }
 
 const COSTF = [['com','کۆمیسیۆن $'],['bus','پاس $'],['trD','ترانسفێر $'],['trS','ترانسفێر سینگل $']];
-const chgTxt = R => COSTF.filter(([k]) => R.cost[k] !== R.base[k]).map(([k,lb]) => lb.replace(' $','') + ': $' + R.cost[k]).join(' · ');
+const ALLK = ['bus','trD','trS'];
+const chgTxt = R => COSTF.filter(([k]) => k === 'com' && R.cost[k] !== R.base[k]).map(([k,lb]) => lb.replace(' $','') + ': $' + R.cost[k]).join(' · ');
 function out(){
   const o = $('#out'), d = dest(), t = SK.num(S.t);
   const Q = SK.quote(d, S.y, S.n, t || 0, S.o);
@@ -94,6 +95,7 @@ function out(){
       <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
       <button class="btn sm ghost" id="bImg">🖼️ وێنە</button>
     </div>`}
+    ${S.o['*'] && Object.keys(S.o['*']).length ? `<div class="banner" style="margin-bottom:10px">بۆ هەمی هوتێلان: ${COSTF.filter(([k]) => S.o['*'][k] != null).map(([k,lb]) => lb.replace(' $','') + ': $' + S.o['*'][k]).join(' · ')} <button class="btn sm ghost" id="allReset" style="margin-inline-start:8px">↺ وەک بەرێ</button></div>` : ''}
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k)}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
     <tbody>${Q.rows.map((R,i) => { const h = R.h, isOpen = S.open === h.id;
       return `<tr class="b${h.band||1} ${R.changed?'edit':''}"><td>${i+1}</td>
@@ -104,12 +106,17 @@ function out(){
         ${isOpen ? `<tr class="comrow"><td colspan="${4+heads.length}">
           <div class="row" style="gap:10px">${COSTF.map(([k,lb]) => `<label style="margin:0">${lb} <input type="number" data-ck="${k}" value="${R.cost[k]}"></label>`).join('')}</div>
           <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="comOk">باشە</button> ${R.changed?`<button class="btn sm ghost" id="comReset">↺ وەک بەرێ</button>`:''}
-          <span class="mut" style="font-size:12px">– تنێ بۆ ڤی کڕیاری، نائێتە پاراستن. بهایێ هوتێلێ نائێتە گوهۆڕین.</span></div></td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
+          <span class="mut" style="font-size:12px">– کۆمیسیۆن تنێ بۆ ڤێ هوتێلێ یە. پاس و ترانسفێر بۆ هەمی هوتێلان پێکڤە دهێنە گوهۆڕین. تنێ بۆ ڤی کڕیاری، نائێتە پاراستن. بهایێ هوتێلێ نائێتە گوهۆڕین.</span></div></td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
   $$('[data-plus]').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.plus ? null : b.dataset.plus; out(); if (S.open) setTimeout(() => $('[data-ck]')?.select(), 30); });
-  const setCom = () => { const h = d.hotels.find(x => x.id === S.open), base = SK.costsOf(d, h), ov = {};
-    $$('[data-ck]').forEach(inp => { const v = SK.num(inp.value); if (v != null && v !== base[inp.dataset.ck]) ov[inp.dataset.ck] = v; });
-    if (Object.keys(ov).length) S.o[S.open] = ov; else delete S.o[S.open]; S.open = null; out(); };
+  const setCom = () => { const h = d.hotels.find(x => x.id === S.open), base = SK.costsOf(d, h), ov = {}, all = Object.assign({}, S.o['*'] || {});
+    $$('[data-ck]').forEach(inp => { const k = inp.dataset.ck, v = SK.num(inp.value); if (v == null) return;
+      if (k === 'com') { if (v !== base.com) ov.com = v; }
+      else if (v !== base[k]) all[k] = v; else delete all[k]; });
+    if (Object.keys(ov).length) S.o[S.open] = ov; else delete S.o[S.open];
+    if (Object.keys(all).length) S.o['*'] = all; else delete S.o['*'];
+    S.open = null; out(); };
   if ($('#comOk')) { $('#comOk').onclick = setCom; $$('[data-ck]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') setCom(); }); }
+  if ($('#allReset')) $('#allReset').onclick = () => { delete S.o['*']; out(); };
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
   if (t == null) return;
   const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: S.o });
