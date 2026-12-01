@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796135947">
+<link rel="stylesheet" href="style.css?v=1796136204">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -93,7 +93,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="common.js?v=1796135947"></script>
+<script src="common.js?v=1796136204"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -118,23 +118,25 @@ const Q = SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
 let pname = tx(Q.P.name, lang);
 document.title = pname + ' – Sky King';
 
-/* ---------- ses kaydı: tek ses öğesi; sekmeye girince o sekmenin kaydı çalar, kapatılabilir ---------- */
+/* ---------- ses kaydı: sekmeye girince o sekmenin kaydı kendiliğinden çalar; düğmeyle kapatılır ----------
+   Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
 const AUD = new Audio(); AUD.setAttribute('playsinline', ''); AUD.preload = 'auto';
 ['play','pause','ended'].forEach(e => AUD.addEventListener(e, () => vUI()));
-const URLS = {}; let curK = null, muted = SK.ss.get('sk_mute') === '1', unlocked = false;
+const URLS = {}, STOP = {}; let curK = null, pend = false;
 const srcOf = k => { const d = site && site.voice && site.voice[k]; if (!d) return null; return URLS[k] || (URLS[k] = SK.audioUrl(d)); };
 function playView(){
   const u = srcOf(view);
-  if (!u || muted) { try { AUD.pause(); } catch(e){} curK = null; return vUI(); }
+  if (!u || STOP[view]) { try { AUD.pause(); } catch(e){} pend = false; return vUI(); }
   if (curK !== view) { AUD.src = u; curK = view; }
   try { AUD.currentTime = 0; } catch(e){}
-  const p = AUD.play(); if (p && p.catch) p.catch(() => vUI());
+  const p = AUD.play();
+  if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => { pend = true; vUI(); });
   vUI();
 }
-// ilk dokunuşta sesi "aç" (telefon tarayıcıları dokunmadan ses çalmaya izin vermez)
-const unlock = ev => { if (unlocked) return; if (ev.target.closest && ev.target.closest('#vbtn')) return; unlocked = true; if (!muted && AUD.paused) playView(); };
-['pointerdown','touchend','click'].forEach(e => document.addEventListener(e, unlock, true));
-function vUI(){ const b = $('#vbtn'); if (!b) return; const on = !AUD.paused && !AUD.ended && curK === view; b.classList.toggle('on', on); b.textContent = on ? '⏹ ' + L('vOn') : '🔊 ' + L('vOff'); b.style.display = srcOf(view) ? '' : 'none'; }
+// izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
+const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn')) return; const p = AUD.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
+['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = (!AUD.paused && !AUD.ended && curK === view) || (pend && !STOP[view]); b.classList.toggle('on', on); b.textContent = on ? '⏹ ' + L('vOn') : '🔊 ' + L('vOff'); b.style.display = srcOf(view) ? '' : 'none'; }
 
 function render(){
   app.innerHTML = `
@@ -153,9 +155,9 @@ function render(){
   </div>
   ${wa[0]?`<div class="tk-book"><a class="btn wa" target="_blank" href="${waLink(pname)}">💬 ${esc(L('book'))}</a></div>`:''}`;
   hero();
-  $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; unlocked = true; playView(); render(); window.scrollTo({top:0,behavior:'smooth'}); });
+  $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); render(); window.scrollTo({top:0,behavior:'smooth'}); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
-  $('#vbtn').onclick = () => { unlocked = true; const on = !AUD.paused && !AUD.ended && curK === view; if (on) { muted = true; AUD.pause(); } else { muted = false; playView(); } SK.ss.set('sk_mute', muted ? '1' : '0'); vUI(); };
+  $('#vbtn').onclick = () => { const on = (!AUD.paused && !AUD.ended && curK === view) || pend; if (on) { STOP[view] = 1; pend = false; AUD.pause(); } else { delete STOP[view]; playView(); } vUI(); };
   view === 'prices' ? prices() : program();
   vUI();
 }
