@@ -76,3 +76,5 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-co
 .hc .ph{min-height:170px}.tour{grid-template-columns:90px 1fr}.top h1{font-size:16px}.top img{height:42px}}
 .grid>*,.card{min-width:0}
 .chip.on .mut{color:var(--navy2)}
+
+.incb li.inote{list-style:none;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--mut);font-size:13.5px;line-height:1.7}

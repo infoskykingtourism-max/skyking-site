@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796138663">
+<link rel="stylesheet" href="style.css?v=1796138815">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -84,7 +84,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796138663"></script>
+<script src="common.js?v=1796138815"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -141,11 +141,11 @@ function render(){
     </div>
     <div class="vbar"><button class="vbtn" id="vbtn" style="display:none"></button></div>
     <div id="body"></div>
-    <div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}<li class="inote">${esc(L('note'))}</li></ul></div>
     <div id="footHost"></div>
-    <div class="foot">${esc(L('note'))}<br>© ${new Date().getFullYear()} Sky King Travel & Tourism – Duhok</div>
+    <div class="foot">© ${new Date().getFullYear()} Sky King Travel & Tourism – Duhok</div>
   </div>
-  ${wa[0]?`<div class="tk-book"><a class="btn wa" target="_blank" href="${waLink(pname)}">💬 ${esc(L('book'))}</a></div>`:''}`;
+  `;   // alttaki büyük WhatsApp düğmesi kaldırıldı (altta iki WhatsApp var)
   hero(); fitTitle(); footer();
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); render(); window.scrollTo({top:0,behavior:'smooth'}); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
@@ -266,7 +266,7 @@ function prices(){
     const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>`;
     return card(h, pr);
   }).join('');
-  const vips = (site.hotels || []).filter(h => h.vip);
+  const vips = (site.hotels || []).filter(h => h.vip).slice(0, SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
   const html = `<h2>🏨 ${T('hotels')} <small>${Q.rows.length}</small></h2><div class="hotels">${cards}</div>
     ${vips.length?`<div class="viph"><h2>👑 ${T('vipT')} <small>${vips.length}</small></h2><p>${T('vipD')}</p></div><div class="hotels">${vips.map(h => card(h)).join('')}</div>`:''}`;
   $('#body').innerHTML = '<div id="hotHost"></div>';
@@ -289,7 +289,7 @@ function pricesSimple(labels){
       <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div>${tags?`<div class="lc">${tags}</div>`:''}</div></div>
       <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
     </article>`; }).join('');
-  const vips = (site && site.hotels || []).filter(h => h.vip === 1);
+  const vips = (site && site.hotels || []).filter(h => h.vip === 1).slice(0, SK.CFG.vipMax || 15);
   $('#body').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
       <div class="side"><div class="ph" style="${h.img?`background-image:url('${esc(h.img)}')`:''}"></div>
       <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div></div></div>
