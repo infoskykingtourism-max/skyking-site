@@ -22,7 +22,7 @@
   SK.num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
   SK.uid = () => Math.random().toString(36).slice(2, 9);
   const KU_DIG = '٠١٢٣٤٥٦٧٨٩';
-  SK.kuNum = n => String(n).replace(/\d/g, d => KU_DIG[d]);
+  SK.kuNum = n => String(n);   // Kawar: bütün rakamlar İngilizce (0-9) olsun
   SK.today = (plus = 0) => { const t = new Date(); t.setDate(t.getDate() + plus); return t.getFullYear() + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0'); };
   SK.fmtD = d => d ? `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : '';
   SK.money = v => (v == null || v === '' || !isFinite(v)) ? '—' : '$' + Math.ceil(v).toLocaleString('en-US');

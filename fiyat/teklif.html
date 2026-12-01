@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796152728">
+<link rel="stylesheet" href="style.css?v=1796153429">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -16,13 +16,16 @@
  .tk-inc{position:relative;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px auto 0;max-width:760px}
  .tk-inc span{background:rgba(11,22,54,.8);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px}
  .tk-wrap{max-width:980px;margin:0 auto;padding:12px}
- .tk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+ .tk-tabs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:14px 0 12px;align-items:stretch}
+ .tk-tabs.one{display:flex;justify-content:center}
  .tk-tabs button{min-height:64px;border-radius:16px;border:1px solid var(--line);background:#0b1636;color:var(--txt);font:inherit;cursor:pointer;padding:8px}
  .tk-tabs b{display:block;font-size:17px}
  .tk-tabs small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
  .tk-tabs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
  .tk-tabs button.on small{color:#3a3316}
- .vbar{display:flex;justify-content:center;margin:0 0 12px}
+ .tk-tabs .vbtn{min-height:0;width:64px;border-radius:16px;padding:6px 2px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .tk-tabs .vbtn b{font-size:22px}.tk-tabs .vbtn small{font-size:11px;font-weight:700}
+ .tk-tabs.one .vbtn{width:auto;padding:8px 16px;border-radius:999px}
  .vbtn{border:1px solid var(--gold2);background:rgba(233,196,106,.1);color:var(--gold);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
  .vbtn.on{background:var(--gold);color:var(--navy)}
  /* otel satırı: tek satır – foto ve altında otel adı, yanında fiyatlar */
@@ -85,7 +88,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796152728"></script>
+<script src="common.js?v=1796153429"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -123,7 +126,7 @@ const AU = {}, STOP = {}, VBAD = {}; let pend = false;
 const vfile = k => new URL('voice/' + dest.id + '-' + k + '.mp3', document.baseURI).href;
 const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
 function au(k){
-  if (ROOM) return null;
+  if (ROOM && k !== 'prices') return null;   // sadece otel: otellerin sesi çalar
   if (AU[k]) return AU[k];
   const src = VBAD[k] ? siteVoice(k) : vfile(k); if (!src) return null;
   const a = new Audio(); a.setAttribute('playsinline', ''); a.preload = 'auto'; a.src = src;
@@ -132,7 +135,7 @@ function au(k){
   try { a.load(); } catch(e){}
   return AU[k] = a;
 }
-const has = k => !ROOM && !!(AU[k] || !VBAD[k] || siteVoice(k));
+const has = k => (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
 function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
 function playView(){
   stopAll(view);
@@ -147,7 +150,7 @@ const curOn = () => { const a = AU[view]; return (a && !a.paused && !a.ended) ||
 // izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
 const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
 ['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
-function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.textContent = on ? '⏹ ' + L('vOn') : '🔊 ' + L('vOff'); b.style.display = has(view) ? '' : 'none'; }
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : `<b>${on ? '⏹' : '🔊'}</b><small>${sh}</small>`; b.style.display = has(view) ? '' : 'none'; }
 // önce açık sekmenin sesi; o hazır olunca (veya en geç 3 sn sonra) diğer sekmenin sesi de indirilir
 function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
   const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
@@ -159,11 +162,11 @@ function render(){
   <div class="tk-hero"><h1>${esc(pname)}</h1></div>
 
   <div class="tk-wrap">
-    ${ROOM ? '' : `<div class="tk-tabs">
-      <button data-v="prices" class="${view==='prices'?'on':''}"><b>🏨 ${esc(L('prices'))}</b><small>${esc(L('pricesSub'))}</small></button>
-      <button data-v="program" class="${view==='program'?'on':''}"><b>🗺️ ${esc(L('program'))}</b><small>${esc(L('programSub'))}</small></button>
+    <div class="tk-tabs${ROOM ? ' one' : ''}">
+      ${ROOM ? '' : `<button data-v="prices" class="${view==='prices'?'on':''}"><b>🏨 ${esc(L('prices'))}</b><small>${esc(L('pricesSub'))}</small></button>`}
+      <button class="vbtn" id="vbtn" style="display:none"></button>
+      ${ROOM ? '' : `<button data-v="program" class="${view==='program'?'on':''}"><b>🗺️ ${esc(L('program'))}</b><small>${esc(L('programSub'))}</small></button>`}
     </div>
-    <div class="vbar"><button class="vbtn" id="vbtn" style="display:none"></button></div>`}
     <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyG" ${view==='program'?'':'hidden'}></div>
     ${ROOM ? `<p class="mut center" style="font-size:13.5px;margin:14px 0">${esc(L('note'))}</p>` : `<div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}<li class="inote">${esc(L('note'))}</li></ul></div>`}
@@ -208,9 +211,9 @@ window.addEventListener('resize', () => fitTitle());
 /* Sayfanın altı: eski Türkiye sayfasındaki "پسیار و بەرسڤ / ڤیدیۆیێن گروپێن کەڤن / وێنەیێن گروپێن کەڤن",
    WhatsApp ve sosyal medya, Sky King hizmetleri ve yönetici linki – bütün şehirler için aynı */
 const FTX = {
-  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'خزمەتگوزاریێن سکای کینگ', close: 'داخستن',
+  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'خزمەتگوزاریێن سکای کینگ', close: 'داخستن', loc: 'جهێ مە',
         mgr: 'بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە', nm: 'کاوار معصوم عبدالقادر', role: 'مامۆستا · بەشێ زمانێ تورکی، فاکولتیا زانستێن مرۆڤایەتی، زانکۆیا زاخۆ · دهۆک، هەرێما کوردستانێ' },
-  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'خدمات سكاي كينغ', close: 'إغلاق',
+  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'خدمات سكاي كينغ', close: 'إغلاق', loc: 'موقعنا',
         mgr: 'لأي شكوى تواصل مع المدير', nm: 'كاوار معصوم عبدالقادر', role: 'مدرّس · قسم اللغة التركية، كلية العلوم الإنسانية، جامعة زاخو · دهوك، إقليم كوردستان' } };
 const FT = k => esc((FTX[lang] || FTX.ku)[k]);
 const MGR = { video: new URL('../kawar/avatar.mp4', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href,
@@ -244,12 +247,13 @@ async function footer(){
     :host{display:block;background:transparent!important;margin-top:22px} [hidden]{display:none!important}
     .fb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .fb3 .faqb{justify-content:center;width:100%;padding:10px 6px;font-size:13px;text-align:center}
-    .fol{margin-top:22px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
-    .fol h3{margin:0 0 12px;color:var(--gold2);font-size:17px}
-    .soc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    .fol{margin-top:16px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+    .fol h3{margin:0 0 8px;color:var(--gold2);font-size:14px}
+    .soc{display:flex;flex-wrap:nowrap;gap:6px;justify-content:center}
     .sc{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;color:#fff;background:var(--c);border:1px solid var(--c);font-weight:700;font-size:14px;text-decoration:none}
-    .w2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    .w2 a{display:flex;flex-direction:column;align-items:center;gap:2px;background:#25d366;color:#05290f;border-radius:14px;padding:10px;font-weight:800;text-decoration:none}
+    .w2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+    .sc{padding:7px 12px!important;font-size:13px!important}.sc.loc{white-space:nowrap}
+    .w2 a{display:flex;align-items:center;justify-content:center;gap:6px;background:#25d366;color:#05290f;border-radius:999px;padding:7px 8px;font-weight:800;text-decoration:none;font-size:13.5px}
     .w2 span{direction:ltr;font-weight:700}
     .xl{grid-template-columns:1fr}
     .mgr{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--gold,#d4af37);background:var(--card);color:inherit;text-decoration:none}
@@ -267,8 +271,8 @@ async function footer(){
     </div>
     ${F.faq}${shell(F.vid)}${shell(F.pho)}
     <div class="fol"><h3>${FT('follow')}</h3>
-      <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">${igI} Instagram</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">${fbI} Facebook</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener">${ttI} TikTok</a></div>
-      <div class="w2">${wa.map((n,i) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener"><b>💬 ${FT('wa')} ${i+1}</b><span>${waN(n)}</span></a>`).join('')}</div>
+      <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener" aria-label="Instagram">${igI}</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener" aria-label="Facebook">${fbI}</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener" aria-label="TikTok">${ttI}</a><a class="sc loc" style="--c:#0f9d58" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 ${FT('loc')}</a></div>
+      <div class="w2">${wa.map(n => `<a href="https://wa.me/${n}" target="_blank" rel="noopener">💬 <span>${waN(n)}</span></a>`).join('')}</div>
     </div>
     <div class="xl"><a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>${FT('srv')}</span><span class="xar">‹</span></a></div>
     <a class="mgr" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span class="mav"><video id="mgrv" muted loop playsinline autoplay preload="none" disablepictureinpicture poster="${MGR.poster}" src="${MGR.video}"></video></span><span class="mtx"><b>${FT('mgr')}</b><span class="mnm">${FT('nm')}</span><small>${FT('role')}</small></span><span class="xar">‹</span></a>
