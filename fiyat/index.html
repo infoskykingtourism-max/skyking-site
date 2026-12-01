@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796153429">
+<link rel="stylesheet" href="style.css?v=1796154292">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -24,12 +24,23 @@
  .comrow td{background:#0b1636!important;text-align:start!important}
  .comrow input{width:84px!important;display:inline-block;padding:6px 8px}
  .chg{color:#ffb4a2;font-size:12px}
+ .mopt{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px;background:#0b1636}
+ .mhs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .mh{display:flex;gap:4px;align-items:center;flex:1 1 220px}
+ .mh input{flex:1;min-width:0}
+ .mhi.bad{border-color:#ff8a80!important;background:rgba(255,138,128,.08)}
+ .mp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+ .mp label{margin:0;font-size:13px;color:var(--mut)}
+ .mp input{width:120px!important}
+ .mfin{font-weight:800;color:var(--gold2)}
+ .mrem{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+ .mrem .chip{font-size:12.5px;padding:6px 10px}
 </style>
 </head>
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796153429"></script>
+<script src="common.js?v=1796154292"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -57,23 +68,24 @@ const dest = () => pub.dests.find(d => d.id === S.d);
 const ROOM = () => !!(SK.TYPES[S.y] || {}).roomOnly;
 function main(){
   const d = dest();
+  if (SK.isManual(d)) return mainM(d);
   // Yılbaşı gibi sezon grupları: yönetici en az bir otelin fiyatını girince görünür
   if (!ROOM() && S.n < SK.CFG.nights[0]) S.n = SK.CFG.defNights;
   const types = (d?.rules || []).map(r => r.type).filter(y => SK.TYPES[y] && (!SK.TYPES[y].season || d.hotels.some(h => { const e = SK.hotelFor(h, y); return SK.num(e.dbl) != null || SK.num(e.sgl) != null; })));
   if (!types.includes(S.y)) S.y = types[0];
   app.innerHTML = `
   <div class="grid">
-    <div class="card"><div class="step"><i>١</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1">🕌 گروپێن ${esc((SK.CITY[x.id]||{}).ku || tx(x.name,'ku'))}</button>`).join('')}</div></div>
-    <div class="card"><div class="step"><i>٢</i>${esc(tx(d.name,'ku'))} – ژ کیڤە؟</div>
+    <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}</div></div>
+    <div class="card"><div class="step"><i>2</i>${esc(tx(d.name,'ku'))} – ژ کیڤە؟</div>
       <div class="chips">${types.map(y => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}</div></div>
-    ${ROOM() ? `<div class="card"><div class="step"><i>٣</i>کۆمیسیۆنێ بدانە بۆ هەر شەڤەکێ ($)</div>
+    ${ROOM() ? `<div class="card"><div class="step"><i>3</i>کۆمیسیۆنێ بدانە بۆ هەر شەڤەکێ ($)</div>
       <input id="rc" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.o['*'] && S.o['*'].com != null ? S.o['*'].com : '')}">
       <p class="mut" style="font-size:13px;margin:8px 0 0">ل سەر هەمی هوتێلان دهێتە زێدەکرن. بۆ هوتێلەکێ تنێ، + ل تەنشت هوتێلێ بکار بینە.</p></div>
-    <div class="card"><div class="step"><i>٤</i>چەند شەڤ؟</div>
+    <div class="card"><div class="step"><i>4</i>چەند شەڤ؟</div>
       <div class="nights">${[1,2,3,...SK.CFG.nights].map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>` : `
-    <div class="card"><div class="step"><i>٣</i>چەند شەڤ؟</div>
+    <div class="card"><div class="step"><i>3</i>چەند شەڤ؟</div>
       <div class="nights">${SK.CFG.nights.map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>
-    <div class="card"><div class="step"><i>٤</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,S.n).ticketName,'ku'))} ب دانە ($)</div>
+    <div class="card"><div class="step"><i>4</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,S.n).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}"></div>`}
     <div class="card" id="out"></div>
   </div>`;
@@ -85,6 +97,64 @@ function main(){
   out();
 }
 
+/* ---------- Antalya / Trabzon / çok şehirli gruplar: otel ve fiyatı çalışan yazar ----------
+   Her satır (seçenek): bir ya da daha çok otel + bir fiyat (biletsiz). Müşteri: fiyat + bilet. En çok 120 otel. */
+const MAXH = 120;
+function mstate(d){ S.m = S.m || {}; if (!S.m[d.id]) S.m[d.id] = { opts: d.mode === 'multi' ? [{ h: (d.cities||[]).map(() => ''), p: '' }] : [{ h: [''], p: '' }, { h: [''], p: '' }] }; return S.m[d.id]; }
+const cityKu = c => (SK.CITY[c] || {}).ku0 || c;
+function idxOf(d, name){ const n = String(name || '').trim().toLowerCase(); if (!n) return -1; return (d.list || []).findIndex(x => x.n.trim().toLowerCase() === n); }
+function mainM(d){
+  const M = mstate(d), multi = d.mode === 'multi';
+  const types = (d.rules || []).map(r => r.type).filter(y => SK.TYPES[y]);
+  if (!types.includes(S.y)) S.y = types[0];
+  const total = M.opts.reduce((a, o) => a + o.h.length, 0);
+  const dl = `<datalist id="dlH">${(d.list||[]).map(x => `<option value="${esc(x.n)}">${multi ? esc(cityKu(x.c)) + ' · ' : ''}${esc(x.l||'')}</option>`).join('')}</datalist>`;
+  const optH = (o, i) => `<div class="mopt" data-o="${i}">
+      <div class="mhs">${o.h.map((h, j) => `<div class="mh"><input list="dlH" class="mhi ${h && idxOf(d,h) < 0 ? 'bad' : ''}" data-o="${i}" data-j="${j}" placeholder="ناڤێ هوتێلێ" value="${esc(h)}">${o.h.length > 1 ? `<button class="btn sm ghost mx" data-delh="${i}:${j}" title="ژێبرن">×</button>` : ''}</div>`).join('')}
+        ${multi ? `<button class="btn sm ghost" data-addh="${i}" ${total>=MAXH?'disabled':''}>+ هوتێل</button>` : ''}</div>
+      <div class="mp"><label>بها بۆ ئێک کەسی – بێ پلێت ($)</label><input type="number" inputmode="decimal" class="mpi" data-o="${i}" placeholder="0" value="${esc(o.p)}"><span class="mfin" data-f="${i}"></span>
+        ${M.opts.length > 1 ? `<button class="btn sm red" data-delo="${i}">ژێبرن</button>` : ''}</div></div>`;
+  app.innerHTML = `
+  <div class="grid">
+    <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}</div></div>
+    <div class="card"><div class="step"><i>2</i>${esc(cityKu(d.id))} – ژ کیڤە؟</div>
+      <div class="chips">${types.map(y => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}</div>
+      <p class="mut" style="font-size:13px;margin:8px 0 0">6 شەڤ و 7 ڕۆژ</p></div>
+    <div class="card"><div class="step"><i>3</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,SK.CFG.defNights).ticketName,'ku'))} ب دانە ($)</div>
+      <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}"></div>
+    <div class="card"><div class="step"><i>4</i>${multi ? 'هوتێل و بها – هەر بژاردەیەک: هوتێل ل تەنشت ئێک و بهایەک' : 'هوتێل و بها'}</div>
+      ${dl}<div id="mopts">${M.opts.map(optH).join('')}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" id="addO" ${total>=MAXH?'disabled':''}>+ ${multi ? 'بژاردەیەکا دی' : 'هوتێل'}</button><span class="mut" style="font-size:12px">${total} / ${MAXH}</span></div></div>
+    <div class="card" id="out"></div>
+    <details class="card" open><summary style="cursor:pointer;font-weight:800;color:var(--gold)">📋 ناڤێن هوتێلان (Excel) – بۆ بیرئینانێ</summary>
+      ${(d.cities||[]).map(c => `<div style="margin-top:10px"><b>${esc(cityKu(c))}</b><div class="mrem">${(d.list||[]).filter(x => x.c === c).map(x => `<button class="chip" data-rem="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}
+      <p class="mut" style="font-size:12px">ل سەر ناڤەکێ بکە دا بچیتە ناڤ خانەیا ڤالا یا ئێکێ.</p></details>
+  </div>`;
+  $$('[data-d]').forEach(b => b.onclick = () => { S.d = b.dataset.d; S.o = {}; main(); });
+  $$('[data-y]').forEach(b => b.onclick = () => { S.y = b.dataset.y; main(); });
+  $('#t').oninput = e => { S.t = e.target.value; outM(d); };
+  $$('.mhi').forEach(el => el.oninput = () => { M.opts[+el.dataset.o].h[+el.dataset.j] = el.value; el.classList.toggle('bad', !!el.value.trim() && idxOf(d, el.value) < 0); outM(d); });
+  $$('.mpi').forEach(el => el.oninput = () => { M.opts[+el.dataset.o].p = el.value; outM(d); });
+  $$('[data-addh]').forEach(b => b.onclick = () => { M.opts[+b.dataset.addh].h.push(''); main(); });
+  $$('[data-delh]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.delh.split(':').map(Number); M.opts[i].h.splice(j, 1); main(); });
+  $$('[data-delo]').forEach(b => b.onclick = () => { M.opts.splice(+b.dataset.delo, 1); main(); });
+  $('#addO').onclick = () => { M.opts.push({ h: multi ? (d.cities||[]).map(() => '') : [''], p: '' }); main(); setTimeout(() => { const l = $$('.mhi'); l[l.length - (multi ? (d.cities||[]).length : 1)]?.focus(); }, 30); };
+  $$('[data-rem]').forEach(b => b.onclick = () => { const e = $$('.mhi').find(x => !x.value.trim()); if (e) { e.value = b.dataset.rem; e.oninput(); e.scrollIntoView({ block: 'center' }); } else { $('#addO').click(); setTimeout(() => { const e2 = $$('.mhi').find(x => !x.value.trim()); if (e2) { e2.value = b.dataset.rem; e2.oninput(); } }, 50); } });
+  outM(d);
+}
+function outM(d){
+  const M = mstate(d), t = SK.num(S.t), o = $('#out');
+  const opts = M.opts.map(x => ({ h: x.h.map(n => idxOf(d, n)).filter(i => i >= 0), p: SK.num(x.p) })).filter(x => x.h.length && x.p != null);
+  M.opts.forEach((x, i) => { const f = $(`[data-f="${i}"]`); if (!f) return; const p = SK.num(x.p); f.textContent = p != null && t != null ? '→ ' + SK.money(Math.ceil(p + t)) : ''; });
+  const name = tx(SK.pkgAuto(d, S.y, SK.CFG.defNights).name, 'ku');
+  if (t == null || !opts.length) { o.innerHTML = `<b style="font-size:17px">${esc(name)}</b><div class="banner" style="margin-top:10px">${t == null ? 'بهایێ پلێتێ بنڤیسە، ' : ''}${!opts.length ? 'هوتێل و بهایەکێ بنڤیسە، ' : ''}پاشی دێ شێی بهنێری.</div>`; return; }
+  const url = SK.teklifUrl({ d: d.id, code: d.code, y: S.y, n: SK.CFG.defNights, t, l: S.lang, opts, v: pub.ver });
+  const msg = SK.L(S.lang, 'share', { p: name, u: url });
+  if (SK.DEMO) SK.DEMO.lastUrl = url;
+  o.innerHTML = `<div style="margin-bottom:10px"><b style="font-size:17px">${esc(name)}</b> <span class="mut">· ${opts.length} ${d.mode === 'multi' ? 'بژاردە' : 'هوتێل'}</span></div>
+    <div class="row" style="gap:8px"><a class="btn sm wa" id="bWa" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost" id="bCopy">🔗 لینک</button></div>`;
+  $('#bCopy').onclick = async () => SK.toast(await SK.copy(url) ? 'لینک هاتە کۆپیکرن ✓' : url);
+}
 const COSTF = [['com','کۆمیسیۆن $'],['bus','پاس $'],['trD','ترانسفێر $'],['trS','ترانسفێر سینگل $']];
 const ALLK = ['bus','trD','trS'];
 const chgTxt = R => COSTF.filter(([k]) => k === 'com' && R.cost[k] !== R.base[k]).map(([k,lb]) => lb.replace(' $','') + ': $' + R.cost[k]).join(' · ');

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796153429">
+<link rel="stylesheet" href="style.css?v=1796154292">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -88,7 +88,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796153429"></script>
+<script src="common.js?v=1796154292"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -102,7 +102,9 @@ let view = 'prices', pub, site = null;
 try { pub = null;
   if (tok && tok.v && !SK.DEMO) { try { const r = await fetch('hist/' + tok.v + '.json'); if (r.ok) pub = await r.json(); } catch(e){} }
   if (!pub) pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
-const dest = tok && (pub.dests.find(d => d.id === tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
+const dest = tok && (SK.findDest(pub.dests, tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
+const MAN = SK.isManual(dest);   // Antalya / Trabzon / çok şehirli: oteller ve fiyatlar çalışanın yazdığı gibi
+const SITES = {};                 // şehir → eski sitedeki otel kartları (fotoğraf, video…)
 const wa = pub.settings.wa || [];
 const logo = pub.settings.logo ? `<img src="${esc(pub.settings.logo)}" alt="Sky King" onerror="this.remove()">` : '';
 const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
@@ -113,7 +115,7 @@ if (!tok || !dest || !SK.TYPES[tok.y]) {
   return;
 }
 // müşteri verisi sadece satış fiyatlarıdır (pub.kind === 'c'); eski biçim dosyalar için eski hesap
-const Q = pub.kind === 'c' ? SK.quoteC(dest, tok.y, tok.n, tok.t, tok.dm ? tok.o : {}) : SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
+const Q = MAN ? SK.quoteM(dest, tok.y, tok.t, tok.opts) : pub.kind === 'c' ? SK.quoteC(dest, tok.y, tok.n, tok.t, tok.dm ? tok.o : {}) : SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
 const ROOM = !!Q.P.roomOnly;   // sadece otel: program yok, ses yok, oda başı gecelik fiyat
 let pname = tx(Q.P.name, lang);
 document.title = pname + ' – Sky King';
@@ -123,10 +125,11 @@ document.title = pname + ' – Sky King';
    yoksa eski sitedeki sayfanın içindeki kayıt kullanılır.
    Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
 const AU = {}, STOP = {}, VBAD = {}; let pend = false;
-const vfile = k => new URL('voice/' + dest.id + '-' + k + '.mp3', document.baseURI).href;
+const vfile = k => new URL('voice/' + (MAN ? dest.prog + '-' + ((dest.voice || {})[k] || 'VOICE') : dest.id + '-' + k) + '.mp3', document.baseURI).href;
 const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
 function au(k){
   if (ROOM && k !== 'prices') return null;   // sadece otel: otellerin sesi çalar
+  if (MAN && k !== 'prices') return null;    // program sesi: programın kendi düğmesi (eski linkteki gibi)
   if (AU[k]) return AU[k];
   const src = VBAD[k] ? siteVoice(k) : vfile(k); if (!src) return null;
   const a = new Audio(); a.setAttribute('playsinline', ''); a.preload = 'auto'; a.src = src;
@@ -135,9 +138,11 @@ function au(k){
   try { a.load(); } catch(e){}
   return AU[k] = a;
 }
-const has = k => (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
+const has = k => (!(ROOM || MAN) || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
 function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
+const progWin = () => { const f = $('#progFrame'); try { return f && f.contentWindow && f.contentWindow.skProg ? f.contentWindow : null; } catch(e){ return null; } };
 function playView(){
+  if (MAN) { const w = progWin(); if (view === 'program') { stopAll(); pend = false; if (w) w.skProg.play(); return vUI(); } if (w) w.skProg.stop(); }
   stopAll(view);
   const a = STOP[view] ? null : au(view);
   if (!a) { pend = false; return vUI(); }
@@ -181,10 +186,10 @@ function render(){
   BUILT = {}; showView();
   // diğer sekmeyi de boşta hazırla: geçiş anında olsun
   const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
-  idle(() => { if (!BUILT.prices) build('prices'); if (!ROOM && !BUILT.program) build('program'); });
+  idle(() => { if (!BUILT.prices) build('prices'); if (!ROOM && !MAN && !BUILT.program) build('program'); });
 }
 let BUILT = {};
-function build(v){ if (v === 'prices') prices(); else program(); if (site) BUILT[v] = 1; }
+function build(v){ if (v === 'prices') (MAN ? pricesM() : prices()); else (MAN ? programM() : program()); if (site || (MAN && v === 'program')) BUILT[v] = 1; }
 function showView(){
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   const P = $('#bodyP'), G = $('#bodyG'); if (!P) return;
@@ -374,6 +379,44 @@ document.addEventListener('click', e => {
 document.getElementById('dvc').onclick = () => { try { if (history.state && history.state.dv) history.back(); else closeVideo(); } catch(e) { closeVideo(); } };
 window.addEventListener('popstate', () => { const x = $('#dvx'); if (x && x.classList.contains('on')) closeVideo(); });
 
+/* ---------- Antalya / Trabzon / çok şehirli: çalışanın yazdığı oteller + tek fiyat ---------- */
+function pricesM(){
+  const body = $('#bodyP');
+  const base = site && site.css ? site : (Object.values(SITES)[0] || null);
+  const SL = (base && base.L && (base.L[lang] || base.L.ku)) || {}, T = k => SL[k] || '';
+  const card = (x) => {
+    const ss = SITES[x.c] || base, m = (ss && SK.matchSite(ss, { name: x.n, loc: x.l })) || {};
+    const h = Object.assign({ name: x.n, loc: x.l }, m, { name: m.name || x.n, loc: m.loc || x.l });
+    return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||'')}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(h.name)}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
+      <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map') || '📍'}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage') || 'Google'}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid') || '🎬'}</a>`:''}</div></div>`;
+  };
+  const price = v => `<div class="skp one"><div class="m"><small>${esc(L('pp'))}</small><b class="en">${SK.money(v)}</b></div></div>`;
+  const html = Q.multi
+    ? `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2>` + Q.rows.map((r, i) => `<div class="mopt"><div class="mlab">${esc(L('opt'))} ${i + 1}</div><div class="mrow" style="--k:${r.hs.length}">${r.hs.map(card).join('')}</div>${price(r.v)}</div>`).join('')
+    : `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2><div class="hotels">${Q.rows.map(r => card(r.hs[0]).replace(/<\/div>$/, price(r.v) + '</div>')).join('')}</div>`;
+  body.innerHTML = '<div id="hotHost"></div>';
+  const root = $('#hotHost').attachShadow({ mode: 'open' });
+  const css = ((base && base.css) || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
+  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}
+   .skp{display:grid;grid-template-columns:1fr;gap:6px;padding:4px 12px 12px}
+   .skp>div{background:var(--bg2);border:1px solid var(--gold);border-radius:10px;text-align:center;padding:6px 2px}
+   .skp small{display:block;font-size:12px;color:var(--mu)} .skp b{display:block;font-size:19px;color:var(--gold2)}
+   .mopt{border:1px solid var(--line);border-radius:18px;padding:10px;margin:0 0 14px;background:var(--card)}
+   .mlab{font-weight:800;color:var(--gold2);margin:0 4px 8px}
+   .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+   .mrow .h{margin:0;min-width:0}.mrow .hi img{height:110px;object-fit:cover}
+   .mrow .hrow{display:block;padding:8px 10px 4px}.mrow .nm{font-size:14px;line-height:1.35}.mrow .ar{font-size:11.5px;margin-top:2px}
+   .mrow .acts{display:flex;flex-wrap:wrap;gap:4px;padding:4px 8px 10px}.mrow .acts a{flex:1 1 40%;font-size:11.5px;padding:5px 6px;min-width:0;text-align:center}
+   .mopt .skp{padding:10px 0 0}</style><div dir="rtl" lang="${lang}">${html}</div>`;
+}
+// Program: eski linkteki programın aynısı (kendi şehir düğmeleri ve sesiyle)
+function programM(){
+  const body = $('#bodyG');
+  body.innerHTML = `<iframe id="progFrame" title="program" src="prog/${esc(dest.prog)}.html" style="width:100%;border:0;display:block;min-height:600px;background:transparent" allow="autoplay"></iframe>`;
+  const f = $('#progFrame');
+  f.onload = () => { const w = progWin(); if (!w) return; w.skProg.lang(lang); if (view === 'program') w.skProg.play(); };
+}
+window.addEventListener('message', e => { const f = $('#progFrame'); if (f && e.data && e.data.skH && e.source === f.contentWindow) f.style.height = e.data.skH + 'px'; });
 function program(){
   const body = $('#bodyG');
   if (!site) { body.innerHTML = `<p class="mut center">${esc(L('loading'))}</p>`; return; }
@@ -396,8 +439,10 @@ const siteP = new Promise(res => { const a = AU[view]; let ok = false; const go 
 // Otel kartları / program: önce küçük hazır dosya (fiyat/site/<şehir>.json, ~30 KB) → sayfa hemen dolar.
 // Eski sitedeki büyük sayfa (1 MB) sadece hazır dosya yoksa beklenir; varsa 8 sn sonra arkadan kontrol edilir, değiştiyse güncellenir.
 const fresh = () => SK.loadSite(dest.page, pub.settings.siteBase);
-const slim = SK.DEMO ? Promise.resolve(null) : fetch('site/' + dest.id + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
-if (dest.page) slim.then(j => {
+const getJ = id => fetch('site/' + id + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
+if (MAN) Promise.all((dest.cities || []).map(c => getJ(c).then(j => { if (j) SITES[c] = j; }))).then(() => { site = SITES[(dest.cities || [])[0]] || { hotels: [], tours: [] }; render(); });
+const slim = (SK.DEMO || MAN) ? Promise.resolve(null) : getJ(dest.id);
+if (dest.page && !MAN) slim.then(j => {
   if (j) {
     site = j; render();
     setTimeout(() => fresh().then(s2 => { if (!s2) return; const v = s2.voice; delete s2.voice; if (JSON.stringify(s2) !== JSON.stringify(j)) { site = s2; render(); } site.voice = v; }).catch(() => {}), 8000);

@@ -30,6 +30,7 @@
   /* ---------- Dil metinleri (müşteri ve çalışan) ---------- */
   SK.T = {
     ku: {
+      pp: 'بها بۆ ئێک کەسی', opt: 'بژاردە',
       r_dbl: 'ژورا دو نەفەری – {n}', r_sgl: 'ژورا سینگل – {n}', r_tpl: 'ژورا سێ نەفەری – {n}', share_h: 'لینکی کلیک بکە بۆ دیتنا هوتێلان و بهایێن وان 👇\n{u}',
       dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', sgl: 'ژورا سینگل', inf: 'زاروک 0-2 سالی', c26: 'زاروک 2-6 سالی', c26s: '(بێ تەخت)',
       c612: 'زاروک 6-12 سالی', c612s: '(ب تەخت)', s_dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', h_dbl: 'بهایێ ئێک کەس|د ژورا دو نەفەریڤە', s_sgl: 'ژورا سینگل', s_inf: 'زاروک 0-2', s_c26: 'زاروک 2-6', s_c612: 'زاروک 6-12', incTitle: 'بها پێکدهێت ژ',
@@ -44,6 +45,7 @@
       share: 'لینکی کلیک بکە بۆ دیتنا گروپی ب بها و پرۆگرامی 👇\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
     ar: {
+      pp: 'السعر للشخص الواحد', opt: 'الخيار',
       r_dbl: 'غرفة لشخصين – {n}', r_sgl: 'غرفة سنغل – {n}', r_tpl: 'غرفة ثلاثية – {n}', share_h: 'اضغط على الرابط لمشاهدة الفنادق وأسعارها 👇\n{u}',
       dbl: 'سعر الشخص في غرفة لشخصين', sgl: 'غرفة سنغل', inf: 'طفل 0-2 سنة', c26: 'طفل 2-6 سنوات', c26s: '(بدون سرير)',
       c612: 'طفل 6-12 سنة', c612s: '(مع سرير)', s_dbl: 'سعر الشخص في غرفة لشخصين', h_dbl: 'سعر الشخص|في غرفة لشخصين', s_sgl: 'غرفة سنغل', s_inf: 'طفل 0-2', s_c26: 'طفل 2-6', s_c612: 'طفل 6-12', incTitle: 'السعر يشمل',
@@ -78,7 +80,24 @@
     ['sgl', 'dbl', 'tpl', 'fam', 'con', 'valid'].forEach(k => { r[k] = z[k] != null && z[k] !== '' ? z[k] : (k === 'valid' || k === 'fam' || k === 'con' ? '' : null); });
     ['bus', 'trD', 'com', 'trS'].forEach(k => { if (SK.num(z[k]) != null) r[k] = SK.num(z[k]); });
     return r; };
-  SK.CITY = { istanbul: { tr: 'İstanbul', ku: 'ئیستەنبولێ', ku0: 'ئیستەنبول', ar: 'إسطنبول' } };
+  SK.CITY = {
+    istanbul: { tr: 'İstanbul', ku: 'ئیستەنبولێ', ku0: 'ئیستەنبول', ar: 'إسطنبول' },
+    trabzon: { tr: 'Trabzon', ku: 'ترابزونێ', ku0: 'ترابزون', ar: 'طرابزون' },
+    antalya: { tr: 'Antalya', ku: 'ئەنتالیایێ', ku0: 'ئەنتالیا', ar: 'أنطاليا' },
+    'ist-tra': { tr: 'İstanbul + Trabzon', ku: 'ئیستەنبول و ترابزونێ', ku0: 'ئیستەنبول + ترابزون', ar: 'إسطنبول وطرابزون' },
+    'ist-ant': { tr: 'İstanbul + Antalya', ku: 'ئیستەنبول و ئەنتالیایێ', ku0: 'ئیستەنبول + ئەنتالیا', ar: 'إسطنبول وأنطاليا' },
+    'ant-tra': { tr: 'Antalya + Trabzon', ku: 'ئەنتالیا و ترابزونێ', ku0: 'ئەنتالیا + ترابزون', ar: 'أنطاليا وطرابزون' },
+    'ist-ant-tra': { tr: 'İstanbul + Antalya + Trabzon', ku: 'ئیستەنبول و ئەنتالیا و ترابزونێ', ku0: 'ئیستەنبول + ئەنتالیا + ترابزون', ar: 'إسطنبول وأنطاليا وطرابزون' }
+  };
+  SK.destCode = d => d.code || String(d.id).slice(0, 3);
+  SK.isManual = d => !!(d && (d.mode === 'manual' || d.mode === 'multi'));   // Antalya, Trabzon, çok şehirli: fiyatı çalışan yazar
+  SK.findDest = (dests, code) => (dests || []).find(d => d.id === code) || (dests || []).find(d => SK.destCode(d) === code);
+  // çalışanın yazdığı seçenekler: [{h:[liste no...], p: biletsiz fiyat}] → müşteri: otel(ler) + tek fiyat (p + bilet)
+  SK.quoteM = function (dest, type, ticket, opts) {
+    const P = SK.pkgAuto(dest, type, SK.CFG.defNights), t = +ticket || 0, L = dest.list || [];
+    const rows = (opts || []).map(o => ({ hs: (o.h || []).map(i => L[i]).filter(Boolean), p: +o.p, v: Math.ceil(+o.p + t) })).filter(r => r.hs.length && !isNaN(r.p));
+    return { P, rows, manual: true, multi: dest.mode === 'multi' };
+  };
   const arNights = n => n == 1 ? 'ليلة واحدة' : n == 2 ? 'ليلتان' : n >= 3 && n <= 10 ? `${SK.kuNum(n)} ليالٍ` : `${SK.kuNum(n)} ليلة`;
   const arDays = n => n >= 3 && n <= 10 ? `${SK.kuNum(n)} أيام` : `${SK.kuNum(n)} يوماً`;
   SK.pkgAuto = function (dest, type, nights) {
@@ -166,7 +185,7 @@
     return {
       updated: new Date().toISOString(), ver: SK.stampNow(),
       settings: { logo: A.settings.logo, wa: A.settings.wa, pinHash: A.settings.pinHash, adminHash: A.settings.adminHash, siteBase: A.settings.siteBase || SK.CFG.siteBase },
-      dests: A.dests.filter(d => d.active !== false).map(d => ({
+      dests: A.dests.filter(d => d.active !== false).map(d => SK.isManual(d) ? SK.manualPub(A, d) : ({
         id: d.id, name: d.name, page: d.page, costs: d.costs,
         rules: (d.rules || []).filter(r => r.active !== false),
         hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({
@@ -177,6 +196,13 @@
       }))
     };
   };
+  // Antalya / Trabzon / çok şehirli grup: otel listesi (Excel'deki isimler) – fiyat yok, çalışan yazar
+  SK.cityList = (A, c) => { const ist = A.dests.find(d => d.id === 'istanbul');
+    if (c === 'istanbul' && ist) return ist.hotels.filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '' }));
+    return ((A.cityLists || {})[c] || []).map(x => typeof x === 'string' ? { n: x, l: '' } : x).filter(x => x.n); };
+  SK.manualPub = (A, d) => ({ id: d.id, code: d.code, mode: d.mode, name: d.name, page: d.page, cities: d.cities, prog: d.prog, voice: d.voice,
+    rules: (d.rules || []).filter(r => r.active !== false).map(r => ({ type: r.type, active: true })),
+    list: (d.cities || []).flatMap(c => SK.cityList(A, c).map(x => ({ n: x.n, l: x.l, c }))) });
   SK.buildEmp = SK.buildPublic;   // çalışan verisi (masraflar dahil) – şifreli dosyada durur: emp.enc.json
 
   /* ---------- Müşteri verisi: SADECE satış fiyatları (net otel fiyatı, komisyon, pas, transfer yok) ----------
@@ -188,6 +214,7 @@
       kind: 'c', updated: E.updated, ver: E.ver,
       settings: { logo: E.settings.logo, wa: E.settings.wa, siteBase: E.settings.siteBase },
       dests: E.dests.map(d => {
+        if (SK.isManual(d)) return d;   // fiyat yok, sadece otel listesi
         const c = d.costs || {}, pt = {};
         (d.rules || []).forEach(rule => {
           const y = rule.type, T0 = SK.TYPES[y]; if (!T0) return;
@@ -261,11 +288,12 @@
   SK.stampNow = () => Math.floor((Date.now() - D0) / 6e4).toString(36);   // yayın sürümü: 2026'dan beri dakika
   const ymdOfStamp = st => { const t = new Date(D0 + parseInt(st, 36) * 6e4); return t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
   SK.mkShort = (o) => {
-    const code = String(o.d).slice(0, 3);
+    const code = o.code || String(o.d).slice(0, 3);
     const ov = Object.entries(o.o || {}).map(([k, v]) => { if (typeof v !== 'object') v = { com: v };
       const key = k === '*' ? 'g' : (k.startsWith(code) && /^\d+$/.test(k.slice(code.length)) ? k.slice(code.length) : k);
       const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + (v[x] < 0 ? 'n' : '') + Math.abs(v[x])).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
-    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : ''), o.t, o.v || day36(o.i || SK.today()), ov].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
+    const payload = o.opts ? o.opts.map(x => x.h.join('x') + 'p' + (+x.p)).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
+    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     return s + '-' + SK.ck(s).slice(0, 4);
   };
   SK.parseShort = (tok) => {
@@ -279,7 +307,8 @@
       const id = mm[1] === 'g' ? '*' : (/^\d+$/.test(mm[1]) ? m[1] + mm[1] : mm[1]); const r = {};
       mm[2].replace(/([cbds])(n?)([\d.]+)/g, (_, f, neg, v) => { r[KF[f]] = neg ? -v : +v; }); o[id] = r; });
     const isV = m[7].length >= 4;
-    return { d: m[1], dc: 1, y, n: +m[3], t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
+    const opts = /^\d+(x\d+)*p[\d.]+(_\d+(x\d+)*p[\d.]+)*$/.test(m[8]) ? m[8].split('_').map(e => { const [hs, pr] = e.split('p'); return { h: hs.split('x').map(Number), p: +pr }; }) : null;
+    return { d: m[1], dc: 1, opts, y, n: +m[3], t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
   };
   SK.parseToken = (tok) => {
     const sh = SK.parseShort(tok); if (sh) return sh;
