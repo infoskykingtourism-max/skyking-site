@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796150629">
+<link rel="stylesheet" href="style.css?v=1796151452">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796150629"></script>
+<script src="common.js?v=1796151452"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -193,7 +193,10 @@ $('#bSave').onclick = async () => {
     A._savedAt = Date.now();
     const box = await SK.encrypt(A, PASS);
     await SK.gh.put(c, c.dir + '/admin.enc.json', JSON.stringify(box), 'Fiyat yönetimi: veri güncellendi');
-    await SK.gh.put(c, c.dir + '/public.json', JSON.stringify(SK.buildPublic(A)), 'Fiyat yönetimi: yayın fiyatları güncellendi');
+    const P = SK.buildPublic(A), pj = JSON.stringify(P);
+    await SK.gh.put(c, c.dir + '/public.json', pj, 'Fiyat yönetimi: yayın fiyatları güncellendi');
+    // eski linkler gönderildikleri günün fiyatlarını göstermeye devam etsin diye bu sürümün kopyası
+    try { await SK.gh.put(c, c.dir + '/hist/' + P.ver + '.json', pj, 'Fiyat yönetimi: fiyat sürümü ' + P.ver); } catch(e){}
     SK.ls.del(LS_DRAFT); dirty = false; b.classList.remove('dirty');
     $('#state').textContent = 'Kaydedildi ' + new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
     SK.toast('Kaydedildi ✓ Site 1-2 dakika içinde güncellenir.', 4000);

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796150629">
+<link rel="stylesheet" href="style.css?v=1796151452">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -85,7 +85,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796150629"></script>
+<script src="common.js?v=1796151452"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -95,7 +95,10 @@ let lang = (tok && SK.T[tok.l]) ? tok.l : 'ku';   // dili çalışan seçer
 const L = (k,v) => SK.L(lang,k,v);
 document.documentElement.lang = lang;
 let view = 'prices', pub, site = null;
-try { pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
+// Link gönderildiği günün fiyatlarını gösterir: fiyat/hist/<sürüm>.json (yoksa güncel fiyatlar)
+try { pub = null;
+  if (tok && tok.v && !SK.DEMO) { try { const r = await fetch('hist/' + tok.v + '.json'); if (r.ok) pub = await r.json(); } catch(e){} }
+  if (!pub) pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
 const dest = tok && (pub.dests.find(d => d.id === tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
 const wa = pub.settings.wa || [];
 const logo = pub.settings.logo ? `<img src="${esc(pub.settings.logo)}" alt="Sky King" onerror="this.remove()">` : '';
@@ -162,7 +165,7 @@ function render(){
     <div class="vbar"><button class="vbtn" id="vbtn" style="display:none"></button></div>`}
     <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyG" ${view==='program'?'':'hidden'}></div>
-    <div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}<li class="inote">${esc(L('note'))}</li></ul></div>
+    ${ROOM ? `<p class="mut center" style="font-size:13.5px;margin:14px 0">${esc(L('note'))}</p>` : `<div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}<li class="inote">${esc(L('note'))}</li></ul></div>`}
     <div id="footHost"></div>
     <div class="foot">© ${new Date().getFullYear()} Sky King Travel & Tourism – Duhok</div>
   </div>
@@ -225,6 +228,8 @@ async function loadFoot(){
   } catch (e) { FOOT = { css: '', faq: '', vid: '', pho: '' }; }
   return FOOT;
 }
+const shell = h => { const m = String(h || '').match(/^<section[^>]*>/); return m ? m[0] + '</section>' : ''; };
+const inner = h => String(h || '').replace(/^<section[^>]*>/, '').replace(/<\/section>\s*$/, '');
 async function footer(){
   const host = $('#footHost'); if (!host) return;
   const F = await loadFoot(); if (!$('#footHost')) return;
@@ -259,7 +264,7 @@ async function footer(){
       ${F.vid?`<button class="faqb" data-p="vidp" aria-expanded="false"><i class="em">🎥</i>${FT('vid')}</button>`:''}
       ${F.pho?`<button class="faqb" data-p="phop" aria-expanded="false"><i class="em">📷</i>${FT('pho')}</button>`:''}
     </div>
-    ${F.faq}${F.vid}${F.pho}
+    ${F.faq}${shell(F.vid)}${shell(F.pho)}
     <div class="fol"><h3>${FT('follow')}</h3>
       <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">${igI} Instagram</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">${fbI} Facebook</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener">${ttI} TikTok</a></div>
       <div class="w2">${wa.map((n,i) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener"><b>💬 ${FT('wa')} ${i+1}</b><span>${waN(n)}</span></a>`).join('')}</div>
@@ -273,9 +278,12 @@ async function footer(){
     if ('IntersectionObserver' in window) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { go(); } else mv.pause(); })).observe(mv); else go(); }
   const btns = [...root.querySelectorAll('[data-p]')];
   btns.forEach(b => b.onclick = () => { const el = root.getElementById(b.dataset.p), o = el.hidden; btns.forEach(bb => { root.getElementById(bb.dataset.p).hidden = true; bb.setAttribute('aria-expanded', false); }); if (o) { el.hidden = false; b.setAttribute('aria-expanded', true); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
-  const vids = [...root.querySelectorAll('#vidp video')]; vids.forEach(v => v.addEventListener('play', () => { vids.forEach(o => { if (o !== v) o.pause(); }); stopAll(); }));
   const lb = root.getElementById('lb'), im = lb.querySelector('img');
-  root.querySelectorAll('#phop .pg button').forEach(b => b.onclick = () => { im.src = b.dataset.src; lb.hidden = false; });
+  // eski videolar / fotoğraflar: düğmeye basılınca yüklenir (önceden 80+ kapak resmi sayfayı yavaşlatıyordu)
+  const fill = id => { const el = root.getElementById(id); if (!el || el.dataset.ok) return; el.dataset.ok = 1; el.innerHTML = inner(id === 'vidp' ? F.vid : F.pho);
+    if (id === 'vidp') { const vids = [...el.querySelectorAll('video')]; vids.forEach(v => v.addEventListener('play', () => { vids.forEach(o => { if (o !== v) o.pause(); }); stopAll(); })); }
+    else el.querySelectorAll('.pg button').forEach(b => b.onclick = () => { im.src = b.dataset.src; lb.hidden = false; }); };
+  btns.forEach(b => b.addEventListener('click', () => fill(b.dataset.p), true));
   lb.onclick = e => { if (e.target !== im) lb.hidden = true; };
 }
 const socIcon = u => /instagram/i.test(u||'') ? '📷' : /facebook/i.test(u||'') ? 'ⓕ' : '🌐';
@@ -295,7 +303,7 @@ function prices(){
   const cards = Q.rows.map(R => {
     const m = SK.matchSite(site, R.h) || {};
     const h = Object.assign({ name: R.h.name, loc: R.h.loc, real: 1 }, m, { name: m.name || R.h.name, loc: m.loc || R.h.loc, vip: 0 });
-    const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>`;
+    const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>`;
     return card(h, pr);
   }).join('');
   const vips = (site.hotels || []).filter(h => h.vip).slice(0, SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
@@ -319,7 +327,7 @@ function pricesSimple(labels){
     return `<article class="hr b${h.band||1}">
       <div class="side"><div class="ph" style="${img?`background-image:url('${esc(img)}')`:''}">${img?'':i+1}</div>
       <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div>${tags?`<div class="lc">${tags}</div>`:''}</div></div>
-      <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
+      <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
     </article>`; }).join('');
   const vips = (site && site.hotels || []).filter(h => h.vip === 1).slice(0, SK.CFG.vipMax || 15);
   $('#bodyP').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
@@ -380,7 +388,18 @@ function program(){
 render(); playView(); preOther();
 // büyük otel/program sayfası sesten sonra gelsin: ses hazır olunca ya da en geç 1 sn sonra
 const siteP = new Promise(res => { const a = AU[view]; let ok = false; const go = () => { if (!ok) { ok = true; res(); } }; if (a) { a.addEventListener('canplay', go, { once: true }); a.addEventListener('error', go, { once: true }); } setTimeout(go, a ? 1000 : 0); });
-if (dest.page) siteP.then(() => SK.loadSite(dest.page, pub.settings.siteBase)).then(s => { site = s; render(); if (VBAD[view] && !AU[view]) playView(); }).catch(() => { site = { hotels: [], tours: [] }; render(); });
+// Otel kartları / program: önce küçük hazır dosya (fiyat/site/<şehir>.json, ~30 KB) → sayfa hemen dolar.
+// Eski sitedeki büyük sayfa (1 MB) sadece hazır dosya yoksa beklenir; varsa 8 sn sonra arkadan kontrol edilir, değiştiyse güncellenir.
+const fresh = () => SK.loadSite(dest.page, pub.settings.siteBase);
+const slim = SK.DEMO ? Promise.resolve(null) : fetch('site/' + dest.id + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
+if (dest.page) slim.then(j => {
+  if (j) {
+    site = j; render();
+    setTimeout(() => fresh().then(s2 => { if (!s2) return; const v = s2.voice; delete s2.voice; if (JSON.stringify(s2) !== JSON.stringify(j)) { site = s2; render(); } site.voice = v; }).catch(() => {}), 8000);
+    return;
+  }
+  return siteP.then(fresh).then(s2 => { site = s2; render(); if (VBAD[view] && !AU[view]) playView(); });
+}).catch(() => { site = { hotels: [], tours: [] }; render(); });
 })();
 </script>
 </body>

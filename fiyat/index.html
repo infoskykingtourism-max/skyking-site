@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796150629">
+<link rel="stylesheet" href="style.css?v=1796151452">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -30,7 +30,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <dialog id="admDlg" style="background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:340px;width:90%"><form method="dialog" id="admForm" style="margin:0"><label style="direction:ltr;text-align:left">Yönetici kodu</label><input id="admCode" type="password" inputmode="numeric" class="big" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost" value="x" type="button" id="admX">✕</button><button class="btn" id="admGo" type="submit">Gir</button></div></form></dialog>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796150629"></script>
+<script src="common.js?v=1796151452"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -61,6 +61,7 @@ const ROOM = () => !!(SK.TYPES[S.y] || {}).roomOnly;
 function main(){
   const d = dest();
   // Yılbaşı gibi sezon grupları: yönetici en az bir otelin fiyatını girince görünür
+  if (!ROOM() && S.n < SK.CFG.nights[0]) S.n = SK.CFG.defNights;
   const types = (d?.rules || []).map(r => r.type).filter(y => SK.TYPES[y] && (!SK.TYPES[y].season || d.hotels.some(h => { const e = SK.hotelFor(h, y); return SK.num(e.dbl) != null || SK.num(e.sgl) != null; })));
   if (!types.includes(S.y)) S.y = types[0];
   app.innerHTML = `
@@ -68,9 +69,11 @@ function main(){
     <div class="card"><div class="step"><i>١</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1">🕌 گروپێن ${esc((SK.CITY[x.id]||{}).ku || tx(x.name,'ku'))}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>٢</i>${esc(tx(d.name,'ku'))} – ژ کیڤە؟</div>
       <div class="chips">${types.map(y => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}</div></div>
-    ${ROOM() ? `<div class="card"><div class="step"><i>٣</i>کۆمیسیۆن بۆ هەر ژوورەکێ – بۆ شەڤەکێ ($)</div>
+    ${ROOM() ? `<div class="card"><div class="step"><i>٣</i>کۆمیسیۆنێ بدانە بۆ هەر شەڤەکێ ($)</div>
       <input id="rc" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.o['*'] && S.o['*'].com != null ? S.o['*'].com : '')}">
-      <p class="mut" style="font-size:13px;margin:8px 0 0">ل سەر هەمی هوتێلان دهێتە زێدەکرن. بۆ هوتێلەکێ تنێ، + ل تەنشت هوتێلێ بکار بینە.</p></div>` : `
+      <p class="mut" style="font-size:13px;margin:8px 0 0">ل سەر هەمی هوتێلان دهێتە زێدەکرن. بۆ هوتێلەکێ تنێ، + ل تەنشت هوتێلێ بکار بینە.</p></div>
+    <div class="card"><div class="step"><i>٤</i>چەند شەڤ؟</div>
+      <div class="nights">${[1,2,3,...SK.CFG.nights].map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>` : `
     <div class="card"><div class="step"><i>٣</i>چەند شەڤ؟</div>
       <div class="nights">${SK.CFG.nights.map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>٤</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,S.n).ticketName,'ku'))} ب دانە ($)</div>
@@ -101,7 +104,7 @@ function out(){
       <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
     </div>`}
     ${!ROOM() && S.o['*'] && Object.keys(S.o['*']).length ? `<div class="banner" style="margin-bottom:10px">بۆ هەمی هوتێلان: ${COSTF.filter(([k]) => S.o['*'][k] != null).map(([k,lb]) => lb.replace(' $','') + ': $' + S.o['*'][k]).join(' · ')} <button class="btn sm ghost" id="allReset" style="margin-inline-start:8px">↺ وەک بەرێ</button></div>` : ''}
-    <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k)}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
+    <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k,{ n: Q.P.nTxt ? Q.P.nTxt.ku : '' })}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
     <tbody>${Q.rows.map((R,i) => { const h = R.h, isOpen = S.open === h.id;
       return `<tr class="b${h.band||1} ${R.changed?'edit':''}"><td>${i+1}</td>
         <td class="l" dir="ltr"><b>${esc(h.name)}</b>${h.valid?`<br><small style="color:${/teyit/i.test(h.valid)?'#ffb4a2':'var(--mut)'}">${/teyit/i.test(h.valid)?'⚠️ ':''}${esc(h.valid)}</small>`:''}${R.changed?`<br><span class="chg">${chgTxt(R)}</span>`:''}</td>
@@ -124,7 +127,7 @@ function out(){
   if ($('#allReset')) $('#allReset').onclick = () => { delete S.o['*']; out(); };
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
   if (t == null || !Q.rows.length) return;
-  const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: S.o });
+  const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: S.o, v: pub.ver });   // v: bugünkü fiyatlar – link sonra değişmez
   const msg = SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: tx(Q.P.name, S.lang), u: url });
   if (SK.DEMO) SK.DEMO.lastUrl = url;
   const waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);

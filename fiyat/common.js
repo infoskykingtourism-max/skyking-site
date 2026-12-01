@@ -30,7 +30,7 @@
   /* ---------- Dil metinleri (müşteri ve çalışan) ---------- */
   SK.T = {
     ku: {
-      r_dbl: 'ژورا دو نەفەری – شەڤەک', r_sgl: 'ژورا سینگل – شەڤەک', r_tpl: 'ژورا سێ نەفەری – شەڤەک', share_h: 'لینکی کلیک بکە بۆ دیتنا هوتێلان و بهایێن وان 👇\n{u}',
+      r_dbl: 'ژورا دو نەفەری – {n}', r_sgl: 'ژورا سینگل – {n}', r_tpl: 'ژورا سێ نەفەری – {n}', share_h: 'لینکی کلیک بکە بۆ دیتنا هوتێلان و بهایێن وان 👇\n{u}',
       dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', sgl: 'ژورا سینگل', inf: 'زاروک 0-2 سالی', c26: 'زاروک 2-6 سالی', c26s: '(بێ تەخت)',
       c612: 'زاروک 6-12 سالی', c612s: '(ب تەخت)', s_dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', h_dbl: 'بهایێ ئێک کەس|د ژورا دو نەفەریڤە', s_sgl: 'ژورا سینگل', s_inf: 'زاروک 0-2', s_c26: 'زاروک 2-6', s_c612: 'زاروک 6-12', incTitle: 'بها پێکدهێت ژ',
       perPerson: 'بها بۆ ئێک کەسی', hotel: 'ناڤێ هوتێلێ', loc: 'جهێ هوتێلێ', no: 'ژمارە',
@@ -44,7 +44,7 @@
       share: 'لینکی کلیک بکە بۆ دیتنا گروپی ب بها و پرۆگرامی 👇\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
     ar: {
-      r_dbl: 'غرفة لشخصين – ليلة', r_sgl: 'غرفة سنغل – ليلة', r_tpl: 'غرفة ثلاثية – ليلة', share_h: 'اضغط على الرابط لمشاهدة الفنادق وأسعارها 👇\n{u}',
+      r_dbl: 'غرفة لشخصين – {n}', r_sgl: 'غرفة سنغل – {n}', r_tpl: 'غرفة ثلاثية – {n}', share_h: 'اضغط على الرابط لمشاهدة الفنادق وأسعارها 👇\n{u}',
       dbl: 'سعر الشخص في غرفة لشخصين', sgl: 'غرفة سنغل', inf: 'طفل 0-2 سنة', c26: 'طفل 2-6 سنوات', c26s: '(بدون سرير)',
       c612: 'طفل 6-12 سنة', c612s: '(مع سرير)', s_dbl: 'سعر الشخص في غرفة لشخصين', h_dbl: 'سعر الشخص|في غرفة لشخصين', s_sgl: 'غرفة سنغل', s_inf: 'طفل 0-2', s_c26: 'طفل 2-6', s_c612: 'طفل 6-12', incTitle: 'السعر يشمل',
       perPerson: 'السعر للشخص الواحد', hotel: 'اسم الفندق', loc: 'موقع الفندق', no: 'رقم',
@@ -79,7 +79,7 @@
     ['bus', 'trD', 'com', 'trS'].forEach(k => { if (SK.num(z[k]) != null) r[k] = SK.num(z[k]); });
     return r; };
   SK.CITY = { istanbul: { tr: 'İstanbul', ku: 'ئیستەنبولێ', ku0: 'ئیستەنبول', ar: 'إسطنبول' } };
-  const arNights = n => n >= 3 && n <= 10 ? `${SK.kuNum(n)} ليالٍ` : `${SK.kuNum(n)} ليلة`;
+  const arNights = n => n == 1 ? 'ليلة واحدة' : n == 2 ? 'ليلتان' : n >= 3 && n <= 10 ? `${SK.kuNum(n)} ليالٍ` : `${SK.kuNum(n)} ليلة`;
   const arDays = n => n >= 3 && n <= 10 ? `${SK.kuNum(n)} أيام` : `${SK.kuNum(n)} يوماً`;
   SK.pkgAuto = function (dest, type, nights) {
     const n = +nights || SK.CFG.defNights, k = SK.kuNum, ny = !!(SK.TYPES[type] || {}).season, type0 = type;
@@ -94,9 +94,10 @@
     };
     if (T.roomOnly) return {
       type: type0, via: type, nights: n, roomOnly: true, useBus: false, useTr: false,
-      name: { tr: `${c.tr} – sadece otel`, ku: `هوتێلێن ${c.ku}`, ar: `فنادق ${c.ar}` },
+      name: { tr: `${c.tr} – sadece otel ${n} gece`, ku: `هوتێلێن ${c.ku} ${k(n)} شەڤ`, ar: `فنادق ${c.ar} ${arNights(n)}` },
+      nTxt: { ku: `${k(n)} شەڤ`, ar: arNights(n) },
       ticketName: { tr: 'Bilet', ku: 'پلێت' },
-      includes: { ku: ['بها بۆ ئێک ژوورێ و بۆ ئێک شەڤێ یە', 'هوتێل + تێشت'], ar: ['السعر لغرفة واحدة لليلة واحدة', 'فندق + فطور'] }
+      includes: { ku: [], ar: [] }
     };
     const list = l => { const i = inc[l]; return type === 'bus' ? [i.busI, i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, i.vip, i.nights, i.hotel, i.guide] : [i.busS, i.plane, i.vip, i.nights, i.hotel, i.guide]; };
     return {
@@ -120,7 +121,7 @@
     if (ov != null && typeof ov !== 'object') ov = { com: ov };
     if (T.roomOnly) {   // oda fiyatı (1 gece) + oda başı komisyon
       const rc = (ov && SK.num(ov.com) != null) ? SK.num(ov.com) : (SK.num(rule.com) || 0);
-      const r = k => SK.num(h[k]) == null ? null : Math.ceil(SK.num(h[k]) + rc);
+      const r = k => SK.num(h[k]) == null ? null : Math.ceil((SK.num(h[k]) + rc) * Math.max(1, n));   // (oda + komisyon) × gece
       return [r('dbl'), r('sgl'), r('tpl'), null, null];
     }
     const pick = k => (ov && SK.num(ov[k]) != null) ? SK.num(ov[k]) : SK.num(h[k]) != null ? SK.num(h[k]) : (SK.num(c[k]) || 0);
@@ -163,7 +164,7 @@
   /* Çalışan ve müşteri sayfasının okuduğu veri */
   SK.buildPublic = function (A) {
     return {
-      updated: new Date().toISOString(),
+      updated: new Date().toISOString(), ver: SK.stampNow(),
       settings: { logo: A.settings.logo, wa: A.settings.wa, pinHash: A.settings.pinHash, adminHash: A.settings.adminHash, siteBase: A.settings.siteBase || SK.CFG.siteBase },
       dests: A.dests.filter(d => d.active !== false).map(d => ({
         id: d.id, name: d.name, page: d.page, costs: d.costs,
@@ -193,12 +194,14 @@
   const D0 = Date.UTC(2026, 0, 1), FK = { com: 'c', bus: 'b', trD: 'd', trS: 's' }, KF = { c: 'com', b: 'bus', d: 'trD', s: 'trS' };
   const day36 = ymd => Math.round((Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8)) - D0) / 864e5).toString(36);
   const ymdOf = d36 => { const t = new Date(D0 + parseInt(d36, 36) * 864e5); return t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
+  SK.stampNow = () => Math.floor((Date.now() - D0) / 6e4).toString(36);   // yayın sürümü: 2026'dan beri dakika
+  const ymdOfStamp = st => { const t = new Date(D0 + parseInt(st, 36) * 6e4); return t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
   SK.mkShort = (o) => {
     const code = String(o.d).slice(0, 3);
     const ov = Object.entries(o.o || {}).map(([k, v]) => { if (typeof v !== 'object') v = { com: v };
       const key = k === '*' ? 'g' : (k.startsWith(code) && /^\d+$/.test(k.slice(code.length)) ? k.slice(code.length) : k);
       const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + v[x]).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
-    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : ''), o.t, day36(o.i || SK.today()), ov].join('-');
+    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : ''), o.t, o.v || day36(o.i || SK.today()), ov].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     return s + '-' + SK.ck(s).slice(0, 4);
   };
   SK.parseShort = (tok) => {
@@ -211,7 +214,8 @@
     m[7].split('_').filter(Boolean).forEach(e => { const mm = e.match(/^(g|\d+|[a-z0-9.]+?)((?:[cbds][\d.]+)+)$/); if (!mm) return;
       const id = mm[1] === 'g' ? '*' : (/^\d+$/.test(mm[1]) ? m[1] + mm[1] : mm[1]); const r = {};
       mm[2].replace(/([cbds])([\d.]+)/g, (_, f, v) => { r[KF[f]] = +v; }); o[id] = r; });
-    return { d: m[1], dc: 1, y, n: +m[3], t: +m[5], l: m[4] ? 'ar' : 'ku', i: ymdOf(m[6]), o };
+    const isV = m[6].length >= 4;
+    return { d: m[1], dc: 1, y, n: +m[3], t: +m[5], l: m[4] ? 'ar' : 'ku', i: isV ? ymdOfStamp(m[6]) : ymdOf(m[6]), v: isV ? m[6] : null, o };
   };
   SK.parseToken = (tok) => {
     const sh = SK.parseShort(tok); if (sh) return sh;
