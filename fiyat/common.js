@@ -186,7 +186,7 @@
     const url = new URL((base || SK.CFG.siteBase) + page, location.href).href;
     if (SK.siteCache[url]) return SK.siteCache[url];
     const p = (async () => {
-      const html = await (await fetch(url)).text();
+      const html = await (await fetch(url, { priority: 'low' })).text();   // ses ve logo önce gelsin
       const grab = (name, pre) => {
         const i = html.indexOf((pre || 'window.') + name + '=');
         if (i < 0) return null;

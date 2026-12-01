@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796139599">
+<link rel="stylesheet" href="style.css?v=1796139780">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -85,7 +85,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796139599"></script>
+<script src="common.js?v=1796139780"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -142,8 +142,9 @@ const curOn = () => { const a = AU[view]; return (a && !a.paused && !a.ended) ||
 const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
 ['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
 function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.textContent = on ? '⏹ ' + L('vOn') : '🔊 ' + L('vOff'); b.style.display = has(view) ? '' : 'none'; }
-// diğer sekmenin sesini de önceden indir
-setTimeout(() => { au('prices'); au('program'); }, 50);
+// önce açık sekmenin sesi; o hazır olunca (veya en geç 3 sn sonra) diğer sekmenin sesi de indirilir
+function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
+  const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
 
 function render(){
   app.innerHTML = `
@@ -374,8 +375,10 @@ function program(){
   root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}</style><div dir="rtl" lang="${lang}">${progH}</div>`;
 }
 
-render(); playView();
-if (dest.page) SK.loadSite(dest.page, pub.settings.siteBase).then(s => { site = s; render(); if (VBAD[view] && !AU[view]) playView(); }).catch(() => { site = { hotels: [], tours: [] }; render(); });
+render(); playView(); preOther();
+// büyük otel/program sayfası sesten sonra gelsin: ses hazır olunca ya da en geç 1 sn sonra
+const siteP = new Promise(res => { const a = AU[view]; let ok = false; const go = () => { if (!ok) { ok = true; res(); } }; if (a) { a.addEventListener('canplay', go, { once: true }); a.addEventListener('error', go, { once: true }); } setTimeout(go, a ? 1000 : 0); });
+if (dest.page) siteP.then(() => SK.loadSite(dest.page, pub.settings.siteBase)).then(s => { site = s; render(); if (VBAD[view] && !AU[view]) playView(); }).catch(() => { site = { hotels: [], tours: [] }; render(); });
 })();
 </script>
 </body>
