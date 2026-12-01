@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796155454">
+<link rel="stylesheet" href="style.css?v=1796157340">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796155454"></script>
+<script src="common.js?v=1796157340"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -117,18 +117,41 @@ function seasonTable(d){
       <td>${inp(`hotels.${i}.ny.bus`,'number','',ph(h,'bus'))}</td><td>${inp(`hotels.${i}.ny.trD`,'number','',ph(h,'trD'))}</td><td>${inp(`hotels.${i}.ny.com`,'number','',ph(h,'com'))}</td><td>${inp(`hotels.${i}.ny.trS`,'number','',ph(h,'trS'))}</td></tr>`).join('')}</tbody></table></div>
     <p class="mut" style="font-size:13px">Otel ekleme, silme, sıra ve "Göster" işareti normal fiyatlar sayfasından yapılır; Yılbaşı'nda da aynı oteller kullanılır.</p>`;
 }
+let PROG = null;   // programlar (gezi fiyatları) ekranı: şehir adı
 function destBar(){ return `<div class="card" style="margin-bottom:10px"><b style="color:var(--gold)">Hangi grup?</b>
-    <div class="row" style="gap:8px;margin-top:8px">${A.dests.map((x,i) => `<button class="btn ${i===cur?'':'ghost'}" data-dest="${i}">🕌 ${esc(((SK.CITY[x.id]||{}).tr) || (x.name||{}).tr || x.id)}</button>`).join('')}</div></div>`; }
+    <div class="row" style="gap:8px;margin-top:8px">${A.dests.map((x,i) => `<button class="btn ${i===cur&&!PROG?'':'ghost'}" data-dest="${i}">🕌 ${esc(((SK.CITY[x.id]||{}).tr) || (x.name||{}).tr || x.id)}</button>`).join('')}
+    <button class="btn ${PROG?'':'ghost'}" data-progs="istanbul">🗺️ Programlar – gezi fiyatları</button></div></div>`; }
+// Programdaki gezi fiyatları: eski linkteki programın aynısı, sadece fiyatlar buradan değişir (bütün gruplarda geçerli)
+const SITEJ = {};
+async function renderP(){
+  const c = PROG, ov = (A.progPrices = A.progPrices || {})[c] = (A.progPrices[c] || {});
+  app.innerHTML = destBar() + `<div class="sec card"><h2>🗺️ Programlar – gezi fiyatları</h2>
+    <div class="row" style="gap:8px;margin-bottom:12px">${['istanbul','trabzon','antalya'].map(x => `<button class="btn ${x===c?'':'ghost'}" data-progs="${x}">${esc(SK.CITY[x].tr)}</button>`).join('')}</div>
+    <p class="mut" style="font-size:13px">Boş bırakılan kutuda eski linkteki fiyat (soluk yazı) kalır. Yazdığınız fiyat bu şehrin geçtiği bütün gruplarda (tek ve çok şehirli) müşteriye görünür. "free" = بەلاش.</p>
+    <div id="ptab"><p class="mut">Yükleniyor…</p></div></div>`;
+  bind0();
+  if (!SITEJ[c]) { try { SITEJ[c] = await (await fetch('site/' + c + '.json?v=' + Date.now())).json(); } catch(e) { $('#ptab').innerHTML = '<p class="err">Program okunamadı</p>'; return; } }
+  if (PROG !== c) return;
+  const tours = SITEJ[c].tours || [], F = [['p','Fiyat'],['a','Fiyat'],['c','Çocuk'],['inf','Bebek']];
+  $('#ptab').innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Gezi</th>${F.filter(([k]) => tours.some(t => k in t)).map(([k,l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${tours.map((t,i) => { const nm = (t.t||[])[0] || '', o = ov[nm] || {}; return `<tr><td>${i+1}</td><td class="l" dir="rtl">${esc(nm)}</td>${F.filter(([k]) => tours.some(x => k in x)).map(([k]) => `<td>${k in t ? `<input type="text" data-pp="${esc(nm)}|${k}" value="${esc(o[k] ?? '')}" placeholder="${esc(String(t[k] ?? ''))}" style="width:90px">` : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  $$('[data-pp]').forEach(el => el.oninput = () => { const [nm, k] = el.dataset.pp.split('|'); ov[nm] = ov[nm] || {}; if (el.value.trim()) ov[nm][k] = el.value.trim(); else delete ov[nm][k]; if (!Object.keys(ov[nm]).length) delete ov[nm]; mark(); });
+}
 // Antalya / Trabzon / çok şehirli: fiyat yok – çalışan yazar; burada sadece otel isimleri ve açık/kapalı
 function renderM(d){
   const lists = A.cityLists = A.cityLists || {};
   const one = d.mode === 'manual';
   app.innerHTML = destBar() + `<div class="sec card"><h2>🏨 ${esc((SK.CITY[d.id]||{}).tr || d.id)} grubu</h2>
     <p>Bu grupta fiyatları <b>çalışan</b> yazar: bilet fiyatı + her otel için biletsiz kişi başı fiyat (6 gece 7 gün)${one ? '' : '; her seçenekte birkaç otel ve tek fiyat'}. Müşteriye eski linkteki programın aynısı gider.</p>
-    <div class="row" style="gap:16px">${chk('active','Çalışan sayfasında görünsün')}${(d.rules||[]).map((r,i) => chk(`rules.${i}.active`, esc(SK.TYPES[r.type].tr))).join('')}</div>
+    <div class="row" style="gap:16px">${chk('active','Çalışan sayfasında görünsün')}</div>
+    <h3 style="color:var(--gold);margin-top:18px">Gidiş şekilleri ve çocuk fiyatları</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Açık</th><th>Gidiş şekli</th><th>Gece / gün (varsayılan)</th><th>0-2 yaş</th><th>2-6 yaş</th><th>6-12 yaş</th></tr></thead><tbody>
+    ${(d.rules||[]).map((r,i) => { const nd = SK.defND(d, r.type); return `<tr><td>${chk(`rules.${i}.active`)}</td><td class="l"><b>${esc(SK.TYPES[r.type].tr)}</b></td><td class="mut">${nd[0]} gece ${nd[1]} gün</td>
+      <td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="mut" style="font-size:12px">Çocuk fiyatı: "Double'dan düş" = kişi başı fiyattan düşülür; "Sabit" = yazılan rakam (+bilet işaretliyse bilet eklenir). Çalışan gece/gün sayısını değiştirebilir, fiyatı etkilemez.</p>
     <h3 style="color:var(--gold);margin-top:18px">Fiyata eklenenler (kişi başı $)</h3>
-    <p class="mut" style="font-size:13px;margin:0 0 8px">Müşteri fiyatı = çalışanın yazdığı otel fiyatı + bilet (otobüste otobüs fiyatı) + transfer (gidiş-dönüş) + Şırnak'tan gidişte Duhok–Şırnak otobüsü. Şırnak 6 gece 7 gün, Erbil 7 gece 8 gün, Otobüs 6 gece 7 gün.${one ? '' : ' Çok şehirli grupta her şehrin transferi toplanır, otobüs ilk şehirden alınır.'}</p>
-    <div class="row" style="gap:16px">${(d.cities||[]).map(c => c === 'istanbul' ? `<span class="mut" style="font-size:13px">İstanbul: transfer ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).trD ?? ''))}$, otobüs ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).bus ?? ''))}$ (İstanbul grubundan)</span>` : `<label style="margin:0">${esc((SK.CITY[c]||{}).tr||c)} – transfer (gidiş-dönüş) <input type="number" data-cc="${c}.tr" value="${esc(String(((A.cityCosts||{})[c]||{}).tr ?? ''))}" style="width:90px"></label><label style="margin:0">Duhok–Şırnak otobüsü <input type="number" data-cc="${c}.bus" value="${esc(String(((A.cityCosts||{})[c]||{}).bus ?? ''))}" style="width:90px"></label>`).join('')}</div>
+    <p class="mut" style="font-size:13px;margin:0 0 8px">Müşteri fiyatı = çalışanın yazdığı otel fiyatı + bilet (otobüste otobüs fiyatı) + transfer (gidiş-dönüş) + Şırnak/Diyarbakır'dan gidişte Duhok–Şırnak/Diyarbakır otobüsü.${one ? '' : ' Çok şehirli grupta her şehrin transferi toplanır, otobüs ilk şehirden alınır.'}</p>
+    <div class="row" style="gap:16px">${(d.cities||[]).map(c => c === 'istanbul' ? `<span class="mut" style="font-size:13px">İstanbul: transfer ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).trD ?? ''))}$, otobüs ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).bus ?? ''))}$ (İstanbul grubundan)</span>` : `<label style="margin:0">${esc((SK.CITY[c]||{}).tr||c)} – transfer (gidiş-dönüş) <input type="number" data-cc="${c}.tr" value="${esc(String(((A.cityCosts||{})[c]||{}).tr ?? ''))}" style="width:90px"></label><label style="margin:0">${c === 'antalya' ? 'Duhok–Diyarbakır otobüsü' : 'Duhok–Şırnak otobüsü'} <input type="number" data-cc="${c}.bus" value="${esc(String(((A.cityCosts||{})[c]||{}).bus ?? ''))}" style="width:90px"></label>`).join('')}</div>
     ${(d.cities||[]).filter(c => c !== 'istanbul').map(c => `<h3 style="color:var(--gold);margin-top:18px">${esc((SK.CITY[c]||{}).tr||c)} otel isimleri <span class="mut" style="font-size:13px">– çalışana hatırlatma listesi (her satıra bir otel: İsim | Bölge)</span></h3>
       <textarea data-list="${c}" rows="10" style="width:100%;font-family:inherit">${esc((lists[c]||[]).map(x => typeof x === 'string' ? x : (x.n + (x.l ? ' | ' + x.l : ''))).join('\n'))}</textarea>
       ${one ? '' : '<p class="mut" style="font-size:12px">Bu liste aynı şehrin tek şehir grubunda da kullanılır.</p>'}`).join('')}
@@ -138,6 +161,7 @@ function renderM(d){
   $$('[data-list]').forEach(t => t.oninput = () => { lists[t.dataset.list] = t.value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [n, l] = x.split('|').map(y => (y||'').trim()); return { n, l: l || '' }; }); mark(); });
 }
 function render(){
+  if (PROG) return renderP();
   const d = D();
   if (SK.isManual(d)) return renderM(d);
   if (!(d.rules||[]).some(r => r.type === 'yilbasi')) { const b = (d.rules||[]).find(r => r.type === 'sirnak') || {}; (d.rules = d.rules||[]).push({ type: 'yilbasi', active: true, via: 'sirnak', inf: structuredClone(b.inf||{m:'fixed',v:49}), c26: structuredClone(b.c26||{m:'minus',v:100,tk:true}), c612: structuredClone(b.c612||{m:'minus',v:30,tk:true}) }); }
@@ -184,7 +208,8 @@ function render(){
 
 const e_render = el => /\.(band)$/.test(el.dataset.k);
 function bind0(){
-  $$('[data-dest]').forEach(b => b.onclick = () => { cur = +b.dataset.dest; render(); window.scrollTo({ top: 0 }); });
+  $$('[data-dest]').forEach(b => b.onclick = () => { cur = +b.dataset.dest; PROG = null; render(); window.scrollTo({ top: 0 }); });
+  $$('[data-progs]').forEach(b => b.onclick = () => { PROG = b.dataset.progs; render(); });
   $$('[data-k]').forEach(el => el.onchange = el.oninput = () => {
     let v = el.dataset.t === 'b' ? el.checked : el.value;
     if (el.type === 'number' && v !== '') v = +v;

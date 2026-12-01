@@ -71,7 +71,9 @@
     // Yılbaşı: kendi otel fiyatları var (otel.ny), gidiş şekli yönetici sayfasından seçilir (rule.via)
     yilbasi: { tr: '🎄 Yılbaşı', ku: '🎄 سەرێ ساڵێ', season: 'ny', useBus: true, useTr: true },
     // Sadece otel: oda başı gecelik fiyat + oda başı komisyon (program yok, bilet yok)
-    hotel: { tr: '🏨 Sadece otel', ku: '🏨 تنێ هوتێل', roomOnly: true, useBus: false, useTr: false }
+    hotel: { tr: '🏨 Sadece otel', ku: '🏨 تنێ هوتێل', roomOnly: true, useBus: false, useTr: false },
+    // Antalya: Diyarbakır'dan uçak + Duhok–Diyarbakır otobüsü
+    diyarbakir: { tr: 'Diyarbakır\'dan (uçak + Duhok–Diyarbakır otobüs)', ku: '✈️ ژ دیاربەکرێ', useBus: true, useTr: true }
   };
   SK.viaOf = (dest, type) => { if (!(SK.TYPES[type] || {}).season) return type; const r = ((dest && dest.rules) || []).find(x => x.type === type) || {}; return SK.TYPES[r.via] && !SK.TYPES[r.via].season ? r.via : 'sirnak'; };
   // Yılbaşı için otelin o sezona ait fiyatları; boş masraflar normal rakamdan gelir
@@ -94,27 +96,34 @@
   SK.findDest = (dests, code) => (dests || []).find(d => d.id === code) || (dests || []).find(d => SK.destCode(d) === code);
   // çalışanın yazdığı seçenekler: [{h:[liste no...], p: biletsiz fiyat}] → müşteri: otel(ler) + tek fiyat (p + bilet)
   // Antalya / Trabzon / çok şehirli: Şırnak 6 gece 7 gün · Erbil 7 gece 8 gün · Otobüs 6 gece 7 gün
-  SK.NIGHTS_M = { sirnak: 6, erbil: 7, bus: 6 };
+  SK.NIGHTS_M = { sirnak: 6, erbil: 7, bus: 6, diyarbakir: 6 };
+  // varsayılan [gece, gün] – çalışan değiştirebilir (Antalya Erbil: 7 gece 7 gün)
+  SK.defND = (d, type) => { const X = { antalya: { erbil: [7, 7] } }; const v = (X[d && d.id] || {})[type]; const n = SK.NIGHTS_M[type] || SK.CFG.defNights; return v || [n, n + 1]; };
   // otel fiyatına eklenenler (çalışan sayfasında hesaplanır, linke toplam olarak yazılır):
   // Şırnak: Duhok–Şırnak pas + transfer (gidiş-dönüş) · Erbil: transfer · Otobüs: transfer   (+ bilet/otobüs fiyatı)
-  SK.addM = (d, type) => { const cs = d.costs || []; const tr = cs.reduce((a, c) => a + (SK.num(c.tr) || 0), 0); return tr + (type === 'sirnak' ? (SK.num((cs[0] || {}).bus) || 0) : 0); };
-  SK.quoteM = function (dest, type, ticket, opts) {
-    const P = SK.pkgAuto(dest, type, SK.NIGHTS_M[type] || SK.CFG.defNights), t = +ticket || 0, L = dest.list || [];
-    const rows = (opts || []).map(o => ({ hs: (o.h || []).map(i => L[i]).filter(Boolean), p: +o.p, v: Math.ceil(+o.p + t) })).filter(r => r.hs.length && !isNaN(r.p));
-    return { P, rows, manual: true, multi: dest.mode === 'multi' };
+  SK.addM = (d, type) => { const cs = d.costs || []; const tr = cs.reduce((a, c) => a + (SK.num(c.tr) || 0), 0); return tr + ((type === 'sirnak' || type === 'diyarbakir') ? (SK.num((cs[0] || {}).bus) || 0) : 0); };
+  SK.quoteM = function (dest, type, ticket, opts, nights, days) {
+    const nd = SK.defND(dest, type), P = SK.pkgAuto(dest, type, +nights || nd[0], +days || (+nights ? +nights + 1 : nd[1])), t = +ticket || 0, L = dest.list || [];
+    const rule = (dest.rules || []).find(r => r.type === type) || {};
+    const kid = (r, D, minusOk) => { if (!r || !r.m || r.m === 'none') return null; if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0); return (SK.num(r.v) || 0) + (r.tk ? t : 0); };
+    const rows = (opts || []).map(o => { const D = +o.p + t; return { hs: (o.h || []).map(i => L[i]).filter(Boolean), p: +o.p, v: Math.ceil(D),
+      k: [kid(rule.inf, D, false), kid(rule.c26, D, true), kid(rule.c612, D, true)].map(x => x == null ? null : Math.ceil(x)) }; }).filter(r => r.hs.length && !isNaN(r.p));
+    // sütunlar: kişi başı + çocuklar (yönetici sayfasında açık olanlar)
+    const lab = [['pp', -1], ...[['s_inf', 0], ['s_c26', 1], ['s_c612', 2]].filter(([, j]) => { const r = [rule.inf, rule.c26, rule.c612][j]; return r && r.m && r.m !== 'none'; })];
+    return { P, rows, lab, manual: true, multi: dest.mode === 'multi' };
   };
   const arNights = n => n == 1 ? 'ليلة واحدة' : n == 2 ? 'ليلتان' : n >= 3 && n <= 10 ? `${SK.kuNum(n)} ليالٍ` : `${SK.kuNum(n)} ليلة`;
   const arDays = n => n >= 3 && n <= 10 ? `${SK.kuNum(n)} أيام` : `${SK.kuNum(n)} يوماً`;
-  SK.pkgAuto = function (dest, type, nights) {
-    const n = +nights || SK.CFG.defNights, k = SK.kuNum, ny = !!(SK.TYPES[type] || {}).season, type0 = type;
+  SK.pkgAuto = function (dest, type, nights, days) {
+    const n = +nights || SK.CFG.defNights, g = +days || n + 1, k = SK.kuNum, ny = !!(SK.TYPES[type] || {}).season, type0 = type;
     type = SK.viaOf(dest, type); const T = SK.TYPES[type] || SK.TYPES.sirnak;
     const c = SK.CITY[dest.id] || { tr: dest.name.tr, ku: dest.name.ku || dest.name.tr, ku0: dest.name.ku || dest.name.tr, ar: dest.name.ar || dest.name.tr };
-    const kuMid = type === 'bus' ? ' ب پاسێ' : type === 'erbil' ? ' ژ هەولێرێ' : '';
-    const arMid = type === 'bus' ? ' بالباص' : type === 'erbil' ? ' من أربيل' : '';
-    const trMid = type === 'bus' ? ' otobüsle' : type === 'erbil' ? ' Erbil\'den' : ' Şırnak\'tan';
+    const kuMid = type === 'bus' ? ' ب پاسێ' : type === 'erbil' ? ' ژ هەولێرێ' : type === 'diyarbakir' ? ' ژ دیاربەکرێ' : '';
+    const arMid = type === 'bus' ? ' بالباص' : type === 'erbil' ? ' من أربيل' : type === 'diyarbakir' ? ' من ديار بكر' : '';
+    const trMid = type === 'bus' ? ' otobüsle' : type === 'erbil' ? ' Erbil\'den' : type === 'diyarbakir' ? ' Diyarbakır\'dan' : ' Şırnak\'tan';
     const inc = {
-      ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مەرسیدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(n + 1)} ڕۆژ`, hotel: 'هوتێل + تێشت', guide: 'ڕێبەر', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
-      ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(n + 1)}`, hotel: 'فندق + فطور', guide: 'مرشد سياحي', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
+      ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مەرسیدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(g)} ڕۆژ`, hotel: 'هوتێل + تێشت', guide: 'ڕێبەر', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busD: 'پاس ژ دهۆکێ بۆ دیاربەکرێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
+      ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(g)}`, hotel: 'فندق + فطور', guide: 'مرشد سياحي', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busD: 'باص من دهوك إلى ديار بكر (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
     };
     if (T.roomOnly) return {
       type: type0, via: type, nights: n, roomOnly: true, useBus: false, useTr: false,
@@ -123,12 +132,12 @@
       ticketName: { tr: 'Bilet', ku: 'پلێت' },
       includes: { ku: [], ar: [] }
     };
-    const list = l => { const i = inc[l]; return type === 'bus' ? [i.busI, i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, i.vip, i.nights, i.hotel, i.guide] : [i.busS, i.plane, i.vip, i.nights, i.hotel, i.guide]; };
+    const list = l => { const i = inc[l]; return type === 'bus' ? [i.busI, i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, i.vip, i.nights, i.hotel, i.guide] : type === 'diyarbakir' ? [i.busD, i.plane, i.vip, i.nights, i.hotel, i.guide] : [i.busS, i.plane, i.vip, i.nights, i.hotel, i.guide]; };
     return {
-      type: type0, via: type, nights: n, useBus: T.useBus, useTr: T.useTr,
+      type: type0, via: type, nights: n, days: g, useBus: T.useBus, useTr: T.useTr,
       name: ny
-        ? { tr: `${c.tr} Yılbaşı ${n} gece ${n + 1} gün`, ku: `گروپێ سەرێ ساڵێ ${c.ku} ${k(n)} شەڤ و ${k(n + 1)} روژ`, ar: `مجموعة رأس السنة ${c.ar} ${arNights(n)} و${arDays(n + 1)}` }
-        : { tr: `${c.tr}${trMid} ${n} gece ${n + 1} gün`, ku: `گروپێ ${c.ku}${kuMid} ${k(n)} شەڤ و ${k(n + 1)} روژ`, ar: `مجموعة ${c.ar}${arMid} ${arNights(n)} و${arDays(n + 1)}` },
+        ? { tr: `${c.tr} Yılbaşı ${n} gece ${g} gün`, ku: `گروپێ سەرێ ساڵێ ${c.ku} ${k(n)} شەڤ و ${k(g)} روژ`, ar: `مجموعة رأس السنة ${c.ar} ${arNights(n)} و${arDays(g)}` }
+        : { tr: `${c.tr}${trMid} ${n} gece ${g} gün`, ku: `گروپێ ${c.ku}${kuMid} ${k(n)} شەڤ و ${k(g)} روژ`, ar: `مجموعة ${c.ar}${arMid} ${arNights(n)} و${arDays(g)}` },
       ticketName: type === 'bus' ? { tr: 'Otobüs bileti', ku: 'پلێتا پاسێ' } : { tr: 'Uçak bileti', ku: 'پلێتا فڕۆکێ' },
       includes: { ku: list('ku'), ar: list('ar') }
     };
@@ -188,7 +197,7 @@
   /* Çalışan ve müşteri sayfasının okuduğu veri */
   SK.buildPublic = function (A) {
     return {
-      updated: new Date().toISOString(), ver: SK.stampNow(),
+      updated: new Date().toISOString(), ver: SK.stampNow(), progPrices: A.progPrices || {},
       settings: { logo: A.settings.logo, wa: A.settings.wa, pinHash: A.settings.pinHash, adminHash: A.settings.adminHash, siteBase: A.settings.siteBase || SK.CFG.siteBase },
       dests: A.dests.filter(d => d.active !== false).map(d => SK.isManual(d) ? SK.manualPub(A, d) : ({
         id: d.id, name: d.name, page: d.page, costs: d.costs,
@@ -210,7 +219,7 @@
     const k = (A.cityCosts || {})[c] || {}; return { tr: SK.num(k.tr) || 0, bus: SK.num(k.bus) || 0 }; };
   SK.manualPub = (A, d) => ({ id: d.id, code: d.code, mode: d.mode, name: d.name, page: d.page, cities: d.cities, prog: d.prog, voice: d.voice,
     costs: (d.cities || []).map(c => SK.cityCost(A, c)),   // sadece çalışan verisinde (müşteriye gitmez)
-    rules: (d.rules || []).filter(r => r.active !== false).map(r => ({ type: r.type, active: true })),
+    rules: (d.rules || []).filter(r => r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
     list: (d.cities || []).flatMap(c => SK.cityList(A, c).map(x => ({ n: x.n, l: x.l, c }))) });
   SK.buildEmp = SK.buildPublic;   // çalışan verisi (masraflar dahil) – şifreli dosyada durur: emp.enc.json
 
@@ -220,7 +229,7 @@
   SK.buildCustomer = function (E) {
     const N = SK.CFG.nights, r2 = x => x == null ? null : Math.round(x * 100) / 100;
     return {
-      kind: 'c', updated: E.updated, ver: E.ver,
+      kind: 'c', updated: E.updated, ver: E.ver, progPrices: E.progPrices || {},
       settings: { logo: E.settings.logo, wa: E.settings.wa, siteBase: E.settings.siteBase },
       dests: E.dests.map(d => {
         if (SK.isManual(d)) { const { costs, ...rest } = d; return rest; }   // masraflar müşteriye gitmez, sadece otel listesi
@@ -302,11 +311,13 @@
       const key = k === '*' ? 'g' : (k.startsWith(code) && /^\d+$/.test(k.slice(code.length)) ? k.slice(code.length) : k);
       const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + (v[x] < 0 ? 'n' : '') + Math.abs(v[x])).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
     const payload = o.opts ? o.opts.map(x => x.h.join('x') + 'p' + (+x.p)).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
-    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
+    const s = [code + String(o.y)[0] + o.n + (o.g ? 'g' + o.g : '') + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     return s + '-' + SK.ck(s).slice(0, 4);
   };
   SK.parseShort = (tok) => {
-    const m = String(tok).match(/^([a-z]{3})([a-z])(\d+)(a?)(d?)-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
+    const m0 = String(tok).match(/^([a-z]{3})([a-z])(\d+)(?:g(\d+))?(a?)(d?)-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
+    if (!m0) return null;
+    const m = [m0[0], m0[1], m0[2], m0[3], m0[5], m0[6], m0[7], m0[8], m0[9], m0[10]], gd = m0[4] ? +m0[4] : null;   // gd: gün sayısı (yoksa gece+1)
     if (!m) return null;
     const s = String(tok).slice(0, String(tok).lastIndexOf('-'));
     if (SK.ck(s).slice(0, 4) !== m[9]) return null;
@@ -317,7 +328,7 @@
       mm[2].replace(/([cbds])(n?)([\d.]+)/g, (_, f, neg, v) => { r[KF[f]] = neg ? -v : +v; }); o[id] = r; });
     const isV = m[7].length >= 4;
     const opts = /^\d+(x\d+)*p[\d.]+(_\d+(x\d+)*p[\d.]+)*$/.test(m[8]) ? m[8].split('_').map(e => { const [hs, pr] = e.split('p'); return { h: hs.split('x').map(Number), p: +pr }; }) : null;
-    return { d: m[1], dc: 1, opts, y, n: +m[3], t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
+    return { d: m[1], dc: 1, opts, y, n: +m[3], g: gd, t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
   };
   SK.parseToken = (tok) => {
     const sh = SK.parseShort(tok); if (sh) return sh;

@@ -357,16 +357,20 @@ var card=a.parentElement;while(card&&!card.querySelector('.nm'))card=card.parent
 l.innerHTML='';if(vs&&vs.length){vs.forEach(function(v){var b=document.createElement('button');b.type='button';b.dataset.id=v[0];b.textContent='▶ '+v[1];b.onclick=function(){play(v[0])};l.appendChild(b)});l.style.display=vs.length>1?'flex':'none';play(vs[0][0])}
 else{l.style.display='none';f.innerHTML='<iframe src="https://drive.google.com/embeddedfolderview?id='+id+'#grid"></iframe>'}
 x.classList.add('on');document.body.style.overflow='hidden';try{history.pushState(Object.assign({},history.state||{},{dv:1}),'')}catch(e){}},true);})();</script>
-<style>.hero,.top,#app>footer,#skHub,#toast{display:none!important}html,body{background:transparent!important}#app{padding-top:4px}</style>
+<style>.hero,.top,#app>footer,#skHub,#toast,#vbtn{display:none!important}html,body{background:transparent!important}#app{padding-top:4px}</style>
 <script>(function(){
-  // fiyat sayfasının içinde: sadece program; ses fiyat sayfası isteyince çalar
-  var post=function(){try{parent.postMessage({skH:Math.ceil(document.getElementById('app').getBoundingClientRect().height)+8},'*')}catch(e){}};
+  // fiyat sayfasının içinde: sadece program. Ses fiyat sayfasındaki 🔊 düğmesiyle; gezi fiyatlarını yönetici değiştirebilir (parent.SKPO)
+  var post=function(o){try{parent.postMessage(o,'*')}catch(e){}};
+  var hp=function(){post({skH:Math.ceil(document.getElementById('app').getBoundingClientRect().height)+8})};
+  try{var O=parent.SKPO;if(O){for(var v in O){var arr=window[v],m=O[v]||{};if(!arr||!arr.forEach)continue;arr.forEach(function(t){var x=m[(t.t||[])[0]];if(x)for(var k in x){if(x[k]!==''&&x[k]!=null)t[k]=x[k]}})}render()}}catch(e){}
+  try{var _v=vUI;vUI=function(){_v.apply(this,arguments);post({skA:1})}}catch(e){}
   window.skProg={
     play:function(){try{VMUTE=0;VLAST=null;VSTOP={};vAuto()}catch(e){}},
     stop:function(){try{VMUTE=1;vStop();VLAST=null}catch(e){}},
+    on:function(){try{var a=curAU();return !!(a&&!a.paused&&!a.ended)||(!!VPEND&&!VMUTE)}catch(e){return false}},
     lang:function(l){try{if(S.lang!==l){S.lang=l;render();VMUTE=1;VLAST=null}}catch(e){}}
   };
-  try{new ResizeObserver(post).observe(document.getElementById('app'))}catch(e){}
-  addEventListener('load',post);setTimeout(post,300);post();
+  try{new ResizeObserver(hp).observe(document.getElementById('app'))}catch(e){}
+  addEventListener('load',hp);setTimeout(hp,300);hp();
 })();</script>
 </body></html>

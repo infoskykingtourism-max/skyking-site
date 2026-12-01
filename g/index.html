@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796155454">
+<link rel="stylesheet" href="style.css?v=1796157340">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -27,6 +27,8 @@
  .tk-tabs .vbtn{min-height:0;width:64px;border-radius:16px;padding:6px 2px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
  .tk-tabs .vbtn b{font-size:22px}.tk-tabs .vbtn small{font-size:11px;font-weight:700}
  .tk-tabs.one .vbtn{width:auto;padding:8px 16px;border-radius:999px}
+ .vbtn.need{animation:skpulse 1.2s ease-in-out infinite;border-color:var(--gold)}
+ @keyframes skpulse{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,.6)}50%{box-shadow:0 0 0 8px rgba(233,196,106,0)}}
  .vbtn{border:1px solid var(--gold2);background:rgba(233,196,106,.1);color:var(--gold);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
  .vbtn.on{background:var(--gold);color:var(--navy)}
  /* otel satırı: tek satır – foto ve altında otel adı, yanında fiyatlar */
@@ -89,7 +91,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796155454"></script>
+<script src="common.js?v=1796157340"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -117,7 +119,7 @@ if (!tok || !dest || !SK.TYPES[tok.y]) {
   return;
 }
 // müşteri verisi sadece satış fiyatlarıdır (pub.kind === 'c'); eski biçim dosyalar için eski hesap
-const Q = MAN ? SK.quoteM(dest, tok.y, tok.t, tok.opts) : pub.kind === 'c' ? SK.quoteC(dest, tok.y, tok.n, tok.t, tok.dm ? tok.o : {}) : SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
+const Q = MAN ? SK.quoteM(dest, tok.y, tok.t, tok.opts, tok.n, tok.g) : pub.kind === 'c' ? SK.quoteC(dest, tok.y, tok.n, tok.t, tok.dm ? tok.o : {}) : SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
 const ROOM = !!Q.P.roomOnly;   // sadece otel: program yok, ses yok, oda başı gecelik fiyat
 let pname = tx(Q.P.name, lang);
 document.title = pname + ' – Sky King';
@@ -140,7 +142,7 @@ function au(k){
   try { a.load(); } catch(e){}
   return AU[k] = a;
 }
-const has = k => (!(ROOM || MAN) || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
+const has = k => (MAN && k === 'program') ? !!$('#progFrame') : (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
 function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
 const progWin = () => { const f = $('#progFrame'); try { return f && f.contentWindow && f.contentWindow.skProg ? f.contentWindow : null; } catch(e){ return null; } };
 function playView(){
@@ -153,11 +155,11 @@ function playView(){
   if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(err => { if (err && err.name === 'NotAllowedError') pend = true; vUI(); });
   vUI();
 }
-const curOn = () => { const a = AU[view]; return (a && !a.paused && !a.ended) || (pend && !STOP[view]); };
+const curOn = () => { if (MAN && view === 'program') { const w = progWin(); return !!(w && w.skProg.on && w.skProg.on()); } const a = AU[view]; return (a && !a.paused && !a.ended) || (pend && !STOP[view]); };
 // izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
 const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
 ['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
-function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : `<b>${on ? '⏹' : '🔊'}</b><small>${sh}</small>`; if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.classList.toggle('need', !!pend && !STOP[view] && !(MAN && view === 'program')); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : `<b>${on ? '⏹' : '🔊'}</b><small>${sh}</small>`; if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
 // önce açık sekmenin sesi; o hazır olunca (veya en geç 3 sn sonra) diğer sekmenin sesi de indirilir
 function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
   const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
@@ -184,7 +186,8 @@ function render(){
   hero(); fitTitle(); footer();
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
-  if ($('#vbtn')) $('#vbtn').onclick = () => { if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
+  if ($('#vbtn')) $('#vbtn').onclick = () => {
+    if (MAN && view === 'program') { const w = progWin(); if (w) { if (curOn()) { STOP.program = 1; w.skProg.stop(); } else { delete STOP.program; w.skProg.play(); } } return vUI(); } if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
   BUILT = {}; showView();
   // diğer sekmeyi de boşta hazırla: geçiş anında olsun
   const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
@@ -218,9 +221,9 @@ window.addEventListener('resize', () => fitTitle());
 /* Sayfanın altı: eski Türkiye sayfasındaki "پسیار و بەرسڤ / ڤیدیۆیێن گروپێن کەڤن / وێنەیێن گروپێن کەڤن",
    WhatsApp ve sosyal medya, Sky King hizmetleri ve yönetici linki – bütün şehirler için aynı */
 const FTX = {
-  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'خزمەتگوزاریێن سکای کینگ', close: 'داخستن', loc: 'جهێ مە',
+  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'کلیک بکە بۆ دیتنا خزمەتگوزاریێن سکای کینگ', close: 'داخستن', loc: 'جهێ مە ل سەر نەخشەی ببینە',
         mgr: 'بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە', nm: 'کاوار معصوم عبدالقادر', role: 'مامۆستا · بەشێ زمانێ تورکی، فاکولتیا زانستێن مرۆڤایەتی، زانکۆیا زاخۆ · دهۆک، هەرێما کوردستانێ' },
-  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'خدمات سكاي كينغ', close: 'إغلاق', loc: 'موقعنا',
+  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'اضغط لمشاهدة خدمات سكاي كينغ', close: 'إغلاق', loc: 'شاهد موقعنا على الخريطة',
         mgr: 'لأي شكوى تواصل مع المدير', nm: 'كاوار معصوم عبدالقادر', role: 'مدرّس · قسم اللغة التركية، كلية العلوم الإنسانية، جامعة زاخو · دهوك، إقليم كوردستان' } };
 const FT = k => esc((FTX[lang] || FTX.ku)[k]);
 const MGR = { video: new URL('../kawar/avatar.mp4', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href,
@@ -259,7 +262,7 @@ async function footer(){
     .soc{display:flex;flex-wrap:nowrap;gap:6px;justify-content:center}
     .sc{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;color:#fff;background:var(--c);border:1px solid var(--c);font-weight:700;font-size:14px;text-decoration:none}
     .w2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-    .sc{padding:7px 12px!important;font-size:13px!important}.sc.loc{white-space:nowrap}
+    .sc{padding:7px 12px!important;font-size:13px!important}.sc.loc{display:flex!important;justify-content:center;margin-top:6px;white-space:nowrap}
     .w2 a{display:flex;align-items:center;justify-content:center;gap:6px;background:#25d366;color:#05290f;border-radius:999px;padding:7px 8px;font-weight:800;text-decoration:none;font-size:13.5px}
     .w2 span{direction:ltr;font-weight:700}
     .xl{grid-template-columns:1fr}
@@ -278,7 +281,8 @@ async function footer(){
     </div>
     ${F.faq}${shell(F.vid)}${shell(F.pho)}
     <div class="fol"><h3>${FT('follow')}</h3>
-      <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener" aria-label="Instagram">${igI}</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener" aria-label="Facebook">${fbI}</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener" aria-label="TikTok">${ttI}</a><a class="sc loc" style="--c:#0f9d58" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 ${FT('loc')}</a></div>
+      <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener" aria-label="Instagram">${igI}</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener" aria-label="Facebook">${fbI}</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener" aria-label="TikTok">${ttI}</a></div>
+      <a class="sc loc" style="--c:#0f9d58" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 ${FT('loc')}</a>
       <div class="w2">${wa.map(n => `<a href="https://wa.me/${n}" target="_blank" rel="noopener">💬 <span>${waN(n)}</span></a>`).join('')}</div>
     </div>
     <div class="xl"><a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>${FT('srv')}</span><span class="xar">‹</span></a></div>
@@ -392,17 +396,18 @@ function pricesM(){
     return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||'')}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(h.name)}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
       <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map') || '📍'}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage') || 'Google'}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid') || '🎬'}</a>`:''}</div></div>`;
   };
-  const price = v => `<div class="skp one"><div class="m"><small>${esc(L('pp'))}</small><b class="en">${SK.money(v)}</b></div></div>`;
+  const price = r => `<div class="skp" style="--n:${Q.lab.length}">${Q.lab.map(([k, j]) => `<div class="${j < 0 ? 'm' : ''}"><small>${lab(L(k))}</small><b class="en">${SK.money(j < 0 ? r.v : r.k[j])}</b></div>`).join('')}</div>`;
   const html = Q.multi
-    ? `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2>` + Q.rows.map((r, i) => `<div class="mopt"><div class="mlab">${esc(L('opt'))} ${i + 1}</div><div class="mrow" style="--k:${r.hs.length}">${r.hs.map(card).join('')}</div>${price(r.v)}</div>`).join('')
-    : `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2><div class="hotels">${Q.rows.map(r => card(r.hs[0]).replace(/<\/div>$/, price(r.v) + '</div>')).join('')}</div>`;
+    ? `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2>` + Q.rows.map((r, i) => `<div class="mopt"><div class="mlab">${esc(L('opt'))} ${i + 1}</div><div class="mrow" style="--k:${r.hs.length}">${r.hs.map(card).join('')}</div>${price(r)}</div>`).join('')
+    : `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2><div class="hotels">${Q.rows.map(r => card(r.hs[0]).replace(/<\/div>$/, price(r) + '</div>')).join('')}</div>`;
   body.innerHTML = '<div id="hotHost"></div>';
   const root = $('#hotHost').attachShadow({ mode: 'open' });
   const css = ((base && base.css) || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
   root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}
-   .skp{display:grid;grid-template-columns:1fr;gap:6px;padding:4px 12px 12px}
-   .skp>div{background:var(--bg2);border:1px solid var(--gold);border-radius:10px;text-align:center;padding:6px 2px}
-   .skp small{display:block;font-size:12px;color:var(--mu)} .skp b{display:block;font-size:19px;color:var(--gold2)}
+   .skp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;padding:4px 12px 12px}
+   .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
+   .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
+   .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}
    .mopt{border:1px solid var(--line);border-radius:18px;padding:10px;margin:0 0 14px;background:var(--card)}
    .mlab{font-weight:800;color:var(--gold2);margin:0 4px 8px}
    .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
@@ -412,19 +417,25 @@ function pricesM(){
    .mopt .skp{padding:10px 0 0}</style><div dir="rtl" lang="${lang}">${html}</div>`;
 }
 // Program: eski linkteki programın aynısı (kendi şehir düğmeleri ve sesiyle)
+// Programdaki gezi fiyatları: yönetici sayfasında değiştirilir (pub.progPrices[şehir][gezi adı] = {p|a|c|inf})
+const PV = { 'trabzon': { TOURS: 'trabzon' }, 'antalya': { TOURS: 'antalya' }, 'ist-tra': { TOURS: 'istanbul', AT: 'trabzon' }, 'ist-ant': { TOURS: 'istanbul', AT: 'antalya' },
+  'ant-tra': { TOURS: 'antalya', AT: 'trabzon' }, 'ist-ant-tra': { TOURS: 'istanbul', AT: 'antalya', BT: 'trabzon' } };
+const progOv = c => (pub.progPrices || {})[c] || {};
 function programM(){
   const body = $('#bodyG');
+  window.SKPO = {}; Object.entries(PV[dest.prog] || {}).forEach(([v, c]) => { window.SKPO[v] = progOv(c); });
   body.innerHTML = `<iframe id="progFrame" title="program" src="prog/${esc(dest.prog)}.html?v=${BV}" style="width:100%;border:0;display:block;min-height:600px;background:transparent" allow="autoplay"></iframe>`;
   const f = $('#progFrame');
-  f.onload = () => { const w = progWin(); if (!w) return; w.skProg.lang(lang); if (view === 'program') w.skProg.play(); };
+  f.onload = () => { const w = progWin(); if (!w) return; w.skProg.lang(lang); if (view === 'program' && !STOP.program) w.skProg.play(); vUI(); };
 }
-window.addEventListener('message', e => { const f = $('#progFrame'); if (f && e.data && e.data.skH && e.source === f.contentWindow) f.style.height = e.data.skH + 'px'; });
+window.addEventListener('message', e => { const f = $('#progFrame'); if (!f || !e.data || e.source !== f.contentWindow) return; if (e.data.skH) f.style.height = e.data.skH + 'px'; if (e.data.skA) vUI(); });
 function program(){
   const body = $('#bodyG');
   if (!site) { body.innerHTML = `<p class="mut center">${esc(L('loading'))}</p>`; return; }
   const SL = (site.L && (site.L[lang] || site.L.ku)) || {}, T = k => SL[k] || '';
   const li = lang === 'ar' ? 1 : 0, IMGF = u => u ? esc(u) : '';
-  const tours = (site.tours||[]).map(t => `<div class="t"><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="${IMGF(t.img)}" alt=""></a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="p en">${t.p==='free'?T('free'):esc(t.p||'')}</span><span class="fd ${t.f?'y':'n'}">${t.f?T('fy'):T('fn')}</span></div></div></div>`).join('');
+  const OV = progOv('istanbul'), tl = (site.tours||[]).map(t => Object.assign({}, t, OV[(t.t||[])[0]] || {}));
+  const tours = tl.map(t => `<div class="t"><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="${IMGF(t.img)}" alt=""></a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="p en">${t.p==='free'?T('free'):esc(t.p||'')}</span><span class="fd ${t.f?'y':'n'}">${t.f?T('fy'):T('fn')}</span></div></div></div>`).join('');
   const sights = (site.sights||[]).map(t => `<div class="t free"><span class="fr">🚶 ${T('free')}${t.walk?` · ~${t.walk} ${T('min')}`:''}</span><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener">${t.img?`<img loading="lazy" src="${IMGF(t.img)}" alt="">`:`<div style="height:150px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,${esc(t.col)},#0b1020)">${esc(t.ic)}</div>`}</a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div>${t.q?`<a class="chip" style="align-self:flex-start;margin-top:4px" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Laleli Camii, Fatih, Istanbul')}&destination=${encodeURIComponent(t.q+', Istanbul')}&travelmode=walking" target="_blank" rel="noopener">${T('route')}</a>`:''}</div></div>`).join('');
   if (!tours && !sights) { body.innerHTML = `<div class="card center">${esc(L('progEmpty'))}</div>`; return; }
   const progH = `<h2 id="tours">🗺️ ${T('tours')}</h2><div class="note">✅ ${T('n1')}<br>✅ ${T('n2')}<br>${T('tapV')}</div><div class="tours" style="margin-top:12px">${tours}</div>
