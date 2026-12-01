@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796138815">
+<link rel="stylesheet" href="style.css?v=1796139044">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -70,8 +70,9 @@
  .tk-book{position:sticky;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,21,48,.95);border-top:1px solid var(--line);display:flex;justify-content:center}
  .tk-book a{flex:1;max-width:440px;justify-content:center;min-height:52px;font-size:17px}
  .tk-msg{max-width:520px;margin:40px auto;text-align:center}
- .tk-lang{position:absolute;top:10px;left:10px;z-index:5}
- .tk-lang button{background:rgba(11,22,54,.85);color:#fff;border:1px solid var(--gold2);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+ .tk-lang{position:absolute;top:10px;left:10px;z-index:40}
+ #app{position:relative}
+ .tk-lang button{background:rgba(11,22,54,.85);color:#fff;border:1px solid var(--gold2);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
  body{position:relative}
 
  .incb{margin:20px 0 6px;padding:14px 16px;border-radius:16px;background:#0b1636;border:1px solid var(--gold2)}
@@ -84,7 +85,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796138815"></script>
+<script src="common.js?v=1796139044"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -131,6 +132,7 @@ function vUI(){ const b = $('#vbtn'); if (!b) return; const on = (!AUD.paused &&
 
 function render(){
   app.innerHTML = `
+  <div class="tk-lang"><button data-lang="${lang==='ar'?'ku':'ar'}" lang="${lang==='ar'?'ku':'ar'}">${lang==='ar'?'کوردی':'عربي'}</button></div>
   <div id="heroHost"></div>
   <div class="tk-hero"><h1>${esc(pname)}</h1></div>
 
