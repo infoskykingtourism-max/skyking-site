@@ -194,6 +194,7 @@
         try { return Function('"use strict";return (' + html.slice(j, k + 1) + ')')(); } catch (e) { return null; }
       };
       const abs = u => u ? new URL(u, url).href : u;
+      const abs2 = o => { if (!o) return null; const r = {}; for (const [k, l] of Object.entries(o)) r[k] = (l || []).map(v => [/\.mp4$/i.test(v[0]) ? abs(v[0]) : v[0], v[1]]); return r; };
       const IMG = grab('IMG') || {};
       const hotels = (grab('HOTELS') || []).map(h => ({ ...h, img: abs(h.img), v: h.v && h.v[0] === '#' ? url + h.v : h.v }));
       const tours = (grab('TOURS') || []).map(t => ({ ...t, img: IMG[t.img] ? abs(IMG[t.img]) : null }));
@@ -202,7 +203,8 @@
         .replace(/url\((['"]?)(\.\.\/[^)'"]+)\1\)/g, (m, q, u) => `url(${q}${abs(u)}${q})`);
       const hs = html.indexOf('<div class="lg skl"'), he = html.indexOf('<h1 id="ttl"', hs);
       const hero = hs > 0 && he > hs ? html.slice(hs, he).replace(/src="(\.\.\/[^"]+)"/g, (m, u) => `src="${abs(u)}"`) : '';
-      return { url, hotels, tours, sights, css, hero, L: grab('L', 'const ') || {}, voice: { prices: grab('VOICE'), program: grab('VOICE2') } };
+      const DV = abs2(grab('DV', 'var ')), LV = abs2(grab('LV', 'var '));
+      return { url, hotels, tours, sights, css, hero, DV, LV, L: grab('L', 'const ') || {}, voice: { prices: grab('VOICE'), program: grab('VOICE2') } };
     })();
     SK.siteCache[url] = p;
     return p;
