@@ -98,10 +98,11 @@
   // Antalya / Trabzon / çok şehirli: Şırnak 6 gece 7 gün · Erbil 7 gece 8 gün · Otobüs 6 gece 7 gün
   SK.NIGHTS_M = { sirnak: 6, erbil: 7, bus: 6, diyarbakir: 6 };
   // varsayılan [gece, gün] – çalışan değiştirebilir (Antalya Erbil: 7 gece 7 gün)
-  SK.defND = (d, type) => { const X = { antalya: { erbil: [7, 7] } }; const v = (X[d && d.id] || {})[type]; const n = SK.NIGHTS_M[type] || SK.CFG.defNights; return v || [n, n + 1]; };
+  SK.defND = (d, type) => { const v = null; const n = SK.NIGHTS_M[type] || SK.CFG.defNights; return v || [n, n + 1]; };
   // otel fiyatına eklenenler (çalışan sayfasında hesaplanır, linke toplam olarak yazılır):
   // Şırnak: Duhok–Şırnak pas + transfer (gidiş-dönüş) · Erbil: transfer · Otobüs: transfer   (+ bilet/otobüs fiyatı)
-  SK.addM = (d, type) => { const cs = d.costs || []; const tr = cs.reduce((a, c) => a + (SK.num(c.tr) || 0), 0); return tr + ((type === 'sirnak' || type === 'diyarbakir') ? (SK.num((cs[0] || {}).bus) || 0) : 0); };
+  SK.busM = (d, type) => type === 'sirnak' ? (SK.num(((d.costs || [])[0] || {}).bus) || 0) : type === 'diyarbakir' ? (SK.num(d.dbus) != null ? SK.num(d.dbus) : (SK.num(((d.costs || [])[0] || {}).bus) || 0)) : 0;
+  SK.addM = (d, type) => { const cs = d.costs || []; const tr = cs.reduce((a, c) => a + (SK.num(c.tr) || 0), 0); return tr + SK.busM(d, type); };
   SK.quoteM = function (dest, type, ticket, opts, nights, days) {
     const nd = SK.defND(dest, type), P = SK.pkgAuto(dest, type, +nights || nd[0], +days || (+nights ? +nights + 1 : nd[1])), t = +ticket || 0, L = dest.list || [];
     const rule = (dest.rules || []).find(r => r.type === type) || {};
@@ -219,6 +220,7 @@
     const k = (A.cityCosts || {})[c] || {}; return { tr: SK.num(k.tr) || 0, bus: SK.num(k.bus) || 0 }; };
   SK.manualPub = (A, d) => ({ id: d.id, code: d.code, mode: d.mode, name: d.name, page: d.page, cities: d.cities, prog: d.prog, voice: d.voice,
     costs: (d.cities || []).map(c => SK.cityCost(A, c)),   // sadece çalışan verisinde (müşteriye gitmez)
+    dbus: SK.cityCost(A, 'antalya').bus,                    // Duhok–Diyarbakır otobüsü (Antalya ayarından)
     rules: (d.rules || []).filter(r => r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
     list: (d.cities || []).flatMap(c => SK.cityList(A, c).map(x => ({ n: x.n, l: x.l, c }))) });
   SK.buildEmp = SK.buildPublic;   // çalışan verisi (masraflar dahil) – şifreli dosyada durur: emp.enc.json
@@ -232,7 +234,7 @@
       kind: 'c', updated: E.updated, ver: E.ver, progPrices: E.progPrices || {},
       settings: { logo: E.settings.logo, wa: E.settings.wa, siteBase: E.settings.siteBase },
       dests: E.dests.map(d => {
-        if (SK.isManual(d)) { const { costs, ...rest } = d; return rest; }   // masraflar müşteriye gitmez, sadece otel listesi
+        if (SK.isManual(d)) { const { costs, dbus, ...rest } = d; return rest; }   // masraflar müşteriye gitmez, sadece otel listesi
         const c = d.costs || {}, pt = {};
         (d.rules || []).forEach(rule => {
           const y = rule.type, T0 = SK.TYPES[y]; if (!T0) return;

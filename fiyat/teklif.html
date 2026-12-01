@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796157340">
+<link rel="stylesheet" href="style.css?v=1796157687">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -90,7 +90,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796157340"></script>
+<script src="common.js?v=1796157687"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -220,11 +220,12 @@ window.addEventListener('resize', () => fitTitle());
 /* Sayfanın altı: eski Türkiye sayfasındaki "پسیار و بەرسڤ / ڤیدیۆیێن گروپێن کەڤن / وێنەیێن گروپێن کەڤن",
    WhatsApp ve sosyal medya, Sky King hizmetleri ve yönetici linki – bütün şehirler için aynı */
 const FTX = {
-  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'کلیک بکە بۆ دیتنا خزمەتگوزاریێن سکای کینگ', close: 'داخستن', loc: 'جهێ مە ل سەر نەخشەی ببینە',
+  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'کلیک بکە بۆ دیتنا خزمەتگوزاریێن سکای کینگ', grpT: '💬 ب واتسئاپی داخازا گروپێن دی بکە', grpMsg: 'سلاڤ، من دڤێت زانیاریان ل سەر گروپێ {g} وەربگرم', close: 'داخستن', loc: 'جهێ مە ل سەر نەخشەی ببینە',
         mgr: 'بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە', nm: 'کاوار معصوم عبدالقادر', role: 'مامۆستا · بەشێ زمانێ تورکی، فاکولتیا زانستێن مرۆڤایەتی، زانکۆیا زاخۆ · دهۆک، هەرێما کوردستانێ' },
-  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'اضغط لمشاهدة خدمات سكاي كينغ', close: 'إغلاق', loc: 'شاهد موقعنا على الخريطة',
+  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'اضغط لمشاهدة خدمات سكاي كينغ', grpT: '💬 اطلب مجموعاتنا الأخرى عبر واتساب', grpMsg: 'مرحباً، أريد معلومات عن مجموعة {g}', close: 'إغلاق', loc: 'شاهد موقعنا على الخريطة',
         mgr: 'لأي شكوى تواصل مع المدير', nm: 'كاوار معصوم عبدالقادر', role: 'مدرّس · قسم اللغة التركية، كلية العلوم الإنسانية، جامعة زاخو · دهوك، إقليم كوردستان' } };
 const FT = k => esc((FTX[lang] || FTX.ku)[k]);
+const FT0 = k => (FTX[lang] || FTX.ku)[k];
 const MGR = { video: new URL('../kawar/avatar.mp4', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href,
   poster: new URL('../img/cca86385e8a23e44.jpg', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href };
 let FOOT = null;
@@ -256,6 +257,13 @@ async function footer(){
     :host{display:block;background:transparent!important;margin-top:22px} [hidden]{display:none!important}
     .fb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .fb3 .faqb{justify-content:center;width:100%;padding:10px 6px;font-size:13px;text-align:center}
+    .xl{display:grid;gap:8px;margin-top:10px}.xb{display:flex;align-items:center;gap:10px;justify-content:center;padding:12px 14px;border-radius:16px;border:1px solid var(--gold,#d4af37);background:var(--card,#161f38);color:var(--gold2,#f6d58b);font-weight:800;text-decoration:none}.xb .xar{margin-inline-start:auto}
+    .grp{margin-top:14px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+    .grp h3{margin:0 0 8px;color:var(--gold2);font-size:14px}
+    .gch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .gc{display:block;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:#0b1636;color:inherit;text-decoration:none;font-weight:700;font-size:13px}
+    .gc.on{border-color:var(--gold);color:var(--gold2)}
+    .gc:last-child:nth-child(odd){grid-column:1/-1}
     .fol{margin-top:16px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
     .fol h3{margin:0 0 8px;color:var(--gold2);font-size:14px}
     .soc{display:flex;flex-wrap:nowrap;gap:6px;justify-content:center}
@@ -279,6 +287,7 @@ async function footer(){
       ${F.pho?`<button class="faqb" data-p="phop" aria-expanded="false"><i class="em">📷</i>${FT('pho')}</button>`:''}
     </div>
     ${F.faq}${shell(F.vid)}${shell(F.pho)}
+    <div class="grp"><h3>${FT('grpT')}</h3><div class="gch">${(pub.dests||[]).map(x => { const nm = (SK.CITY[x.id]||{})[lang === 'ar' ? 'ar' : 'ku0'] || tx(x.name, lang); return `<a class="gc${x.id === dest.id ? ' on' : ''}" target="_blank" rel="noopener" href="https://wa.me/${wa[0]||''}?text=${encodeURIComponent(FT0('grpMsg').replace('{g}', nm))}">🕌 ${esc(nm)}</a>`; }).join('')}</div></div>
     <div class="fol"><h3>${FT('follow')}</h3>
       <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener" aria-label="Instagram">${igI}</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener" aria-label="Facebook">${fbI}</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener" aria-label="TikTok">${ttI}</a></div>
       <a class="sc loc" style="--c:#0f9d58" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 ${FT('loc')}</a>
