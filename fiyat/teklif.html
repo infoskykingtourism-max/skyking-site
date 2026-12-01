@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796139044">
+<link rel="stylesheet" href="style.css?v=1796139599">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -85,7 +85,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796139044"></script>
+<script src="common.js?v=1796139599"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -110,25 +110,40 @@ const Q = SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
 let pname = tx(Q.P.name, lang);
 document.title = pname + ' – Sky King';
 
-/* ---------- ses kaydı: sekmeye girince o sekmenin kaydı kendiliğinden çalar; düğmeyle kapatılır ----------
+/* ---------- ses kaydı: her sekmenin kendi oynatıcısı var, önceden yüklenir; sekmeye girince hemen çalar ----------
+   Önce fiyat/voice/<şehir>-prices.mp3 / -program.mp3 dosyası denenir (küçük, hemen gelir);
+   yoksa eski sitedeki sayfanın içindeki kayıt kullanılır.
    Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
-const AUD = new Audio(); AUD.setAttribute('playsinline', ''); AUD.preload = 'auto';
-['play','pause','ended'].forEach(e => AUD.addEventListener(e, () => vUI()));
-const URLS = {}, STOP = {}; let curK = null, pend = false;
-const srcOf = k => { const d = site && site.voice && site.voice[k]; if (!d) return null; return URLS[k] || (URLS[k] = SK.audioUrl(d)); };
+const AU = {}, STOP = {}, VBAD = {}; let pend = false;
+const vfile = k => new URL('voice/' + dest.id + '-' + k + '.mp3', location.href).href;
+const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
+function au(k){
+  if (AU[k]) return AU[k];
+  const src = VBAD[k] ? siteVoice(k) : vfile(k); if (!src) return null;
+  const a = new Audio(); a.setAttribute('playsinline', ''); a.preload = 'auto'; a.src = src;
+  ['play','pause','ended','playing'].forEach(e => a.addEventListener(e, () => vUI()));
+  a.addEventListener('error', () => { if (VBAD[k]) return; VBAD[k] = 1; delete AU[k]; if (k === view && !STOP[k]) { const b = au(k); if (b) playView(); else vUI(); } });
+  try { a.load(); } catch(e){}
+  return AU[k] = a;
+}
+const has = k => !!(AU[k] || !VBAD[k] || siteVoice(k));
+function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
 function playView(){
-  const u = srcOf(view);
-  if (!u || STOP[view]) { try { AUD.pause(); } catch(e){} pend = false; return vUI(); }
-  if (curK !== view) { AUD.src = u; curK = view; }
-  try { AUD.currentTime = 0; } catch(e){}
-  const p = AUD.play();
-  if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => { pend = true; vUI(); });
+  stopAll(view);
+  const a = STOP[view] ? null : au(view);
+  if (!a) { pend = false; return vUI(); }
+  try { a.currentTime = 0; } catch(e){}
+  const p = a.play();
+  if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(err => { if (err && err.name === 'NotAllowedError') pend = true; vUI(); });
   vUI();
 }
+const curOn = () => { const a = AU[view]; return (a && !a.paused && !a.ended) || (pend && !STOP[view]); };
 // izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
-const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn')) return; const p = AUD.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
+const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
 ['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
-function vUI(){ const b = $('#vbtn'); if (!b) return; const on = (!AUD.paused && !AUD.ended && curK === view) || (pend && !STOP[view]); b.classList.toggle('on', on); b.textContent = on ? '⏹ ' + L('vOn') : '🔊 ' + L('vOff'); b.style.display = srcOf(view) ? '' : 'none'; }
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.textContent = on ? '⏹ ' + L('vOn') : '🔊 ' + L('vOff'); b.style.display = has(view) ? '' : 'none'; }
+// diğer sekmenin sesini de önceden indir
+setTimeout(() => { au('prices'); au('program'); }, 50);
 
 function render(){
   app.innerHTML = `
@@ -142,17 +157,29 @@ function render(){
       <button data-v="program" class="${view==='program'?'on':''}"><b>🗺️ ${esc(L('program'))}</b><small>${esc(L('programSub'))}</small></button>
     </div>
     <div class="vbar"><button class="vbtn" id="vbtn" style="display:none"></button></div>
-    <div id="body"></div>
+    <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
+    <div id="bodyG" ${view==='program'?'':'hidden'}></div>
     <div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}<li class="inote">${esc(L('note'))}</li></ul></div>
     <div id="footHost"></div>
     <div class="foot">© ${new Date().getFullYear()} Sky King Travel & Tourism – Duhok</div>
   </div>
   `;   // alttaki büyük WhatsApp düğmesi kaldırıldı (altta iki WhatsApp var)
   hero(); fitTitle(); footer();
-  $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); render(); window.scrollTo({top:0,behavior:'smooth'}); });
+  $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
-  $('#vbtn').onclick = () => { const on = (!AUD.paused && !AUD.ended && curK === view) || pend; if (on) { STOP[view] = 1; pend = false; AUD.pause(); } else { delete STOP[view]; playView(); } vUI(); };
-  view === 'prices' ? prices() : program();
+  $('#vbtn').onclick = () => { if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
+  BUILT = {}; showView();
+  // diğer sekmeyi de boşta hazırla: geçiş anında olsun
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+  idle(() => { if (!BUILT.prices) build('prices'); if (!BUILT.program) build('program'); });
+}
+let BUILT = {};
+function build(v){ if (v === 'prices') prices(); else program(); if (site) BUILT[v] = 1; }
+function showView(){
+  $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const P = $('#bodyP'), G = $('#bodyG'); if (!P) return;
+  if (!BUILT[view]) build(view);
+  P.hidden = view !== 'prices'; G.hidden = view !== 'program';
   vUI();
 }
 
@@ -243,7 +270,7 @@ async function footer(){
     if ('IntersectionObserver' in window) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { go(); } else mv.pause(); })).observe(mv); else go(); }
   const btns = [...root.querySelectorAll('[data-p]')];
   btns.forEach(b => b.onclick = () => { const el = root.getElementById(b.dataset.p), o = el.hidden; btns.forEach(bb => { root.getElementById(bb.dataset.p).hidden = true; bb.setAttribute('aria-expanded', false); }); if (o) { el.hidden = false; b.setAttribute('aria-expanded', true); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
-  const vids = [...root.querySelectorAll('#vidp video')]; vids.forEach(v => v.addEventListener('play', () => { vids.forEach(o => { if (o !== v) o.pause(); }); try { AUD.pause(); } catch(e){} }));
+  const vids = [...root.querySelectorAll('#vidp video')]; vids.forEach(v => v.addEventListener('play', () => { vids.forEach(o => { if (o !== v) o.pause(); }); stopAll(); }));
   const lb = root.getElementById('lb'), im = lb.querySelector('img');
   root.querySelectorAll('#phop .pg button').forEach(b => b.onclick = () => { im.src = b.dataset.src; lb.hidden = false; });
   lb.onclick = e => { if (e.target !== im) lb.hidden = true; };
@@ -271,7 +298,7 @@ function prices(){
   const vips = (site.hotels || []).filter(h => h.vip).slice(0, SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
   const html = `<h2>🏨 ${T('hotels')} <small>${Q.rows.length}</small></h2><div class="hotels">${cards}</div>
     ${vips.length?`<div class="viph"><h2>👑 ${T('vipT')} <small>${vips.length}</small></h2><p>${T('vipD')}</p></div><div class="hotels">${vips.map(h => card(h)).join('')}</div>`:''}`;
-  $('#body').innerHTML = '<div id="hotHost"></div>';
+  $('#bodyP').innerHTML = '<div id="hotHost"></div>';
   const root = $('#hotHost').attachShadow({ mode: 'open' });
   const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
   root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}
@@ -292,7 +319,7 @@ function pricesSimple(labels){
       <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
     </article>`; }).join('');
   const vips = (site && site.hotels || []).filter(h => h.vip === 1).slice(0, SK.CFG.vipMax || 15);
-  $('#body').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
+  $('#bodyP').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
       <div class="side"><div class="ph" style="${h.img?`background-image:url('${esc(h.img)}')`:''}"></div>
       <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div></div></div>
       <div class="act"><span class="pill" style="align-self:center">💬 ${esc(L('askPrice'))}</span>${actions(h.v, h.map)}</div></article>`).join('') : '');
@@ -317,7 +344,7 @@ function openVideo(a){
   l.innerHTML = '';
   if (vs && vs.length) { vs.forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v[0]; b.textContent = '▶ ' + v[1]; b.onclick = () => play(v[0]); l.appendChild(b); }); l.style.display = vs.length > 1 ? 'flex' : 'none'; play(vs[0][0]); }
   else { l.style.display = 'none'; f.innerHTML = '<iframe src="https://drive.google.com/embeddedfolderview?id=' + id + '#grid"></iframe>'; }
-  try { AUD.pause(); } catch(e){}
+  stopAll();
   x.classList.add('on'); document.body.style.overflow = 'hidden';
   try { history.pushState(Object.assign({}, history.state || {}, { dv: 1 }), ''); } catch(e){}
   return true;
@@ -332,7 +359,7 @@ document.getElementById('dvc').onclick = () => { try { if (history.state && hist
 window.addEventListener('popstate', () => { const x = $('#dvx'); if (x && x.classList.contains('on')) closeVideo(); });
 
 function program(){
-  const body = $('#body');
+  const body = $('#bodyG');
   if (!site) { body.innerHTML = `<p class="mut center">${esc(L('loading'))}</p>`; return; }
   const SL = (site.L && (site.L[lang] || site.L.ku)) || {}, T = k => SL[k] || '';
   const li = lang === 'ar' ? 1 : 0, IMGF = u => u ? esc(u) : '';
@@ -347,8 +374,8 @@ function program(){
   root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}</style><div dir="rtl" lang="${lang}">${progH}</div>`;
 }
 
-render();
-if (dest.page) SK.loadSite(dest.page, pub.settings.siteBase).then(s => { site = s; render(); playView(); }).catch(() => { site = { hotels: [], tours: [] }; render(); });
+render(); playView();
+if (dest.page) SK.loadSite(dest.page, pub.settings.siteBase).then(s => { site = s; render(); if (VBAD[view] && !AU[view]) playView(); }).catch(() => { site = { hotels: [], tours: [] }; render(); });
 })();
 </script>
 </body>
