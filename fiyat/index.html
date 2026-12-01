@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796135197">
+<link rel="stylesheet" href="style.css?v=1796135529">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -30,7 +30,7 @@
 <div class="top"><img id="logo" alt="" onerror="this.style.display='none'"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><span class="pill" id="upd"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <dialog id="admDlg" style="background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:340px;width:90%"><form method="dialog" id="admForm" style="margin:0"><label style="direction:ltr;text-align:left">Yönetici kodu</label><input id="admCode" type="password" inputmode="numeric" class="big" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost" value="x" type="button" id="admX">✕</button><button class="btn" id="admGo" type="submit">Gir</button></div></form></dialog>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796135197"></script>
+<script src="common.js?v=1796135529"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -87,6 +87,7 @@ function out(){
   o.innerHTML = `
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
       <b style="font-size:18px">${esc(Q.P.name.ku)}</b>
+      <span class="langs" title="زمانێ کڕیاری"><button data-l="ku" class="${S.lang==='ku'?'on':''}">کوردی</button><button data-l="ar" class="${S.lang==='ar'?'on':''}">عربي</button></span>
 
     </div>
     ${t == null ? '<div class="banner" style="margin-bottom:12px">بهایێ پلێتێ بنڤیسە، پاشی دێ شێی بهنێری.</div>' : `
@@ -106,6 +107,7 @@ function out(){
         ${isOpen ? `<tr class="comrow"><td colspan="${4+heads.length}">کۆمیسیۆنا ڤێ هوتێلێ: <input type="number" id="com" value="${R.com}"> $
           <button class="btn sm" id="comOk">باشە</button> ${R.changed?`<button class="btn sm ghost" id="comReset">↺ وەک بەرێ</button>`:''}
           <span class="mut" style="font-size:12px">– تنێ بۆ ڤی کڕیاری، نائێتە پاراستن</span></td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
+  $$('[data-l]').forEach(b => b.onclick = () => { S.lang = b.dataset.l; out(); });
   $$('[data-plus]').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.plus ? null : b.dataset.plus; out(); if (S.open) setTimeout(() => $('#com')?.select(), 30); });
   const setCom = () => { const v = SK.num($('#com').value); const h = d.hotels.find(x => x.id === S.open); if (v == null) return; if (v === SK.comOf(d, h)) delete S.o[S.open]; else S.o[S.open] = v; S.open = null; out(); };
   if ($('#comOk')) { $('#comOk').onclick = setCom; $('#com').onkeydown = e => { if (e.key === 'Enter') setCom(); }; }
