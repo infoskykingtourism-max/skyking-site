@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796136434">
+<link rel="stylesheet" href="style.css?v=1796137244">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -84,7 +84,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796136434"></script>
+<script src="common.js?v=1796137244"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -142,10 +142,11 @@ function render(){
     <div class="vbar"><button class="vbtn" id="vbtn" style="display:none"></button></div>
     <div id="body"></div>
     <div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-    <div class="foot">${esc(L('note'))}<br>Sky King Travel & Tourism – Duhok${wa.length?'<br><span dir="ltr">WhatsApp: '+wa.map(n=>'0'+String(n).replace(/^964/,'')).join(' · ')+'</span>':''}</div>
+    <div id="footHost"></div>
+    <div class="foot">${esc(L('note'))}<br>© ${new Date().getFullYear()} Sky King Travel & Tourism – Duhok</div>
   </div>
   ${wa[0]?`<div class="tk-book"><a class="btn wa" target="_blank" href="${waLink(pname)}">💬 ${esc(L('book'))}</a></div>`:''}`;
-  hero();
+  hero(); fitTitle(); footer();
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); render(); window.scrollTo({top:0,behavior:'smooth'}); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
   $('#vbtn').onclick = () => { const on = (!AUD.paused && !AUD.ended && curK === view) || pend; if (on) { STOP[view] = 1; pend = false; AUD.pause(); } else { delete STOP[view]; playView(); } vUI(); };
@@ -161,6 +162,73 @@ function hero(){
   root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}.hero{padding-bottom:4px!important;border-bottom:0!important}</style><div class="hero">${site.hero}</div>`;
 }
 const lab = t => { if (t.length > 14) return esc(t); const i = t.indexOf(' '); return i < 0 ? esc(t) : esc(t.slice(0, i)) + ' <bdi>' + esc(t.slice(i + 1)) + '</bdi>'; };
+function fitTitle(){
+  const h = $('.tk-hero h1'); if (!h) return;
+  h.style.whiteSpace = 'nowrap'; h.style.fontSize = ''; let fs = parseFloat(getComputedStyle(h).fontSize) || 30;
+  while (h.scrollWidth > h.clientWidth + 1 && fs > 12) { fs -= 1; h.style.fontSize = fs + 'px'; }
+}
+window.addEventListener('resize', () => fitTitle());
+
+/* Sayfanın altı: eski Türkiye sayfasındaki "پسیار و بەرسڤ / ڤیدیۆیێن گروپێن کەڤن / وێنەیێن گروپێن کەڤن",
+   WhatsApp ve sosyal medya, Sky King hizmetleri ve yönetici linki – bütün şehirler için aynı */
+let FOOT = null;
+async function loadFoot(){
+  if (FOOT) return FOOT;
+  try {
+    const base = new URL('index.html', new URL(pub.settings.siteBase || SK.CFG.siteBase, location.href)).href;
+    const html = await (await fetch(base)).text();
+    const abs = u => new URL(u, base).href;
+    const fix = h => h.replace(/(src|poster|data-src)="(?!https?:|data:)([^"]+)"/g, (m, k, u) => `${k}="${abs(u)}"`);
+    const cut = (a, b) => { const i = html.indexOf(a); if (i < 0) return ''; const j = html.indexOf(b, i); return j < 0 ? '' : html.slice(i, j + b.length); };
+    const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/url\((['"]?)(?!https?:|data:)([^)'"]+)\1\)/g, (m, q, u) => `url(${q}${abs(u)}${q})`);
+    FOOT = { css, faq: fix(cut('<section class="faq" id="faqp"', '</section>')), vid: fix(cut('<section class="gal" id="vidp"', '</section>')), pho: fix(cut('<section class="gal" id="phop"', '</section>')) };
+  } catch (e) { FOOT = { css: '', faq: '', vid: '', pho: '' }; }
+  return FOOT;
+}
+async function footer(){
+  const host = $('#footHost'); if (!host) return;
+  const F = await loadFoot(); if (!$('#footHost')) return;
+  const SL = (site && site.L && (site.L[lang] || site.L.ku)) || {};
+  const waN = n => '0' + String(n).replace(/^964/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+  const igI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+  const fbI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>';
+  const ttI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 3c.4 2.2 1.8 3.7 4 4v3.2c-1.5 0-2.8-.4-4-1.1V15a6 6 0 1 1-6-6h.5v3.3H10A2.7 2.7 0 1 0 12.7 15V3z"/></svg>';
+  const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>${F.css.replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host')}
+    :host{display:block;background:transparent!important;margin-top:22px} [hidden]{display:none!important}
+    .fb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .fb3 .faqb{justify-content:center;width:100%;padding:10px 6px;font-size:13px;text-align:center}
+    .fol{margin-top:22px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+    .fol h3{margin:0 0 12px;color:var(--gold2);font-size:17px}
+    .soc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    .sc{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;color:#fff;background:var(--c);border:1px solid var(--c);font-weight:700;font-size:14px;text-decoration:none}
+    .w2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .w2 a{display:flex;flex-direction:column;align-items:center;gap:2px;background:#25d366;color:#05290f;border-radius:14px;padding:10px;font-weight:800;text-decoration:none}
+    .w2 span{direction:ltr;font-weight:700}
+    .xl{grid-template-columns:1fr}
+    .gz{margin-top:10px}</style>
+   <div dir="rtl" lang="${lang}">
+    <div class="fb3">
+      ${F.faq?`<button class="faqb" data-p="faqp" aria-expanded="false"><i class="em">❓</i>پسیار و بەرسڤ</button>`:''}
+      ${F.vid?`<button class="faqb" data-p="vidp" aria-expanded="false"><i class="em">🎥</i>ڤیدیۆیێن گروپێن مە یێن کەڤن</button>`:''}
+      ${F.pho?`<button class="faqb" data-p="phop" aria-expanded="false"><i class="em">📷</i>وێنەیێن گروپێن کەڤن</button>`:''}
+    </div>
+    ${F.faq}${F.vid}${F.pho}
+    <div class="fol"><h3>${esc(SL.follow || 'مە فۆلۆو بکە')}</h3>
+      <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">${igI} Instagram</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">${fbI} Facebook</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener">${ttI} TikTok</a></div>
+      <div class="w2">${wa.map((n,i) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener"><b>💬 واتسئاپ ${i+1}</b><span>${waN(n)}</span></a>`).join('')}</div>
+    </div>
+    <div class="xl"><a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>خزمەتگوزاریێن سکای کینگ</span><span class="xar">‹</span></a></div>
+    <div class="xl gz"><a class="xb" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span>👤</span><span>بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە</span><span class="xar">‹</span></a></div>
+    <div class="lb" id="lb" hidden><button type="button" aria-label="داخستن">×</button><img alt=""></div>
+   </div>`;
+  const btns = [...root.querySelectorAll('[data-p]')];
+  btns.forEach(b => b.onclick = () => { const el = root.getElementById(b.dataset.p), o = el.hidden; btns.forEach(bb => { root.getElementById(bb.dataset.p).hidden = true; bb.setAttribute('aria-expanded', false); }); if (o) { el.hidden = false; b.setAttribute('aria-expanded', true); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
+  const vids = [...root.querySelectorAll('#vidp video')]; vids.forEach(v => v.addEventListener('play', () => { vids.forEach(o => { if (o !== v) o.pause(); }); try { AUD.pause(); } catch(e){} }));
+  const lb = root.getElementById('lb'), im = lb.querySelector('img');
+  root.querySelectorAll('#phop .pg button').forEach(b => b.onclick = () => { im.src = b.dataset.src; lb.hidden = false; });
+  lb.onclick = e => { if (e.target !== im) lb.hidden = true; };
+}
 const socIcon = u => /instagram/i.test(u||'') ? '📷' : /facebook/i.test(u||'') ? 'ⓕ' : '🌐';
 function actions(vid, map){
   return `${vid?`<a class="vd" href="${esc(vid)}" target="_blank" data-vid="${esc(vid)}" title="${esc(L('video'))}">🎬</a>`:''}${map?`<a href="${esc(map)}" target="_blank" title="${esc(L('map'))}">📍</a>`:''}`;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796136434">
+<link rel="stylesheet" href="style.css?v=1796137244">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -22,7 +22,7 @@
  .plus.on{background:var(--gold);color:var(--navy)}
  tr.edit td{background:rgba(233,196,106,.1)!important}
  .comrow td{background:#0b1636!important;text-align:start!important}
- .comrow input{width:110px!important;display:inline-block}
+ .comrow input{width:84px!important;display:inline-block;padding:6px 8px}
  .chg{color:#ffb4a2;font-size:12px}
 </style>
 </head>
@@ -30,7 +30,7 @@
 <div class="top"><img id="logo" alt="" onerror="this.style.display='none'"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><span class="pill" id="upd"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <dialog id="admDlg" style="background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:340px;width:90%"><form method="dialog" id="admForm" style="margin:0"><label style="direction:ltr;text-align:left">Yönetici kodu</label><input id="admCode" type="password" inputmode="numeric" class="big" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost" value="x" type="button" id="admX">✕</button><button class="btn" id="admGo" type="submit">Gir</button></div></form></dialog>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796136434"></script>
+<script src="common.js?v=1796137244"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -80,6 +80,8 @@ function main(){
   out();
 }
 
+const COSTF = [['com','کۆمیسیۆن $'],['bus','پاس $'],['trD','ترانسفێر $'],['trS','ترانسفێر سینگل $']];
+const chgTxt = R => COSTF.filter(([k]) => R.cost[k] !== R.base[k]).map(([k,lb]) => lb.replace(' $','') + ': $' + R.cost[k]).join(' · ');
 function out(){
   const o = $('#out'), d = dest(), t = SK.num(S.t);
   const Q = SK.quote(d, S.y, S.n, t || 0, S.o);
@@ -95,16 +97,19 @@ function out(){
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k)}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
     <tbody>${Q.rows.map((R,i) => { const h = R.h, isOpen = S.open === h.id;
       return `<tr class="b${h.band||1} ${R.changed?'edit':''}"><td>${i+1}</td>
-        <td class="l" dir="ltr"><b>${esc(h.name)}</b>${h.valid?`<br><small style="color:${/teyit/i.test(h.valid)?'#ffb4a2':'var(--mut)'}">${/teyit/i.test(h.valid)?'⚠️ ':''}${esc(h.valid)}</small>`:''}${R.changed?`<br><span class="chg">کۆمیسیۆن: $${R.com}</span>`:''}</td>
+        <td class="l" dir="ltr"><b>${esc(h.name)}</b>${h.valid?`<br><small style="color:${/teyit/i.test(h.valid)?'#ffb4a2':'var(--mut)'}">${/teyit/i.test(h.valid)?'⚠️ ':''}${esc(h.valid)}</small>`:''}${R.changed?`<br><span class="chg">${chgTxt(R)}</span>`:''}</td>
         <td dir="ltr">${esc(h.loc)}${h.stars?' · '+h.stars+'★':''}</td>
         ${heads.map(([k,j]) => `<td><b>${t==null?'—':SK.money(R.v[j])}</b></td>`).join('')}
         <td><button class="plus ${isOpen?'on':''}" data-plus="${h.id}">${isOpen?'−':'+'}</button></td></tr>
-        ${isOpen ? `<tr class="comrow"><td colspan="${4+heads.length}">کۆمیسیۆنا ڤێ هوتێلێ: <input type="number" id="com" value="${R.com}"> $
-          <button class="btn sm" id="comOk">باشە</button> ${R.changed?`<button class="btn sm ghost" id="comReset">↺ وەک بەرێ</button>`:''}
-          <span class="mut" style="font-size:12px">– تنێ بۆ ڤی کڕیاری، نائێتە پاراستن</span></td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
-  $$('[data-plus]').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.plus ? null : b.dataset.plus; out(); if (S.open) setTimeout(() => $('#com')?.select(), 30); });
-  const setCom = () => { const v = SK.num($('#com').value); const h = d.hotels.find(x => x.id === S.open); if (v == null) return; if (v === SK.comOf(d, h)) delete S.o[S.open]; else S.o[S.open] = v; S.open = null; out(); };
-  if ($('#comOk')) { $('#comOk').onclick = setCom; $('#com').onkeydown = e => { if (e.key === 'Enter') setCom(); }; }
+        ${isOpen ? `<tr class="comrow"><td colspan="${4+heads.length}">
+          <div class="row" style="gap:10px">${COSTF.map(([k,lb]) => `<label style="margin:0">${lb} <input type="number" data-ck="${k}" value="${R.cost[k]}"></label>`).join('')}</div>
+          <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="comOk">باشە</button> ${R.changed?`<button class="btn sm ghost" id="comReset">↺ وەک بەرێ</button>`:''}
+          <span class="mut" style="font-size:12px">– تنێ بۆ ڤی کڕیاری، نائێتە پاراستن. بهایێ هوتێلێ نائێتە گوهۆڕین.</span></div></td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
+  $$('[data-plus]').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.plus ? null : b.dataset.plus; out(); if (S.open) setTimeout(() => $('[data-ck]')?.select(), 30); });
+  const setCom = () => { const h = d.hotels.find(x => x.id === S.open), base = SK.costsOf(d, h), ov = {};
+    $$('[data-ck]').forEach(inp => { const v = SK.num(inp.value); if (v != null && v !== base[inp.dataset.ck]) ov[inp.dataset.ck] = v; });
+    if (Object.keys(ov).length) S.o[S.open] = ov; else delete S.o[S.open]; S.open = null; out(); };
+  if ($('#comOk')) { $('#comOk').onclick = setCom; $$('[data-ck]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') setCom(); }); }
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
   if (t == null) return;
   const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: S.o });

@@ -90,10 +90,12 @@
      Double (kişi başı) = komisyon + transfer + pas + oda(double)/2 × gece + bilet
      Single             = komisyon + transfer single + pas + oda(single) × gece + bilet
      0-2 yaş            = sabit (+ bilet, seçiliyse) · 2-6 / 6-12 yaş = double − indirim veya sabit   */
-  SK.calc = function (dest, rule, h, nights, ticket, comOverride) {
+  /* ov: bu teklif için çalışanın değiştirdiği masraflar {com, bus, trD, trS} (kaydedilmez, sadece linkte) */
+  SK.calc = function (dest, rule, h, nights, ticket, ov) {
     const c = dest.costs || {}, n = +nights || 0, T = SK.TYPES[rule.type] || SK.TYPES.sirnak;
-    const pick = k => SK.num(h[k]) != null ? SK.num(h[k]) : (SK.num(c[k]) || 0);
-    const com = SK.num(comOverride) != null ? SK.num(comOverride) : pick('com');
+    if (ov != null && typeof ov !== 'object') ov = { com: ov };
+    const pick = k => (ov && SK.num(ov[k]) != null) ? SK.num(ov[k]) : SK.num(h[k]) != null ? SK.num(h[k]) : (SK.num(c[k]) || 0);
+    const com = pick('com');
     const bus = T.useBus ? pick('bus') : 0, trD = T.useTr ? pick('trD') : 0, trS = T.useTr ? pick('trS') : 0;
     const dbl = SK.num(h.dbl), sgl = SK.num(h.sgl), t = +ticket || 0;
     const D = dbl == null ? null : com + trD + bus + dbl / 2 * n + t;
@@ -107,6 +109,8 @@
     return v.map(x => x == null ? null : Math.ceil(x));
   };
   SK.cols = rule => [1, 1, rule.inf && rule.inf.m !== 'none' ? 1 : 0, rule.c26 && rule.c26.m !== 'none' ? 1 : 0, rule.c612 && rule.c612.m !== 'none' ? 1 : 0];
+  SK.COSTK = ['com', 'bus', 'trD', 'trS'];
+  SK.costsOf = (dest, h) => { const c = dest.costs || {}, r = {}; SK.COSTK.forEach(k => r[k] = SK.num(h[k]) != null ? SK.num(h[k]) : (SK.num(c[k]) || 0)); return r; };
   SK.comOf = (dest, h) => SK.num(h.com) != null ? SK.num(h.com) : (SK.num((dest.costs || {}).com) || 0);
 
   /* Bir teklifin tamamı: başlık, dahil olanlar, sütunlar, otel satırları */
@@ -114,8 +118,11 @@
     const rule = (dest.rules || []).find(r => r.type === type) || { type };
     const P = SK.pkgAuto(dest, type, nights);
     const rows = dest.hotels.filter(h => h.active !== false && (SK.num(h.dbl) != null || SK.num(h.sgl) != null)).map(h => {
-      const ov = over && over[h.id] != null ? over[h.id] : null;
-      return { h, com: ov != null ? ov : SK.comOf(dest, h), changed: ov != null, v: SK.calc(dest, rule, h, P.nights, ticket, ov) };
+      let ov = over && over[h.id] != null ? over[h.id] : null;
+      if (ov != null && typeof ov !== 'object') ov = { com: ov };
+      const base = SK.costsOf(dest, h);
+      const cur = Object.assign({}, base, ov || {});
+      return { h, com: cur.com, cost: cur, base, changed: !!ov && Object.keys(ov).length > 0, v: SK.calc(dest, rule, h, P.nights, ticket, ov) };
     });
     return { P, rule, cols: SK.cols(rule), rows };
   };
@@ -141,7 +148,8 @@
   const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const ub64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
   SK.mkToken = (o) => {
-    const ov = Object.entries(o.o || {}).map(([k, v]) => k + ':' + v).join(';');
+    // otel:komisyon/pas/transfer/transfer-single (boş = değişmedi)
+    const ov = Object.entries(o.o || {}).map(([k, v]) => { if (typeof v !== 'object') v = { com: v }; return k + ':' + SK.COSTK.map(x => v[x] != null ? v[x] : '').join('/'); }).join(';');
     const s = ['2', o.d, o.y, o.n, o.t, o.l || 'ku', o.i || SK.today(), ov].join('|');
     return b64u(s) + '.' + SK.ck(s);
   };
@@ -151,7 +159,7 @@
       if (SK.ck(s) !== k) return null;
       const [ver, d, y, n, t, l, i, ov] = s.split('|');
       if (ver !== '2') return null;
-      const o = {}; (ov || '').split(';').filter(Boolean).forEach(x => { const [id, v] = x.split(':'); o[id] = +v; });
+      const o = {}; (ov || '').split(';').filter(Boolean).forEach(x => { const [id, v] = x.split(':'); const parts = String(v).split('/'); const r = {}; SK.COSTK.forEach((k, i) => { if (parts[i] != null && parts[i] !== '') r[k] = +parts[i]; }); o[id] = r; });
       return { d, y, n: +n, t: +t, l, i, o };
     } catch (e) { return null; }
   };
