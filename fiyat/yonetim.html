@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796150179">
+<link rel="stylesheet" href="style.css?v=1796150629">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796150179"></script>
+<script src="common.js?v=1796150629"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -120,7 +120,10 @@ function seasonTable(d){
 function render(){
   const d = D();
   if (!(d.rules||[]).some(r => r.type === 'yilbasi')) { const b = (d.rules||[]).find(r => r.type === 'sirnak') || {}; (d.rules = d.rules||[]).push({ type: 'yilbasi', active: true, via: 'sirnak', inf: structuredClone(b.inf||{m:'fixed',v:49}), c26: structuredClone(b.c26||{m:'minus',v:100,tk:true}), c612: structuredClone(b.c612||{m:'minus',v:30,tk:true}) }); }
+  if (!(d.rules||[]).some(r => r.type === 'hotel')) d.rules.push({ type: 'hotel', active: true, com: 0, inf: { m: 'none' }, c26: { m: 'none' }, c612: { m: 'none' } });
   app.innerHTML = `
+  <div class="card" style="margin-bottom:10px"><b style="color:var(--gold)">Hangi grup?</b>
+    <div class="row" style="gap:8px;margin-top:8px">${A.dests.map((x,i) => `<button class="btn ${i===cur?'':'ghost'}" data-dest="${i}">🕌 ${esc(((SK.CITY[x.id]||{}).tr) || (x.name||{}).tr || x.id)} grubu</button>`).join('')}</div></div>
   <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ${SEASON?'ghost':''}" data-season="">🏨 Normal fiyatlar</button><button class="btn ${SEASON?'':'ghost'}" data-season="ny">🎄 Yılbaşı fiyatları</button></div>
   ${SEASON ? `<div class="sec card"><h2>🎄 ${esc(d.name.tr||'')} – Yılbaşı fiyatları</h2><datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>${seasonTable(d)}</div>` : ''}
   <div class="sec card" ${SEASON?'hidden':''}><h2>🏨 ${esc(d.name.tr||'')} – oteller ve fiyatlar</h2>
@@ -153,8 +156,8 @@ function render(){
     <div class="scroll"><table class="tbl"><thead><tr><th>Açık</th><th>Gidiş şekli</th><th>Fiyata giren masraflar</th><th>0-2 yaş</th><th>2-6 yaş</th><th>6-12 yaş</th></tr></thead>
     <tbody>${(d.rules||[]).map((r,i) => `<tr>
       <td>${chk(`rules.${i}.active`)}</td><td class="l"><b>${esc(SK.TYPES[r.type].tr)}</b>${r.type==='yilbasi'?`<div style="margin-top:4px;font-size:12px">Gidiş: ${sel(`rules.${i}.via`,[['sirnak',"Şırnak'tan"],['erbil',"Erbil'den"],['bus','Otobüsle']])}</div>`:''}</td>
-      <td class="l mut" style="font-size:12px">${r.type==='yilbasi'?'Yılbaşı otel fiyatları + seçilen gidiş şeklinin masrafları':r.type==='bus'?'Bilet (otobüs) + oda + komisyon':r.type==='erbil'?'Bilet + oda + komisyon + transfer':'Bilet + oda + komisyon + transfer + pas'}</td>
-      <td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td></tr>`).join('')}</tbody></table></div>
+      <td class="l mut" style="font-size:12px">${r.type==='hotel'?'Oda fiyatı (1 gece) + oda başı komisyon · program ve bilet yok':r.type==='yilbasi'?'Yılbaşı otel fiyatları + seçilen gidiş şeklinin masrafları':r.type==='bus'?'Bilet (otobüs) + oda + komisyon':r.type==='erbil'?'Bilet + oda + komisyon + transfer':'Bilet + oda + komisyon + transfer + pas'}</td>
+      ${r.type==='hotel' ? `<td colspan="3" class="l">Oda başı komisyon (1 gece, varsayılan) $ ${inp(`rules.${i}.com`,'number')} <span class="mut" style="font-size:12px">– çalışan isterse değiştirir</span></td>` : `<td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td>`}</tr>`).join('')}</tbody></table></div>
   </details>`;
   bind();
 }
@@ -170,6 +173,7 @@ function bind(){
     set(D(), el.dataset.k, v); mark();
     if (el.tagName === 'SELECT' && el.type === 'select-one' && e_render(el)) render();
   });
+  $$('[data-dest]').forEach(b => b.onclick = () => { cur = +b.dataset.dest; render(); window.scrollTo({ top: 0 }); });
   $$('[data-season]').forEach(b => b.onclick = () => { SEASON = b.dataset.season; render(); window.scrollTo({ top: 0 }); });
   $$('[data-tag]').forEach(el => el.onchange = () => { const h = D().hotels[+el.dataset.tag]; h.tags = h.tags||[]; h.tags = el.checked ? [...new Set([...h.tags, el.value])] : h.tags.filter(t => t !== el.value); mark(); });
   $('#addHotel').onclick = () => { const d = D(), last = d.hotels[d.hotels.length-1] || {}, c = d.costs || {}; d.hotels.push({ id: SK.uid(), active:true, band: last.band || 1, name:'', loc:'', stars:0, tags:[], sgl:null, dbl:null, tpl:null, fam:'', con:'', valid:'', bus: last.bus ?? c.bus, trD: last.trD ?? c.trD, com: last.com ?? c.com, trS: last.trS ?? c.trS }); mark(); render(); setTimeout(() => { const ins = $$(`[data-k="hotels.${d.hotels.length-1}.name"]`); ins[0]?.focus(); ins[0]?.scrollIntoView({block:'center'}); }, 50); };

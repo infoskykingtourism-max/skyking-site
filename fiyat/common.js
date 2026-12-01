@@ -30,6 +30,7 @@
   /* ---------- Dil metinleri (müşteri ve çalışan) ---------- */
   SK.T = {
     ku: {
+      r_dbl: 'ژورا دو نەفەری – شەڤەک', r_sgl: 'ژورا سینگل – شەڤەک', r_tpl: 'ژورا سێ نەفەری – شەڤەک', share_h: 'لینکی کلیک بکە بۆ دیتنا هوتێلان و بهایێن وان 👇\n{u}',
       dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', sgl: 'ژورا سینگل', inf: 'زاروک 0-2 سالی', c26: 'زاروک 2-6 سالی', c26s: '(بێ تەخت)',
       c612: 'زاروک 6-12 سالی', c612s: '(ب تەخت)', s_dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', h_dbl: 'بهایێ ئێک کەس|د ژورا دو نەفەریڤە', s_sgl: 'ژورا سینگل', s_inf: 'زاروک 0-2', s_c26: 'زاروک 2-6', s_c612: 'زاروک 6-12', incTitle: 'بها پێکدهێت ژ',
       perPerson: 'بها بۆ ئێک کەسی', hotel: 'ناڤێ هوتێلێ', loc: 'جهێ هوتێلێ', no: 'ژمارە',
@@ -43,6 +44,7 @@
       share: 'لینکی کلیک بکە بۆ دیتنا گروپی ب بها و پرۆگرامی 👇\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
     ar: {
+      r_dbl: 'غرفة لشخصين – ليلة', r_sgl: 'غرفة سنغل – ليلة', r_tpl: 'غرفة ثلاثية – ليلة', share_h: 'اضغط على الرابط لمشاهدة الفنادق وأسعارها 👇\n{u}',
       dbl: 'سعر الشخص في غرفة لشخصين', sgl: 'غرفة سنغل', inf: 'طفل 0-2 سنة', c26: 'طفل 2-6 سنوات', c26s: '(بدون سرير)',
       c612: 'طفل 6-12 سنة', c612s: '(مع سرير)', s_dbl: 'سعر الشخص في غرفة لشخصين', h_dbl: 'سعر الشخص|في غرفة لشخصين', s_sgl: 'غرفة سنغل', s_inf: 'طفل 0-2', s_c26: 'طفل 2-6', s_c612: 'طفل 6-12', incTitle: 'السعر يشمل',
       perPerson: 'السعر للشخص الواحد', hotel: 'اسم الفندق', loc: 'موقع الفندق', no: 'رقم',
@@ -65,7 +67,9 @@
     erbil: { tr: 'Erbil\'den (uçak)', ku: '✈️ ژ هەولێرێ', useBus: false, useTr: true },
     bus: { tr: 'Otobüsle (Duhok–İstanbul)', ku: '🚌 ب پاسێ', useBus: false, useTr: false },
     // Yılbaşı: kendi otel fiyatları var (otel.ny), gidiş şekli yönetici sayfasından seçilir (rule.via)
-    yilbasi: { tr: '🎄 Yılbaşı', ku: '🎄 سەرێ ساڵێ', season: 'ny', useBus: true, useTr: true }
+    yilbasi: { tr: '🎄 Yılbaşı', ku: '🎄 سەرێ ساڵێ', season: 'ny', useBus: true, useTr: true },
+    // Sadece otel: oda başı gecelik fiyat + oda başı komisyon (program yok, bilet yok)
+    hotel: { tr: '🏨 Sadece otel', ku: '🏨 تنێ هوتێل', roomOnly: true, useBus: false, useTr: false }
   };
   SK.viaOf = (dest, type) => { if (!(SK.TYPES[type] || {}).season) return type; const r = ((dest && dest.rules) || []).find(x => x.type === type) || {}; return SK.TYPES[r.via] && !SK.TYPES[r.via].season ? r.via : 'sirnak'; };
   // Yılbaşı için otelin o sezona ait fiyatları; boş masraflar normal rakamdan gelir
@@ -88,6 +92,12 @@
       ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مەرسیدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(n + 1)} ڕۆژ`, hotel: 'هوتێل + تێشت', guide: 'ڕێبەر', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
       ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(n + 1)}`, hotel: 'فندق + فطور', guide: 'مرشد سياحي', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
     };
+    if (T.roomOnly) return {
+      type: type0, via: type, nights: n, roomOnly: true, useBus: false, useTr: false,
+      name: { tr: `${c.tr} – sadece otel`, ku: `هوتێلێن ${c.ku}`, ar: `فنادق ${c.ar}` },
+      ticketName: { tr: 'Bilet', ku: 'پلێت' },
+      includes: { ku: ['بها بۆ ئێک ژوورێ و بۆ ئێک شەڤێ یە', 'هوتێل + تێشت'], ar: ['السعر لغرفة واحدة لليلة واحدة', 'فندق + فطور'] }
+    };
     const list = l => { const i = inc[l]; return type === 'bus' ? [i.busI, i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, i.vip, i.nights, i.hotel, i.guide] : [i.busS, i.plane, i.vip, i.nights, i.hotel, i.guide]; };
     return {
       type: type0, via: type, nights: n, useBus: T.useBus, useTr: T.useTr,
@@ -108,6 +118,11 @@
     const c = dest.costs || {}, n = +nights || 0, T = SK.TYPES[SK.viaOf(dest, rule.type)] || SK.TYPES.sirnak;
     h = SK.hotelFor(h, rule.type);
     if (ov != null && typeof ov !== 'object') ov = { com: ov };
+    if (T.roomOnly) {   // oda fiyatı (1 gece) + oda başı komisyon
+      const rc = (ov && SK.num(ov.com) != null) ? SK.num(ov.com) : (SK.num(rule.com) || 0);
+      const r = k => SK.num(h[k]) == null ? null : Math.ceil(SK.num(h[k]) + rc);
+      return [r('dbl'), r('sgl'), r('tpl'), null, null];
+    }
     const pick = k => (ov && SK.num(ov[k]) != null) ? SK.num(ov[k]) : SK.num(h[k]) != null ? SK.num(h[k]) : (SK.num(c[k]) || 0);
     const com = pick('com');
     const bus = T.useBus ? pick('bus') : 0, trD = T.useTr ? pick('trD') : 0, trS = T.useTr ? pick('trS') : 0;
@@ -136,10 +151,12 @@
       if (own != null && typeof own !== 'object') own = { com: own };
       const all = over && over['*'] ? over['*'] : null;   // pas / transfer: bütün oteller için
       const ov = (own || all) ? Object.assign({}, all || {}, own || {}) : null;
-      const base = SK.costsOf(dest, h);
+      const base = P.roomOnly ? { com: SK.num(rule.com) || 0, bus: 0, trD: 0, trS: 0 } : SK.costsOf(dest, h);
       const cur = Object.assign({}, base, ov || {});
       return { h, com: cur.com, cost: cur, base, changed: !!own && Object.keys(own).length > 0, v: SK.calc(dest, rule, h, P.nights, ticket, ov) };
     });
+    if (P.roomOnly) { const tp = rows.some(R => R.v[2] != null);
+      return { P, rule, cols: [1, 1, tp ? 1 : 0, 0, 0], lab: [['r_dbl', 0], ['r_sgl', 1], ...(tp ? [['r_tpl', 2]] : [])], rows }; }
     return { P, rule, cols: SK.cols(rule), rows };
   };
 
@@ -153,7 +170,7 @@
         rules: (d.rules || []).filter(r => r.active !== false),
         hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({
           id: h.id, name: h.name, loc: h.loc, valid: h.valid || '', stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '',
-          dbl: h.dbl, sgl: h.sgl, bus: h.bus, trD: h.trD, trS: h.trS, com: h.com,
+          dbl: h.dbl, sgl: h.sgl, tpl: h.tpl ?? null, bus: h.bus, trD: h.trD, trS: h.trS, com: h.com,
           ...(h.ny ? { ny: h.ny } : {})
         }))
       }))
