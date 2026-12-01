@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796154622">
+<link rel="stylesheet" href="style.css?v=1796155454">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796154622"></script>
+<script src="common.js?v=1796155454"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -126,11 +126,15 @@ function renderM(d){
   app.innerHTML = destBar() + `<div class="sec card"><h2>🏨 ${esc((SK.CITY[d.id]||{}).tr || d.id)} grubu</h2>
     <p>Bu grupta fiyatları <b>çalışan</b> yazar: bilet fiyatı + her otel için biletsiz kişi başı fiyat (6 gece 7 gün)${one ? '' : '; her seçenekte birkaç otel ve tek fiyat'}. Müşteriye eski linkteki programın aynısı gider.</p>
     <div class="row" style="gap:16px">${chk('active','Çalışan sayfasında görünsün')}${(d.rules||[]).map((r,i) => chk(`rules.${i}.active`, esc(SK.TYPES[r.type].tr))).join('')}</div>
+    <h3 style="color:var(--gold);margin-top:18px">Fiyata eklenenler (kişi başı $)</h3>
+    <p class="mut" style="font-size:13px;margin:0 0 8px">Müşteri fiyatı = çalışanın yazdığı otel fiyatı + bilet (otobüste otobüs fiyatı) + transfer (gidiş-dönüş) + Şırnak'tan gidişte Duhok–Şırnak otobüsü. Şırnak 6 gece 7 gün, Erbil 7 gece 8 gün, Otobüs 6 gece 7 gün.${one ? '' : ' Çok şehirli grupta her şehrin transferi toplanır, otobüs ilk şehirden alınır.'}</p>
+    <div class="row" style="gap:16px">${(d.cities||[]).map(c => c === 'istanbul' ? `<span class="mut" style="font-size:13px">İstanbul: transfer ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).trD ?? ''))}$, otobüs ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).bus ?? ''))}$ (İstanbul grubundan)</span>` : `<label style="margin:0">${esc((SK.CITY[c]||{}).tr||c)} – transfer (gidiş-dönüş) <input type="number" data-cc="${c}.tr" value="${esc(String(((A.cityCosts||{})[c]||{}).tr ?? ''))}" style="width:90px"></label><label style="margin:0">Duhok–Şırnak otobüsü <input type="number" data-cc="${c}.bus" value="${esc(String(((A.cityCosts||{})[c]||{}).bus ?? ''))}" style="width:90px"></label>`).join('')}</div>
     ${(d.cities||[]).filter(c => c !== 'istanbul').map(c => `<h3 style="color:var(--gold);margin-top:18px">${esc((SK.CITY[c]||{}).tr||c)} otel isimleri <span class="mut" style="font-size:13px">– çalışana hatırlatma listesi (her satıra bir otel: İsim | Bölge)</span></h3>
       <textarea data-list="${c}" rows="10" style="width:100%;font-family:inherit">${esc((lists[c]||[]).map(x => typeof x === 'string' ? x : (x.n + (x.l ? ' | ' + x.l : ''))).join('\n'))}</textarea>
       ${one ? '' : '<p class="mut" style="font-size:12px">Bu liste aynı şehrin tek şehir grubunda da kullanılır.</p>'}`).join('')}
     ${(d.cities||[]).includes('istanbul') ? '<p class="mut" style="font-size:13px">İstanbul otelleri İstanbul grubundaki otel listesinden gelir.</p>' : ''}</div>`;
   bind0();
+  $$('[data-cc]').forEach(el => el.oninput = () => { const [c, k] = el.dataset.cc.split('.'); A.cityCosts = A.cityCosts || {}; A.cityCosts[c] = A.cityCosts[c] || {}; A.cityCosts[c][k] = el.value === '' ? null : +el.value; mark(); });
   $$('[data-list]').forEach(t => t.oninput = () => { lists[t.dataset.list] = t.value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [n, l] = x.split('|').map(y => (y||'').trim()); return { n, l: l || '' }; }); mark(); });
 }
 function render(){

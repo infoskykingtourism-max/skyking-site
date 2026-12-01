@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796154622">
+<link rel="stylesheet" href="style.css?v=1796155454">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -28,6 +28,9 @@
  .mhs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
  .mh{display:flex;gap:4px;align-items:center;flex:1 1 220px}
  .mh input{flex:1;min-width:0}
+ .mhi,.mpi{background:#fff!important;color:#111!important;border:1px solid var(--gold)!important;font-weight:700}
+ .mhi::placeholder,.mpi::placeholder{color:#888!important;font-weight:400}
+ .btn.off{opacity:.45}
  .mhi.bad{border-color:#ff8a80!important;background:rgba(255,138,128,.08)}
  .mp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
  .mp label{margin:0;font-size:13px;color:var(--mut)}
@@ -40,7 +43,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796154622"></script>
+<script src="common.js?v=1796155454"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -102,7 +105,10 @@ function main(){
 const MAXH = 120;
 function mstate(d){ S.m = S.m || {}; if (!S.m[d.id]) S.m[d.id] = { opts: d.mode === 'multi' ? [{ h: (d.cities||[]).map(() => ''), p: '' }] : [{ h: [''], p: '' }, { h: [''], p: '' }] }; return S.m[d.id]; }
 const cityKu = c => (SK.CITY[c] || {}).ku0 || c;
-function idxOf(d, name){ const n = String(name || '').trim().toLowerCase(); if (!n) return -1; return (d.list || []).findIndex(x => x.n.trim().toLowerCase() === n); }
+const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/\b(hotel|otel|oteli)\b/g, '').replace(/[^a-z0-9]/g, '');
+function idxOf(d, name){ const n = nrm(name); if (!n) return -1; const L = d.list || [];
+  let i = L.findIndex(x => nrm(x.n) === n); if (i >= 0) return i;
+  const c = L.map((x, k) => [k, nrm(x.n)]).filter(([, x]) => x && (x.includes(n) || n.includes(x))); return c.length === 1 ? c[0][0] : -1; }
 function mainM(d){
   const M = mstate(d), multi = d.mode === 'multi';
   const types = (d.rules || []).map(r => r.type).filter(y => SK.TYPES[y]);
@@ -112,14 +118,14 @@ function mainM(d){
   const optH = (o, i) => `<div class="mopt" data-o="${i}">
       <div class="mhs">${o.h.map((h, j) => `<div class="mh"><input list="dlH" class="mhi ${h && idxOf(d,h) < 0 ? 'bad' : ''}" data-o="${i}" data-j="${j}" placeholder="ناڤێ هوتێلێ" value="${esc(h)}">${o.h.length > 1 ? `<button class="btn sm ghost mx" data-delh="${i}:${j}" title="ژێبرن">×</button>` : ''}</div>`).join('')}
         ${multi ? `<button class="btn sm ghost" data-addh="${i}" ${total>=MAXH?'disabled':''}>+ هوتێل</button>` : ''}</div>
-      <div class="mp"><label>بها بۆ ئێک کەسی – بێ پلێت ($)</label><input type="number" inputmode="decimal" class="mpi" data-o="${i}" placeholder="0" value="${esc(o.p)}"><span class="mfin" data-f="${i}"></span>
+      <div class="mp"><label>بهایێ هوتێلێ بۆ ئێک کەسی – هەمی شەڤ ($)</label><input type="number" inputmode="decimal" class="mpi" data-o="${i}" placeholder="0" value="${esc(o.p)}"><span class="mfin" data-f="${i}"></span>
         ${M.opts.length > 1 ? `<button class="btn sm red" data-delo="${i}">ژێبرن</button>` : ''}</div></div>`;
   app.innerHTML = `
   <div class="grid">
     <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>2</i>${esc(cityKu(d.id))} – ژ کیڤە؟</div>
       <div class="chips">${types.map(y => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}</div>
-      <p class="mut" style="font-size:13px;margin:8px 0 0">6 شەڤ و 7 ڕۆژ</p></div>
+      <p class="mut" style="font-size:13px;margin:8px 0 0">${(SK.NIGHTS_M[S.y]||6)} شەڤ و ${(SK.NIGHTS_M[S.y]||6)+1} ڕۆژ</p></div>
     <div class="card"><div class="step"><i>3</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,SK.CFG.defNights).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}"></div>
     <div class="card"><div class="step"><i>4</i>${multi ? 'هوتێل و بها – هەر بژاردەیەک: هوتێل ل تەنشت ئێک و بهایەک' : 'هوتێل و بها'}</div>
@@ -134,6 +140,8 @@ function mainM(d){
   $$('[data-y]').forEach(b => b.onclick = () => { S.y = b.dataset.y; main(); });
   $('#t').oninput = e => { S.t = e.target.value; outM(d); };
   $$('.mhi').forEach(el => el.oninput = () => { M.opts[+el.dataset.o].h[+el.dataset.j] = el.value; el.classList.toggle('bad', !!el.value.trim() && idxOf(d, el.value) < 0); outM(d); });
+  // yazılan kısa ismi listedeki tam isimle değiştir (örn. "nur" → "Hotel Nur")
+  $$('.mhi').forEach(el => el.onchange = () => { const i = idxOf(d, el.value); if (i >= 0 && d.list[i].n !== el.value) { el.value = d.list[i].n; el.oninput(); } });
   $$('.mpi').forEach(el => el.oninput = () => { M.opts[+el.dataset.o].p = el.value; outM(d); });
   $$('[data-addh]').forEach(b => b.onclick = () => { M.opts[+b.dataset.addh].h.push(''); main(); });
   $$('[data-delh]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.delh.split(':').map(Number); M.opts[i].h.splice(j, 1); main(); });
@@ -144,16 +152,23 @@ function mainM(d){
 }
 function outM(d){
   const M = mstate(d), t = SK.num(S.t), o = $('#out');
-  const opts = M.opts.map(x => ({ h: x.h.map(n => idxOf(d, n)).filter(i => i >= 0), p: SK.num(x.p) })).filter(x => x.h.length && x.p != null);
-  M.opts.forEach((x, i) => { const f = $(`[data-f="${i}"]`); if (!f) return; const p = SK.num(x.p); f.textContent = p != null && t != null ? '→ ' + SK.money(Math.ceil(p + t)) : ''; });
-  const name = tx(SK.pkgAuto(d, S.y, SK.CFG.defNights).name, 'ku');
-  if (t == null || !opts.length) { o.innerHTML = `<b style="font-size:17px">${esc(name)}</b><div class="banner" style="margin-top:10px">${t == null ? 'بهایێ پلێتێ بنڤیسە، ' : ''}${!opts.length ? 'هوتێل و بهایەکێ بنڤیسە، ' : ''}پاشی دێ شێی بهنێری.</div>`; return; }
-  const url = SK.teklifUrl({ d: d.id, code: d.code, y: S.y, n: SK.CFG.defNights, t, l: S.lang, opts, v: pub.ver });
+  const add = SK.addM(d, S.y), cs = d.costs || [];
+  const trS = cs.reduce((a, c) => a + (SK.num(c.tr) || 0), 0), busS = S.y === 'sirnak' ? (SK.num((cs[0] || {}).bus) || 0) : 0;
+  // linke toplam yazılır (otel + pas + transfer); müşteri sayfası bileti ekler
+  const opts = M.opts.map(x => ({ h: x.h.map(n => idxOf(d, n)).filter(i => i >= 0), p: SK.num(x.p) })).filter(x => x.h.length && x.p != null).map(x => ({ h: x.h, p: x.p + add }));
+  const tk = S.y === 'bus' ? 'پاس' : 'پلێت';
+  M.opts.forEach((x, i) => { const f = $(`[data-f="${i}"]`); if (!f) return; const p = SK.num(x.p);
+    f.innerHTML = p != null ? `→ <b>${SK.money(Math.ceil(p + add + (t || 0)))}</b> <small class="mut" style="font-weight:400">(هوتێل ${p}${busS ? ' + پاسا شرناخێ ' + busS : ''} + ترانسفێر ${trS} + ${tk} ${t == null ? '?' : t})</small>` : ''; });
+  const nn = SK.NIGHTS_M[S.y] || SK.CFG.defNights, name = tx(SK.pkgAuto(d, S.y, nn).name, 'ku');
+  const miss = [t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
+  const url = miss ? '' : SK.teklifUrl({ d: d.id, code: d.code, y: S.y, n: nn, t, l: S.lang, opts, v: pub.ver });
   const msg = SK.L(S.lang, 'share', { p: name, u: url });
-  if (SK.DEMO) SK.DEMO.lastUrl = url;
+  if (SK.DEMO && url) SK.DEMO.lastUrl = url;
   o.innerHTML = `<div style="margin-bottom:10px"><b style="font-size:17px">${esc(name)}</b> <span class="mut">· ${opts.length} ${d.mode === 'multi' ? 'بژاردە' : 'هوتێل'}</span></div>
-    <div class="row" style="gap:8px"><a class="btn sm wa" id="bWa" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost" id="bCopy">🔗 لینک</button></div>`;
-  $('#bCopy').onclick = async () => SK.toast(await SK.copy(url) ? 'لینک هاتە کۆپیکرن ✓' : url);
+    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button></div>
+    ${miss ? `<div class="banner" style="margin-top:10px">${esc(miss)}</div>` : ''}`;
+  $('#bWa').onclick = e => { if (miss) { e.preventDefault(); SK.toast(miss); } };
+  $('#bCopy').onclick = async () => { if (miss) return SK.toast(miss); SK.toast(await SK.copy(url) ? 'لینک هاتە کۆپیکرن ✓' : url); };
 }
 const COSTF = [['com','کۆمیسیۆن $'],['bus','پاس $'],['trD','ترانسفێر $'],['trS','ترانسفێر سینگل $']];
 const ALLK = ['bus','trD','trS'];

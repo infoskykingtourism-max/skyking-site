@@ -93,8 +93,13 @@
   SK.isManual = d => !!(d && (d.mode === 'manual' || d.mode === 'multi'));   // Antalya, Trabzon, çok şehirli: fiyatı çalışan yazar
   SK.findDest = (dests, code) => (dests || []).find(d => d.id === code) || (dests || []).find(d => SK.destCode(d) === code);
   // çalışanın yazdığı seçenekler: [{h:[liste no...], p: biletsiz fiyat}] → müşteri: otel(ler) + tek fiyat (p + bilet)
+  // Antalya / Trabzon / çok şehirli: Şırnak 6 gece 7 gün · Erbil 7 gece 8 gün · Otobüs 6 gece 7 gün
+  SK.NIGHTS_M = { sirnak: 6, erbil: 7, bus: 6 };
+  // otel fiyatına eklenenler (çalışan sayfasında hesaplanır, linke toplam olarak yazılır):
+  // Şırnak: Duhok–Şırnak pas + transfer (gidiş-dönüş) · Erbil: transfer · Otobüs: transfer   (+ bilet/otobüs fiyatı)
+  SK.addM = (d, type) => { const cs = d.costs || []; const tr = cs.reduce((a, c) => a + (SK.num(c.tr) || 0), 0); return tr + (type === 'sirnak' ? (SK.num((cs[0] || {}).bus) || 0) : 0); };
   SK.quoteM = function (dest, type, ticket, opts) {
-    const P = SK.pkgAuto(dest, type, SK.CFG.defNights), t = +ticket || 0, L = dest.list || [];
+    const P = SK.pkgAuto(dest, type, SK.NIGHTS_M[type] || SK.CFG.defNights), t = +ticket || 0, L = dest.list || [];
     const rows = (opts || []).map(o => ({ hs: (o.h || []).map(i => L[i]).filter(Boolean), p: +o.p, v: Math.ceil(+o.p + t) })).filter(r => r.hs.length && !isNaN(r.p));
     return { P, rows, manual: true, multi: dest.mode === 'multi' };
   };
@@ -200,7 +205,11 @@
   SK.cityList = (A, c) => { const ist = A.dests.find(d => d.id === 'istanbul');
     if (c === 'istanbul' && ist) return ist.hotels.filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '' }));
     return ((A.cityLists || {})[c] || []).map(x => typeof x === 'string' ? { n: x, l: '' } : x).filter(x => x.n); };
+  SK.cityCost = (A, c) => { const ist = A.dests.find(x => x.id === 'istanbul');
+    if (c === 'istanbul' && ist) return { tr: SK.num((ist.costs || {}).trD) || 0, bus: SK.num((ist.costs || {}).bus) || 0 };
+    const k = (A.cityCosts || {})[c] || {}; return { tr: SK.num(k.tr) || 0, bus: SK.num(k.bus) || 0 }; };
   SK.manualPub = (A, d) => ({ id: d.id, code: d.code, mode: d.mode, name: d.name, page: d.page, cities: d.cities, prog: d.prog, voice: d.voice,
+    costs: (d.cities || []).map(c => SK.cityCost(A, c)),   // sadece çalışan verisinde (müşteriye gitmez)
     rules: (d.rules || []).filter(r => r.active !== false).map(r => ({ type: r.type, active: true })),
     list: (d.cities || []).flatMap(c => SK.cityList(A, c).map(x => ({ n: x.n, l: x.l, c }))) });
   SK.buildEmp = SK.buildPublic;   // çalışan verisi (masraflar dahil) – şifreli dosyada durur: emp.enc.json
@@ -214,7 +223,7 @@
       kind: 'c', updated: E.updated, ver: E.ver,
       settings: { logo: E.settings.logo, wa: E.settings.wa, siteBase: E.settings.siteBase },
       dests: E.dests.map(d => {
-        if (SK.isManual(d)) return d;   // fiyat yok, sadece otel listesi
+        if (SK.isManual(d)) { const { costs, ...rest } = d; return rest; }   // masraflar müşteriye gitmez, sadece otel listesi
         const c = d.costs || {}, pt = {};
         (d.rules || []).forEach(rule => {
           const y = rule.type, T0 = SK.TYPES[y]; if (!T0) return;
