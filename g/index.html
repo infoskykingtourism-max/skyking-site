@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796154481">
+<link rel="stylesheet" href="style.css?v=1796154622">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -89,7 +89,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796154481"></script>
+<script src="common.js?v=1796154622"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -105,6 +105,7 @@ try { pub = null;
   if (!pub) pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
 const dest = tok && (SK.findDest(pub.dests, tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
 const MAN = SK.isManual(dest);   // Antalya / Trabzon / çok şehirli: oteller ve fiyatlar çalışanın yazdığı gibi
+const BV = ((document.querySelector('script[src*="common.js"]') || {}).src || '').split('v=')[1] || '';   // her yayında yenilensin
 const SITES = {};                 // şehir → eski sitedeki otel kartları (fotoğraf, video…)
 const wa = pub.settings.wa || [];
 const logo = pub.settings.logo ? `<img src="${esc(pub.settings.logo)}" alt="Sky King" onerror="this.remove()">` : '';
@@ -413,7 +414,7 @@ function pricesM(){
 // Program: eski linkteki programın aynısı (kendi şehir düğmeleri ve sesiyle)
 function programM(){
   const body = $('#bodyG');
-  body.innerHTML = `<iframe id="progFrame" title="program" src="prog/${esc(dest.prog)}.html" style="width:100%;border:0;display:block;min-height:600px;background:transparent" allow="autoplay"></iframe>`;
+  body.innerHTML = `<iframe id="progFrame" title="program" src="prog/${esc(dest.prog)}.html?v=${BV}" style="width:100%;border:0;display:block;min-height:600px;background:transparent" allow="autoplay"></iframe>`;
   const f = $('#progFrame');
   f.onload = () => { const w = progWin(); if (!w) return; w.skProg.lang(lang); if (view === 'program') w.skProg.play(); };
 }
@@ -440,7 +441,7 @@ const siteP = new Promise(res => { const a = AU[view]; let ok = false; const go 
 // Otel kartları / program: önce küçük hazır dosya (fiyat/site/<şehir>.json, ~30 KB) → sayfa hemen dolar.
 // Eski sitedeki büyük sayfa (1 MB) sadece hazır dosya yoksa beklenir; varsa 8 sn sonra arkadan kontrol edilir, değiştiyse güncellenir.
 const fresh = () => SK.loadSite(dest.page, pub.settings.siteBase);
-const getJ = id => fetch('site/' + id + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
+const getJ = id => fetch('site/' + id + '.json?v=' + BV).then(r => r.ok ? r.json() : null).catch(() => null);
 if (MAN) Promise.all((dest.cities || []).map(c => getJ(c).then(j => { if (j) SITES[c] = j; }))).then(() => { site = SITES[(dest.cities || [])[0]] || { hotels: [], tours: [] }; render(); });
 const slim = (SK.DEMO || MAN) ? Promise.resolve(null) : getJ(dest.id);
 if (dest.page && !MAN) slim.then(j => {
