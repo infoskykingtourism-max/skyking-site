@@ -370,7 +370,7 @@
       const abs = u => u ? new URL(u, url).href : u;
       const abs2 = o => { if (!o) return null; const r = {}; for (const [k, l] of Object.entries(o)) r[k] = (l || []).map(v => [/\.mp4$/i.test(v[0]) ? abs(v[0]) : v[0], v[1]]); return r; };
       const IMG = grab('IMG') || {};
-      const hotels = (grab('HOTELS') || []).map(h => ({ ...h, img: abs(h.img), v: h.v && h.v[0] === '#' ? url + h.v : h.v }));
+      const hotels = (grab('HOTELS') || []).map(h => ({ ...h, img: abs(h.img || IMG[h.ik]), v: h.v && h.v[0] === '#' ? url + h.v : h.v }));   // Trabzon/Antalya: fotoğraf IMG[ik]
       const tours = (grab('TOURS') || []).map(t => ({ ...t, img: IMG[t.img] ? abs(IMG[t.img]) : null }));
       const sights = (grab('SIGHTS') || []).map(t => ({ ...t, img: IMG[t.img] ? abs(IMG[t.img]) : null }));
       const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).filter(c => !/color-scheme:light\}body\{margin:0;padding:0;font:14px/.test(c)).join('\n')
