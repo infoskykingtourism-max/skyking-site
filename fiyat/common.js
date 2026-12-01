@@ -105,12 +105,12 @@
      gidiş: s = Duhok→Şırnak, d = Duhok→Diyarbakır, x = yok · dönüş: s = Şırnak→Duhok, d = Diyarbakır→Duhok, x = yok
      fiyatlar yönetimde tek yerde (kişi başı): sg/sr Şırnak gidiş/dönüş, dg/dr Diyarbakır gidiş/dönüş */
   SK.LEG_DEF = { sg: 10, sr: 20, dg: 15, dr: 15 };
-  SK.legOK = (d, type) => SK.isManual(d) && d.id !== 'trabzon' && (type === 'sirnak' || type === 'diyarbakir');
-  SK.legDef = (d, type) => type === 'diyarbakir' ? 'dd' : 'ss';
-  SK.legOpts = d => d.id === 'antalya' ? ['d', 'x'] : ['s', 'd', 'x'];
-  SK.legsOf = (d, type, bl) => { if (!SK.legOK(d, type)) return null; const o = SK.legOpts(d), b = String(bl || '');
+  SK.legOK = (d, type) => SK.isManual(d) && (type === 'sirnak' || type === 'diyarbakir' || type === 'bus');   // İstanbul hariç hepsi
+  SK.legDef = (d, type) => type === 'diyarbakir' ? 'dd' : type === 'bus' ? 'bb' : 'ss';
+  SK.legOpts = (d, type) => type === 'bus' ? ['b', 'x'] : ['s', 'd', 'x'];   // b = Duhok ↔ şehir otobüsle (fiyatı otobüs biletinde)
+  SK.legsOf = (d, type, bl) => { if (!SK.legOK(d, type)) return null; const o = SK.legOpts(d, type), b = String(bl || '');
     return b === 'cc' || (b.length === 2 && o.includes(b[0]) && o.includes(b[1])) ? b : SK.legDef(d, type); };   // cc = çalışanın kendi yazdığı otobüs (fiyatı elle)
-  SK.legPrice = (d, k) => { const L = Object.assign({}, SK.LEG_DEF, d.legs || {}); return SK.num(L[k]) || 0; };
+  SK.legPrice = (d, k) => { if (k[0] === 'b') return 0; const L = Object.assign({}, SK.LEG_DEF, d.legs || {}); return SK.num(L[k]) || 0; };
   SK.busM = (d, type, bl, bp) => { const lg = SK.legsOf(d, type, bl);
     if (lg === 'cc') return SK.num(bp) || 0;
     if (lg) return (lg[0] !== 'x' ? SK.legPrice(d, lg[0] + 'g') : 0) + (lg[1] !== 'x' ? SK.legPrice(d, lg[1] + 'r') : 0);
@@ -148,8 +148,8 @@
     };
     const lg = SK.legsOf(dest, type0, bl), multi = dest.mode === 'multi';
     const LEG = {
-      ku: { s: 'شرناخێ', d: 'دیاربەکرێ', rt: x => `پاس ژ دهۆکێ بۆ ${x} (چوون و هاتن)`, go: x => `چوون: پاس ژ دهۆکێ بۆ ${x}`, ret: x => `زڤڕین: پاس ژ ${x} بۆ دهۆکێ` },
-      ar: { s: 'شرناخ', d: 'ديار بكر', rt: x => `باص من دهوك إلى ${x} (ذهاب وعودة)`, go: x => `الذهاب: باص من دهوك إلى ${x}`, ret: x => `العودة: باص من ${x} إلى دهوك` }
+      ku: { b: c.ku, s: 'شرناخێ', d: 'دیاربەکرێ', rt: x => `پاس ژ دهۆکێ بۆ ${x} (چوون و هاتن)`, go: x => `چوون: پاس ژ دهۆکێ بۆ ${x}`, ret: x => `زڤڕین: پاس ژ ${x} بۆ دهۆکێ` },
+      ar: { b: c.ar, s: 'شرناخ', d: 'ديار بكر', rt: x => `باص من دهوك إلى ${x} (ذهاب وعودة)`, go: x => `الذهاب: باص من دهوك إلى ${x}`, ret: x => `العودة: باص من ${x} إلى دهوك` }
     };
     const busL = l => { if (!lg) return [type === 'diyarbakir' ? inc[l].busD : inc[l].busS]; const W = LEG[l];
       if (lg === 'cc') return String(bt || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -160,7 +160,7 @@
     const mid = l => !multi ? [] : l === 'ar'
       ? [`التنقل بين المدن بالطائرة أيضاً (${cn(l)})`, 'في جميع المدن: نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة']
       : [`ژ باژێرەکی بۆ باژێرەکێ دی ژی ب فڕۆکێیە (${cn(l)})`, 'ل هەمی باژێران: ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مەرسیدسا VIP یا تایبەت'];
-    const list = l => { const i = inc[l]; return type === 'bus' ? [i.busI, ...mid(l), i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide] : [...busL(l), i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide]; };
+    const list = l => { const i = inc[l]; return type === 'bus' ? [...(lg ? busL(l) : [i.busI]), ...mid(l), i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide] : [...busL(l), i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide]; };
     return {
       type: type0, via: type, nights: n, days: g, useBus: T.useBus, useTr: T.useTr,
       name: ny
@@ -245,10 +245,11 @@
   SK.cityCost = (A, c) => { const ist = A.dests.find(x => x.id === 'istanbul');
     if (c === 'istanbul' && ist) return { tr: SK.num((ist.costs || {}).trD) || 0, bus: SK.num((ist.costs || {}).bus) || 0 };
     const k = (A.cityCosts || {})[c] || {}; return { tr: SK.num(k.tr) || 0, bus: SK.num(k.bus) || 0 }; };
+  SK.traLegs = A => { const b = SK.num(((A.cityCosts || {}).trabzon || {}).bus); return Object.assign({}, SK.LEG_DEF, b != null ? { sg: b / 2, sr: b / 2 } : {}, A.busLegsT || {}); };   // Trabzon: eski 40$ gidiş-dönüş = 20 + 20
   SK.manualPub = (A, d) => ({ id: d.id, code: d.code, mode: d.mode, name: d.name, page: d.page, cities: d.cities, prog: d.prog, voice: d.voice,
     costs: (d.cities || []).map(c => SK.cityCost(A, c)),   // sadece çalışan verisinde (müşteriye gitmez)
     dbus: SK.cityCost(A, 'antalya').bus,                    // (eski) Duhok–Diyarbakır otobüsü
-    legs: Object.assign({}, SK.LEG_DEF, A.busLegs || {}),   // otobüs gidiş/dönüş fiyatları (tek yer)
+    legs: Object.assign({}, SK.LEG_DEF, d.id === 'trabzon' ? SK.traLegs(A) : (A.busLegs || {})),   // otobüs gidiş/dönüş fiyatları (Trabzon kendi, diğerleri tek yer)
     rules: (d.rules || []).filter(r => r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
     list: (d.cities || []).flatMap(c => SK.cityList(A, c).map(x => ({ n: x.n, l: x.l, c }))) });
   SK.buildEmp = SK.buildPublic;   // çalışan verisi (masraflar dahil) – şifreli dosyada durur: emp.enc.json
@@ -347,7 +348,7 @@
   };
   SK.parseShort = (tok0) => {
     let tok = String(tok0), enc = null; const ti = tok.indexOf('~'); if (ti > 0) { enc = tok.slice(ti + 1); tok = tok.slice(0, ti); }
-    const m0 = String(tok).match(/^([a-z]{3})([a-z])(\d+)(?:g(\d+))?(a?)(d?)(?:b([sdx]{2}|cc))?-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
+    const m0 = String(tok).match(/^([a-z]{3})([a-z])(\d+)(?:g(\d+))?(a?)(d?)(?:b([sdxb]{2}|cc))?-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
     if (!m0) return null;
     const m = [m0[0], m0[1], m0[2], m0[3], m0[5], m0[6], m0[8], m0[9], m0[10], m0[11]], bl = m0[7] || null, gd = m0[4] ? +m0[4] : null;   // gd: gün sayısı (yoksa gece+1)
     if (!m) return null;

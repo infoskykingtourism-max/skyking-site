@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796161926">
+<link rel="stylesheet" href="style.css?v=1796162323">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -43,6 +43,8 @@
  .mlab{font-weight:800;color:var(--gold2);margin:0 2px 8px}
  .nd label{margin:0;display:flex;gap:6px;align-items:center}.nd input{width:70px!important}
  .mfin{font-weight:800;color:var(--gold2)}
+ .mleg.sm{padding:4px 6px} .legT{display:flex;gap:8px;align-items:center;width:100%;background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:start;padding:4px}
+ .legT span{flex:1;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .legT b{color:var(--gold);font-size:12.5px;white-space:nowrap;border:1px solid var(--gold);border-radius:999px;padding:3px 10px}
  .mleg{margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:12px} .mleg .chip{flex:1 1 auto;font-size:13px;padding:7px 10px} .mleg small{opacity:.75}
  .minc{margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.7}
  .mrem{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -52,7 +54,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796161926"></script>
+<script src="common.js?v=1796162323"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -122,7 +124,20 @@ function idxOf(d, name, city){ const n = nrm(name); if (!n) return -1; const L =
   const c = L.map((x, k) => [k, nrm(x.n)]).filter(([k, x]) => ok(k) && x && (x.includes(n) || n.includes(x))); return c.length === 1 ? c[0][0] : -1; }
 function blOf(d){ S.bl = S.bl || {}; const k = d.id + ':' + S.y; if (!SK.legOK(d, S.y)) return null; if (!S.bl[k]) S.bl[k] = SK.legDef(d, S.y); return S.bl[k]; }
 function bcOf(d){ S.bc = S.bc || {}; const k = d.id + ':' + S.y; return S.bc[k] = S.bc[k] || { t: '', p: '', last: SK.legDef(d, S.y) }; }
-const LEGN = { g: { s: 'دهۆک ← شرناخ', d: 'دهۆک ← دیاربەکر', x: 'بێ پاس' }, r: { s: 'شرناخ ← دهۆک', d: 'دیاربەکر ← دهۆک', x: 'بێ پاس' } };
+const LEGN = (d, w, k) => { const c = cityKu(d.mode === 'multi' ? (w === 'g' ? d.cities[0] : d.cities[d.cities.length - 1]) : d.id);
+  return k === 'x' ? 'بێ پاس' : w === 'g' ? 'دهۆک ← ' + ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] : ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] + ' ← دهۆک'; };
+// otobüs kutusu: kapalıyken tek satır özet + "✏️ دەستکاری"; tıklayınca seçenekler / elle yazma
+function legBox(d, bl, nd){
+  const open = !!(S.legOpen || {})[d.id + ':' + S.y], c = bcOf(d);
+  const sum = bl === 'cc' ? (c.t.trim().split('\n')[0] || '✍️') + (SK.num(c.p) != null ? ' · $' + SK.num(c.p) : '')
+    : SK.pkgAuto(d, S.y, nd[0], nd[1], bl).includes.ku.filter(x => /پاس/.test(x)).join(' · ') || 'بێ پاس';
+  const head = `<button class="legT" id="legT">🚌 <span>${esc(sum)}</span><b>${open ? '▲ داخستن' : '✏️ دەستکاری'}</b></button>`;
+  if (!open) return `<div class="mleg sm">${head}</div>`;
+  const body = bl === 'cc' ? `<div style="margin-top:8px"><textarea id="bcT" rows="2" placeholder="بۆ نموونە: چوون: پاس ژ دهۆکێ بۆ شرناخێ" style="width:100%;font-family:inherit;background:#fff;color:#111;border-radius:10px;padding:8px">${esc(c.t)}</textarea><label style="margin-top:6px;display:flex;gap:8px;align-items:center">بهایێ پاسێ بۆ ئێک کەسی ($) <input type="number" inputmode="decimal" id="bcP" value="${esc(c.p)}" style="width:100px;background:#fff;color:#111"></label><p class="mut" style="font-size:12px;margin:6px 0 0">ئەڤ نڤیسینە وەک خۆ دچیتە «بها پێکدهێت ژ» (هەر ڕێزەک = خالەک)، و ئەڤ بهایە ل سەر بهای زێدە دبیت.</p></div>`
+    : [['g','چوون'],['r','زڤڕین']].map(([w,lb], j) => `<div class="row" style="gap:6px;margin-top:6px"><span style="min-width:48px">${lb}:</span>${SK.legOpts(d, S.y).map(k => `<button class="chip ${bl[j]===k?'on':''}" data-leg="${j}${k}">${esc(LEGN(d, w, k))}${k!=='x' && k!=='b' ? ` <small>$${SK.legPrice(d, k + w)}</small>` : ''}</button>`).join('')}</div>`).join('')
+      + `<p class="mut" style="font-size:12px;margin:6px 0 0">${S.y === 'bus' ? 'بهایێ پاسێ د «بهایێ پلێتا پاسێ» دایە؛ ئەگەر تنێ چوون یان زڤڕین بیت، وێ بهای بگوهۆڕە.' : 'بهایێ پاسێ ب خۆ ل سەر بهای زێدە دبیت.'} نڤیسینا «بها پێکدهێت ژ» ژی دهێتە گوهۆڕین.</p>`;
+  return `<div class="mleg">${head}<div class="row" style="margin-top:8px"><button class="chip ${bl==='cc'?'on':''}" id="legC">✍️ ${bl==='cc' ? 'زڤڕین بۆ بژاردەیان' : 'ب دەستێ خۆ بنڤیسە (بها ب دەست)'}</button></div>${body}</div>`;
+}
 function ndOf(d){ S.nd = S.nd || {}; const k = d.id + ':' + S.y; if (!S.nd[k]) S.nd[k] = SK.defND(d, S.y).slice(); return S.nd[k]; }
 function mainM(d){
   const M = mstate(d), multi = d.mode === 'multi';
@@ -145,8 +160,7 @@ function mainM(d){
     <div class="card"><div class="step"><i>2</i>${esc(cityKu(d.id))} – ژ کیڤە؟</div>
       <div class="chips">${types.map(y => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}</div>
       <div class="row nd" style="gap:10px;margin-top:10px"><label>شەڤ <input type="number" id="mN" min="1" max="30" value="${nd[0]}"></label><label>ڕۆژ <input type="number" id="mG" min="1" max="31" value="${nd[1]}"></label><span class="mut" style="font-size:12px">– دشێی بگوهۆڕی، بهایی ناگوهۆڕیت</span></div>
-      ${bl ? `<div class="mleg"><div class="row" style="gap:6px"><b>🚌 پاس</b><button class="chip ${bl==='cc'?'on':''}" id="legC" style="margin-inline-start:auto">✍️ ب دەستێ خۆ بنڤیسە</button></div>${bl === 'cc' ? `<div style="margin-top:8px"><textarea id="bcT" rows="2" placeholder="بۆ نموونە: چوون: پاس ژ دهۆکێ بۆ شرناخێ" style="width:100%;font-family:inherit;background:#fff;color:#111;border-radius:10px;padding:8px">${esc(bcOf(d).t)}</textarea><label style="margin-top:6px;display:flex;gap:8px;align-items:center">بهایێ پاسێ بۆ ئێک کەسی ($) <input type="number" inputmode="decimal" id="bcP" value="${esc(bcOf(d).p)}" style="width:100px;background:#fff;color:#111"></label><p class="mut" style="font-size:12px;margin:6px 0 0">ئەڤ نڤیسینە وەک خۆ دچیتە «بها پێکدهێت ژ» (هەر ڕێزەک = خالەک)، و ئەڤ بهایە ل سەر بهای زێدە دبیت. بۆ زڤڕینێ بۆ بژاردەیان دیسا ل سەر «✍️» بکە.</p></div>` : [['g','چوون'],['r','زڤڕین']].map(([w,lb], j) => `<div class="row" style="gap:6px;margin-top:6px"><span style="min-width:48px">${lb}:</span>${SK.legOpts(d).map(k => `<button class="chip ${bl[j]===k?'on':''}" data-leg="${j}${k}">${esc(LEGN[w][k])}${k!=='x' ? ` <small>$${SK.legPrice(d, k + w)}</small>` : ''}</button>`).join('')}</div>`).join('') + `
-        <p class="mut" style="font-size:12px;margin:6px 0 0">بهایێ پاسێ ب خۆ ل سەر بهای زێدە دبیت، و نڤیسینا «بها پێکدهێت ژ» ژی دهێتە گوهۆڕین.</p>`}</div>` : ''}</div>
+      ${bl ? legBox(d, bl, nd) : ''}</div>
     <div class="card"><div class="step"><i>3</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,nd[0],nd[1]).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}"></div>
     <div class="card"><div class="step"><i>4</i>${multi ? 'هوتێل و بها – هەر هوتێلەک ب باژێرێ خۆ و بهایێ خۆ؛ گەشتیار ئێک بهایێ گروپی دبینیت' : 'هوتێل و بها (بهایێ هوتێلێ بۆ ئێک کەسی – هەمی شەڤ)'}</div>
@@ -160,6 +174,7 @@ function mainM(d){
   const X = el => M.opts[+el.dataset.o].s[+el.dataset.j];
   $$('[data-d]').forEach(b => b.onclick = () => { S.d = b.dataset.d; S.o = {}; main(); });
   $$('[data-y]').forEach(b => b.onclick = () => { S.y = b.dataset.y; main(); });
+  $('#legT') && ($('#legT').onclick = () => { S.legOpen = S.legOpen || {}; const k = d.id + ':' + S.y; S.legOpen[k] = !S.legOpen[k]; main(); });
   if ($('#legC')) $('#legC').onclick = () => { const k = d.id + ':' + S.y, c = bcOf(d); if (S.bl[k] === 'cc') S.bl[k] = c.last || SK.legDef(d, S.y); else { c.last = S.bl[k]; if (!c.t) c.t = SK.pkgAuto(d, S.y, nd[0], nd[1], S.bl[k]).includes.ku.filter(x => /پاس/.test(x)).join('\n'); if (c.p === '') c.p = String(SK.busM(d, S.y, S.bl[k])); S.bl[k] = 'cc'; } main(); };
   if ($('#bcT')) { $('#bcT').oninput = e => { bcOf(d).t = e.target.value; outM(d); }; $('#bcP').oninput = e => { bcOf(d).p = e.target.value; outM(d); }; }
   $$('[data-leg]').forEach(b => b.onclick = () => { const j = +b.dataset.leg[0], k = b.dataset.leg[1], cur = blOf(d).split(''); cur[j] = k; S.bl[d.id + ':' + S.y] = cur.join(''); main(); });
