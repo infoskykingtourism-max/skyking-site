@@ -39,7 +39,7 @@
       pool: 'مسبح', kitchen: 'مطبخ', park: 'پارکینگ', h_inf: 'زاروک|0-2 سالی', h_c26: 'زاروک 2-6|(بێ تەخت)', h_c612: 'زاروک 6-12|(ب تەخت)',
       progEmpty: 'پرۆگرامێ تمام ل سەر لاپەڕێ مە یێ گەشتێ یە', vip: 'هوتێلێن VIP – لوکس', vipSub: 'بۆ بهایێ وان ب واتسئاپێ پەیوەندیێ ب مە بکە',
       askPrice: 'بها بپرسە', vOn: 'دەنگی ب ڕاوەستینە', vOff: 'گوهداری بکە',
-      share: '{p}\nبها، هوتێل، ڤیدیۆ و پرۆگرام ل ڤێرێ ببینە:\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
+      share: '{p}\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
     ar: {
       dbl: 'غرفة دبل', sgl: 'غرفة سنغل', inf: 'طفل 0-2 سنة', c26: 'طفل 2-6 سنوات', c26s: '(بدون سرير)',
@@ -52,7 +52,7 @@
       pool: 'مسبح', kitchen: 'مطبخ', park: 'موقف سيارات', h_inf: 'طفل|0-2 سنة', h_c26: 'طفل 2-6|(بدون سرير)', h_c612: 'طفل 6-12|(مع سرير)',
       progEmpty: 'البرنامج الكامل موجود على صفحتنا', vip: 'فنادق VIP – فاخرة', vipSub: 'لمعرفة أسعارها تواصل معنا عبر واتساب',
       askPrice: 'اسأل عن السعر', vOn: 'إيقاف الصوت', vOff: 'استمع',
-      share: '{p}\nشاهد الأسعار والفنادق والفيديوهات والبرنامج هنا:\n{u}', bookMsg: 'مرحباً، أريد الحجز: {p} – {h}'
+      share: '{p}\n{u}', bookMsg: 'مرحباً، أريد الحجز: {p} – {h}'
     }
   };
   SK.L = (lang, k, vars) => { let s = (SK.T[lang] || SK.T.ku)[k] || k; for (const [a, b] of Object.entries(vars || {})) s = s.replace('{' + a + '}', b); return s; };
@@ -124,7 +124,7 @@
   SK.buildPublic = function (A) {
     return {
       updated: new Date().toISOString(),
-      settings: { logo: A.settings.logo, wa: A.settings.wa, pinHash: A.settings.pinHash, siteBase: A.settings.siteBase || SK.CFG.siteBase },
+      settings: { logo: A.settings.logo, wa: A.settings.wa, pinHash: A.settings.pinHash, adminHash: A.settings.adminHash, siteBase: A.settings.siteBase || SK.CFG.siteBase },
       dests: A.dests.filter(d => d.active !== false).map(d => ({
         id: d.id, name: d.name, page: d.page, costs: d.costs,
         rules: (d.rules || []).filter(r => r.active !== false),
@@ -237,6 +237,7 @@
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, await keyFrom(pass, fromB64(box.salt)), fromB64(box.data));
     return JSON.parse(dec.decode(pt));
   };
+  SK.isAdmin = (pub) => !!(pub && pub.settings.adminHash && SK.ls.get('sk_admin') === pub.settings.adminHash);
   SK.sha = async s => toB64(await crypto.subtle.digest('SHA-256', enc.encode('sk|' + s)));
 
   /* ---------- GitHub'a kaydetme (yönetici) ---------- */

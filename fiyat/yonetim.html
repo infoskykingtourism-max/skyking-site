@@ -37,7 +37,7 @@
 </style>
 </head>
 <body>
-<div class="top"><img id="logo" alt="" onerror="this.style.display='none'"><h1>Fiyat Yönetimi</h1><span class="sp"></span>
+<div class="top"><img id="logo" alt="" onerror="this.style.display='none'"><h1>Fiyat Yönetimi</h1><a class="btn sm ghost" href="./">← Çalışan sayfası</a><span class="sp"></span>
   <span class="pill" id="state">Kilitli</span>
   <button class="btn sm ghost hide" id="bSet">⚙️ Ayarlar</button>
   <button class="btn sm ghost hide" id="bBak">⬇️ Yedek</button>
@@ -212,7 +212,17 @@ function settings(){
 }
 
 (async () => {
-  // Şimdilik kodsuz: varsayılan anahtarla otomatik açılır. Ayarlar'dan şifre konursa giriş ekranı gelir.
+  // Yönetici kodu: bir kere sorulur, sonra bu cihaz hatırlar
+  if (!SK.DEMO) {
+    let pub = null; try { pub = await SK.loadPublic(); } catch(e) {}
+    if (pub && pub.settings.adminHash && !SK.isAdmin(pub)) {
+      await new Promise(res => {
+        app.innerHTML = `<div class="card" style="max-width:360px;margin:60px auto"><h2 style="margin-top:0;color:var(--gold)">Yönetici kodu</h2><input id="ac" type="password" inputmode="numeric" class="big" autocomplete="off"><button class="btn" id="acGo" style="width:100%;justify-content:center;margin-top:12px">Gir</button><p class="mut" id="acM"></p><p><a href="./">← Çalışan sayfası</a></p></div>`;
+        const go = async () => { const h = await SK.sha($('#ac').value.trim()); if (h === pub.settings.adminHash) { SK.ls.set('sk_admin', h); res(); } else { $('#acM').textContent = 'Kod yanlış.'; $('#ac').select(); } };
+        $('#acGo').onclick = go; $('#ac').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#ac').focus();
+      });
+    }
+  }
   const auto = SK.DEMO ? SK.DEMO.pass : SK.CFG.autoPass;
   try {
     if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); PASS = auto; return start(); }
