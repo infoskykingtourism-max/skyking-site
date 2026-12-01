@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796135529">
+<link rel="stylesheet" href="style.css?v=1796135783">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -30,7 +30,7 @@
 <div class="top"><img id="logo" alt="" onerror="this.style.display='none'"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><span class="pill" id="upd"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <dialog id="admDlg" style="background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:340px;width:90%"><form method="dialog" id="admForm" style="margin:0"><label style="direction:ltr;text-align:left">Yönetici kodu</label><input id="admCode" type="password" inputmode="numeric" class="big" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost" value="x" type="button" id="admX">✕</button><button class="btn" id="admGo" type="submit">Gir</button></div></form></dialog>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796135529"></script>
+<script src="common.js?v=1796135783"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -85,17 +85,12 @@ function out(){
   const Q = SK.quote(d, S.y, S.n, t || 0, S.o);
   const heads = [['dbl',0],['sgl',1],['inf',2],['c26',3],['c612',4]].filter(([k,i]) => Q.cols[i]);
   o.innerHTML = `
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <b style="font-size:18px">${esc(Q.P.name.ku)}</b>
-      <span class="langs" title="زمانێ کڕیاری"><button data-l="ku" class="${S.lang==='ku'?'on':''}">کوردی</button><button data-l="ar" class="${S.lang==='ar'?'on':''}">عربي</button></span>
-
-    </div>
+    <div style="margin-bottom:10px"><b style="font-size:17px">${esc(Q.P.name.ku)}</b></div>
     ${t == null ? '<div class="banner" style="margin-bottom:12px">بهایێ پلێتێ بنڤیسە، پاشی دێ شێی بهنێری.</div>' : `
-    <div class="send" style="margin-bottom:14px">
-      <a class="btn wa main" id="bWa" target="_blank">💬 ل واتسئاپێ بهنێرە (وێنە + لینک)</a>
-      <button class="btn ghost" id="bImg">🖼️ وێنە</button>
-      <button class="btn ghost" id="bCopy">🔗 لینک</button>
-      <a class="btn ghost" id="bOpen" target="_blank">👁️ کڕیار دبینیت</a>
+    <div class="row" style="gap:8px;margin-bottom:12px">
+      <a class="btn sm wa" id="bWa" target="_blank">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a>
+      <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
+      <button class="btn sm ghost" id="bImg">🖼️ وێنە</button>
     </div>`}
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k)}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
     <tbody>${Q.rows.map((R,i) => { const h = R.h, isOpen = S.open === h.id;
@@ -107,7 +102,6 @@ function out(){
         ${isOpen ? `<tr class="comrow"><td colspan="${4+heads.length}">کۆمیسیۆنا ڤێ هوتێلێ: <input type="number" id="com" value="${R.com}"> $
           <button class="btn sm" id="comOk">باشە</button> ${R.changed?`<button class="btn sm ghost" id="comReset">↺ وەک بەرێ</button>`:''}
           <span class="mut" style="font-size:12px">– تنێ بۆ ڤی کڕیاری، نائێتە پاراستن</span></td></tr>` : ''}`; }).join('')}</tbody></table></div>`;
-  $$('[data-l]').forEach(b => b.onclick = () => { S.lang = b.dataset.l; out(); });
   $$('[data-plus]').forEach(b => b.onclick = () => { S.open = S.open === b.dataset.plus ? null : b.dataset.plus; out(); if (S.open) setTimeout(() => $('#com')?.select(), 30); });
   const setCom = () => { const v = SK.num($('#com').value); const h = d.hotels.find(x => x.id === S.open); if (v == null) return; if (v === SK.comOf(d, h)) delete S.o[S.open]; else S.o[S.open] = v; S.open = null; out(); };
   if ($('#comOk')) { $('#comOk').onclick = setCom; $('#com').onkeydown = e => { if (e.key === 'Enter') setCom(); }; }
@@ -115,8 +109,7 @@ function out(){
   if (t == null) return;
   const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: S.o });
   const msg = SK.L(S.lang, 'share', { p: tx(Q.P.name, S.lang), u: url });
-  $('#bOpen').href = url;
-  if (SK.DEMO) $('#bOpen').onclick = e => { e.preventDefault(); SK.DEMO.open(url.split('#')[1]); };
+  if (SK.DEMO) SK.DEMO.lastUrl = url;
   const waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);
   $('#bWa').href = waUrl;
   $('#bWa').onclick = async (ev) => {
