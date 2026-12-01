@@ -17,7 +17,15 @@
 .vbtn.nx{animation:mtp 1.6s infinite;border-color:#e9c46a}
 .mediatop{margin:22px 0 6px}
 @media (prefers-reduced-motion:reduce){.vbtn.nx{animation:none}}
-</style></head><body>
+</style><style id="skmgr">
+.mgr{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid #d4af37;background:#141414;color:#fff;text-decoration:none}
+.mgr .mav{flex:0 0 auto;width:76px;height:76px;border-radius:50%;overflow:hidden;border:2px solid #d4af37;box-shadow:0 0 0 4px rgba(212,175,55,.15);background:#111}
+.mgr .mav video{width:100%;height:100%;object-fit:cover;display:block}
+.mgr .mtx{flex:1;display:flex;flex-direction:column;gap:3px;font-size:14px;text-align:start}
+.mgr .mtx b{font-weight:800}.mgr .mnm{font-weight:700;color:#f6d58b;font-size:13px}.mgr .mtx small{color:#9aa5c0;font-size:11.5px;line-height:1.5}
+.mgr .arrow{color:#f6d58b;font-size:20px}
+</style>
+</head><body>
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
@@ -275,7 +283,7 @@
   </nav>
   <div class="xl">
     <a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span data-t="oth"></span><span class="arrow">›</span></a>
-    <a class="xb" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span>👤</span><span data-t="mgr"></span><span class="arrow">›</span></a>
+    <a class="mgr" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span class="mav"><video id="mgrv" muted loop playsinline autoplay preload="none" disablepictureinpicture poster="img/cca86385e8a23e44.jpg" src="kawar/avatar.mp4"></video></span><span class="mtx"><b data-t="mgr"></b><span class="mnm" data-t="mgrN"></span><small data-t="mgrR"></small></span><span class="arrow">›</span></a>
   </div>
   </main>
 
@@ -285,17 +293,17 @@
 const WA="9647507396237";
 const T={
  ku:{vhint:"👇 هەر ٧ دوگمان ئێک ب ئێک گوهداری بکە 👇",vhint2:"بەرسڤا هەمی پسیارێن تە د ڤان دەنگاندا هەیە",vdoc:"کلیک بکە دا بزانی چ پێدڤییە دگەل خو بینی بو تەقدیمێ",taph:"👇 کلیک بکە و بەرێ خۆ بدە وێنە و ڤیدیۆیێن ڤیزێن مە 👇",vph:"وێنەیێن ڤیزا",vvd:"ڤیدیۆیێن ڤیزا",dir:"rtl",name:"سکای کینگ ژبو خزمەتێن کونسولگەری و گەشتیاری",tag:"",chips:["ڤیزا","بلیتێن فرۆکێ","گەشت","پوستێ ب لەز","گروپێن گەشتیاری","هوتێل","بیمەیا تەندروستیێ","هژمارا بانکێ","ژڤانێن قونسلخانێ"],wa1:"واتسئاپ ١",wa2:"واتسئاپ ٢",call:"تەلەفۆن بکە",rh:"بۆ هەر گازندەکێ، هیڤییە نامەیەکێ بۆ مە بهنێرە",rp:"ب چەند چرکەیان ل سەر گوگلی ستێران بدە مە و ڕایا خۆ بنڤێسە. ڕایا تە هاریکاریا خەلکێ دیتر دکەت.",rb:"ل سەر گوگلی ستێران بدە مە",st1:"ڤیزە هاتینە وەرگرتن",st2:"وەلات",st3:"پوست بۆ هەمی جیهانێ",iah:"پێدڤیاتیێن هەر وەلاتەکی بپشکنە",iap:"IATA Travel Centre: پاسپۆرت، ڤیزا و مەرجێن ساخلەمیێ بۆ هەمی وەلاتێن جیهانێ (ژێدەرێ فەرمی یێ هێلێن ئاسمانی)",grp:"گروپێن گەشتیاری (کەنگی گروپا داهاتی یە و بها چەندە؟)",fol:"+ فۆلۆ بکە",folh:"مە فۆلۆ بکە دا ئۆفەر و تورێن نوی ژ دەست تە نەچن",
-  loc:"کلیک بکە دا جهێ مە ل سەر نەخشەی ببینی",locsub:"",eml:"ئیمەیل",oth:"بۆ خزمەتگوزاریێن دی کلیک بکە",mgr:"ڕێڤەبەرێ سکای کینگ",visas:"هندەک ژ وان ڤیزێن هاتینە وەرگرتن",soon:"هەمی ڤیزە ب ڕەزامەندیا خودانێن وان هاتینە بەلاڤکرن. بۆ پاراستنا وان، ژمارا پاسپۆرتێ و کۆدێن ئەلەکترۆنی هاتینە ڤەشارتن.",de:"ئەلمانیا",fr:"فەرەنسا",it:"ئیتالیا",gr:"یۆنان",uk:"بەریتانیا",us:"ئەمریکا",usv:"ڤیزا ئەمریکا (B1/B2)",sch:"ڤیزا شەنگن",ukv:"ڤیزا بەریتانیا",nat:"ڤیزا نیشتمانی (D)",ok:"✓ هاتە وەرگرتن",city:"دهۆک",
+  loc:"کلیک بکە دا جهێ مە ل سەر نەخشەی ببینی",locsub:"",eml:"ئیمەیل",oth:"بۆ خزمەتگوزاریێن دی کلیک بکە",mgr:"بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە",mgrN:"کاوار معصوم عبدالقادر",mgrR:"مامۆستا · بەشێ زمانێ تورکی، فاکولتیا زانستێن مرۆڤایەتی، زانکۆیا زاخۆ · دهۆک، هەرێما کوردستانێ",visas:"هندەک ژ وان ڤیزێن هاتینە وەرگرتن",soon:"هەمی ڤیزە ب ڕەزامەندیا خودانێن وان هاتینە بەلاڤکرن. بۆ پاراستنا وان، ژمارا پاسپۆرتێ و کۆدێن ئەلەکترۆنی هاتینە ڤەشارتن.",de:"ئەلمانیا",fr:"فەرەنسا",it:"ئیتالیا",gr:"یۆنان",uk:"بەریتانیا",us:"ئەمریکا",usv:"ڤیزا ئەمریکا (B1/B2)",sch:"ڤیزا شەنگن",ukv:"ڤیزا بەریتانیا",nat:"ڤیزا نیشتمانی (D)",ok:"✓ هاتە وەرگرتن",city:"دهۆک",
   svch:"خزمەتێن ڤیزێ",ask:"پسیار بکە ›",msg:"سلاڤ، دڤێم زانیاریان وەربگرم دەربارەی: ",
   docsh:"بەلگەنامێن پێدڤی",docsnote:"لیستا دووماهیێ ل نڤیسینگەها مە بۆ تە دێ هێتە پشتراستکرن.",
   svd:["ئەلمانیا، فەرەنسا، ئیتالیا، یۆنان و هەمی وەلاتێن شەنگن","ڤیزا گەشت و بازرگانیێ (B1/B2)","ڤیزا سەرەدانێ (Standard Visitor)","ڤیزا گەشت و سەرەدانێ (Visitor Visa)","ئی-ڤیزا و ڤیزا قونسلخانێ","ژڤانێن بالیۆزخانە و قونسلخانان","بیمەیا گەشتێ و ساخلەمیێ یا پەسەندکری بۆ دۆسیا ڤیزێ"],svc:["ڤیزا شەنگن","ڤیزا ئەمریکا","ڤیزا بەریتانیا","ڤیزا کەنەدا","ڤیزا تورکیا","گرتنا ژڤانێن قونسلخانێ","بیمە (ئینشورەنس)"],ct:"پەیوەندیێ ب مە بکە"},
  ar:{vhint:"👇 استمع إلى الأزرار السبعة واحداً تلو الآخر 👇",vhint2:"فيها أجوبة كل أسئلتك",vdoc:"اضغط لتعرف ماذا يجب أن تحضر معك للتقديم",taph:"👇 اضغط لمشاهدة صور وفيديوهات تأشيراتنا 👇",vph:"شاهد صور التأشيرات",vvd:"شاهد فيديوهات التأشيرات",dir:"rtl",name:"سكاي كينغ للخدمات القنصلية والسياحة",tag:"",chips:["تأشيرات","تذاكر طيران","رحلات","بريد سريع","مجموعات سياحية","فنادق","تأمين صحي","حساب بنكي","مواعيد القنصليات"],wa1:"واتساب ١",wa2:"واتساب ٢",call:"اتصل بنا",rh:"لأي شكوى، يرجى مراسلتنا عبر البريد الإلكتروني",rp:"قيّمنا على جوجل وشاركنا رأيك في ثوانٍ. رأيك يساعد الآخرين.",rb:"قيّمنا على جوجل",st1:"تأشيرة تمت الموافقة عليها",st2:"دول",st3:"بريد لكل العالم",iah:"تحقق من شروط دخول أي دولة",iap:"IATA Travel Centre: الجواز والتأشيرة والشروط الصحية لجميع دول العالم (المرجع الرسمي لشركات الطيران)",grp:"المجموعات السياحية (متى المجموعة القادمة وكم السعر؟)",fol:"+ تابعنا",folh:"تابعنا لتصلك العروض والرحلات الجديدة أولاً بأول",
-  loc:"اضغط لترى موقعنا على الخريطة",locsub:"",eml:"البريد",oth:"اضغط للخدمات الأخرى",mgr:"مدير سكاي كينغ",visas:"بعض التأشيرات التي حصلنا عليها",soon:"نُشرت جميع التأشيرات بموافقة أصحابها. وحمايةً لهم، تم إخفاء رقم الجواز والرموز الإلكترونية.",de:"ألمانيا",fr:"فرنسا",it:"إيطاليا",gr:"اليونان",uk:"بريطانيا",us:"أمريكا",usv:"تأشيرة أمريكا (B1/B2)",sch:"تأشيرة شنغن",ukv:"تأشيرة بريطانيا",nat:"تأشيرة وطنية (D)",ok:"✓ تمت الموافقة",city:"دهوك",
+  loc:"اضغط لترى موقعنا على الخريطة",locsub:"",eml:"البريد",oth:"اضغط للخدمات الأخرى",mgr:"لأي شكوى تواصل مع المدير",mgrN:"كاوار معصوم عبدالقادر",mgrR:"مدرّس · قسم اللغة التركية، كلية العلوم الإنسانية، جامعة زاخو · دهوك، إقليم كوردستان",visas:"بعض التأشيرات التي حصلنا عليها",soon:"نُشرت جميع التأشيرات بموافقة أصحابها. وحمايةً لهم، تم إخفاء رقم الجواز والرموز الإلكترونية.",de:"ألمانيا",fr:"فرنسا",it:"إيطاليا",gr:"اليونان",uk:"بريطانيا",us:"أمريكا",usv:"تأشيرة أمريكا (B1/B2)",sch:"تأشيرة شنغن",ukv:"تأشيرة بريطانيا",nat:"تأشيرة وطنية (D)",ok:"✓ تمت الموافقة",city:"دهوك",
   svch:"خدمات التأشيرات",ask:"استفسر ›",msg:"مرحباً، أريد معلومات عن: ",
   docsh:"المستندات المطلوبة",docsnote:"يتم تأكيد القائمة النهائية في مكتبنا.",
   svd:["ألمانيا، فرنسا، إيطاليا، اليونان وجميع دول شنغن","تأشيرة سياحة وأعمال (B1/B2)","تأشيرة زيارة (Standard Visitor)","تأشيرة سياحة وزيارة (Visitor Visa)","تأشيرة إلكترونية وتأشيرة قنصلية","مواعيد السفارات والقنصليات","تأمين سفر وصحي معتمد لملف التأشيرة"],svc:["تأشيرة شنغن","تأشيرة أمريكا","تأشيرة بريطانيا","تأشيرة كندا","تأشيرة تركيا","حجز مواعيد القنصليات","تأمين (إنشورنس)"],ct:"تواصل معنا"},
  en:{vhint:"👇 Listen to all 7 buttons, one by one 👇",vhint2:"They answer all your questions",vdoc:"Tap to see what to bring for your application",taph:"👇 Tap to see our visa photos & videos 👇",vph:"View visa photos",vvd:"View visa videos",dir:"ltr",name:"Skyking for Consulate Services & Tourism",tag:"",chips:["Visas","Flights","Tours","Express Mail","Tour Groups","Hotels","Health Insurance","Bank Account","Consulate Appointments"],wa1:"WhatsApp 1",wa2:"WhatsApp 2",call:"Call us",rh:"For any complaint, please email us",rp:"Rate us on Google and share your experience. It only takes a few seconds and helps others.",rb:"Rate us on Google",st1:"approved visas",st2:"countries",st3:"worldwide mail",iah:"Check entry rules for any country",iap:"IATA Travel Centre: passport, visa and health requirements for every country (the official airline reference)",grp:"tour groups (when is the next group and what is the price?)",fol:"+ Follow",folh:"Follow us so you never miss new offers and tours",
-  loc:"Tap to see our location on the map",locsub:"",eml:"Email",oth:"Tap for our other services",mgr:"Sky King's manager",visas:"Some of the Visas We Obtained",soon:"All visas are shared with their holders' consent. Passport numbers and machine-readable codes are hidden for their protection.",de:"Germany",fr:"France",it:"Italy",gr:"Greece",uk:"United Kingdom",us:"USA",usv:"USA Visa (B1/B2)",sch:"Schengen Visa",ukv:"UK Visa",nat:"National Visa (D)",ok:"✓ Approved",city:"Duhok",
+  loc:"Tap to see our location on the map",locsub:"",eml:"Email",oth:"Tap for our other services",mgr:"For any complaint, contact the manager",mgrN:"Kawar Maasom Abdulqader",mgrR:"Lecturer · Department of Turkish Language, Faculty of Humanities, University of Zakho · Duhok, Kurdistan Region",visas:"Some of the Visas We Obtained",soon:"All visas are shared with their holders' consent. Passport numbers and machine-readable codes are hidden for their protection.",de:"Germany",fr:"France",it:"Italy",gr:"Greece",uk:"United Kingdom",us:"USA",usv:"USA Visa (B1/B2)",sch:"Schengen Visa",ukv:"UK Visa",nat:"National Visa (D)",ok:"✓ Approved",city:"Duhok",
   svch:"Visa Services",ask:"Ask ›",msg:"Hello, I'd like information about: ",
   docsh:"Required Documents",docsnote:"Our office confirms the final list for your case.",
   svd:["Germany, France, Italy, Greece and all Schengen states","Tourist & business visa (B1/B2)","Standard Visitor visa","Tourist & visitor visa (Visitor Visa)","E-visa and consulate visa","Embassy & consulate appointments","Accepted travel & health insurance for your visa file"],svc:["Schengen Visa","USA Visa","UK Visa","Canada Visa","Turkey Visa","Consulate Appointments","Insurance"],ct:"Contact us"}
@@ -489,4 +497,6 @@ function nx(){var d=D[lg()]||D.ku;bs.forEach(function(b,i){var n=b.querySelector
 var playing=bs.some(function(b){return b.classList.contains('on')});var t=null;if(!playing){for(var i=0;i<bs.length;i++){if(!bs[i].classList.contains('done')){t=bs[i];break}}}
 bs.forEach(function(b){var w=(b===t);if(b.classList.contains('nx')!==w)b.classList.toggle('nx',w)})}
 setInterval(nx,600);nx();})();</script>
+<script>(function(){var v=document.getElementById('mgrv');if(!v)return;var go=function(){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})};
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)go();else v.pause()})}).observe(v);else go()})();</script>
 </body></html>
