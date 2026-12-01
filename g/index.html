@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<base href="../fiyat/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sky King Travel & Tourism</title>
+<meta property="og:title" content="Sky King Travel & Tourism">
+<link rel="stylesheet" href="style.css?v=1796140130">
+<style>
+ .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
+ .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
+ .tk-hero img{height:84px;border-radius:14px;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+ .tk-hero h1{position:relative;margin:10px 0 0;font-size:clamp(24px,6.4vw,38px);line-height:1.3;color:var(--gold);font-weight:800}
+ .tk-hero .sub{position:relative;font-size:14px;color:#c8d3ee}
+ .tk-inc{position:relative;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px auto 0;max-width:760px}
+ .tk-inc span{background:rgba(11,22,54,.8);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px}
+ .tk-wrap{max-width:980px;margin:0 auto;padding:12px}
+ .tk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+ .tk-tabs button{min-height:64px;border-radius:16px;border:1px solid var(--line);background:#0b1636;color:var(--txt);font:inherit;cursor:pointer;padding:8px}
+ .tk-tabs b{display:block;font-size:17px}
+ .tk-tabs small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+ .tk-tabs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+ .tk-tabs button.on small{color:#3a3316}
+ .vbar{display:flex;justify-content:center;margin:0 0 12px}
+ .vbtn{border:1px solid var(--gold2);background:rgba(233,196,106,.1);color:var(--gold);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+ .vbtn.on{background:var(--gold);color:var(--navy)}
+ /* otel satırı: tek satır – foto ve altında otel adı, yanında fiyatlar */
+ .hr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:16px;background:linear-gradient(180deg,#14244d,#0f1c3f);border:1px solid var(--line);margin-bottom:10px}
+ .hr.b3{border-color:var(--gold2)}
+ .hr .side{min-width:0;text-align:center}
+ .hr .ph{width:100%;height:96px;border-radius:12px;background:#0b1636 center/cover no-repeat;display:grid;place-items:center;color:var(--mut);font-weight:800}
+ .hr .info{min-width:0;margin-top:6px}
+ .hr .nm{font-weight:800;font-size:15px;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hr .lc{font-size:12px;color:var(--mut);direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hr .pr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) repeat(var(--k),64px);gap:6px;align-self:stretch}
+ .hr .pr>div,.hr .pr a.lk{display:flex;flex-direction:column;justify-content:center;background:#0b1636;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;white-space:nowrap;overflow:hidden;min-width:0}
+ .hr .pr small{display:block;font-size:12px;color:var(--mut);line-height:1.35;white-space:nowrap}
+ .hr .pr b{display:block;font-size:19px;color:#fff;direction:ltr;line-height:1.35}
+ .hr .pr div.m{border-color:var(--gold2);background:rgba(233,196,106,.1)}
+ .hr .pr div.m b{color:var(--gold)}
+ .hr .pr a.lk{text-decoration:none;background:#1d2f63;border-color:var(--gold2);color:#fff}
+ .hr .pr a.lk b{font-size:20px}
+ @media(max-width:700px){
+  .hr{grid-template-columns:58px minmax(0,1fr);grid-template-areas:"ph info" "pr pr";gap:6px 8px;padding:8px}
+  .hr .side{display:contents}
+  .hr .ph{grid-area:ph;width:58px;height:58px}
+  .hr .info{grid-area:info;margin:0;text-align:start;align-self:center}
+  .hr .nm{font-size:15px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;text-align:right}
+  .hr .lc{font-size:11.5px;text-align:right}
+  .hr .pr{grid-area:pr;grid-template-columns:repeat(var(--n),minmax(0,1fr)) repeat(var(--k),36px);gap:3px}
+  .hr .pr>div,.hr .pr a.lk{padding:4px 0;border-radius:8px}
+  .hr .pr small{font-size:9px;white-space:normal;line-height:1.25}.hr .pr small bdi{display:block;white-space:nowrap}
+  .hr .pr b{font-size:12.5px;letter-spacing:-.3px}.hr .pr a.lk b{font-size:15px}
+  .hr.vip{grid-template-areas:"ph info" "act act"}
+  .hr.vip .act{grid-area:act}
+ }
+ .hr.vip{grid-template-columns:150px minmax(0,1fr)}
+ .hr.vip .act{display:flex;gap:8px;justify-content:flex-start}
+ .hr.vip .act a{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#1d2f63;border:1px solid var(--gold2);text-decoration:none;font-size:18px}
+ .vipH{margin:22px 0 4px;color:var(--gold);font-size:19px}
+ .vipS{margin:0 0 10px;color:var(--mut);font-size:13.5px}
+ .tr{display:grid;grid-template-columns:110px minmax(0,1fr);border-radius:16px;overflow:hidden;background:#14244d;border:1px solid var(--line);margin-bottom:10px}
+ .tr .ph{background:#0b1636 center/cover no-repeat;min-height:104px}
+ .tr .in{padding:10px 12px}
+ .tr h4{margin:0 0 4px;font-size:16px}
+ .tr p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.7}
+ .tr .pp{margin-top:4px;color:var(--gold);font-weight:800}
+ .tr.nopic{grid-template-columns:1fr}
+ .tk-book{position:sticky;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,21,48,.95);border-top:1px solid var(--line);display:flex;justify-content:center}
+ .tk-book a{flex:1;max-width:440px;justify-content:center;min-height:52px;font-size:17px}
+ .tk-msg{max-width:520px;margin:40px auto;text-align:center}
+ .tk-lang{position:absolute;top:10px;left:10px;z-index:40}
+ #app{position:relative}
+ .tk-lang button{background:rgba(11,22,54,.85);color:#fff;border:1px solid var(--gold2);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+ body{position:relative}
+
+ .incb{margin:20px 0 6px;padding:14px 16px;border-radius:16px;background:#0b1636;border:1px solid var(--gold2)}
+ .incb h3{margin:0 0 8px;color:var(--gold);font-size:17px}
+ .incb ul{margin:0;padding:0 18px 0 0;line-height:2;font-size:15px}
+ .hr .pr small{white-space:normal}
+</style>
+<style id="dvcss">#dvx{position:fixed;inset:0;z-index:9999;background:#060a16;display:none;flex-direction:column;padding:10px 10px 14px}#dvx.on{display:flex}#dvx .dvh{display:flex;align-items:center;gap:8px;margin-bottom:8px}#dvx .dvt{flex:1;color:#f3d27a;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dvx .dvc{width:40px;height:40px;border-radius:50%;border:1px solid #3a4566;background:#141b30;color:#fff;font-size:20px;line-height:1;cursor:pointer}#dvx .dvf{flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#000;position:relative}#dvx iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#dvx .dvl{display:flex;gap:6px;overflow-x:auto;padding-top:10px;scrollbar-width:none}#dvx .dvl::-webkit-scrollbar{display:none}#dvx .dvl button{flex:none;border:1px solid #3a4566;background:#141b30;color:#dfe6ff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}#dvx .dvl button.on{background:#e8b94a;color:#10162a;border-color:#e8b94a;font-weight:800}</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
+<script src="common.js?v=1796140130"></script>
+<script>
+(async function(){
+const {$,$$,esc,tx} = SK;
+const app = $('#app');
+const tok = SK.parseToken((SK.DEMO && SK.DEMO.hash) || location.hash.slice(1));
+let lang = (tok && SK.T[tok.l]) ? tok.l : 'ku';   // dili çalışan seçer
+const L = (k,v) => SK.L(lang,k,v);
+document.documentElement.lang = lang;
+let view = 'prices', pub, site = null;
+try { pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
+const dest = tok && (pub.dests.find(d => d.id === tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
+const wa = pub.settings.wa || [];
+const logo = pub.settings.logo ? `<img src="${esc(pub.settings.logo)}" alt="Sky King" onerror="this.remove()">` : '';
+const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
+window.addEventListener('hashchange', () => { if (!SK.DEMO) location.reload(); });
+
+if (!tok || !dest || !SK.TYPES[tok.y]) {
+  app.innerHTML = `<div class="tk-hero">${logo}<h1>Sky King Travel & Tourism</h1></div><div class="tk-wrap"><div class="card tk-msg"><p style="font-size:17px">${esc(L('invalid'))}</p>${wa[0]?`<a class="btn wa" target="_blank" href="${waLink('')}">💬 ${esc(L('book'))}</a>`:''}</div></div>`;
+  return;
+}
+const Q = SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
+let pname = tx(Q.P.name, lang);
+document.title = pname + ' – Sky King';
+
+/* ---------- ses kaydı: her sekmenin kendi oynatıcısı var, önceden yüklenir; sekmeye girince hemen çalar ----------
+   Önce fiyat/voice/<şehir>-prices.mp3 / -program.mp3 dosyası denenir (küçük, hemen gelir);
+   yoksa eski sitedeki sayfanın içindeki kayıt kullanılır.
+   Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
+const AU = {}, STOP = {}, VBAD = {}; let pend = false;
+const vfile = k => new URL('voice/' + dest.id + '-' + k + '.mp3', document.baseURI).href;
+const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
+function au(k){
+  if (AU[k]) return AU[k];
+  const src = VBAD[k] ? siteVoice(k) : vfile(k); if (!src) return null;
+  const a = new Audio(); a.setAttribute('playsinline', ''); a.preload = 'auto'; a.src = src;
+  ['play','pause','ended','playing'].forEach(e => a.addEventListener(e, () => vUI()));
+  a.addEventListener('error', () => { if (VBAD[k]) return; VBAD[k] = 1; delete AU[k]; if (k === view && !STOP[k]) { const b = au(k); if (b) playView(); else vUI(); } });
+  try { a.load(); } catch(e){}
+  return AU[k] = a;
+}
+const has = k => !!(AU[k] || !VBAD[k] || siteVoice(k));
+function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
+function playView(){
+  stopAll(view);
+  const a = STOP[view] ? null : au(view);
+  if (!a) { pend = false; return vUI(); }
+  try { a.currentTime = 0; } catch(e){}
+  const p = a.play();
+  if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(err => { if (err && err.name === 'NotAllowedError') pend = true; vUI(); });
+  vUI();
+}
+const curOn = () => { const a = AU[view]; return (a && !a.paused && !a.ended) || (pend && !STOP[view]); };
+// izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
+const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
+['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.textContent = on ? '⏹ ' + L('vOn') : '🔊 ' + L('vOff'); b.style.display = has(view) ? '' : 'none'; }
+// önce açık sekmenin sesi; o hazır olunca (veya en geç 3 sn sonra) diğer sekmenin sesi de indirilir
+function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
+  const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
+
+function render(){
+  app.innerHTML = `
+  <div class="tk-lang"><button data-lang="${lang==='ar'?'ku':'ar'}" lang="${lang==='ar'?'ku':'ar'}">${lang==='ar'?'کوردی':'عربي'}</button></div>
+  <div id="heroHost"></div>
+  <div class="tk-hero"><h1>${esc(pname)}</h1></div>
+
+  <div class="tk-wrap">
+    <div class="tk-tabs">
+      <button data-v="prices" class="${view==='prices'?'on':''}"><b>🏨 ${esc(L('prices'))}</b><small>${esc(L('pricesSub'))}</small></button>
+      <button data-v="program" class="${view==='program'?'on':''}"><b>🗺️ ${esc(L('program'))}</b><small>${esc(L('programSub'))}</small></button>
+    </div>
+    <div class="vbar"><button class="vbtn" id="vbtn" style="display:none"></button></div>
+    <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
+    <div id="bodyG" ${view==='program'?'':'hidden'}></div>
+    <div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}<li class="inote">${esc(L('note'))}</li></ul></div>
+    <div id="footHost"></div>
+    <div class="foot">© ${new Date().getFullYear()} Sky King Travel & Tourism – Duhok</div>
+  </div>
+  `;   // alttaki büyük WhatsApp düğmesi kaldırıldı (altta iki WhatsApp var)
+  hero(); fitTitle(); footer();
+  $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
+  $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
+  $('#vbtn').onclick = () => { if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
+  BUILT = {}; showView();
+  // diğer sekmeyi de boşta hazırla: geçiş anında olsun
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+  idle(() => { if (!BUILT.prices) build('prices'); if (!BUILT.program) build('program'); });
+}
+let BUILT = {};
+function build(v){ if (v === 'prices') prices(); else program(); if (site) BUILT[v] = 1; }
+function showView(){
+  $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const P = $('#bodyP'), G = $('#bodyG'); if (!P) return;
+  if (!BUILT[view]) build(view);
+  P.hidden = view !== 'prices'; G.hidden = view !== 'program';
+  vUI();
+}
+
+function hero(){
+  const host = $('#heroHost'); if (!host) return;
+  if (!site || !site.hero) { host.innerHTML = logo ? `<div class="center" style="padding:14px 0 0">${logo}</div>` : ''; return; }
+  const root = host.attachShadow({ mode: 'open' });
+  const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
+  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}.hero{padding-bottom:4px!important;border-bottom:0!important}</style><div class="hero">${site.hero}</div>`;
+}
+const lab = t => { if (t.length > 14) return esc(t); const i = t.indexOf(' '); return i < 0 ? esc(t) : esc(t.slice(0, i)) + ' <bdi>' + esc(t.slice(i + 1)) + '</bdi>'; };
+function fitTitle(){
+  const h = $('.tk-hero h1'); if (!h) return;
+  h.style.whiteSpace = 'nowrap'; h.style.fontSize = ''; let fs = parseFloat(getComputedStyle(h).fontSize) || 30;
+  while (h.scrollWidth > h.clientWidth + 1 && fs > 12) { fs -= 1; h.style.fontSize = fs + 'px'; }
+}
+window.addEventListener('resize', () => fitTitle());
+
+/* Sayfanın altı: eski Türkiye sayfasındaki "پسیار و بەرسڤ / ڤیدیۆیێن گروپێن کەڤن / وێنەیێن گروپێن کەڤن",
+   WhatsApp ve sosyal medya, Sky King hizmetleri ve yönetici linki – bütün şehirler için aynı */
+const FTX = {
+  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'خزمەتگوزاریێن سکای کینگ', close: 'داخستن',
+        mgr: 'بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە', nm: 'کاوار معصوم عبدالقادر', role: 'مامۆستا · بەشێ زمانێ تورکی، فاکولتیا زانستێن مرۆڤایەتی، زانکۆیا زاخۆ · دهۆک، هەرێما کوردستانێ' },
+  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'خدمات سكاي كينغ', close: 'إغلاق',
+        mgr: 'لأي شكوى تواصل مع المدير', nm: 'كاوار معصوم عبدالقادر', role: 'مدرّس · قسم اللغة التركية، كلية العلوم الإنسانية، جامعة زاخو · دهوك، إقليم كوردستان' } };
+const FT = k => esc((FTX[lang] || FTX.ku)[k]);
+const MGR = { video: new URL('../kawar/avatar.mp4', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href,
+  poster: new URL('../img/cca86385e8a23e44.jpg', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href };
+let FOOT = null;
+async function loadFoot(){
+  if (FOOT) return FOOT;
+  try {
+    const base = new URL('index.html', new URL(pub.settings.siteBase || SK.CFG.siteBase, document.baseURI)).href;
+    const html = await (await fetch(base)).text();
+    const abs = u => new URL(u, base).href;
+    const fix = h => h.replace(/(src|poster|data-src)="(?!https?:|data:)([^"]+)"/g, (m, k, u) => `${k}="${abs(u)}"`);
+    const cut = (a, b) => { const i = html.indexOf(a); if (i < 0) return ''; const j = html.indexOf(b, i); return j < 0 ? '' : html.slice(i, j + b.length); };
+    const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/url\((['"]?)(?!https?:|data:)([^)'"]+)\1\)/g, (m, q, u) => `url(${q}${abs(u)}${q})`);
+    FOOT = { css, faq: fix(cut('<section class="faq" id="faqp"', '</section>')), vid: fix(cut('<section class="gal" id="vidp"', '</section>')), pho: fix(cut('<section class="gal" id="phop"', '</section>')) };
+  } catch (e) { FOOT = { css: '', faq: '', vid: '', pho: '' }; }
+  return FOOT;
+}
+async function footer(){
+  const host = $('#footHost'); if (!host) return;
+  const F = await loadFoot(); if (!$('#footHost')) return;
+  const SL = (site && site.L && (site.L[lang] || site.L.ku)) || {};
+  const waN = n => '0' + String(n).replace(/^964/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+  const igI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+  const fbI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>';
+  const ttI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 3c.4 2.2 1.8 3.7 4 4v3.2c-1.5 0-2.8-.4-4-1.1V15a6 6 0 1 1-6-6h.5v3.3H10A2.7 2.7 0 1 0 12.7 15V3z"/></svg>';
+  const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>${F.css.replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host')}
+    :host{display:block;background:transparent!important;margin-top:22px} [hidden]{display:none!important}
+    .fb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .fb3 .faqb{justify-content:center;width:100%;padding:10px 6px;font-size:13px;text-align:center}
+    .fol{margin-top:22px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center}
+    .fol h3{margin:0 0 12px;color:var(--gold2);font-size:17px}
+    .soc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    .sc{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;color:#fff;background:var(--c);border:1px solid var(--c);font-weight:700;font-size:14px;text-decoration:none}
+    .w2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .w2 a{display:flex;flex-direction:column;align-items:center;gap:2px;background:#25d366;color:#05290f;border-radius:14px;padding:10px;font-weight:800;text-decoration:none}
+    .w2 span{direction:ltr;font-weight:700}
+    .xl{grid-template-columns:1fr}
+    .mgr{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--gold,#d4af37);background:var(--card);color:inherit;text-decoration:none}
+    .mav{flex:0 0 auto;width:76px;height:76px;border-radius:50%;overflow:hidden;border:2px solid var(--gold,#d4af37);box-shadow:0 0 0 4px rgba(212,175,55,.15);background:#111}
+    .mav video{width:100%;height:100%;object-fit:cover;display:block}
+    .mtx{flex:1;display:flex;flex-direction:column;gap:3px;font-size:14px}
+    .mtx .mnm{font-weight:700;color:var(--gold2);font-size:13px}
+    .mtx small{color:var(--mut);font-size:11.5px;line-height:1.5}
+    .mgr .xar{color:var(--gold2);font-size:20px}</style>
+   <div dir="rtl" lang="${lang}">
+    <div class="fb3">
+      ${F.faq?`<button class="faqb" data-p="faqp" aria-expanded="false"><i class="em">❓</i>${FT('faq')}</button>`:''}
+      ${F.vid?`<button class="faqb" data-p="vidp" aria-expanded="false"><i class="em">🎥</i>${FT('vid')}</button>`:''}
+      ${F.pho?`<button class="faqb" data-p="phop" aria-expanded="false"><i class="em">📷</i>${FT('pho')}</button>`:''}
+    </div>
+    ${F.faq}${F.vid}${F.pho}
+    <div class="fol"><h3>${FT('follow')}</h3>
+      <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">${igI} Instagram</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">${fbI} Facebook</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener">${ttI} TikTok</a></div>
+      <div class="w2">${wa.map((n,i) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener"><b>💬 ${FT('wa')} ${i+1}</b><span>${waN(n)}</span></a>`).join('')}</div>
+    </div>
+    <div class="xl"><a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>${FT('srv')}</span><span class="xar">‹</span></a></div>
+    <a class="mgr" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span class="mav"><video id="mgrv" muted loop playsinline autoplay preload="none" disablepictureinpicture poster="${MGR.poster}" src="${MGR.video}"></video></span><span class="mtx"><b>${FT('mgr')}</b><span class="mnm">${FT('nm')}</span><small>${FT('role')}</small></span><span class="xar">‹</span></a>
+    <div class="lb" id="lb" hidden><button type="button" aria-label="${FT('close')}">×</button><img alt=""></div>
+   </div>`;
+  const mv = root.getElementById('mgrv');
+  if (mv) { const go = () => { mv.preload = 'auto'; const p = mv.play(); if (p && p.catch) p.catch(() => {}); };
+    if ('IntersectionObserver' in window) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { go(); } else mv.pause(); })).observe(mv); else go(); }
+  const btns = [...root.querySelectorAll('[data-p]')];
+  btns.forEach(b => b.onclick = () => { const el = root.getElementById(b.dataset.p), o = el.hidden; btns.forEach(bb => { root.getElementById(bb.dataset.p).hidden = true; bb.setAttribute('aria-expanded', false); }); if (o) { el.hidden = false; b.setAttribute('aria-expanded', true); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
+  const vids = [...root.querySelectorAll('#vidp video')]; vids.forEach(v => v.addEventListener('play', () => { vids.forEach(o => { if (o !== v) o.pause(); }); stopAll(); }));
+  const lb = root.getElementById('lb'), im = lb.querySelector('img');
+  root.querySelectorAll('#phop .pg button').forEach(b => b.onclick = () => { im.src = b.dataset.src; lb.hidden = false; });
+  lb.onclick = e => { if (e.target !== im) lb.hidden = true; };
+}
+const socIcon = u => /instagram/i.test(u||'') ? '📷' : /facebook/i.test(u||'') ? 'ⓕ' : '🌐';
+function actions(vid, map){
+  return `${vid?`<a class="vd" href="${esc(vid)}" target="_blank" data-vid="${esc(vid)}" title="${esc(L('video'))}">🎬</a>`:''}${map?`<a href="${esc(map)}" target="_blank" title="${esc(L('map'))}">📍</a>`:''}`;
+}
+function prices(){
+  const labels = [['s_dbl',0],['s_sgl',1],['s_inf',2],['s_c26',3],['s_c612',4]].filter(([k,i]) => Q.cols[i]);
+  if (!site || !site.css) return pricesSimple(labels);
+  // Eski linkteki otel kartlarının aynısı (sitenin kendi stili ve yazılarıyla) + altında fiyatlar
+  const SL = (site.L && (site.L[lang] || site.L.ku)) || {}, T = k => SL[k] || '';
+  const fb = new URL('../img/022b53c9e5380c02.jpg', site.url).href;
+  const ig = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+  const fbI = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>';
+  const card = (h, priceHtml) => `<div class="h${h.vip?' hvip':''}"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||'')}" alt=""${h.vip?` onerror="this.onerror=null;this.src='${esc(fb)}'"`:''}>${h.vip?'<b class="vipb">👑 VIP</b>':''}${h.real||h.vip?'':`<span>📷 ${T('area')} <bdi>${esc(h.area==='Findikzade'?'Fındıkzade':(h.area||''))}</bdi></span>`}</div><div class="hrow en"><div class="nm">${esc(h.name)}</div><div class="ar">📍 ${esc(h.loc)}</div></div>
+    <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map')}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage')}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid')}</a>`:(h.vip&&h.soc?`<a class="bkg vsoc ${/instagram\.com/.test(h.soc)?'vig':'vfb'}" href="${esc(h.soc)}" target="_blank" rel="noopener">${/instagram\.com/.test(h.soc)?'📸 Instagram':'📘 Facebook'}</a>`:`<span class="vd off">${T('vid')} · ${T('soon')}</span>`)}${h.soc&&!h.vip?(/instagram\.com/.test(h.soc)?`<a class="hsoc ig" title="Instagram" href="${esc(h.soc)}" target="_blank" rel="noopener">${ig}</a>`:`<a class="hsoc fb" title="Facebook" href="${esc(h.soc)}" target="_blank" rel="noopener">${fbI}</a>`):''}</div>${priceHtml||''}</div>`;
+  const cards = Q.rows.map(R => {
+    const m = SK.matchSite(site, R.h) || {};
+    const h = Object.assign({ name: R.h.name, loc: R.h.loc, real: 1 }, m, { name: m.name || R.h.name, loc: m.loc || R.h.loc, vip: 0 });
+    const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>`;
+    return card(h, pr);
+  }).join('');
+  const vips = (site.hotels || []).filter(h => h.vip).slice(0, SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
+  const html = `<h2>🏨 ${T('hotels')} <small>${Q.rows.length}</small></h2><div class="hotels">${cards}</div>
+    ${vips.length?`<div class="viph"><h2>👑 ${T('vipT')} <small>${vips.length}</small></h2><p>${T('vipD')}</p></div><div class="hotels">${vips.map(h => card(h)).join('')}</div>`:''}`;
+  $('#bodyP').innerHTML = '<div id="hotHost"></div>';
+  const root = $('#hotHost').attachShadow({ mode: 'open' });
+  const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
+  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}
+   .skp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;padding:4px 12px 12px}
+   .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
+   .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
+   .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}
+   .skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}</style><div dir="rtl" lang="${lang}">${html}</div>`;
+}
+function pricesSimple(labels){
+  const used = new Set();
+  const rows = Q.rows.map((R,i) => {
+    const h = R.h, m = SK.matchSite(site, h) || {}; if (m.name) used.add(m);
+    const img = m.img || '', tags = [h.stars?'⭐'.repeat(h.stars):'', (h.tags||[]).includes('pool')?'🏊':'', (h.tags||[]).includes('kitchen')?'🍳':'', (h.tags||[]).includes('park')?'🅿️':''].filter(Boolean).join(' ');
+    return `<article class="hr b${h.band||1}">
+      <div class="side"><div class="ph" style="${img?`background-image:url('${esc(img)}')`:''}">${img?'':i+1}</div>
+      <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div>${tags?`<div class="lc">${tags}</div>`:''}</div></div>
+      <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
+    </article>`; }).join('');
+  const vips = (site && site.hotels || []).filter(h => h.vip === 1).slice(0, SK.CFG.vipMax || 15);
+  $('#bodyP').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
+      <div class="side"><div class="ph" style="${h.img?`background-image:url('${esc(h.img)}')`:''}"></div>
+      <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div></div></div>
+      <div class="act"><span class="pill" style="align-self:center">💬 ${esc(L('askPrice'))}</span>${actions(h.v, h.map)}</div></article>`).join('') : '');
+}
+/* ---------- otel videoları: eski sitedeki gibi doğrudan oynar (Drive'a gitmez) ---------- */
+const fid = u => { const m = String(u||'').match(/[?&]id=([\w-]+)|\/folders\/([\w-]+)|\/file\/d\/([\w-]+)/); return m ? (m[1]||m[2]||m[3]) : null; };
+/* ---------- videolar: eski sayfadaki gibi sayfanın içinde, doğrudan oynar ---------- */
+function openVideo(a){
+  const x = $('#dvx'), f = $('#dvf'), l = $('#dvl'), t = $('#dvt');
+  const hv = a.getAttribute('href') || '', lk = hv.includes('#') && !/drive\.google/.test(hv) ? hv.split('#').pop() : null;
+  const id = lk || fid(a.href); if (!id) return false;
+  const vs = lk ? (site && site.LV && site.LV[lk]) : (site && site.DV && site.DV[id]);
+  if (lk && !vs) return false;
+  const play = v => {
+    if (v.indexOf('yt:') === 0) f.innerHTML = '<iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + v.slice(3) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1"></iframe>';
+    else if (/\.mp4$/i.test(v)) f.innerHTML = '<video controls autoplay playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000" poster="' + esc(v.replace(/\.mp4$/i, '.jpg')) + '" src="' + esc(v) + '"></video>';
+    else f.innerHTML = '<iframe allow="autoplay; fullscreen" allowfullscreen src="https://drive.google.com/file/d/' + v + '/preview"></iframe>';
+    [...l.children].forEach(b => b.classList.toggle('on', b.dataset.id === v));
+  };
+  let card = a.parentElement; while (card && !card.querySelector('.nm')) card = card.parentElement;
+  const nm = card && card.querySelector('.nm'); t.textContent = (nm ? nm.textContent : '') || a.textContent;
+  l.innerHTML = '';
+  if (vs && vs.length) { vs.forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v[0]; b.textContent = '▶ ' + v[1]; b.onclick = () => play(v[0]); l.appendChild(b); }); l.style.display = vs.length > 1 ? 'flex' : 'none'; play(vs[0][0]); }
+  else { l.style.display = 'none'; f.innerHTML = '<iframe src="https://drive.google.com/embeddedfolderview?id=' + id + '#grid"></iframe>'; }
+  stopAll();
+  x.classList.add('on'); document.body.style.overflow = 'hidden';
+  try { history.pushState(Object.assign({}, history.state || {}, { dv: 1 }), ''); } catch(e){}
+  return true;
+}
+function closeVideo(){ const x = $('#dvx'); if (!x) return; x.classList.remove('on'); $('#dvf').innerHTML = ''; document.body.style.overflow = ''; vUI(); }
+document.addEventListener('click', e => {
+  const a = (e.composedPath ? e.composedPath() : [e.target]).find(n => n && n.matches && n.matches('a.vd'));
+  if (!a || !site) return;
+  if (openVideo(a)) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+document.getElementById('dvc').onclick = () => { try { if (history.state && history.state.dv) history.back(); else closeVideo(); } catch(e) { closeVideo(); } };
+window.addEventListener('popstate', () => { const x = $('#dvx'); if (x && x.classList.contains('on')) closeVideo(); });
+
+function program(){
+  const body = $('#bodyG');
+  if (!site) { body.innerHTML = `<p class="mut center">${esc(L('loading'))}</p>`; return; }
+  const SL = (site.L && (site.L[lang] || site.L.ku)) || {}, T = k => SL[k] || '';
+  const li = lang === 'ar' ? 1 : 0, IMGF = u => u ? esc(u) : '';
+  const tours = (site.tours||[]).map(t => `<div class="t"><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="${IMGF(t.img)}" alt=""></a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="p en">${t.p==='free'?T('free'):esc(t.p||'')}</span><span class="fd ${t.f?'y':'n'}">${t.f?T('fy'):T('fn')}</span></div></div></div>`).join('');
+  const sights = (site.sights||[]).map(t => `<div class="t free"><span class="fr">🚶 ${T('free')}${t.walk?` · ~${t.walk} ${T('min')}`:''}</span><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener">${t.img?`<img loading="lazy" src="${IMGF(t.img)}" alt="">`:`<div style="height:150px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,${esc(t.col)},#0b1020)">${esc(t.ic)}</div>`}</a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div>${t.q?`<a class="chip" style="align-self:flex-start;margin-top:4px" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Laleli Camii, Fatih, Istanbul')}&destination=${encodeURIComponent(t.q+', Istanbul')}&travelmode=walking" target="_blank" rel="noopener">${T('route')}</a>`:''}</div></div>`).join('');
+  if (!tours && !sights) { body.innerHTML = `<div class="card center">${esc(L('progEmpty'))}</div>`; return; }
+  const progH = `<h2 id="tours">🗺️ ${T('tours')}</h2><div class="note">✅ ${T('n1')}<br>✅ ${T('n2')}<br>${T('tapV')}</div><div class="tours" style="margin-top:12px">${tours}</div>
+   ${sights?`<div class="fhead" id="sights"><h2>🚶 ${T('sights')}</h2><p>${T('sightsN')}<br>⏱️ ${T('nearN')}</p></div><div class="tours">${sights}</div>`:''}`;
+  body.innerHTML = '<div id="progHost"></div>';
+  const host = $('#progHost'), root = host.attachShadow({ mode: 'open' });
+  const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
+  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}</style><div dir="rtl" lang="${lang}">${progH}</div>`;
+}
+
+render(); playView(); preOther();
+// büyük otel/program sayfası sesten sonra gelsin: ses hazır olunca ya da en geç 1 sn sonra
+const siteP = new Promise(res => { const a = AU[view]; let ok = false; const go = () => { if (!ok) { ok = true; res(); } }; if (a) { a.addEventListener('canplay', go, { once: true }); a.addEventListener('error', go, { once: true }); } setTimeout(go, a ? 1000 : 0); });
+if (dest.page) siteP.then(() => SK.loadSite(dest.page, pub.settings.siteBase)).then(s => { site = s; render(); if (VBAD[view] && !AU[view]) playView(); }).catch(() => { site = { hotels: [], tours: [] }; render(); });
+})();
+</script>
+</body>
+</html>

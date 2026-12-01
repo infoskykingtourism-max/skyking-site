@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796139780">
+<link rel="stylesheet" href="style.css?v=1796140130">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -85,7 +85,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796139780"></script>
+<script src="common.js?v=1796140130"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -96,7 +96,7 @@ const L = (k,v) => SK.L(lang,k,v);
 document.documentElement.lang = lang;
 let view = 'prices', pub, site = null;
 try { pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
-const dest = tok && pub.dests.find(d => d.id === tok.d);
+const dest = tok && (pub.dests.find(d => d.id === tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
 const wa = pub.settings.wa || [];
 const logo = pub.settings.logo ? `<img src="${esc(pub.settings.logo)}" alt="Sky King" onerror="this.remove()">` : '';
 const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
@@ -115,7 +115,7 @@ document.title = pname + ' – Sky King';
    yoksa eski sitedeki sayfanın içindeki kayıt kullanılır.
    Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
 const AU = {}, STOP = {}, VBAD = {}; let pend = false;
-const vfile = k => new URL('voice/' + dest.id + '-' + k + '.mp3', location.href).href;
+const vfile = k => new URL('voice/' + dest.id + '-' + k + '.mp3', document.baseURI).href;
 const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
 function au(k){
   if (AU[k]) return AU[k];
@@ -213,7 +213,7 @@ let FOOT = null;
 async function loadFoot(){
   if (FOOT) return FOOT;
   try {
-    const base = new URL('index.html', new URL(pub.settings.siteBase || SK.CFG.siteBase, location.href)).href;
+    const base = new URL('index.html', new URL(pub.settings.siteBase || SK.CFG.siteBase, document.baseURI)).href;
     const html = await (await fetch(base)).text();
     const abs = u => new URL(u, base).href;
     const fix = h => h.replace(/(src|poster|data-src)="(?!https?:|data:)([^"]+)"/g, (m, k, u) => `${k}="${abs(u)}"`);

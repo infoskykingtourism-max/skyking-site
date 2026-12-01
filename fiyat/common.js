@@ -10,6 +10,7 @@
     adminUrl: 'admin.enc.json',        // şifreli yönetici verisi
     siteBase: 'https://infoskykingtourism-max.github.io/skyking-tours/turkey/',   // istanbul.html vb. sayfaların yeri
     teklifPage: 'teklif.html',
+    shortPage: '../g/',               // müşteriye giden kısa link: .../skyking-site/g/#kod
     autoPass: 'SkyKing-2026',          // şimdilik şifresiz giriş (Ayarlar'dan şifre konunca kullanılmaz)
     nights: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], defNights: 6
   }, SK.CFG || {});
@@ -39,7 +40,7 @@
       pool: 'مسبح', kitchen: 'مطبخ', park: 'پارکینگ', h_inf: 'زاروک|0-2 سالی', h_c26: 'زاروک 2-6|(بێ تەخت)', h_c612: 'زاروک 6-12|(ب تەخت)',
       progEmpty: 'پرۆگرامێ تمام ل سەر لاپەڕێ مە یێ گەشتێ یە', vip: 'هوتێلێن VIP – لوکس', vipSub: 'بۆ بهایێ وان ب واتسئاپێ پەیوەندیێ ب مە بکە',
       askPrice: 'بها بپرسە', vOn: 'دەنگی ب ڕاوەستینە', vOff: 'گوهداری بکە',
-      share: '{p}\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
+      share: 'لینکی کلیک بکە بۆ دیتنا گروپی ب بها و پرۆگرامی 👇\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
     ar: {
       dbl: 'سعر الشخص في غرفة لشخصين', sgl: 'غرفة سنغل', inf: 'طفل 0-2 سنة', c26: 'طفل 2-6 سنوات', c26s: '(بدون سرير)',
@@ -52,7 +53,7 @@
       pool: 'مسبح', kitchen: 'مطبخ', park: 'موقف سيارات', h_inf: 'طفل|0-2 سنة', h_c26: 'طفل 2-6|(بدون سرير)', h_c612: 'طفل 6-12|(مع سرير)',
       progEmpty: 'البرنامج الكامل موجود على صفحتنا', vip: 'فنادق VIP – فاخرة', vipSub: 'لمعرفة أسعارها تواصل معنا عبر واتساب',
       askPrice: 'اسأل عن السعر', vOn: 'إيقاف الصوت', vOff: 'استمع',
-      share: '{p}\n{u}', bookMsg: 'مرحباً، أريد الحجز: {p} – {h}'
+      share: 'اضغط على الرابط لمشاهدة المجموعة مع الأسعار والبرنامج 👇\n{u}', bookMsg: 'مرحباً، أريد الحجز: {p} – {h}'
     }
   };
   SK.L = (lang, k, vars) => { let s = (SK.T[lang] || SK.T.ku)[k] || k; for (const [a, b] of Object.entries(vars || {})) s = s.replace('{' + a + '}', b); return s; };
@@ -155,7 +156,34 @@
     const s = ['2', o.d, o.y, o.n, o.t, o.l || 'ku', o.i || SK.today(), ov].join('|');
     return b64u(s) + '.' + SK.ck(s);
   };
+  /* Kısa kod (v3): ist s6(+a=Arapça) - 250 - gün - değişiklikler - kontrol   örn. ists6-250-jb-1c60_gb30d40-x7k2
+     ist = şehir, s/e/b = Şırnak/Erbil/Otobüs, 6 = gece, 250 = bilet, gün = 2026-01-01'den beri gün (36'lık), a = Arapça,
+     değişiklikler: otel no + c(komisyon) b(pas) d(transfer) s(transfer single); g = bütün oteller */
+  const D0 = Date.UTC(2026, 0, 1), FK = { com: 'c', bus: 'b', trD: 'd', trS: 's' }, KF = { c: 'com', b: 'bus', d: 'trD', s: 'trS' };
+  const day36 = ymd => Math.round((Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8)) - D0) / 864e5).toString(36);
+  const ymdOf = d36 => { const t = new Date(D0 + parseInt(d36, 36) * 864e5); return t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
+  SK.mkShort = (o) => {
+    const code = String(o.d).slice(0, 3);
+    const ov = Object.entries(o.o || {}).map(([k, v]) => { if (typeof v !== 'object') v = { com: v };
+      const key = k === '*' ? 'g' : (k.startsWith(code) && /^\d+$/.test(k.slice(code.length)) ? k.slice(code.length) : k);
+      const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + v[x]).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
+    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : ''), o.t, day36(o.i || SK.today()), ov].join('-');
+    return s + '-' + SK.ck(s).slice(0, 4);
+  };
+  SK.parseShort = (tok) => {
+    const m = String(tok).match(/^([a-z]{3})([a-z])(\d+)(a?)-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
+    if (!m) return null;
+    const s = String(tok).slice(0, String(tok).lastIndexOf('-'));
+    if (SK.ck(s).slice(0, 4) !== m[8]) return null;
+    const y = Object.keys(SK.TYPES).find(k => k[0] === m[2]); if (!y) return null;
+    const o = {};
+    m[7].split('_').filter(Boolean).forEach(e => { const mm = e.match(/^(g|\d+|[a-z0-9.]+?)((?:[cbds][\d.]+)+)$/); if (!mm) return;
+      const id = mm[1] === 'g' ? '*' : (/^\d+$/.test(mm[1]) ? m[1] + mm[1] : mm[1]); const r = {};
+      mm[2].replace(/([cbds])([\d.]+)/g, (_, f, v) => { r[KF[f]] = +v; }); o[id] = r; });
+    return { d: m[1], dc: 1, y, n: +m[3], t: +m[5], l: m[4] ? 'ar' : 'ku', i: ymdOf(m[6]), o };
+  };
   SK.parseToken = (tok) => {
+    const sh = SK.parseShort(tok); if (sh) return sh;
     try {
       const [a, k] = String(tok).split('.'); const s = ub64u(a);
       if (SK.ck(s) !== k) return null;
@@ -166,8 +194,8 @@
     } catch (e) { return null; }
   };
   SK.teklifUrl = (o) => {
-    if (SK.DEMO) return SK.DEMO.liveBase + SK.CFG.teklifPage + '#' + SK.mkToken(o);
-    return new URL(SK.CFG.teklifPage, location.href.split('#')[0]).href + '#' + SK.mkToken(o);
+    if (SK.DEMO) return new URL(SK.CFG.shortPage, SK.DEMO.liveBase).href + '#' + SK.mkShort(o);
+    return new URL(SK.CFG.shortPage, location.href.split('#')[0]).href + '#' + SK.mkShort(o);
   };
 
   /* ---------- Veri yükleme ---------- */
