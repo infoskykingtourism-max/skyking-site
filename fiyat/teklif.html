@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796138351">
+<link rel="stylesheet" href="style.css?v=1796138663">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -84,7 +84,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796138351"></script>
+<script src="common.js?v=1796138663"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -171,6 +171,12 @@ window.addEventListener('resize', () => fitTitle());
 
 /* Sayfanın altı: eski Türkiye sayfasındaki "پسیار و بەرسڤ / ڤیدیۆیێن گروپێن کەڤن / وێنەیێن گروپێن کەڤن",
    WhatsApp ve sosyal medya, Sky King hizmetleri ve yönetici linki – bütün şehirler için aynı */
+const FTX = {
+  ku: { faq: 'پسیار و بەرسڤ', vid: 'ڤیدیۆیێن گروپێن مە یێن کەڤن', pho: 'وێنەیێن گروپێن کەڤن', follow: 'مە فۆلۆو بکە', wa: 'واتسئاپ', srv: 'خزمەتگوزاریێن سکای کینگ', close: 'داخستن',
+        mgr: 'بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە', nm: 'کاوار معصوم عبدالقادر', role: 'مامۆستا · بەشێ زمانێ تورکی، فاکولتیا زانستێن مرۆڤایەتی، زانکۆیا زاخۆ · دهۆک، هەرێما کوردستانێ' },
+  ar: { faq: 'أسئلة وأجوبة', vid: 'فيديوهات مجموعاتنا السابقة', pho: 'صور المجموعات السابقة', follow: 'تابعنا', wa: 'واتساب', srv: 'خدمات سكاي كينغ', close: 'إغلاق',
+        mgr: 'لأي شكوى تواصل مع المدير', nm: 'كاوار معصوم عبدالقادر', role: 'مدرّس · قسم اللغة التركية، كلية العلوم الإنسانية، جامعة زاخو · دهوك، إقليم كوردستان' } };
+const FT = k => esc((FTX[lang] || FTX.ku)[k]);
 const MGR = { video: new URL('../kawar/avatar.mp4', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href,
   poster: new URL('../img/cca86385e8a23e44.jpg', SK.CFG.liveBase || 'https://infoskykingtourism-max.github.io/skyking-site/fiyat/').href };
 let FOOT = null;
@@ -212,22 +218,23 @@ async function footer(){
     .mav{flex:0 0 auto;width:76px;height:76px;border-radius:50%;overflow:hidden;border:2px solid var(--gold,#d4af37);box-shadow:0 0 0 4px rgba(212,175,55,.15);background:#111}
     .mav video{width:100%;height:100%;object-fit:cover;display:block}
     .mtx{flex:1;display:flex;flex-direction:column;gap:3px;font-size:14px}
-    .mtx small{color:var(--mut);font-size:12px}
+    .mtx .mnm{font-weight:700;color:var(--gold2);font-size:13px}
+    .mtx small{color:var(--mut);font-size:11.5px;line-height:1.5}
     .mgr .xar{color:var(--gold2);font-size:20px}</style>
    <div dir="rtl" lang="${lang}">
     <div class="fb3">
-      ${F.faq?`<button class="faqb" data-p="faqp" aria-expanded="false"><i class="em">❓</i>پسیار و بەرسڤ</button>`:''}
-      ${F.vid?`<button class="faqb" data-p="vidp" aria-expanded="false"><i class="em">🎥</i>ڤیدیۆیێن گروپێن مە یێن کەڤن</button>`:''}
-      ${F.pho?`<button class="faqb" data-p="phop" aria-expanded="false"><i class="em">📷</i>وێنەیێن گروپێن کەڤن</button>`:''}
+      ${F.faq?`<button class="faqb" data-p="faqp" aria-expanded="false"><i class="em">❓</i>${FT('faq')}</button>`:''}
+      ${F.vid?`<button class="faqb" data-p="vidp" aria-expanded="false"><i class="em">🎥</i>${FT('vid')}</button>`:''}
+      ${F.pho?`<button class="faqb" data-p="phop" aria-expanded="false"><i class="em">📷</i>${FT('pho')}</button>`:''}
     </div>
     ${F.faq}${F.vid}${F.pho}
-    <div class="fol"><h3>${esc(SL.follow || 'مە فۆلۆو بکە')}</h3>
+    <div class="fol"><h3>${FT('follow')}</h3>
       <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">${igI} Instagram</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">${fbI} Facebook</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener">${ttI} TikTok</a></div>
-      <div class="w2">${wa.map((n,i) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener"><b>💬 واتسئاپ ${i+1}</b><span>${waN(n)}</span></a>`).join('')}</div>
+      <div class="w2">${wa.map((n,i) => `<a href="https://wa.me/${n}" target="_blank" rel="noopener"><b>💬 ${FT('wa')} ${i+1}</b><span>${waN(n)}</span></a>`).join('')}</div>
     </div>
-    <div class="xl"><a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>خزمەتگوزاریێن سکای کینگ</span><span class="xar">‹</span></a></div>
-    <a class="mgr" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span class="mav"><video id="mgrv" muted loop playsinline autoplay preload="none" disablepictureinpicture poster="${MGR.poster}" src="${MGR.video}"></video></span><span class="mtx"><b>بۆ هەر گازندەکێ پەیوەندیێ ب ڕێڤەبەری بکە</b><small>کاوار معصوم عبدالقادر</small></span><span class="xar">‹</span></a>
-    <div class="lb" id="lb" hidden><button type="button" aria-label="داخستن">×</button><img alt=""></div>
+    <div class="xl"><a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>${FT('srv')}</span><span class="xar">‹</span></a></div>
+    <a class="mgr" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span class="mav"><video id="mgrv" muted loop playsinline autoplay preload="none" disablepictureinpicture poster="${MGR.poster}" src="${MGR.video}"></video></span><span class="mtx"><b>${FT('mgr')}</b><span class="mnm">${FT('nm')}</span><small>${FT('role')}</small></span><span class="xar">‹</span></a>
+    <div class="lb" id="lb" hidden><button type="button" aria-label="${FT('close')}">×</button><img alt=""></div>
    </div>`;
   const mv = root.getElementById('mgrv');
   if (mv) { const go = () => { mv.preload = 'auto'; const p = mv.play(); if (p && p.catch) p.catch(() => {}); };
