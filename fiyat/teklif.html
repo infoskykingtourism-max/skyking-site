@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796136204">
+<link rel="stylesheet" href="style.css?v=1796136354">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -70,17 +70,6 @@
  .tk-book{position:sticky;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,21,48,.95);border-top:1px solid var(--line);display:flex;justify-content:center}
  .tk-book a{flex:1;max-width:440px;justify-content:center;min-height:52px;font-size:17px}
  .tk-msg{max-width:520px;margin:40px auto;text-align:center}
- #dvx{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:10px}
- #dvx.on{display:flex}
- #dvx .dvb{width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px}
- #dvx .dvh{display:flex;justify-content:space-between;align-items:center;color:#fff;direction:ltr}
- #dvx .dvh button{background:#222;color:#fff;border:1px solid #555;border-radius:10px;width:40px;height:40px;font-size:18px}
- #dvx .dvf{position:relative;width:100%;aspect-ratio:9/16;max-height:72vh;background:#000;border-radius:12px;overflow:hidden}
- @media(min-width:700px){#dvx .dvf{aspect-ratio:16/9}}
- #dvx .dvf video,#dvx .dvf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
- #dvx .dvl{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
- #dvx .dvl button{flex:none;background:#14244d;color:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px}
- #dvx .dvl button.on{background:var(--gold);color:var(--navy)}
  .tk-lang{position:absolute;top:10px;left:10px;z-index:5}
  .tk-lang button{background:rgba(11,22,54,.85);color:#fff;border:1px solid var(--gold2);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
  body{position:relative}
@@ -90,10 +79,12 @@
  .incb ul{margin:0;padding:0 18px 0 0;line-height:2;font-size:15px}
  .hr .pr small{white-space:normal}
 </style>
+<style id="dvcss">#dvx{position:fixed;inset:0;z-index:9999;background:#060a16;display:none;flex-direction:column;padding:10px 10px 14px}#dvx.on{display:flex}#dvx .dvh{display:flex;align-items:center;gap:8px;margin-bottom:8px}#dvx .dvt{flex:1;color:#f3d27a;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dvx .dvc{width:40px;height:40px;border-radius:50%;border:1px solid #3a4566;background:#141b30;color:#fff;font-size:20px;line-height:1;cursor:pointer}#dvx .dvf{flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#000;position:relative}#dvx iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#dvx .dvl{display:flex;gap:6px;overflow-x:auto;padding-top:10px;scrollbar-width:none}#dvx .dvl::-webkit-scrollbar{display:none}#dvx .dvl button{flex:none;border:1px solid #3a4566;background:#141b30;color:#dfe6ff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}#dvx .dvl button.on{background:#e8b94a;color:#10162a;border-color:#e8b94a;font-weight:800}</style>
 </head>
 <body>
 <div id="app"></div>
-<script src="common.js?v=1796136204"></script>
+<div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
+<script src="common.js?v=1796136354"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -172,7 +163,7 @@ function hero(){
 const lab = t => { if (t.length > 14) return esc(t); const i = t.indexOf(' '); return i < 0 ? esc(t) : esc(t.slice(0, i)) + ' <bdi>' + esc(t.slice(i + 1)) + '</bdi>'; };
 const socIcon = u => /instagram/i.test(u||'') ? '📷' : /facebook/i.test(u||'') ? 'ⓕ' : '🌐';
 function actions(vid, map){
-  return `${vid?`<a href="${esc(vid)}" target="_blank" data-vid="${esc(vid)}" title="${esc(L('video'))}">🎬</a>`:''}${map?`<a href="${esc(map)}" target="_blank" title="${esc(L('map'))}">📍</a>`:''}`;
+  return `${vid?`<a class="vd" href="${esc(vid)}" target="_blank" data-vid="${esc(vid)}" title="${esc(L('video'))}">🎬</a>`:''}${map?`<a href="${esc(map)}" target="_blank" title="${esc(L('map'))}">📍</a>`:''}`;
 }
 function prices(){
   const labels = [['s_dbl',0],['s_sgl',1],['s_inf',2],['s_c26',3],['s_c612',4]].filter(([k,i]) => Q.cols[i]);
@@ -211,7 +202,7 @@ function pricesSimple(labels){
     return `<article class="hr b${h.band||1}">
       <div class="side"><div class="ph" style="${img?`background-image:url('${esc(img)}')`:''}">${img?'':i+1}</div>
       <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div>${tags?`<div class="lc">${tags}</div>`:''}</div></div>
-      <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
+      <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
     </article>`; }).join('');
   const vips = (site && site.hotels || []).filter(h => h.vip === 1);
   $('#body').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
@@ -221,22 +212,38 @@ function pricesSimple(labels){
 }
 /* ---------- otel videoları: eski sitedeki gibi doğrudan oynar (Drive'a gitmez) ---------- */
 const fid = u => { const m = String(u||'').match(/[?&]id=([\w-]+)|\/folders\/([\w-]+)|\/file\/d\/([\w-]+)/); return m ? (m[1]||m[2]||m[3]) : null; };
-function openVideo(href, name){
-  const id = href && href[0] === '#' ? null : fid(href), lk = href && href.includes('#') ? href.split('#')[1] : null;
-  const list = (id && site && site.DV && site.DV[id]) || (lk && site && site.LV && site.LV[lk]) || null;
-  let dv = $('#dvx');
-  if (!dv) { dv = document.createElement('div'); dv.id = 'dvx'; document.body.appendChild(dv); }
-  dv.innerHTML = `<div class="dvb"><div class="dvh"><b>${esc(name||'')}</b><button id="dvc" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>`;
-  const f = $('#dvf'), l = $('#dvl');
-  const play = v => { if (/\.mp4$/i.test(v)) f.innerHTML = `<video controls autoplay playsinline preload="auto" poster="${esc(v.replace(/\.mp4$/i,'.jpg'))}" src="${esc(v)}"></video>`; else if (/^yt:/.test(v)) f.innerHTML = `<iframe allow="autoplay; fullscreen" allowfullscreen src="https://www.youtube-nocookie.com/embed/${esc(v.slice(3))}?autoplay=1&playsinline=1&rel=0"></iframe>`; else f.innerHTML = `<iframe allow="autoplay; fullscreen" allowfullscreen src="https://drive.google.com/file/d/${esc(v)}/preview"></iframe>`; [...l.children].forEach(b => b.classList.toggle('on', b.dataset.v === v)); };
-  if (list && list.length) { l.innerHTML = list.map(v => `<button data-v="${esc(v[0])}">▶ ${esc(v[1])}</button>`).join(''); l.style.display = list.length > 1 ? '' : 'none'; [...l.children].forEach(b => b.onclick = () => play(b.dataset.v)); play(list[0][0]); }
-  else if (id) { l.style.display = 'none'; f.innerHTML = `<iframe src="https://drive.google.com/embeddedfolderview?id=${esc(id)}#grid"></iframe>`; }
-  else { window.open(href, '_blank'); return; }
+/* ---------- videolar: eski sayfadaki gibi sayfanın içinde, doğrudan oynar ---------- */
+function fid(u){ const m = String(u).match(/(?:folders\/|[?&]id=)([A-Za-z0-9_-]+)/); return m ? m[1] : null; }
+function openVideo(a){
+  const x = $('#dvx'), f = $('#dvf'), l = $('#dvl'), t = $('#dvt');
+  const hv = a.getAttribute('href') || '', lk = hv.includes('#') && !/drive\.google/.test(hv) ? hv.split('#').pop() : null;
+  const id = lk || fid(a.href); if (!id) return false;
+  const vs = lk ? (site && site.LV && site.LV[lk]) : (site && site.DV && site.DV[id]);
+  if (lk && !vs) return false;
+  const play = v => {
+    if (v.indexOf('yt:') === 0) f.innerHTML = '<iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + v.slice(3) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1"></iframe>';
+    else if (/\.mp4$/i.test(v)) f.innerHTML = '<video controls autoplay playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000" poster="' + esc(v.replace(/\.mp4$/i, '.jpg')) + '" src="' + esc(v) + '"></video>';
+    else f.innerHTML = '<iframe allow="autoplay; fullscreen" allowfullscreen src="https://drive.google.com/file/d/' + v + '/preview"></iframe>';
+    [...l.children].forEach(b => b.classList.toggle('on', b.dataset.id === v));
+  };
+  let card = a.parentElement; while (card && !card.querySelector('.nm')) card = card.parentElement;
+  const nm = card && card.querySelector('.nm'); t.textContent = (nm ? nm.textContent : '') || a.textContent;
+  l.innerHTML = '';
+  if (vs && vs.length) { vs.forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v[0]; b.textContent = '▶ ' + v[1]; b.onclick = () => play(v[0]); l.appendChild(b); }); l.style.display = vs.length > 1 ? 'flex' : 'none'; play(vs[0][0]); }
+  else { l.style.display = 'none'; f.innerHTML = '<iframe src="https://drive.google.com/embeddedfolderview?id=' + id + '#grid"></iframe>'; }
   try { AUD.pause(); } catch(e){}
-  dv.classList.add('on'); document.body.style.overflow = 'hidden';
-  $('#dvc').onclick = () => { dv.classList.remove('on'); dv.innerHTML = ''; document.body.style.overflow = ''; vUI(); };
+  x.classList.add('on'); document.body.style.overflow = 'hidden';
+  try { history.pushState(Object.assign({}, history.state || {}, { dv: 1 }), ''); } catch(e){}
+  return true;
 }
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-vid]'); if (!a || !site) return; e.preventDefault(); openVideo(a.dataset.vid, a.dataset.nm || ''); }, true);
+function closeVideo(){ const x = $('#dvx'); if (!x) return; x.classList.remove('on'); $('#dvf').innerHTML = ''; document.body.style.overflow = ''; vUI(); }
+document.addEventListener('click', e => {
+  const a = (e.composedPath ? e.composedPath() : [e.target]).find(n => n && n.matches && n.matches('a.vd'));
+  if (!a || !site) return;
+  if (openVideo(a)) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+document.getElementById('dvc').onclick = () => { try { if (history.state && history.state.dv) history.back(); else closeVideo(); } catch(e) { closeVideo(); } };
+window.addEventListener('popstate', () => { const x = $('#dvx'); if (x && x.classList.contains('on')) closeVideo(); });
 
 function program(){
   const body = $('#body');
