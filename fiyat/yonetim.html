@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796151452">
+<link rel="stylesheet" href="style.css?v=1796152728">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796151452"></script>
+<script src="common.js?v=1796152728"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -71,7 +71,7 @@ function lock(msg){
       else {
         const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' });
         if (!r.ok) throw new Error('Yönetici dosyası bulunamadı (' + r.status + ')');
-        box = await r.json(); A = await SK.decrypt(box, PASS);
+        box = await r.json(); A = await SK.decrypt(box, PASS); SK.ls.set('sk_ap', PASS);
         if (draft) { try { const d = await SK.decrypt(JSON.parse(draft), PASS); if (d._savedAt > (A._savedAt||0) && SK.ask('Bu cihazda kaydedilmemiş bir taslak var. Taslaktan devam edilsin mi?')) A = d; } catch(e){} }
       }
       start();
@@ -193,10 +193,14 @@ $('#bSave').onclick = async () => {
     A._savedAt = Date.now();
     const box = await SK.encrypt(A, PASS);
     await SK.gh.put(c, c.dir + '/admin.enc.json', JSON.stringify(box), 'Fiyat yönetimi: veri güncellendi');
-    const P = SK.buildPublic(A), pj = JSON.stringify(P);
-    await SK.gh.put(c, c.dir + '/public.json', pj, 'Fiyat yönetimi: yayın fiyatları güncellendi');
+    if (!A.settings.empCode) throw new Error('Ayarlar > Çalışan kodu boş');
+    const E = SK.buildEmp(A), C = SK.buildCustomer(E), cj = JSON.stringify(C);
+    // çalışan sayfası: masraflar dahil, çalışan koduyla şifreli
+    await SK.gh.put(c, c.dir + '/emp.enc.json', JSON.stringify(await SK.encrypt(E, A.settings.empCode)), 'Fiyat yönetimi: çalışan verisi');
+    // müşteri sayfası: sadece satış fiyatları
+    await SK.gh.put(c, c.dir + '/public.json', cj, 'Fiyat yönetimi: yayın fiyatları güncellendi');
     // eski linkler gönderildikleri günün fiyatlarını göstermeye devam etsin diye bu sürümün kopyası
-    try { await SK.gh.put(c, c.dir + '/hist/' + P.ver + '.json', pj, 'Fiyat yönetimi: fiyat sürümü ' + P.ver); } catch(e){}
+    try { await SK.gh.put(c, c.dir + '/hist/' + C.ver + '.json', cj, 'Fiyat yönetimi: fiyat sürümü ' + C.ver); } catch(e){}
     SK.ls.del(LS_DRAFT); dirty = false; b.classList.remove('dirty');
     $('#state').textContent = 'Kaydedildi ' + new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
     SK.toast('Kaydedildi ✓ Site 1-2 dakika içinde güncellenir.', 4000);
@@ -215,8 +219,8 @@ function settings(){
      <div><label>WhatsApp numaraları (virgülle, 964 ile)</label><input id="sWa" type="text" value="${esc((s.wa||[]).join(', '))}"></div>
      <div><label>Fiyat linki kaç gün geçerli (varsayılan)</label><input id="sDays" type="number" value="${esc(s.validityDays||3)}"></div>
      <div style="grid-column:1/-1"><label>Logo adresi</label><input id="sLogo" type="text" value="${esc(s.logo||'')}"></div>
-     <div><label>Çalışan PIN'i ${s.pinHash?'(şu an var)':'(şu an kodsuz)'}</label><input id="sPin" type="text" inputmode="numeric" placeholder="${s.pinHash?'değişmesin':'kodsuz kalsın'}"><label class="cb"><input type="checkbox" id="sPinX">PIN'i kaldır (kodsuz)</label></div>
-     <div><label>Yönetici şifresi ${PASS===SK.CFG.autoPass?'(şu an kodsuz)':'(şu an var)'}</label><input id="sPass" type="password" placeholder="${PASS===SK.CFG.autoPass?'kodsuz kalsın':'değişmesin'}"><label class="cb"><input type="checkbox" id="sPassX">Şifreyi kaldır (kodsuz)</label></div>
+     <div><label>Çalışan kodu (çalışanlar bir defa girer)</label><input id="sEmp" type="text" inputmode="numeric" value="${esc(s.empCode||'')}"></div>
+     <div><label>Yönetici şifresi (değiştirmek için yazın)</label><input id="sPass" type="password" placeholder="değişmesin" autocomplete="new-password"></div>
    </div>
    <h3 style="color:var(--gold);font-size:15px;margin:18px 0 6px">GitHub (sadece bu cihazda saklanır)</h3>
    <div class="grid g2">
@@ -232,8 +236,8 @@ function settings(){
   $('#sOk').onclick = async () => {
     s.wa = $('#sWa').value.split(/[,\s]+/).map(x => x.replace(/\D/g,'')).filter(Boolean);
     s.validityDays = Math.max(1, +$('#sDays').value || 3); s.logo = $('#sLogo').value.trim();
-    if ($('#sPinX').checked) s.pinHash = ''; else if ($('#sPin').value.trim()) s.pinHash = await SK.sha($('#sPin').value.trim());
-    if ($('#sPassX').checked) PASS = SK.CFG.autoPass; else if ($('#sPass').value) { PASS = $('#sPass').value; SK.toast('Yeni şifre bir sonraki kayıtta geçerli olur'); }
+    if ($('#sEmp').value.trim() && $('#sEmp').value.trim() !== s.empCode) { s.empCode = $('#sEmp').value.trim(); SK.toast('Yeni çalışan kodu kayıttan sonra geçerli olur; çalışanlar yeni kodu bir defa girecek'); }
+    if ($('#sPass').value) { if ($('#sPass').value.length < 8) return SK.toast('Şifre en az 8 karakter olmalı'); PASS = $('#sPass').value; SK.ls.set('sk_ap', PASS); SK.toast('Yeni şifre bir sonraki kayıtta geçerli olur'); }
     const n = { owner:$('#gO').value.trim(), repo:$('#gR').value.trim(), branch:$('#gB').value.trim()||'main', dir:$('#gD').value.trim().replace(/^\/|\/$/g,''), token: $('#gT').value.trim() || c.token };
     SK.ls.set(LS_GH, JSON.stringify(n));
     $('#logo').src = s.logo; mark(); dlg.close();
@@ -241,23 +245,10 @@ function settings(){
 }
 
 (async () => {
-  // Yönetici kodu: bir kere sorulur, sonra bu cihaz hatırlar
-  if (!SK.DEMO) {
-    let pub = null; try { pub = await SK.loadPublic(); } catch(e) {}
-    if (pub && pub.settings.adminHash && !SK.isAdmin(pub)) {
-      await new Promise(res => {
-        app.innerHTML = `<div class="card" style="max-width:360px;margin:60px auto"><h2 style="margin-top:0;color:var(--gold)">Yönetici kodu</h2><input id="ac" type="password" inputmode="numeric" class="big" autocomplete="off"><button class="btn" id="acGo" style="width:100%;justify-content:center;margin-top:12px">Gir</button><p class="mut" id="acM"></p><p><a href="./">← Çalışan sayfası</a></p></div>`;
-        const go = async () => { const h = await SK.sha($('#ac').value.trim()); if (h === pub.settings.adminHash) { SK.ls.set('sk_admin', h); res(); } else { $('#acM').textContent = 'Kod yanlış.'; $('#ac').select(); } };
-        $('#acGo').onclick = go; $('#ac').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#ac').focus();
-      });
-    }
-  }
-  const auto = SK.DEMO ? SK.DEMO.pass : SK.CFG.autoPass;
-  try {
-    if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); PASS = auto; return start(); }
-    const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' });
-    if (r.ok) { A = await SK.decrypt(await r.json(), auto); PASS = auto; return start(); }
-  } catch(e) {}
+  // Yönetici şifresi bu cihazda bir defa girilir, sonra sorulmaz
+  if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); PASS = SK.DEMO.pass; return start(); }
+  const saved = SK.ls.get('sk_ap');
+  if (saved) { try { const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' }); A = await SK.decrypt(await r.json(), saved); PASS = saved; return start(); } catch(e) { SK.ls.del('sk_ap'); } }
   lock();
 })();
 })();

@@ -6,12 +6,12 @@
 
   /* ---------- Ayarlar ---------- */
   SK.CFG = Object.assign({
-    publicUrl: 'public.json',          // çalışan ve müşteri sayfasının okuduğu fiyatlar
+    publicUrl: 'public.json',          // müşteri sayfasının okuduğu SATIŞ fiyatları (maliyet yok)
+    empUrl: 'emp.enc.json',            // çalışan sayfasının verisi (şifreli, çalışan kodu ile açılır)
     adminUrl: 'admin.enc.json',        // şifreli yönetici verisi
     siteBase: 'https://infoskykingtourism-max.github.io/skyking-tours/turkey/',   // istanbul.html vb. sayfaların yeri
     teklifPage: 'teklif.html',
     shortPage: '../g/',               // müşteriye giden kısa link: .../skyking-site/g/#kod
-    autoPass: 'SkyKing-2026',          // şimdilik şifresiz giriş (Ayarlar'dan şifre konunca kullanılmaz)
     nights: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], defNights: 6
   }, SK.CFG || {});
 
@@ -177,6 +177,70 @@
       }))
     };
   };
+  SK.buildEmp = SK.buildPublic;   // çalışan verisi (masraflar dahil) – şifreli dosyada durur: emp.enc.json
+
+  /* ---------- Müşteri verisi: SADECE satış fiyatları (net otel fiyatı, komisyon, pas, transfer yok) ----------
+     pt[tip][otel] = paket: gece başına [double kişi başı, single] (bilet hariç) · sadece otel: [double, single, triple] oda/gece
+     Müşteri sayfası: fiyat = tablo + bilet + çalışanın linke yazdığı fark (+/−)                                    */
+  SK.buildCustomer = function (E) {
+    const N = SK.CFG.nights, r2 = x => x == null ? null : Math.round(x * 100) / 100;
+    return {
+      kind: 'c', updated: E.updated, ver: E.ver,
+      settings: { logo: E.settings.logo, wa: E.settings.wa, siteBase: E.settings.siteBase },
+      dests: E.dests.map(d => {
+        const c = d.costs || {}, pt = {};
+        (d.rules || []).forEach(rule => {
+          const y = rule.type, T0 = SK.TYPES[y]; if (!T0) return;
+          const T = SK.TYPES[SK.viaOf(d, y)] || SK.TYPES.sirnak, hs = {};
+          d.hotels.forEach(h0 => {
+            if (h0.active === false) return;
+            const h = SK.hotelFor(h0, y), dbl = SK.num(h.dbl), sgl = SK.num(h.sgl);
+            if (dbl == null && sgl == null) return;
+            if (T0.roomOnly) { const rc = SK.num(rule.com) || 0; hs[h.id] = ['dbl', 'sgl', 'tpl'].map(k => SK.num(h[k]) == null ? null : r2(SK.num(h[k]) + rc)); return; }
+            const pick = k => SK.num(h[k]) != null ? SK.num(h[k]) : (SK.num(c[k]) || 0);
+            const com = pick('com'), bus = T.useBus ? pick('bus') : 0, trD = T.useTr ? pick('trD') : 0, trS = T.useTr ? pick('trS') : 0;
+            hs[h.id] = N.map(n => [dbl == null ? null : r2(com + trD + bus + dbl / 2 * n), sgl == null ? null : r2(com + trS + bus + sgl * n)]);
+          });
+          pt[y] = hs;
+        });
+        return {
+          id: d.id, name: d.name, page: d.page,
+          rules: (d.rules || []).map(r => ({ type: r.type, active: r.active, via: r.via, inf: r.inf, c26: r.c26, c612: r.c612 })),
+          hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({ id: h.id, name: h.name, loc: h.loc, stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '' })),
+          pt
+        };
+      })
+    };
+  };
+  // Müşteri sayfasındaki teklif: tablo + bilet + farklar (dl: {otel|'*': {com,bus,trD,trS}} – dolar farkı)
+  SK.quoteC = function (dest, type, nights, ticket, dl) {
+    const rule = (dest.rules || []).find(r => r.type === type) || { type };
+    const P = SK.pkgAuto(dest, type, nights), T = SK.TYPES[SK.viaOf(dest, type)] || SK.TYPES.sirnak, t = +ticket || 0;
+    const tab = (dest.pt || {})[type] || {}, all = (dl && dl['*']) || {};
+    const ce = x => x == null ? null : Math.ceil(Math.round(x * 100) / 100);
+    const rows = dest.hotels.filter(h => tab[h.id]).map(h => {
+      const dd = Object.assign({}, all, (dl && dl[h.id]) || {}), g = k => SK.num(dd[k]) || 0;
+      if (P.roomOnly) { const n = Math.max(1, P.nights); return { h, v: tab[h.id].map(x => x == null ? null : ce((x + g('com')) * n)).concat([null, null]) }; }
+      const pr = tab[h.id][P.nights - SK.CFG.nights[0]]; if (!pr) return null;
+      const bus = T.useBus ? g('bus') : 0;
+      const D = pr[0] == null ? null : pr[0] + g('com') + bus + (T.useTr ? g('trD') : 0) + t;
+      const S = pr[1] == null ? null : pr[1] + g('com') + bus + (T.useTr ? g('trS') : 0) + t;
+      const kid = (r, minusOk) => { if (!r || r.m === 'none' || D == null) return null; if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0); return (SK.num(r.v) || 0) + (r.tk ? t : 0); };
+      return { h, v: [D, S, kid(rule.inf, false), kid(rule.c26, true), kid(rule.c612, true)].map(ce) };
+    }).filter(Boolean);
+    if (P.roomOnly) { const tp = rows.some(R => R.v[2] != null); return { P, rule, cols: [1, 1, tp ? 1 : 0, 0, 0], lab: [['r_dbl', 0], ['r_sgl', 1], ...(tp ? [['r_tpl', 2]] : [])], rows }; }
+    return { P, rule, cols: SK.cols(rule), rows };
+  };
+  // Çalışanın değişikliklerini (mutlak rakam) linke yazılacak farka çevirir; bütün otellerde aynı olan fark '*' olur
+  SK.toDeltas = function (dest, type, o) {
+    const Q = SK.quote(dest, type, SK.CFG.defNights, 0, o), per = {};
+    Q.rows.forEach(R => { const d = {}; SK.COSTK.forEach(k => { const x = Math.round(((SK.num(R.cost[k]) || 0) - (SK.num(R.base[k]) || 0)) * 100) / 100; if (x) d[k] = x; }); per[R.h.id] = d; });
+    const ids = Object.keys(per), out = {}, g = {};
+    if (ids.length > 1) SK.COSTK.forEach(k => { const v0 = per[ids[0]][k]; if (v0 && ids.every(id => per[id][k] === v0)) { g[k] = v0; ids.forEach(id => delete per[id][k]); } });
+    if (Object.keys(g).length) out['*'] = g;
+    ids.forEach(id => { if (Object.keys(per[id]).length) out[id] = per[id]; });
+    return out;
+  };
 
   /* ---------- Müşteri linki (bilet fiyatı ve komisyon değişikliği linkin içinde, kaydedilmez) ---------- */
   SK.ck = s => { let h = 11; for (const ch of s + '|sky-king-teklif') h = (h * 31 + ch.charCodeAt(0)) % 999983; return h.toString(36); };
@@ -200,22 +264,22 @@
     const code = String(o.d).slice(0, 3);
     const ov = Object.entries(o.o || {}).map(([k, v]) => { if (typeof v !== 'object') v = { com: v };
       const key = k === '*' ? 'g' : (k.startsWith(code) && /^\d+$/.test(k.slice(code.length)) ? k.slice(code.length) : k);
-      const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + v[x]).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
-    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : ''), o.t, o.v || day36(o.i || SK.today()), ov].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
+      const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + (v[x] < 0 ? 'n' : '') + Math.abs(v[x])).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
+    const s = [code + String(o.y)[0] + o.n + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : ''), o.t, o.v || day36(o.i || SK.today()), ov].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     return s + '-' + SK.ck(s).slice(0, 4);
   };
   SK.parseShort = (tok) => {
-    const m = String(tok).match(/^([a-z]{3})([a-z])(\d+)(a?)-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
+    const m = String(tok).match(/^([a-z]{3})([a-z])(\d+)(a?)(d?)-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
     if (!m) return null;
     const s = String(tok).slice(0, String(tok).lastIndexOf('-'));
-    if (SK.ck(s).slice(0, 4) !== m[8]) return null;
+    if (SK.ck(s).slice(0, 4) !== m[9]) return null;
     const y = Object.keys(SK.TYPES).find(k => k[0] === m[2]); if (!y) return null;
     const o = {};
-    m[7].split('_').filter(Boolean).forEach(e => { const mm = e.match(/^(g|\d+|[a-z0-9.]+?)((?:[cbds][\d.]+)+)$/); if (!mm) return;
+    m[8].split('_').filter(Boolean).forEach(e => { const mm = e.match(/^(g|\d+|[a-z0-9.]+?)((?:[cbds]n?[\d.]+)+)$/); if (!mm) return;
       const id = mm[1] === 'g' ? '*' : (/^\d+$/.test(mm[1]) ? m[1] + mm[1] : mm[1]); const r = {};
-      mm[2].replace(/([cbds])([\d.]+)/g, (_, f, v) => { r[KF[f]] = +v; }); o[id] = r; });
-    const isV = m[6].length >= 4;
-    return { d: m[1], dc: 1, y, n: +m[3], t: +m[5], l: m[4] ? 'ar' : 'ku', i: isV ? ymdOfStamp(m[6]) : ymdOf(m[6]), v: isV ? m[6] : null, o };
+      mm[2].replace(/([cbds])(n?)([\d.]+)/g, (_, f, neg, v) => { r[KF[f]] = neg ? -v : +v; }); o[id] = r; });
+    const isV = m[7].length >= 4;
+    return { d: m[1], dc: 1, y, n: +m[3], t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
   };
   SK.parseToken = (tok) => {
     const sh = SK.parseShort(tok); if (sh) return sh;
@@ -234,8 +298,16 @@
   };
 
   /* ---------- Veri yükleme ---------- */
+  // çalışan sayfası: şifreli tam veri (kod: çalışan kodu)
+  SK.loadEmp = async function (code) {
+    if (SK.DEMO) return SK.buildEmp(SK.DEMO.admin);
+    const r = await fetch(SK.CFG.empUrl + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('emp ' + r.status);
+    return SK.decrypt(await r.json(), code);
+  };
+  // müşteri sayfası: sadece satış fiyatları
   SK.loadPublic = async function () {
-    if (SK.DEMO) return SK.DEMO.pub || SK.buildPublic(SK.DEMO.admin);
+    if (SK.DEMO) return SK.buildCustomer(SK.buildEmp(SK.DEMO.admin));
     const r = await fetch(SK.CFG.publicUrl + '?v=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('public.json ' + r.status);
     return r.json();

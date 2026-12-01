@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796151452">
+<link rel="stylesheet" href="style.css?v=1796152728">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -28,31 +28,28 @@
 </head>
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
-<dialog id="admDlg" style="background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:340px;width:90%"><form method="dialog" id="admForm" style="margin:0"><label style="direction:ltr;text-align:left">Yönetici kodu</label><input id="admCode" type="password" inputmode="numeric" class="big" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn ghost" value="x" type="button" id="admX">✕</button><button class="btn" id="admGo" type="submit">Gir</button></div></form></dialog>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796151452"></script>
+<script src="common.js?v=1796152728"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
 const app = $('#app');
 let pub;
-try { pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="card err">داتا نەهاتە بارکرن: ${esc(e.message)}</div>`; return; }
-
-$('#bAdm').onclick = () => {
-  if (SK.isAdmin(pub)) { location.href = 'yonetim.html'; return; }
-  const dlg = $('#admDlg'); $('#admCode').value = ''; dlg.showModal(); setTimeout(() => $('#admCode').focus(), 30);
-  $('#admX').onclick = () => dlg.close();
-  $('#admForm').onsubmit = async e => { e.preventDefault(); const h = await SK.sha($('#admCode').value.trim()); if (h === pub.settings.adminHash) { SK.ls.set('sk_admin', h); dlg.close(); location.href = 'yonetim.html'; } else { SK.toast('کۆد خەلەتە'); $('#admCode').select(); } };
-};
-const S = { d: (pub.dests.find(x => x.id === 'istanbul') || pub.dests[0])?.id,   // her zaman İstanbul ile açılır
-  y: null, n: SK.CFG.defNights, t: '', lang: 'ku', o: {}, open: null };
-
-async function gate(){
-  if (!pub.settings.pinHash || SK.ss.get('sk_pin') === pub.settings.pinHash) return main();
-  app.innerHTML = `<div class="card" style="max-width:380px;margin:40px auto"><label>PIN بنڤیسە</label><input id="pin" type="password" inputmode="numeric" class="big" autocomplete="off">
-    <button class="btn" id="go" style="width:100%;justify-content:center;margin-top:12px">چوونە ژوور</button></div>`;
-  const go = async () => { const h = await SK.sha($('#pin').value.trim()); if (h === pub.settings.pinHash) { SK.ss.set('sk_pin', h); main(); } else SK.toast('PIN خەلەتە'); };
-  $('#go').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); };
+// Çalışan verisi şifreli (emp.enc.json): çalışan kodu bu cihazda bir defa girilir, sonra sorulmaz
+async function gate(msg){
+  const saved = SK.ls.get('sk_emp');
+  if (saved || SK.DEMO) { try { pub = await SK.loadEmp(saved); return start(); } catch(e){ if (!/emp \d/.test(e.message)) SK.ls.del('sk_emp'); else { app.innerHTML = `<div class="card err">داتا نەهاتە بارکرن: ${esc(e.message)}</div>`; return; } } }
+  app.innerHTML = `<div class="card" style="max-width:380px;margin:40px auto"><label>کۆدێ کارمەندی بنڤیسە</label><input id="pin" type="password" inputmode="numeric" class="big" autocomplete="off">
+    <button class="btn" id="go" style="width:100%;justify-content:center;margin-top:12px">چوونە ژوور</button><p class="mut" id="pmsg" style="font-size:13px">${esc(msg||'')}</p></div>`;
+  const go = async () => { const c = $('#pin').value.trim(); $('#pmsg').textContent = '...';
+    try { pub = await SK.loadEmp(c); SK.ls.set('sk_emp', c); start(); } catch(e){ $('#pmsg').textContent = /emp \d/.test(e.message) ? e.message : 'کۆد خەلەتە'; } };
+  $('#go').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#pin') && $('#pin').focus(), 30);
+}
+$('#bAdm').onclick = () => { location.href = 'yonetim.html'; };
+let S;
+function start(){
+  S = { d: (pub.dests.find(x => x.id === 'istanbul') || pub.dests[0])?.id, y: null, n: SK.CFG.defNights, t: '', lang: 'ku', o: {}, open: null };   // her zaman İstanbul ile açılır
+  main();
 }
 
 const dest = () => pub.dests.find(d => d.id === S.d);
@@ -127,7 +124,8 @@ function out(){
   if ($('#allReset')) $('#allReset').onclick = () => { delete S.o['*']; out(); };
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
   if (t == null || !Q.rows.length) return;
-  const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: S.o, v: pub.ver });   // v: bugünkü fiyatlar – link sonra değişmez
+  // link: bugünkü fiyat sürümü (v) + çalışanın değişiklikleri sadece FARK olarak (dm) – müşteri net fiyatı görmez
+  const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, S.o), dm: 1, v: pub.ver });
   const msg = SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: tx(Q.P.name, S.lang), u: url });
   if (SK.DEMO) SK.DEMO.lastUrl = url;
   const waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);
