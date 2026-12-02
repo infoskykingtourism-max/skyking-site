@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796162329">
+<link rel="stylesheet" href="style.css?v=1796162330">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -54,7 +54,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796162329"></script>
+<script src="common.js?v=1796162330"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -96,7 +96,8 @@ function main(){
   <div class="grid">
     <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>2</i>${esc(tx(d.name,'ku'))} – ژ کیڤە؟</div>
-      <div class="chips">${types.map(y => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}</div></div>
+      <div class="chips">${types.filter(y => y !== 'nyhotel').map(y => `<button class="chip ${y===S.y||(y==='hotel'&&S.y==='nyhotel')?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}</div>
+      ${ROOM() && types.includes('hotel') && types.includes('nyhotel') ? `<div class="chips" style="margin-top:10px">${[['hotel','🏨 بهایێن ئاسایی'],['nyhotel','🎄 بهایێن سەرێ ساڵێ']].map(([y,lb]) => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${lb}</button>`).join('')}</div>` : ''}</div>
     ${ROOM() ? `<div class="card"><div class="step"><i>3</i>کۆمیسیۆنێ بدانە بۆ هەر شەڤەکێ ($)</div>
       <input id="rc" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.o['*'] && S.o['*'].com != null ? S.o['*'].com : '')}">
       <p class="mut" style="font-size:13px;margin:8px 0 0">ل سەر هەمی هوتێلان دهێتە زێدەکرن. بۆ هوتێلەکێ تنێ، + ل تەنشت هوتێلێ بکار بینە.</p></div>

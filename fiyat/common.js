@@ -72,10 +72,12 @@
     yilbasi: { tr: '🎄 Yılbaşı', ku: '🎄 سەرێ ساڵێ', season: 'ny', useBus: true, useTr: true },
     // Sadece otel: oda başı gecelik fiyat + oda başı komisyon (program yok, bilet yok)
     hotel: { tr: '🏨 Sadece otel', ku: '🏨 تنێ هوتێل', roomOnly: true, useBus: false, useTr: false },
+    // Sadece otel – Yılbaşı: Yılbaşı oda fiyatları (otel.ny) + oda başı komisyon
+    nyhotel: { tr: '🏨 Sadece otel – 🎄 Yılbaşı', ku: '🏨 تنێ هوتێل – 🎄 سەرێ ساڵێ', roomOnly: true, season: 'ny', useBus: false, useTr: false },
     // Antalya: Diyarbakır'dan uçak + Duhok–Diyarbakır otobüsü
     diyarbakir: { tr: 'Diyarbakır\'dan (uçak + Duhok–Diyarbakır otobüs)', ku: '✈️ ژ دیاربەکرێ', useBus: true, useTr: true }
   };
-  SK.viaOf = (dest, type) => { if (!(SK.TYPES[type] || {}).season) return type; const r = ((dest && dest.rules) || []).find(x => x.type === type) || {}; return SK.TYPES[r.via] && !SK.TYPES[r.via].season ? r.via : 'sirnak'; };
+  SK.viaOf = (dest, type) => { if (!(SK.TYPES[type] || {}).season) return type; if (SK.TYPES[type].roomOnly) return 'hotel'; const r = ((dest && dest.rules) || []).find(x => x.type === type) || {}; return SK.TYPES[r.via] && !SK.TYPES[r.via].season ? r.via : 'sirnak'; };
   // Yılbaşı için otelin o sezona ait fiyatları; boş masraflar normal rakamdan gelir
   SK.SEASONK = ['sgl', 'dbl', 'tpl', 'fam', 'con', 'valid', 'bus', 'trD', 'com', 'trS'];
   SK.hotelFor = (h, type) => { const T = SK.TYPES[type] || {}; if (!T.season) return h; const z = h[T.season] || {}, r = Object.assign({}, h);
@@ -144,7 +146,9 @@
     };
     if (T.roomOnly) return {
       type: type0, via: type, nights: n, roomOnly: true, useBus: false, useTr: false,
-      name: { tr: `${c.tr} – sadece otel ${n} gece`, ku: `هوتێلێن ${c.ku} ${k(n)} شەڤ`, ar: `فنادق ${c.ar} ${arNights(n)}` },
+      name: ny
+        ? { tr: `${c.tr} – Yılbaşı sadece otel ${n} gece`, ku: `هوتێلێن ${c.ku} – سەرێ ساڵێ ${k(n)} شەڤ`, ar: `فنادق ${c.ar} – رأس السنة ${arNights(n)}` }
+        : { tr: `${c.tr} – sadece otel ${n} gece`, ku: `هوتێلێن ${c.ku} ${k(n)} شەڤ`, ar: `فنادق ${c.ar} ${arNights(n)}` },
       nTxt: { ku: `${k(n)} شەڤ`, ar: arNights(n) },
       ticketName: { tr: 'Bilet', ku: 'پلێت' },
       includes: { ku: [], ar: [] }
