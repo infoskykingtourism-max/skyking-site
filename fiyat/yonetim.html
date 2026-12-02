@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162324">
+<link rel="stylesheet" href="style.css?v=1796162325">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162324"></script>
+<script src="common.js?v=1796162325"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -72,7 +72,7 @@ function lock(msg){
         const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' });
         if (!r.ok) throw new Error('Yönetici dosyası bulunamadı (' + r.status + ')');
         box = await r.json(); A = await SK.decrypt(box, PASS); SK.ls.set('sk_ap', PASS);
-        if (draft) { try { const d = await SK.decrypt(JSON.parse(draft), PASS); if (d._savedAt > (A._savedAt||0) && SK.ask('Bu cihazda kaydedilmemiş bir taslak var. Taslaktan devam edilsin mi?')) A = d; } catch(e){} }
+        if (draft) { try { const d = await SK.decrypt(JSON.parse(draft), PASS); if (d._savedAt > (A._savedAt||0)) { A = d; dirty = true; } } catch(e){} }
       }
       start();
     } catch(e) { $('#msg').textContent = e.message === 'pw' || e.name === 'OperationError' ? 'Şifre yanlış.' : e.message; }
@@ -86,13 +86,16 @@ function start(){
   $('#state').textContent = 'Açık';
   $('#logo').src = A.settings.logo || '';
   render();
+  if (dirty) { $('#state').textContent = 'Kaydediliyor…'; autoSave(); }   // yarım kalan değişiklik: sormadan yayınlanır
 }
 
 /* ---------- Yardımcılar ---------- */
 const D = () => A.dests[cur];
 const get = (o, p) => p.split('.').reduce((a,k) => a == null ? a : a[k], o);
 const set = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a,k) => (a[k] = a[k] ?? {}), o); t[last] = v; };
-function mark(){ dirty = true; $('#bSave').classList.add('dirty'); $('#state').textContent = 'Kaydedilmedi'; clearTimeout(mark._t); mark._t = setTimeout(async () => { A._savedAt = Date.now(); if (!SK.DEMO) SK.ls.set(LS_DRAFT, JSON.stringify(await SK.encrypt(A, PASS))); }, 800); }
+function mark(){ dirty = true; $('#bSave').classList.add('dirty'); $('#state').textContent = 'Kaydediliyor…'; clearTimeout(mark._t); mark._t = setTimeout(async () => { A._savedAt = Date.now(); if (!SK.DEMO) SK.ls.set(LS_DRAFT, JSON.stringify(await SK.encrypt(A, PASS))); }, 800); autoSave(); }
+// Değişiklik soru sormadan kaydedilir: son değişiklikten 3 sn sonra çalışan ve müşteri verisi yayınlanır
+function autoSave(){ clearTimeout(autoSave._t); autoSave._t = setTimeout(() => publish(false), 3000); }
 const inp = (path, type='text', cls='', attrs='') => { const v = get(D(), path); return `<input type="${type}" class="${cls}" data-k="${path}" value="${esc(v ?? '')}" ${attrs}>`; };
 const chk = (path, label='') => `<label class="cb"><input type="checkbox" data-k="${path}" data-t="b" ${get(D(),path)?'checked':''}>${label}</label>`;
 const sel = (path, opts) => `<select data-k="${path}">${opts.map(([v,l]) => `<option value="${v}" ${String(get(D(),path)??'')===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
@@ -178,7 +181,7 @@ function render(){
   <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ${SEASON?'ghost':''}" data-season="">🏨 Normal fiyatlar</button><button class="btn ${SEASON?'':'ghost'}" data-season="ny">🎄 Yılbaşı fiyatları</button></div>
   ${SEASON ? `<div class="sec card"><h2>🎄 ${esc(d.name.tr||'')} – Yılbaşı fiyatları</h2><datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>${seasonTable(d)}</div>` : ''}
   <div class="sec card" ${SEASON?'hidden':''}><h2>🏨 ${esc(d.name.tr||'')} – oteller ve fiyatlar</h2>
-    <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik "Kaydet ve Yayınla"dan sonra çalışan sayfasına, fiyat görseline ve müşteri sayfasına otomatik yansır.</p>
+    <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik soru sormadan kendiliğinden kaydedilir ve çalışan sayfasına yansır. Müşteriye daha önce gönderilen linkler eski fiyatla kalır.</p>
     <datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>
     <div class="scroll"><table class="tbl"><thead>
       <tr><th colspan="4" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($)</th><th colspan="4" style="background:#c9a24a">Görünüm</th></tr>
@@ -239,11 +242,17 @@ function bind(){
 }
 
 /* ---------- Kaydet ---------- */
-$('#bSave').onclick = async () => {
+// Müşteriye giden eski linkler değişmez: her yayın yeni bir fiyat sürümü (hist/) açar, eski link kendi sürümünü gösterir
+let saving = false, again = false;
+$('#bSave').onclick = () => publish(true);
+async function publish(manual){
   const c = gh();
-  if (SK.DEMO) { SK.DEMO.admin = structuredClone(A); dirty = false; $('#bSave').classList.remove('dirty'); $('#state').textContent = 'Kaydedildi (önizleme)'; SK.toast('Önizleme: kaydedildi ✓ (gerçek sitede GitHub\'a yazılır)'); return; }
-  if (!c.token) { SK.toast('Önce Ayarlar > GitHub anahtarını girin'); return settings(); }
-  const b = $('#bSave'); b.disabled = true; b.textContent = 'Kaydediliyor…';
+  if (SK.DEMO) { SK.DEMO.admin = structuredClone(A); dirty = false; $('#bSave').classList.remove('dirty'); $('#state').textContent = 'Kaydedildi (önizleme)'; if (manual) SK.toast('Önizleme: kaydedildi ✓ (gerçek sitede GitHub\'a yazılır)'); return; }
+  if (!c.token) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Önce Ayarlar > GitHub anahtarını girin', 5000); return manual ? settings() : null; }
+  if (saving) { again = true; return; }
+  saving = true; clearTimeout(autoSave._t);
+  const b = $('#bSave'); b.disabled = true; b.textContent = 'Kaydediliyor…'; $('#state').textContent = 'Kaydediliyor…';
+  let failed = false;
   try {
     A._savedAt = Date.now();
     const box = await SK.encrypt(A, PASS);
@@ -256,14 +265,15 @@ $('#bSave').onclick = async () => {
     await SK.gh.put(c, c.dir + '/public.json', cj, 'Fiyat yönetimi: yayın fiyatları güncellendi');
     // eski linkler gönderildikleri günün fiyatlarını göstermeye devam etsin diye bu sürümün kopyası
     try { await SK.gh.put(c, c.dir + '/hist/' + C.ver + '.json', cj, 'Fiyat yönetimi: fiyat sürümü ' + C.ver); } catch(e){}
-    SK.ls.del(LS_DRAFT); dirty = false; b.classList.remove('dirty');
+    if (!again) { SK.ls.del(LS_DRAFT); dirty = false; b.classList.remove('dirty'); }
     $('#state').textContent = 'Kaydedildi ' + new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-    SK.toast('Kaydedildi ✓ Site 1-2 dakika içinde güncellenir.', 4000);
-  } catch(e) { SK.toast('Kaydedilemedi: ' + e.message, 8000); }
-  b.disabled = false; b.textContent = '💾 Kaydet ve Yayınla';
-};
+    SK.toast('Kaydedildi ✓ Çalışan sayfası 1-2 dakika içinde güncellenir.', 3000);
+  } catch(e) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Kaydedilemedi: ' + e.message + ' – 20 sn sonra tekrar denenecek', 8000); failed = true; }
+  b.disabled = false; b.textContent = '💾 Kaydet ve Yayınla'; saving = false;
+  if (again) { again = false; autoSave(); }
+  else if (failed) { clearTimeout(autoSave._t); autoSave._t = setTimeout(() => publish(false), 20000); }
+}
 $('#bBak').onclick = () => { if (SK.DEMO) return SK.toast('Önizlemede yedek indirilemez; gerçek sitede .json dosyası iner'); SK.saveBlob(new Blob([JSON.stringify(A,null,1)],{type:'application/json'}), `skyking-fiyat-yedek-${SK.today()}.json`); };
-window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- Ayarlar ---------- */
 $('#bSet').onclick = () => settings();
