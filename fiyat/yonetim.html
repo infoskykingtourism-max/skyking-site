@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162333">
+<link rel="stylesheet" href="style.css?v=1796162334">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162333"></script>
+<script src="common.js?v=1796162334"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -69,9 +69,10 @@ function lock(msg){
       const draft = SK.ls.get(LS_DRAFT);
       if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); if (PASS !== SK.DEMO.pass) throw new Error('pw'); }
       else {
-        const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' });
-        if (!r.ok) throw new Error('Yönetici dosyası bulunamadı (' + r.status + ')');
-        box = await r.json(); A = await SK.decrypt(box, PASS); SK.ls.set('sk_ap', PASS);
+        box = await SK.ghRaw(SK.CFG.adminUrl);   // en son kaydedilen hali (site yayınını beklemez)
+        if (!box) { const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache:'no-store' });
+          if (!r.ok) throw new Error('Yönetici dosyası bulunamadı (' + r.status + ')');
+          box = await r.json(); } A = await SK.decrypt(box, PASS); SK.ls.set('sk_ap', PASS);
         if (draft) { try { const d = await SK.decrypt(JSON.parse(draft), PASS); if (d._savedAt > (A._savedAt||0)) { A = d; dirty = true; } } catch(e){} }
       }
       start();
@@ -92,6 +93,8 @@ function start(){
     A.busLegsA = Object.assign({}, A.busLegsA || {}, { dg: 20, dr: 25 }); A._mig4 = 1; dirty = true; }
   // (bir defalık) çok şehirli gruplar otobüs: Duhok → Şırnak 10$, Diyarbakır → Duhok 25$
   if (!A._mig5) { A.busLegs = Object.assign({}, SK.LEG_DEF, A.busLegs || {}, { sg: 10, dr: 25 }); A._mig5 = 1; dirty = true; }
+  // (bir defalık) bütün gruplarda otobüs kişi başı: Duhok→Şırnak 10$, Şırnak→Duhok 15$, Duhok→Diyarbakır 20$, Diyarbakır→Duhok 25$
+  if (!A._mig6) { const L = { sg: 10, sr: 15, dg: 20, dr: 25 }; ['busLegs','busLegsA','busLegsT'].forEach(k => { A[k] = Object.assign({}, A[k] || {}, L); }); A._mig6 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
@@ -281,7 +284,7 @@ async function publish(manual){
     try { await SK.gh.put(c, c.dir + '/hist/' + C.ver + '.json', cj, 'Fiyat yönetimi: fiyat sürümü ' + C.ver); } catch(e){}
     if (!again) { SK.ls.del(LS_DRAFT); dirty = false; b.classList.remove('dirty'); }
     $('#state').textContent = 'Kaydedildi ' + new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-    SK.toast('Kaydedildi ✓ Çalışan sayfası 1-2 dakika içinde güncellenir.', 3000);
+    SK.toast('Kaydedildi ✓ Çalışan sayfasında hemen görünür (açık sayfa yenilenince).', 3000);
   } catch(e) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Kaydedilemedi: ' + e.message + ' – 20 sn sonra tekrar denenecek', 8000); failed = true; }
   b.disabled = false; b.textContent = '💾 Kaydet ve Yayınla'; saving = false;
   if (again) { again = false; autoSave(); }

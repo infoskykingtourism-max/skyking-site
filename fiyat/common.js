@@ -115,7 +115,7 @@
   /* Otobüs gidiş / dönüş (Antalya + çok şehirli gruplar; İstanbul ve Trabzon eskisi gibi):
      gidiş: s = Duhok→Şırnak, d = Duhok→Diyarbakır, x = yok · dönüş: s = Şırnak→Duhok, d = Diyarbakır→Duhok, x = yok
      fiyatlar yönetimde tek yerde (kişi başı): sg/sr Şırnak gidiş/dönüş, dg/dr Diyarbakır gidiş/dönüş */
-  SK.LEG_DEF = { sg: 10, sr: 20, dg: 15, dr: 15 };
+  SK.LEG_DEF = { sg: 10, sr: 15, dg: 20, dr: 25 };
   SK.legOK = (d, type) => SK.isManual(d) && !d.base && (type === 'sirnak' || type === 'diyarbakir' || type === 'bus');   // İstanbul hariç hepsi
   SK.legDef = (d, type) => type === 'diyarbakir' ? 'dd' : type === 'bus' ? 'bb' : 'ss';
   SK.legOpts = (d, type) => type === 'bus' ? ['b', 'x'] : ['s', 'd', 'x'];   // b = Duhok ↔ şehir otobüsle (fiyatı otobüs biletinde)
@@ -399,8 +399,16 @@
 
   /* ---------- Veri yükleme ---------- */
   // çalışan sayfası: şifreli tam veri (kod: çalışan kodu)
+  // Yönetimde kaydedilen dosya hemen: önce GitHub'daki en son hali (site yayını 1-2 dk gecikir), olmazsa sitedeki
+  SK.CFG.gh = { owner: 'infoskykingtourism-max', repo: 'skyking-site', branch: 'gh-pages', dir: 'fiyat' };
+  SK.ghRaw = async function (path) {
+    if (SK.DEMO) return null;
+    try { const g = SK.CFG.gh, r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${g.dir}/${path}?ref=${g.branch}&t=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+      return r.ok ? await r.json() : null; } catch (e) { return null; }
+  };
   SK.loadEmp = async function (code) {
     if (SK.DEMO) return SK.buildEmp(SK.DEMO.admin);
+    const g = await SK.ghRaw(SK.CFG.empUrl); if (g) return SK.decrypt(g, code);
     const r = await fetch(SK.CFG.empUrl + '?v=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('emp ' + r.status);
     return SK.decrypt(await r.json(), code);
