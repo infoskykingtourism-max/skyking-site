@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796162332">
+<link rel="stylesheet" href="style.css?v=1796162333">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -54,7 +54,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796162332"></script>
+<script src="common.js?v=1796162333"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -135,19 +135,29 @@ const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
 function idxOf(d, name, city){ const n = nrm(name); if (!n) return -1; const L = d.list || [], ok = k => !city || L[k].c === city;
   let i = L.findIndex((x, k) => ok(k) && nrm(x.n) === n); if (i >= 0) return i;
   const c = L.map((x, k) => [k, nrm(x.n)]).filter(([k, x]) => ok(k) && x && (x.includes(n) || n.includes(x))); return c.length === 1 ? c[0][0] : -1; }
-function blOf(d){ S.bl = S.bl || {}; const k = d.id + ':' + S.y; if (!SK.legOK(d, S.y)) return null; if (!S.bl[k]) S.bl[k] = SK.legDef(d, S.y); return S.bl[k]; }
+// çok şehirli grup Şırnak'tan: gidiş Duhok → Şırnak, dönüş Diyarbakır → Duhok hazır gelir (çalışan değiştirebilir)
+const legInit = d => d.mode === 'multi' && S.y === 'sirnak' ? 'sd' : SK.legDef(d, S.y);
+function blOf(d){ S.bl = S.bl || {}; const k = d.id + ':' + S.y; if (!SK.legOK(d, S.y)) return null; if (!S.bl[k]) S.bl[k] = legInit(d); return S.bl[k]; }
+/* Otel dışında fiyata eklenen her şey çalışan tarafından değiştirilebilir (sadece bu teklif için, kaydedilmez):
+   S.lo[grup] = otobüs gidiş/dönüş fiyatları · S.ex[grup:gidiş] = transfer, transfer single, pas (gidiş/dönüş seçeneği yoksa) */
+const LX = d => { const o = (S.lo || {})[d.id]; return o && Object.keys(o).length ? Object.assign({}, d, { legs: Object.assign({}, SK.LEG_DEF, d.legs || {}, o) }) : d; };
+const exOf = d => { S.ex = S.ex || {}; const k = d.id + ':' + S.y; return S.ex[k] = S.ex[k] || {}; };
+const trDef = (d, sg) => d.base && !(SK.TYPES[S.y] || {}).useTr ? 0 : SK.trM(d, sg);
+const trOf = (d, sg) => { const e = exOf(d); if (!sg) return e.tr != null ? e.tr : trDef(d, false);
+  return e.trS != null ? e.trS : (e.tr != null && trDef(d, true) === trDef(d, false) ? e.tr : trDef(d, true)); };
+const busOf = (d, bl, bc) => { if (bl === 'cc') return SK.num(bc && bc.p) || 0; if (bl) return SK.busM(LX(d), S.y, bl); const e = exOf(d); return e.bus != null ? e.bus : SK.busM(d, S.y, null); };
 function bcOf(d){ S.bc = S.bc || {}; const k = d.id + ':' + S.y; return S.bc[k] = S.bc[k] || { t: '', p: '', last: SK.legDef(d, S.y) }; }
 const LEGN = (d, w, k) => { const c = cityKu(d.mode === 'multi' ? (w === 'g' ? d.cities[0] : d.cities[d.cities.length - 1]) : d.id);
   return k === 'x' ? 'بێ پاس' : w === 'g' ? 'دهۆک ← ' + ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] : ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] + ' ← دهۆک'; };
 // otobüs kutusu: kapalıyken tek satır özet + "✏️ دەستکاری"; tıklayınca seçenekler / elle yazma
 function legBox(d, bl, nd){
-  const lk = d.id + ':' + S.y, open = (S.legOpen || {})[lk] != null ? !!S.legOpen[lk] : d.id === 'antalya', c = bcOf(d);
+  const lk = d.id + ':' + S.y, open = (S.legOpen || {})[lk] != null ? !!S.legOpen[lk] : true, c = bcOf(d);
   const sum = bl === 'cc' ? (c.t.trim().split('\n')[0] || '✍️') + (SK.num(c.p) != null ? ' · $' + SK.num(c.p) : '')
     : SK.pkgAuto(d, S.y, nd[0], nd[1], bl).includes.ku.filter(x => /پاس/.test(x)).join(' · ') || 'بێ پاس';
   const head = `<button class="legT" id="legT">🚌 <span>${esc(sum)}</span><b>${open ? '▲ داخستن' : '✏️ دەستکاری'}</b></button>`;
   if (!open) return `<div class="mleg sm">${head}</div>`;
   const body = bl === 'cc' ? `<div style="margin-top:8px"><textarea id="bcT" rows="2" placeholder="بۆ نموونە: چوون: پاس ژ دهۆکێ بۆ شرناخێ" style="width:100%;font-family:inherit;background:#fff;color:#111;border-radius:10px;padding:8px">${esc(c.t)}</textarea><label style="margin-top:6px;display:flex;gap:8px;align-items:center">بهایێ پاسێ بۆ ئێک کەسی ($) <input type="number" inputmode="decimal" id="bcP" value="${esc(c.p)}" style="width:100px;background:#fff;color:#111"></label><p class="mut" style="font-size:12px;margin:6px 0 0">ئەڤ نڤیسینە وەک خۆ دچیتە «بها پێکدهێت ژ» (هەر ڕێزەک = خالەک)، و ئەڤ بهایە ل سەر بهای زێدە دبیت.</p></div>`
-    : [['g','چوون'],['r','زڤڕین']].map(([w,lb], j) => `<div class="row" style="gap:6px;margin-top:6px"><span style="min-width:48px">${lb}:</span>${SK.legOpts(d, S.y).map(k => `<button class="chip ${bl[j]===k?'on':''}" data-leg="${j}${k}">${esc(LEGN(d, w, k))}${k!=='x' && k!=='b' ? ` <small>$${SK.legPrice(d, k + w)}</small>` : ''}</button>`).join('')}</div>`).join('')
+    : [['g','چوون'],['r','زڤڕین']].map(([w,lb], j) => `<div class="row" style="gap:6px;margin-top:6px"><span style="min-width:48px">${lb}:</span>${SK.legOpts(d, S.y).map(k => `<button class="chip ${bl[j]===k?'on':''}" data-leg="${j}${k}">${esc(LEGN(d, w, k))}${k!=='x' && k!=='b' ? ` <small>$${SK.legPrice(LX(d), k + w)}</small>` : ''}</button>`).join('')}${bl[j] !== 'x' && bl[j] !== 'b' ? `<label style="margin:0;display:flex;gap:4px;align-items:center">$ <input type="number" inputmode="decimal" data-lp="${bl[j] + w}" value="${SK.legPrice(LX(d), bl[j] + w)}" style="width:80px"></label>` : ''}</div>`).join('')
       + `<p class="mut" style="font-size:12px;margin:6px 0 0">${S.y === 'bus' ? 'بهایێ پاسێ د «بهایێ پلێتا پاسێ» دایە؛ ئەگەر تنێ چوون یان زڤڕین بیت، وێ بهای بگوهۆڕە.' : 'بهایێ پاسێ ب خۆ ل سەر بهای زێدە دبیت.'} نڤیسینا «بها پێکدهێت ژ» ژی دهێتە گوهۆڕین.</p>`;
   return `<div class="mleg">${head}<div class="row" style="margin-top:8px"><button class="chip ${bl==='cc'?'on':''}" id="legC">✍️ ${bl==='cc' ? 'زڤڕین بۆ بژاردەیان' : 'ب دەستێ خۆ بنڤیسە (بها ب دەست)'}</button></div>${body}</div>`;
 }
@@ -178,7 +188,15 @@ function mainM(d){
       ${bl ? legBox(d, bl, nd) : ''}</div>
     <div class="card"><div class="step"><i>3</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,nd[0],nd[1]).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">
-      ${d.mode === 'manual' ? `<label style="margin-top:10px;display:flex;gap:8px;align-items:center">کۆمیسیۆن بۆ ئێک کەسی ($) <input id="mc" type="number" inputmode="decimal" value="${esc(String(comOf(d)))}" style="width:110px"></label>` : ''}</div>
+      <div class="mut" style="font-size:13px;margin:12px 0 4px">➕ ل سەر بهایێ هوتێلێ زێدە دبیت (بۆ ئێک کەسی $) – دشێی بگوهۆڕی:</div>
+      <div class="row" style="gap:12px;flex-wrap:wrap">
+        <label style="margin:0;display:flex;gap:6px;align-items:center">کۆمیسیۆن <input id="mc" type="number" inputmode="decimal" value="${esc(String(comOf(d)))}" style="width:90px"></label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center">ترانسفێر <input id="xtr" type="number" inputmode="decimal" value="${trOf(d, false)}" style="width:90px"></label>
+        ${trDef(d, true) !== trDef(d, false) || exOf(d).trS != null ? `<label style="margin:0;display:flex;gap:6px;align-items:center">ترانسفێر سینگل <input id="xtrS" type="number" inputmode="decimal" value="${trOf(d, true)}" style="width:90px"></label>` : ''}
+        ${!bl && SK.busM(d, S.y, null) ? `<label style="margin:0;display:flex;gap:6px;align-items:center">${S.y === 'diyarbakir' ? 'پاسا دیاربەکرێ' : 'پاسا شرناخێ'} <input id="xbus" type="number" inputmode="decimal" value="${busOf(d, null)}" style="width:90px"></label>` : ''}
+        ${Object.keys(exOf(d)).length || (S.mc || {})[d.id] != null || Object.keys((S.lo || {})[d.id] || {}).length ? '<button class="btn sm ghost" id="xReset">↺ وەک بەرێ</button>' : ''}
+      </div>
+      ${bl && bl !== 'cc' ? '<p class="mut" style="font-size:12px;margin:6px 0 0">بهایێ پاسێ ل سەر (🚌) ب خۆ دهێتە گوهۆڕین.</p>' : ''}</div>
     <div class="card"><div class="step"><i>4</i>${multi ? 'هوتێل و بها – هەر هوتێلەک ب باژێرێ خۆ و بهایێ خۆ؛ گەشتیار ئێک بهایێ گروپی دبینیت' : 'هوتێل و بها (بهایێ هوتێلێ بۆ ئێک کەسی – هەمی شەڤ)'}</div>
       ${dls}<div id="mopts">${M.opts.map(optH).join('')}</div>
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" id="addO" ${total>=MAXH?'disabled':''}>+ ${multi ? 'بژاردەیەکا دی' : 'هوتێل'}</button><span class="mut" style="font-size:12px">${total} / ${MAXH}</span></div></div>
@@ -191,7 +209,7 @@ function mainM(d){
   $$('[data-d]').forEach(b => b.onclick = () => { S.d = b.dataset.d; S.o = {}; S.im = false; main(); });
   $$('[data-y]').forEach(b => b.onclick = () => { S.y = b.dataset.y; main(); });
   $$('[data-yx]').forEach(b => b.onclick = () => { S.im = false; S.y = b.dataset.yx; main(); });
-  $('#legT') && ($('#legT').onclick = () => { S.legOpen = S.legOpen || {}; const k = d.id + ':' + S.y; S.legOpen[k] = !(S.legOpen[k] != null ? S.legOpen[k] : d.id === 'antalya'); main(); });
+  $('#legT') && ($('#legT').onclick = () => { S.legOpen = S.legOpen || {}; const k = d.id + ':' + S.y; S.legOpen[k] = !(S.legOpen[k] != null ? S.legOpen[k] : true); main(); });
   if ($('#legC')) $('#legC').onclick = () => { const k = d.id + ':' + S.y, c = bcOf(d); if (S.bl[k] === 'cc') S.bl[k] = c.last || SK.legDef(d, S.y); else { c.last = S.bl[k]; if (!c.t) c.t = SK.pkgAuto(d, S.y, nd[0], nd[1], S.bl[k]).includes.ku.filter(x => /پاس/.test(x)).join('\n'); if (c.p === '') c.p = String(SK.busM(d, S.y, S.bl[k])); S.bl[k] = 'cc'; } main(); };
   if ($('#bcT')) { $('#bcT').oninput = e => { bcOf(d).t = e.target.value; outM(d); }; $('#bcP').oninput = e => { bcOf(d).p = e.target.value; outM(d); }; }
   $$('[data-leg]').forEach(b => b.onclick = () => { const j = +b.dataset.leg[0], k = b.dataset.leg[1], cur = blOf(d).split(''); cur[j] = k; S.bl[d.id + ':' + S.y] = cur.join(''); main(); });
@@ -199,6 +217,9 @@ function mainM(d){
   $('#mG').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[1] = v; outM(d); } };
   $('#t').oninput = e => { S.t = e.target.value; outM(d); };
   if ($('#mc')) $('#mc').oninput = e => { S.mc = S.mc || {}; S.mc[d.id] = SK.num(e.target.value) || 0; outM(d); };
+  [['xtr','tr'],['xtrS','trS'],['xbus','bus']].forEach(([id, k]) => { if ($('#' + id)) $('#' + id).oninput = e => { const v = SK.num(e.target.value); exOf(d)[k] = v == null ? 0 : v; outM(d); }; });
+  $$('[data-lp]').forEach(el => el.oninput = () => { S.lo = S.lo || {}; const o = S.lo[d.id] = S.lo[d.id] || {}; const v = SK.num(el.value); o[el.dataset.lp] = v == null ? 0 : v; outM(d); });
+  if ($('#xReset')) $('#xReset').onclick = () => { delete (S.ex || {})[d.id + ':' + S.y]; delete (S.mc || {})[d.id]; delete (S.lo || {})[d.id]; main(); };
   $$('[data-sg]').forEach(el => el.onchange = () => { M.opts[+el.dataset.sg].sg = el.checked; outM(d); });
   $$('.mcs').forEach(el => el.onchange = () => { X(el).c = el.value; main(); });
   $$('.mhi').forEach(el => el.oninput = () => { const x = X(el); x.h = el.value; el.classList.toggle('bad', !!el.value.trim() && idxOf(d, el.value, x.c) < 0); outM(d); });
@@ -216,15 +237,15 @@ function mainM(d){
 }
 function outM(d){
   const M = mstate(d), t = SK.num(S.t), o = $('#out'), nd = ndOf(d);
-  const bl = blOf(d), bc = bl === 'cc' ? bcOf(d) : null, com = d.mode === 'manual' ? comOf(d) : 0, add = sg => SK.addM(d, S.y, bl, bc && bc.p, sg, com);
-  const busS = SK.busM(d, S.y, bl, bc && bc.p);
+  const bl = blOf(d), bc = bl === 'cc' ? bcOf(d) : null, com = comOf(d), add = sg => trOf(d, sg) + busOf(d, bl, bc) + com;
+  const busS = busOf(d, bl, bc);
   const busN = bl ? 'پاس' : S.y === 'diyarbakir' ? 'پاسا دیاربەکرێ' : 'پاسا شرناخێ', tk = S.y === 'bus' ? 'پاس' : 'پلێت';
   // her seçenek: geçerli oteller + fiyatlarının toplamı + pas + transfer → linke toplam yazılır, müşteri sayfası bileti ekler
   const calc = x => { const ok = x.s.filter(z => idxOf(d, z.h, z.c) >= 0); const ps = ok.map(z => SK.num(z.p));
     return { h: ok.map(z => idxOf(d, z.h, z.c)), hp: ps.every(v => v != null) && ps.length ? ps.reduce((a, b) => a + b, 0) : null, sg: !!x.sg }; };
   const opts = M.opts.map(calc).filter(x => x.h.length && x.hp != null).map(x => ({ h: x.h, p: x.hp + add(x.sg) }));
   M.opts.forEach((x, i) => { const f = $(`[data-f="${i}"]`); if (!f) return; const c = calc(x);
-    f.innerHTML = c.hp != null ? `→ <b>${SK.money(Math.ceil(c.hp + add(c.sg) + (t || 0)))}</b> <small class="mut" style="font-weight:400">(هوتێل ${c.hp}${busS ? ' + ' + busN + ' ' + busS : ''} + ترانسفێر${c.sg ? ' سینگل' : ''} ${d.base && !(SK.TYPES[S.y] || {}).useTr ? 0 : SK.trM(d, c.sg)}${com ? ' + کۆمیسیۆن ' + com : ''} + ${tk} ${t == null ? '?' : t})</small>` : ''; });
+    f.innerHTML = c.hp != null ? `→ <b>${SK.money(Math.ceil(c.hp + add(c.sg) + (t || 0)))}</b> <small class="mut" style="font-weight:400">(هوتێل ${c.hp}${busS ? ' + ' + busN + ' ' + busS : ''} + ترانسفێر${c.sg ? ' سینگل' : ''} ${trOf(d, c.sg)} + کۆمیسیۆن ${com} + ${tk} ${t == null ? '?' : t})</small>` : ''; });
   const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku');
   const miss = [bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
   const url = miss ? '' : SK.teklifUrl({ d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null });
