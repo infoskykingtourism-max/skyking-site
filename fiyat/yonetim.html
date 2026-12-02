@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162326">
+<link rel="stylesheet" href="style.css?v=1796162327">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162326"></script>
+<script src="common.js?v=1796162327"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -83,9 +83,9 @@ function lock(msg){
 
 function start(){
   // (bir defalık) Yılbaşı tablosuna normal fiyatlardan kopyalanmış rakamlar varsa temizlenir – Yılbaşı fiyatları boş başlar
-  if (!A._nyClean1) { const RK = ['sgl','dbl','tpl','fam','con','valid'], e = v => v == null ? '' : String(v);
-    (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { const z = h.ny; if (z && RK.some(k => e(z[k]) !== '') && RK.every(k => e(z[k]) === e(h[k]))) RK.forEach(k => delete z[k]); }));
-    A._nyClean1 = 1; }
+  if (!A._nyClean2) { const RK = ['sgl','dbl','tpl','fam','con','valid'], e = v => v == null ? '' : String(v); let ch = false;
+    (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { const z = h.ny; if (z && RK.some(k => e(z[k]) !== '') && RK.every(k => e(z[k]) === e(h[k]))) { RK.forEach(k => delete z[k]); ch = true; } }));
+    A._nyClean2 = 1; if (ch) dirty = true; }
   ['bSet','bBak','bSave'].forEach(id => $('#'+id).classList.remove('hide'));
   $('#state').textContent = 'Açık';
   $('#logo').src = A.settings.logo || '';
