@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162330">
+<link rel="stylesheet" href="style.css?v=1796162331">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162330"></script>
+<script src="common.js?v=1796162331"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -87,6 +87,9 @@ function start(){
     cc.trabzon = Object.assign({}, cc.trabzon, { tr: 20, trS: 40, bus: 20 }); cc.antalya = Object.assign({}, cc.antalya, { tr: 45, trS: 90 });
     A.busLegsT = Object.assign({}, A.busLegsT || {}, { sg: 10, sr: 10 }); A.busLegsA = Object.assign({}, A.busLegsA || {}, { dg: 20, dr: 20, sg: 20, sr: 20 });
     A._mig3 = 1; dirty = true; }
+  // (bir defalık) Antalya: komisyon kişi başı 100$ · Diyarbakır otobüsü gidiş 20$, dönüş 25$
+  if (!A._mig4) { const an = (A.dests||[]).find(d => d.id === 'antalya'); if (an && !SK.num(an.com)) an.com = 100;
+    A.busLegsA = Object.assign({}, A.busLegsA || {}, { dg: 20, dr: 25 }); A._mig4 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);

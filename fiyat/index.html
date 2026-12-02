@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796162330">
+<link rel="stylesheet" href="style.css?v=1796162331">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -54,7 +54,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796162330"></script>
+<script src="common.js?v=1796162331"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -122,7 +122,7 @@ function main(){
    Gece / gün: gidiş şekline göre hazır gelir, çalışan değiştirebilir (fiyatı etkilemez). En çok 120 otel. */
 const MAXH = 120;
 const slot = c => ({ c, h: '', p: '' });
-const comOf = d => { S.mc = S.mc || {}; return S.mc[d.id] != null ? S.mc[d.id] : (SK.num(d.com) || 0); };
+const comOf = d => { S.mc = S.mc || {}; return S.mc[d.id] != null ? S.mc[d.id] : (SK.num(d.com) || (d.id === 'antalya' ? 100 : 0)); };
 function mstate(d){ S.m = S.m || {}; if (!S.m[d.id]) S.m[d.id] = { opts: d.mode === 'multi' ? [{ s: (d.cities||[]).map(slot) }] : [{ s: [slot(d.cities[0])] }, { s: [slot(d.cities[0])] }] }; return S.m[d.id]; }
 const cityKu = c => (SK.CITY[c] || {}).ku0 || c;
 const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/\b(hotel|otel|oteli)\b/g, '').replace(/[^a-z0-9]/g, '');
@@ -135,7 +135,7 @@ const LEGN = (d, w, k) => { const c = cityKu(d.mode === 'multi' ? (w === 'g' ? d
   return k === 'x' ? 'بێ پاس' : w === 'g' ? 'دهۆک ← ' + ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] : ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] + ' ← دهۆک'; };
 // otobüs kutusu: kapalıyken tek satır özet + "✏️ دەستکاری"; tıklayınca seçenekler / elle yazma
 function legBox(d, bl, nd){
-  const open = !!(S.legOpen || {})[d.id + ':' + S.y], c = bcOf(d);
+  const lk = d.id + ':' + S.y, open = (S.legOpen || {})[lk] != null ? !!S.legOpen[lk] : d.id === 'antalya', c = bcOf(d);
   const sum = bl === 'cc' ? (c.t.trim().split('\n')[0] || '✍️') + (SK.num(c.p) != null ? ' · $' + SK.num(c.p) : '')
     : SK.pkgAuto(d, S.y, nd[0], nd[1], bl).includes.ku.filter(x => /پاس/.test(x)).join(' · ') || 'بێ پاس';
   const head = `<button class="legT" id="legT">🚌 <span>${esc(sum)}</span><b>${open ? '▲ داخستن' : '✏️ دەستکاری'}</b></button>`;
@@ -182,7 +182,7 @@ function mainM(d){
   const X = el => M.opts[+el.dataset.o].s[+el.dataset.j];
   $$('[data-d]').forEach(b => b.onclick = () => { S.d = b.dataset.d; S.o = {}; main(); });
   $$('[data-y]').forEach(b => b.onclick = () => { S.y = b.dataset.y; main(); });
-  $('#legT') && ($('#legT').onclick = () => { S.legOpen = S.legOpen || {}; const k = d.id + ':' + S.y; S.legOpen[k] = !S.legOpen[k]; main(); });
+  $('#legT') && ($('#legT').onclick = () => { S.legOpen = S.legOpen || {}; const k = d.id + ':' + S.y; S.legOpen[k] = !(S.legOpen[k] != null ? S.legOpen[k] : d.id === 'antalya'); main(); });
   if ($('#legC')) $('#legC').onclick = () => { const k = d.id + ':' + S.y, c = bcOf(d); if (S.bl[k] === 'cc') S.bl[k] = c.last || SK.legDef(d, S.y); else { c.last = S.bl[k]; if (!c.t) c.t = SK.pkgAuto(d, S.y, nd[0], nd[1], S.bl[k]).includes.ku.filter(x => /پاس/.test(x)).join('\n'); if (c.p === '') c.p = String(SK.busM(d, S.y, S.bl[k])); S.bl[k] = 'cc'; } main(); };
   if ($('#bcT')) { $('#bcT').oninput = e => { bcOf(d).t = e.target.value; outM(d); }; $('#bcP').oninput = e => { bcOf(d).p = e.target.value; outM(d); }; }
   $$('[data-leg]').forEach(b => b.onclick = () => { const j = +b.dataset.leg[0], k = b.dataset.leg[1], cur = blOf(d).split(''); cur[j] = k; S.bl[d.id + ':' + S.y] = cur.join(''); main(); });
