@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796162331">
+<link rel="stylesheet" href="style.css?v=1796162332">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -91,7 +91,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796162331"></script>
+<script src="common.js?v=1796162332"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -107,6 +107,7 @@ try { pub = null;
   if (!pub) pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
 const dest = tok && (SK.findDest(pub.dests, tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
 const MAN = SK.isManual(dest);   // Antalya / Trabzon / çok şehirli: oteller ve fiyatlar çalışanın yazdığı gibi
+const MP = MAN && !dest.base;     // program ve sesler: İstanbul – elle'de İstanbul'un kendi programı
 const BV = ((document.querySelector('script[src*="common.js"]') || {}).src || '').split('v=')[1] || '';   // her yayında yenilensin
 const SITES = {};                 // şehir → eski sitedeki otel kartları (fotoğraf, video…)
 const wa = pub.settings.wa || [];
@@ -129,11 +130,11 @@ document.title = pname + ' – Sky King';
    yoksa eski sitedeki sayfanın içindeki kayıt kullanılır.
    Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
 const AU = {}, STOP = {}, VBAD = {}; let pend = false;
-const vfile = k => new URL('voice/' + (MAN ? dest.prog + '-' + ((dest.voice || {})[k] || 'VOICE') : dest.id + '-' + k) + '.mp3', document.baseURI).href;
+const vfile = k => new URL('voice/' + (MP ? dest.prog + '-' + ((dest.voice || {})[k] || 'VOICE') : (dest.base || dest.id) + '-' + k) + '.mp3', document.baseURI).href;
 const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
 function au(k){
   if (ROOM && k !== 'prices') return null;   // sadece otel: otellerin sesi çalar
-  if (MAN && k !== 'prices') return null;    // program sesi: programın kendi düğmesi (eski linkteki gibi)
+  if (MP && k !== 'prices') return null;    // program sesi: programın kendi düğmesi (eski linkteki gibi)
   if (AU[k]) return AU[k];
   const src = VBAD[k] ? siteVoice(k) : vfile(k); if (!src) return null;
   const a = new Audio(); a.setAttribute('playsinline', ''); a.preload = 'auto'; a.src = src;
@@ -142,11 +143,11 @@ function au(k){
   try { a.load(); } catch(e){}
   return AU[k] = a;
 }
-const has = k => (MAN && k === 'program') ? !!$('#progFrame') : (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
+const has = k => (MP && k === 'program') ? !!$('#progFrame') : (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
 function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
 const progWin = () => { const f = $('#progFrame'); try { return f && f.contentWindow && f.contentWindow.skProg ? f.contentWindow : null; } catch(e){ return null; } };
 function playView(){
-  if (MAN) { const w = progWin(); if (view === 'program') { stopAll(); pend = false; if (w) w.skProg.play(); return vUI(); } if (w) w.skProg.stop(); }
+  if (MP) { const w = progWin(); if (view === 'program') { stopAll(); pend = false; if (w) w.skProg.play(); return vUI(); } if (w) w.skProg.stop(); }
   stopAll(view);
   const a = STOP[view] ? null : au(view);
   if (!a) { pend = false; return vUI(); }
@@ -155,11 +156,11 @@ function playView(){
   if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(err => { if (err && err.name === 'NotAllowedError') pend = true; vUI(); });
   vUI();
 }
-const curOn = () => { if (MAN && view === 'program') { const w = progWin(); return !!(w && w.skProg.on && w.skProg.on()); } const a = AU[view]; return (a && !a.paused && !a.ended) || (pend && !STOP[view]); };
+const curOn = () => { if (MP && view === 'program') { const w = progWin(); return !!(w && w.skProg.on && w.skProg.on()); } const a = AU[view]; return (a && !a.paused && !a.ended) || (pend && !STOP[view]); };
 // izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
 const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
 ['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
-function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.classList.toggle('need', !!pend && !STOP[view] && !(MAN && view === 'program')); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : `<b>${on ? '⏹' : '🔊'}</b><small>${sh}</small>`; if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.classList.toggle('need', !!pend && !STOP[view] && !(MP && view === 'program')); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : `<b>${on ? '⏹' : '🔊'}</b><small>${sh}</small>`; if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
 // önce açık sekmenin sesi; o hazır olunca (veya en geç 3 sn sonra) diğer sekmenin sesi de indirilir
 function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
   const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
@@ -187,14 +188,14 @@ function render(){
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
   if ($('#vbtn')) $('#vbtn').onclick = () => {
-    if (MAN && view === 'program') { const w = progWin(); if (w) { if (curOn()) { STOP.program = 1; w.skProg.stop(); } else { delete STOP.program; w.skProg.play(); } } return vUI(); } if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
+    if (MP && view === 'program') { const w = progWin(); if (w) { if (curOn()) { STOP.program = 1; w.skProg.stop(); } else { delete STOP.program; w.skProg.play(); } } return vUI(); } if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
   BUILT = {}; showView();
   // diğer sekmeyi de boşta hazırla: geçiş anında olsun
   const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
-  idle(() => { if (!BUILT.prices) build('prices'); if (!ROOM && !MAN && !BUILT.program) build('program'); });
+  idle(() => { if (!BUILT.prices) build('prices'); if (!ROOM && !MP && !BUILT.program) build('program'); });
 }
 let BUILT = {};
-function build(v){ if (v === 'prices') (MAN ? pricesM() : prices()); else (MAN ? programM() : program()); if (site || (MAN && v === 'program')) BUILT[v] = 1; }
+function build(v){ if (v === 'prices') (MAN ? pricesM() : prices()); else (MP ? programM() : program()); if (site || (MP && v === 'program')) BUILT[v] = 1; }
 function showView(){
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   const P = $('#bodyP'), G = $('#bodyG'); if (!P) return;
@@ -288,7 +289,7 @@ async function footer(){
       ${F.pho?`<button class="faqb" data-p="phop" aria-expanded="false"><i class="em">📷</i>${FT('pho')}</button>`:''}
     </div>
     ${F.faq}${shell(F.vid)}${shell(F.pho)}
-    <div class="grp"><h3>${FT('grpT')}</h3><div class="gch">${(pub.dests||[]).map(x => { const nm = (SK.CITY[x.id]||{})[lang === 'ar' ? 'ar' : 'ku0'] || tx(x.name, lang); return `<a class="gc${x.id === dest.id ? ' on' : ''}" target="_blank" rel="noopener" href="https://wa.me/${wa[0]||''}?text=${encodeURIComponent(FT0('grpMsg').replace('{g}', nm))}">🕌 ${esc(nm)}</a>`; }).join('')}</div></div>
+    <div class="grp"><h3>${FT('grpT')}</h3><div class="gch">${(pub.dests||[]).map(x => { const nm = (SK.CITY[x.id]||{})[lang === 'ar' ? 'ar' : 'ku0'] || tx(x.name, lang); return `<a class="gc${x.id === (dest.base || dest.id) ? ' on' : ''}" target="_blank" rel="noopener" href="https://wa.me/${wa[0]||''}?text=${encodeURIComponent(FT0('grpMsg').replace('{g}', nm))}">🕌 ${esc(nm)}</a>`; }).join('')}</div></div>
     <div class="fol"><h3>${FT('follow')}</h3>
       <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener" aria-label="Instagram">${igI}</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener" aria-label="Facebook">${fbI}</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener" aria-label="TikTok">${ttI}</a></div>
       <a class="sc loc" style="--c:#0f9d58" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 ${FT('loc')}</a>
@@ -462,9 +463,9 @@ const siteP = new Promise(res => { const a = AU[view]; let ok = false; const go 
 // Eski sitedeki büyük sayfa (1 MB) sadece hazır dosya yoksa beklenir; varsa 8 sn sonra arkadan kontrol edilir, değiştiyse güncellenir.
 const fresh = () => SK.loadSite(dest.page, pub.settings.siteBase);
 const getJ = id => fetch('site/' + id + '.json?v=' + BV).then(r => r.ok ? r.json() : null).catch(() => null);
-if (MAN) Promise.all((dest.cities || []).map(c => getJ(c).then(j => { if (j) SITES[c] = j; }))).then(() => { site = SITES[(dest.cities || [])[0]] || { hotels: [], tours: [] }; render(); });
-const slim = (SK.DEMO || MAN) ? Promise.resolve(null) : getJ(dest.id);
-if (dest.page && !MAN) slim.then(j => {
+if (MAN) Promise.all((dest.cities || []).map(c => getJ(c).then(j => { if (j) SITES[c] = j; }))).then(() => { site = site || SITES[(dest.cities || [])[0]] || { hotels: [], tours: [] }; render(); });
+const slim = (SK.DEMO || MP) ? Promise.resolve(null) : getJ(dest.base || dest.id);
+if (dest.page && !MP) slim.then(j => {
   if (j) {
     site = j; render();
     setTimeout(() => fresh().then(s2 => { if (!s2) return; const v = s2.voice; delete s2.voice; if (JSON.stringify(s2) !== JSON.stringify(j)) { site = s2; render(); } site.voice = v; }).catch(() => {}), 8000);

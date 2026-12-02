@@ -96,19 +96,27 @@
   };
   SK.destCode = d => d.code || String(d.id).slice(0, 3);
   SK.isManual = d => !!(d && (d.mode === 'manual' || d.mode === 'multi'));   // Antalya, Trabzon, çok şehirli: fiyatı çalışan yazar
-  SK.findDest = (dests, code) => (dests || []).find(d => d.id === code) || (dests || []).find(d => SK.destCode(d) === code);
+  /* İstanbul – elle: çalışan otel adı + 6 gecelik fiyat yazar; bilet, transfer, pas ve komisyon kendiliğinden eklenir (Antalya gibi).
+     İstanbul grubunun kendi verisinden türetilir (otel listesi, masraflar, çocuk fiyatları); program ve sesler İstanbul'un kendisi. */
+  SK.istMan = d => { if (!d || SK.isManual(d)) return null; const c = d.costs, nm = SK.num;
+    return { id: 'istanbul-m', code: 'ism', base: 'istanbul', mode: 'manual', name: d.name, page: d.page, cities: ['istanbul'],
+      ...(c ? { costs: [{ tr: nm(c.trD) || 0, trS: nm(c.trS), bus: nm(c.bus) || 0 }], com: nm(c.com) || 0, legs: {} } : {}),
+      rules: (d.rules || []).filter(r => ['sirnak', 'erbil', 'bus'].includes(r.type) && r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
+      list: (d.hotels || []).filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '', c: 'istanbul' })) }; };
+  SK.findDest = (dests, code) => (dests || []).find(d => d.id === code) || (dests || []).find(d => SK.destCode(d) === code)
+    || (code === 'ism' ? SK.istMan((dests || []).find(d => d.id === 'istanbul')) : null);
   // çalışanın yazdığı seçenekler: [{h:[liste no...], p: biletsiz fiyat}] → müşteri: otel(ler) + tek fiyat (p + bilet)
   // Antalya / Trabzon / çok şehirli: Şırnak 6 gece 7 gün · Erbil 7 gece 8 gün · Otobüs 6 gece 7 gün
   SK.NIGHTS_M = { sirnak: 6, erbil: 7, bus: 6, diyarbakir: 6 };
   // varsayılan [gece, gün] – çalışan değiştirebilir (Antalya Erbil: 7 gece 7 gün)
-  SK.defND = (d, type) => { const v = null; const n = SK.NIGHTS_M[type] || SK.CFG.defNights; return v || [n, n + 1]; };
+  SK.defND = (d, type) => { const v = null; const n = (d && d.base ? null : SK.NIGHTS_M[type]) || SK.CFG.defNights; return v || [n, n + 1]; };   // İstanbul – elle: hep 6 gece
   // otel fiyatına eklenenler (çalışan sayfasında hesaplanır, linke toplam olarak yazılır):
   // Şırnak: Duhok–Şırnak pas + transfer (gidiş-dönüş) · Erbil: transfer · Otobüs: transfer   (+ bilet/otobüs fiyatı)
   /* Otobüs gidiş / dönüş (Antalya + çok şehirli gruplar; İstanbul ve Trabzon eskisi gibi):
      gidiş: s = Duhok→Şırnak, d = Duhok→Diyarbakır, x = yok · dönüş: s = Şırnak→Duhok, d = Diyarbakır→Duhok, x = yok
      fiyatlar yönetimde tek yerde (kişi başı): sg/sr Şırnak gidiş/dönüş, dg/dr Diyarbakır gidiş/dönüş */
   SK.LEG_DEF = { sg: 10, sr: 20, dg: 15, dr: 15 };
-  SK.legOK = (d, type) => SK.isManual(d) && (type === 'sirnak' || type === 'diyarbakir' || type === 'bus');   // İstanbul hariç hepsi
+  SK.legOK = (d, type) => SK.isManual(d) && !d.base && (type === 'sirnak' || type === 'diyarbakir' || type === 'bus');   // İstanbul hariç hepsi
   SK.legDef = (d, type) => type === 'diyarbakir' ? 'dd' : type === 'bus' ? 'bb' : 'ss';
   SK.legOpts = (d, type) => type === 'bus' ? ['b', 'x'] : ['s', 'd', 'x'];   // b = Duhok ↔ şehir otobüsle (fiyatı otobüs biletinde)
   SK.legsOf = (d, type, bl) => { if (!SK.legOK(d, type)) return null; const o = SK.legOpts(d, type), b = String(bl || '');
@@ -120,7 +128,7 @@
     return type === 'sirnak' ? (SK.num(((d.costs || [])[0] || {}).bus) || 0) : type === 'diyarbakir' ? (SK.num(d.dbus) != null ? SK.num(d.dbus) : (SK.num(((d.costs || [])[0] || {}).bus) || 0)) : 0; };
   // transfer kişi başı (sg: sinGle oda → single transferi) + otobüs + komisyon (çalışan değiştirebilir)
   SK.trM = (d, sg) => (d.costs || []).reduce((a, c) => a + (sg && SK.num(c.trS) != null ? SK.num(c.trS) : (SK.num(c.tr) || 0)), 0);
-  SK.addM = (d, type, bl, bp, sg, com) => SK.trM(d, sg) + SK.busM(d, type, bl, bp) + (SK.num(com) || 0);
+  SK.addM = (d, type, bl, bp, sg, com) => (d.base && !(SK.TYPES[type] || {}).useTr ? 0 : SK.trM(d, sg)) + SK.busM(d, type, bl, bp) + (SK.num(com) || 0);   // İstanbul otobüsle: transfer yok (normal hesap gibi)
   SK.quoteM = function (dest, type, ticket, opts, nights, days, bl, bt) {
     const nd = SK.defND(dest, type), P = SK.pkgAuto(dest, type, +nights || nd[0], +days || (+nights ? +nights + 1 : nd[1]), bl, bt), t = +ticket || 0, L = dest.list || [];
     const rule = (dest.rules || []).find(r => r.type === type) || {};
@@ -136,7 +144,7 @@
   SK.pkgAuto = function (dest, type, nights, days, bl, bt) {
     const n = +nights || SK.CFG.defNights, g = +days || n + 1, k = SK.kuNum, ny = !!(SK.TYPES[type] || {}).season, type0 = type;
     type = SK.viaOf(dest, type); const T = SK.TYPES[type] || SK.TYPES.sirnak;
-    const c = SK.CITY[dest.id] || { tr: dest.name.tr, ku: dest.name.ku || dest.name.tr, ku0: dest.name.ku || dest.name.tr, ar: dest.name.ar || dest.name.tr };
+    const c = SK.CITY[dest.id] || SK.CITY[dest.base] || { tr: dest.name.tr, ku: dest.name.ku || dest.name.tr, ku0: dest.name.ku || dest.name.tr, ar: dest.name.ar || dest.name.tr };
     const kuMid = type === 'bus' ? ' ب پاسێ' : type === 'erbil' ? ' ژ هەولێرێ' : type === 'diyarbakir' ? ' ژ دیاربەکرێ' : '';
     const arMid = type === 'bus' ? ' بالباص' : type === 'erbil' ? ' من أربيل' : type === 'diyarbakir' ? ' من ديار بكر' : '';
     const trMid = type === 'bus' ? ' otobüsle' : type === 'erbil' ? ' Erbil\'den' : type === 'diyarbakir' ? ' Diyarbakır\'dan' : ' Şırnak\'tan';
