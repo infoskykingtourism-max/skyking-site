@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162327">
+<link rel="stylesheet" href="style.css?v=1796162328">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162327"></script>
+<script src="common.js?v=1796162328"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -249,7 +249,7 @@ $('#bSave').onclick = () => publish(true);
 async function publish(manual){
   const c = gh();
   if (SK.DEMO) { SK.DEMO.admin = structuredClone(A); dirty = false; $('#bSave').classList.remove('dirty'); $('#state').textContent = 'Kaydedildi (önizleme)'; if (manual) SK.toast('Önizleme: kaydedildi ✓ (gerçek sitede GitHub\'a yazılır)'); return; }
-  if (!c.token) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Önce Ayarlar > GitHub anahtarını girin', 5000); return manual ? settings() : null; }
+  if (!c.token) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Bu cihazda GitHub anahtarı yok: Ayarlar > Anahtar kutusuna bir defa yapıştırın, sonra hiç sorulmaz', 6000); return manual ? settings() : null; }
   if (saving) { again = true; return; }
   saving = true; clearTimeout(autoSave._t);
   const b = $('#bSave'); b.disabled = true; b.textContent = 'Kaydediliyor…'; $('#state').textContent = 'Kaydediliyor…';
@@ -306,7 +306,7 @@ function settings(){
     if ($('#sPass').value) { if ($('#sPass').value.length < 8) return SK.toast('Şifre en az 8 karakter olmalı'); PASS = $('#sPass').value; SK.ls.set('sk_ap', PASS); SK.toast('Yeni şifre bir sonraki kayıtta geçerli olur'); }
     const n = { owner:$('#gO').value.trim(), repo:$('#gR').value.trim(), branch:$('#gB').value.trim()||'main', dir:$('#gD').value.trim().replace(/^\/|\/$/g,''), token: $('#gT').value.trim() || c.token };
     SK.ls.set(LS_GH, JSON.stringify(n));
-    $('#logo').src = s.logo; mark(); dlg.close();
+    $('#logo').src = s.logo; dlg.close(); mark(); clearTimeout(autoSave._t); publish(false);   // Tamam → hemen kaydedilir
   };
 }
 
