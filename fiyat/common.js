@@ -79,7 +79,8 @@
   // Yılbaşı için otelin o sezona ait fiyatları; boş masraflar normal rakamdan gelir
   SK.SEASONK = ['sgl', 'dbl', 'tpl', 'fam', 'con', 'valid', 'bus', 'trD', 'com', 'trS'];
   SK.hotelFor = (h, type) => { const T = SK.TYPES[type] || {}; if (!T.season) return h; const z = h[T.season] || {}, r = Object.assign({}, h);
-    ['sgl', 'dbl', 'tpl', 'fam', 'con', 'valid'].forEach(k => { r[k] = z[k] != null && z[k] !== '' ? z[k] : (k === 'valid' || k === 'fam' || k === 'con' ? '' : null); });
+    // Yılbaşı fiyatı yazılmamış otel normal fiyatıyla görünür (bütün oteller Yılbaşı'nda da var)
+    ['sgl', 'dbl', 'tpl', 'fam', 'con', 'valid'].forEach(k => { r[k] = z[k] != null && z[k] !== '' ? z[k] : (h[k] != null && h[k] !== '' ? h[k] : (k === 'valid' || k === 'fam' || k === 'con' ? '' : null)); });
     ['bus', 'trD', 'com', 'trS'].forEach(k => { if (SK.num(z[k]) != null) r[k] = SK.num(z[k]); });
     return r; };
   SK.CITY = {

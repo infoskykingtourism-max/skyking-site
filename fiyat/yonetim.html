@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162323">
+<link rel="stylesheet" href="style.css?v=1796162324">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162323"></script>
+<script src="common.js?v=1796162324"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -102,7 +102,10 @@ const childCell = (path, minus=true) => `<span class="kid">${sel(path+'.m', [['n
 let SEASON = '';   // '' = normal fiyatlar, 'ny' = Yılbaşı fiyatları
 function seasonTable(d){
   const ph = (h, k) => { const v = SK.num(h[k]) != null ? SK.num(h[k]) : SK.num((d.costs||{})[k]); return v != null ? `placeholder="${v}"` : ''; };
-  return `<p style="margin:0 0 12px">🎄 <b>Yılbaşı fiyatları</b> – sadece Yılbaşı grubu için. <b>Fiyatı boş olan otel Yılbaşı'nda görünmez.</b> Pas, Transfer, Komisyon, Transfer single boş kalırsa soluk yazılı normal rakam kullanılır.</p>
+  // Yılbaşı fiyatı henüz yazılmamış otellere normal oda fiyatları getirilir; buradan değiştirilir
+  const RK = ['sgl','dbl','tpl','fam','con','valid'], has = v => v != null && v !== '';
+  d.hotels.forEach(h => { const z = h.ny = h.ny || {}; if (!['sgl','dbl','tpl'].some(k => has(z[k]))) RK.forEach(k => { if (!has(z[k]) && has(h[k])) z[k] = h[k]; }); });
+  return `<p style="margin:0 0 12px">🎄 <b>Yılbaşı fiyatları</b> – sadece Yılbaşı grubu için. <b>Bütün oteller normal fiyatlarıyla gelir; Yılbaşı fiyatını buradan değiştirin.</b> Pas, Transfer, Komisyon, Transfer single boş kalırsa soluk yazılı normal rakam kullanılır.</p>
     <div class="scroll"><table class="tbl"><thead>
       <tr><th colspan="2" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Yılbaşı oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($) – boş = normal</th></tr>
       <tr><th>Otel adı</th><th>Bölge</th>

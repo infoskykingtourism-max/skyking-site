@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796162323">
+<link rel="stylesheet" href="style.css?v=1796162324">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -54,7 +54,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796162323"></script>
+<script src="common.js?v=1796162324"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -83,7 +83,7 @@ const ROOM = () => !!(SK.TYPES[S.y] || {}).roomOnly;
 function main(){
   const d = dest();
   if (SK.isManual(d)) return mainM(d);
-  // Yılbaşı gibi sezon grupları: yönetici en az bir otelin fiyatını girince görünür
+  // Yılbaşı: bütün oteller görünür (Yılbaşı fiyatı yazılmamışsa normal fiyat)
   if (!ROOM() && S.n < SK.CFG.nights[0]) S.n = SK.CFG.defNights;
   const types = (d?.rules || []).map(r => r.type).filter(y => SK.TYPES[y] && (!SK.TYPES[y].season || d.hotels.some(h => { const e = SK.hotelFor(h, y); return SK.num(e.dbl) != null || SK.num(e.sgl) != null; })));
   if (!types.includes(S.y)) S.y = types[0];
@@ -225,7 +225,8 @@ function out(){
   const o = $('#out'), d = dest(), t = ROOM() ? 0 : SK.num(S.t);
   const Q = SK.quote(d, S.y, S.n, t || 0, S.o);
   const heads = Q.lab || [['dbl',0],['sgl',1],['inf',2],['c26',3],['c612',4]].filter(([k,i]) => Q.cols[i]);
-  const CF = ROOM() ? [['com','کۆمیسیۆن بۆ ژوورێ $']] : COSTF;
+  const TT = SK.TYPES[SK.viaOf(d, S.y)] || {};   // Erbil / otobüs: pas yok → pas kutusu görünmez
+  const CF = ROOM() ? [['com','کۆمیسیۆن بۆ ژوورێ $']] : COSTF.filter(([k]) => k !== 'bus' || TT.useBus);
   o.innerHTML = `
     <div style="margin-bottom:10px"><b style="font-size:17px">${esc(Q.P.name.ku)}</b></div>
     ${!Q.rows.length ? '<div class="banner">بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین (ژ لایێ ڕێڤەبەری ڤە).</div>' : t == null ? '<div class="banner" style="margin-bottom:12px">بهایێ پلێتێ بنڤیسە، پاشی دێ شێی بهنێری.</div>' : `
@@ -233,7 +234,7 @@ function out(){
       <a class="btn sm wa" id="bWa" target="_blank">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a>
       <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
     </div>`}
-    ${!ROOM() && S.o['*'] && Object.keys(S.o['*']).length ? `<div class="banner" style="margin-bottom:10px">بۆ هەمی هوتێلان: ${COSTF.filter(([k]) => S.o['*'][k] != null).map(([k,lb]) => lb.replace(' $','') + ': $' + S.o['*'][k]).join(' · ')} <button class="btn sm ghost" id="allReset" style="margin-inline-start:8px">↺ وەک بەرێ</button></div>` : ''}
+    ${!ROOM() && S.o['*'] && CF.some(([k]) => S.o['*'][k] != null) ? `<div class="banner" style="margin-bottom:10px">بۆ هەمی هوتێلان: ${CF.filter(([k]) => S.o['*'][k] != null).map(([k,lb]) => lb.replace(' $','') + ': $' + S.o['*'][k]).join(' · ')} <button class="btn sm ghost" id="allReset" style="margin-inline-start:8px">↺ وەک بەرێ</button></div>` : ''}
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k,{ n: Q.P.nTxt ? Q.P.nTxt.ku : '' })}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
     <tbody>${Q.rows.map((R,i) => { const h = R.h, isOpen = S.open === h.id;
       return `<tr class="b${h.band||1} ${R.changed?'edit':''}"><td>${i+1}</td>
