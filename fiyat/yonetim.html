@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162328">
+<link rel="stylesheet" href="style.css?v=1796162329">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162328"></script>
+<script src="common.js?v=1796162329"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -83,6 +83,10 @@ function lock(msg){
 
 function start(){
   // (bir defalık) Yılbaşı tablosuna normal fiyatlardan kopyalanmış rakamlar varsa temizlenir – Yılbaşı fiyatları boş başlar
+  if (!A._mig3) { const cc = A.cityCosts = A.cityCosts || {};   // Trabzon: transfer 20 (single 40), otobüs 20 (10+10) · Antalya: transfer 45 (single 90), otobüs gidiş 20 + dönüş 20
+    cc.trabzon = Object.assign({}, cc.trabzon, { tr: 20, trS: 40, bus: 20 }); cc.antalya = Object.assign({}, cc.antalya, { tr: 45, trS: 90 });
+    A.busLegsT = Object.assign({}, A.busLegsT || {}, { sg: 10, sr: 10 }); A.busLegsA = Object.assign({}, A.busLegsA || {}, { dg: 20, dr: 20, sg: 20, sr: 20 });
+    A._mig3 = 1; dirty = true; }
   if (!A._nyClean2) { const RK = ['sgl','dbl','tpl','fam','con','valid'], e = v => v == null ? '' : String(v); let ch = false;
     (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { const z = h.ny; if (z && RK.some(k => e(z[k]) !== '') && RK.every(k => e(z[k]) === e(h[k]))) { RK.forEach(k => delete z[k]); ch = true; } }));
     A._nyClean2 = 1; if (ch) dirty = true; }
@@ -158,9 +162,10 @@ function renderM(d){
     <p class="mut" style="font-size:12px">Çocuk fiyatı: "Double'dan düş" = kişi başı fiyattan düşülür; "Sabit" = yazılan rakam (+bilet işaretliyse bilet eklenir). Çalışan gece/gün sayısını değiştirebilir, fiyatı etkilemez.</p>
     <h3 style="color:var(--gold);margin-top:18px">Fiyata eklenenler (kişi başı $)</h3>
     <p class="mut" style="font-size:13px;margin:0 0 8px">Müşteri fiyatı = çalışanın yazdığı otel fiyatı + bilet (otobüste otobüs fiyatı) + transfer (gidiş-dönüş) + Şırnak/Diyarbakır'dan gidişte seçilen otobüs (gidiş ve/veya dönüş).${one ? '' : ' Çok şehirli grupta her şehrin transferi toplanır.'}</p>
-    <div class="row" style="gap:16px">${(d.cities||[]).map(c => c === 'istanbul' ? `<span class="mut" style="font-size:13px">İstanbul: transfer ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).trD ?? ''))}$ (İstanbul grubundan)</span>` : `<label style="margin:0">${esc((SK.CITY[c]||{}).tr||c)} – transfer (gidiş-dönüş) <input type="number" data-cc="${c}.tr" value="${esc(String(((A.cityCosts||{})[c]||{}).tr ?? ''))}" style="width:90px"></label>`).join('')}</div>
-    ${`<h3 style="color:var(--gold);margin-top:18px">🚌 Otobüs fiyatları – kişi başı $ <span class="mut" style="font-size:13px">${d.id === 'trabzon' ? '(sadece tek Trabzon grubu için)' : '(tek yer: Antalya ve bütün çok şehirli gruplar)'}</span></h3>
-      <div class="row" style="gap:16px">${[['sg','Duhok → Şırnak (gidiş)'],['sr','Şırnak → Duhok (dönüş)'],['dg','Duhok → Diyarbakır (gidiş)'],['dr','Diyarbakır → Duhok (dönüş)']].map(([k,lb]) => `<label style="margin:0">${lb} <input type="number" data-leg="${k}" value="${esc(String((d.id === 'trabzon' ? SK.traLegs(A) : (A.busLegs||SK.LEG_DEF))[k] ?? ''))}" style="width:80px"></label>`).join('')}</div>
+    <div class="row" style="gap:16px">${(d.cities||[]).map(c => c === 'istanbul' ? `<span class="mut" style="font-size:13px">İstanbul: transfer ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).trD ?? ''))}$ (İstanbul grubundan)</span>` : `<label style="margin:0">${esc((SK.CITY[c]||{}).tr||c)} – transfer kişi başı <input type="number" data-cc="${c}.tr" value="${esc(String(((A.cityCosts||{})[c]||{}).tr ?? ''))}" style="width:80px"></label><label style="margin:0">single <input type="number" data-cc="${c}.trS" value="${esc(String(((A.cityCosts||{})[c]||{}).trS ?? ''))}" style="width:80px"></label>`).join('')}</div>
+    ${one ? `<div class="row" style="gap:16px;margin-top:10px"><label style="margin:0">Komisyon (kişi başı, varsayılan) $ ${inp('com','number','','style="width:90px"')}</label><span class="mut" style="font-size:12px">– çalışan sayfasında görünür, çalışan değiştirebilir</span></div>` : ''}
+    ${`<h3 style="color:var(--gold);margin-top:18px">🚌 Otobüs fiyatları – kişi başı $ <span class="mut" style="font-size:13px">${d.id === 'trabzon' ? '(sadece tek Trabzon grubu için)' : d.id === 'antalya' ? '(sadece tek Antalya grubu için)' : '(tek yer: bütün çok şehirli gruplar)'}</span></h3>
+      <div class="row" style="gap:16px">${[['sg','Duhok → Şırnak (gidiş)'],['sr','Şırnak → Duhok (dönüş)'],['dg','Duhok → Diyarbakır (gidiş)'],['dr','Diyarbakır → Duhok (dönüş)']].map(([k,lb]) => `<label style="margin:0">${lb} <input type="number" data-leg="${k}" value="${esc(String(SK.legsFor(A, d.id)[k] ?? ''))}" style="width:80px"></label>`).join('')}</div>
       <p class="mut" style="font-size:12px">Çalışan Şırnak/Diyarbakır'dan gidişte gidiş ve dönüşü ayrı seçer (Şırnak, Diyarbakır veya otobüs yok); seçtiği kadar fiyata eklenir. Otobüs grubunda da gidiş/dönüş seçilir (fiyatı otobüs biletinde). İstanbul grubu eskisi gibi.</p>`}
     ${(d.cities||[]).filter(c => c !== 'istanbul').map(c => `<h3 style="color:var(--gold);margin-top:18px">${esc((SK.CITY[c]||{}).tr||c)} otel isimleri <span class="mut" style="font-size:13px">– çalışana hatırlatma listesi (her satıra bir otel: İsim | Bölge)</span></h3>
       <textarea data-list="${c}" rows="10" style="width:100%;font-family:inherit">${esc((lists[c]||[]).map(x => typeof x === 'string' ? x : (x.n + (x.l ? ' | ' + x.l : ''))).join('\n'))}</textarea>
@@ -168,7 +173,7 @@ function renderM(d){
     ${(d.cities||[]).includes('istanbul') ? '<p class="mut" style="font-size:13px">İstanbul otelleri İstanbul grubundaki otel listesinden gelir.</p>' : ''}</div>`;
   bind0();
   $$('[data-cc]').forEach(el => el.oninput = () => { const [c, k] = el.dataset.cc.split('.'); A.cityCosts = A.cityCosts || {}; A.cityCosts[c] = A.cityCosts[c] || {}; A.cityCosts[c][k] = el.value === '' ? null : +el.value; mark(); });
-  $$('[data-leg]').forEach(el => el.oninput = () => { const K = d.id === 'trabzon' ? 'busLegsT' : 'busLegs'; A[K] = Object.assign({}, d.id === 'trabzon' ? SK.traLegs(A) : SK.LEG_DEF, A[K] || {}); A[K][el.dataset.leg] = el.value === '' ? null : +el.value; mark(); });
+  $$('[data-leg]').forEach(el => el.oninput = () => { const K = d.id === 'trabzon' ? 'busLegsT' : d.id === 'antalya' ? 'busLegsA' : 'busLegs'; A[K] = Object.assign({}, d.id === 'trabzon' ? SK.traLegs(A) : d.id === 'antalya' ? {} : SK.LEG_DEF, A[K] || {}); A[K][el.dataset.leg] = el.value === '' ? null : +el.value; mark(); });
   $$('[data-list]').forEach(t => t.oninput = () => { lists[t.dataset.list] = t.value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [n, l] = x.split('|').map(y => (y||'').trim()); return { n, l: l || '' }; }); mark(); });
 }
 function render(){

@@ -116,7 +116,9 @@
     if (lg === 'cc') return SK.num(bp) || 0;
     if (lg) return (lg[0] !== 'x' ? SK.legPrice(d, lg[0] + 'g') : 0) + (lg[1] !== 'x' ? SK.legPrice(d, lg[1] + 'r') : 0);
     return type === 'sirnak' ? (SK.num(((d.costs || [])[0] || {}).bus) || 0) : type === 'diyarbakir' ? (SK.num(d.dbus) != null ? SK.num(d.dbus) : (SK.num(((d.costs || [])[0] || {}).bus) || 0)) : 0; };
-  SK.addM = (d, type, bl, bp) => { const cs = d.costs || []; const tr = cs.reduce((a, c) => a + (SK.num(c.tr) || 0), 0); return tr + SK.busM(d, type, bl, bp); };
+  // transfer kişi başı (sg: sinGle oda → single transferi) + otobüs + komisyon (çalışan değiştirebilir)
+  SK.trM = (d, sg) => (d.costs || []).reduce((a, c) => a + (sg && SK.num(c.trS) != null ? SK.num(c.trS) : (SK.num(c.tr) || 0)), 0);
+  SK.addM = (d, type, bl, bp, sg, com) => SK.trM(d, sg) + SK.busM(d, type, bl, bp) + (SK.num(com) || 0);
   SK.quoteM = function (dest, type, ticket, opts, nights, days, bl, bt) {
     const nd = SK.defND(dest, type), P = SK.pkgAuto(dest, type, +nights || nd[0], +days || (+nights ? +nights + 1 : nd[1]), bl, bt), t = +ticket || 0, L = dest.list || [];
     const rule = (dest.rules || []).find(r => r.type === type) || {};
@@ -244,13 +246,15 @@
     if (c === 'istanbul' && ist) return ist.hotels.filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '' }));
     return ((A.cityLists || {})[c] || []).map(x => typeof x === 'string' ? { n: x, l: '' } : x).filter(x => x.n); };
   SK.cityCost = (A, c) => { const ist = A.dests.find(x => x.id === 'istanbul');
-    if (c === 'istanbul' && ist) return { tr: SK.num((ist.costs || {}).trD) || 0, bus: SK.num((ist.costs || {}).bus) || 0 };
-    const k = (A.cityCosts || {})[c] || {}; return { tr: SK.num(k.tr) || 0, bus: SK.num(k.bus) || 0 }; };
+    if (c === 'istanbul' && ist) return { tr: SK.num((ist.costs || {}).trD) || 0, trS: SK.num((ist.costs || {}).trS), bus: SK.num((ist.costs || {}).bus) || 0 };
+    const k = (A.cityCosts || {})[c] || {}; return { tr: SK.num(k.tr) || 0, trS: SK.num(k.trS), bus: SK.num(k.bus) || 0 }; };
+  SK.legsFor = (A, id) => id === 'trabzon' ? SK.traLegs(A) : Object.assign({}, SK.LEG_DEF, A.busLegs || {}, id === 'antalya' ? (A.busLegsA || {}) : {});
   SK.traLegs = A => { const b = SK.num(((A.cityCosts || {}).trabzon || {}).bus); return Object.assign({}, SK.LEG_DEF, b != null ? { sg: b / 2, sr: b / 2 } : {}, A.busLegsT || {}); };   // Trabzon: eski 40$ gidiş-dönüş = 20 + 20
   SK.manualPub = (A, d) => ({ id: d.id, code: d.code, mode: d.mode, name: d.name, page: d.page, cities: d.cities, prog: d.prog, voice: d.voice,
     costs: (d.cities || []).map(c => SK.cityCost(A, c)),   // sadece çalışan verisinde (müşteriye gitmez)
     dbus: SK.cityCost(A, 'antalya').bus,                    // (eski) Duhok–Diyarbakır otobüsü
-    legs: Object.assign({}, SK.LEG_DEF, d.id === 'trabzon' ? SK.traLegs(A) : (A.busLegs || {})),   // otobüs gidiş/dönüş fiyatları (Trabzon kendi, diğerleri tek yer)
+    legs: SK.legsFor(A, d.id),   // otobüs gidiş/dönüş fiyatları (Trabzon ve Antalya kendi, çok şehirliler tek yer)
+    com: SK.num(d.com) || 0,     // varsayılan komisyon (kişi başı) – çalışan değiştirebilir
     rules: (d.rules || []).filter(r => r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
     list: (d.cities || []).flatMap(c => SK.cityList(A, c).map(x => ({ n: x.n, l: x.l, c }))) });
   SK.buildEmp = SK.buildPublic;   // çalışan verisi (masraflar dahil) – şifreli dosyada durur: emp.enc.json
@@ -264,7 +268,7 @@
       kind: 'c', updated: E.updated, ver: E.ver, progPrices: E.progPrices || {},
       settings: { logo: E.settings.logo, wa: E.settings.wa, siteBase: E.settings.siteBase },
       dests: E.dests.map(d => {
-        if (SK.isManual(d)) { const { costs, dbus, legs, ...rest } = d; return rest; }   // masraflar müşteriye gitmez, sadece otel listesi
+        if (SK.isManual(d)) { const { costs, dbus, legs, com, ...rest } = d; return rest; }   // masraflar müşteriye gitmez, sadece otel listesi
         const c = d.costs || {}, pt = {};
         (d.rules || []).forEach(rule => {
           const y = rule.type, T0 = SK.TYPES[y]; if (!T0) return;
