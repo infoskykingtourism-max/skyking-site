@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162344"></script>
+<script src="common.js?v=1796337000"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -133,7 +133,7 @@ function start(){
   if (!A._nyClean2) { const RK = ['sgl','dbl','tpl','fam','con','valid'], e = v => v == null ? '' : String(v); let ch = false;
     (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { const z = h.ny; if (z && RK.some(k => e(z[k]) !== '') && RK.every(k => e(z[k]) === e(h[k]))) { RK.forEach(k => delete z[k]); ch = true; } }));
     A._nyClean2 = 1; if (ch) dirty = true; }
-  ['bSet','bBak','bSave'].forEach(id => $('#'+id).classList.remove('hide'));
+  ['bSet','bBak'].forEach(id => $('#'+id).classList.remove('hide'));   // kayıt otomatik: Kaydet düğmesi gizli (03.12.2026)
   $('#state').textContent = 'Açık';
   render();
   if (dirty) { $('#state').textContent = 'Kaydediliyor…'; autoSave(); }   // yarım kalan değişiklik: sormadan yayınlanır
@@ -276,11 +276,20 @@ function checkPrices(){
   const els = $$('.tbl input[data-k]').filter(el => /^hotels\.\d+\.(ny\.)?(sgl|dbl|tpl)$/.test(el.dataset.k) && !!SEASON === el.dataset.k.includes('.ny.')), G = {};
   els.forEach(el => { const g = el.dataset.k.replace(/^hotels\.\d+\./, ''); (G[g] = G[g] || []).push(el); });
   const bad = [];
+  // "✓ Doğrudur" denen fiyat (otelin okp alanında aynı rakam) bir daha uyarı vermez; rakam değişirse uyarı yine çıkar (03.12.2026)
   Object.values(G).forEach(L => { const v = L.map(el => SK.num(el.value)).filter(x => x != null && x > 0).sort((a, b) => a - b); const med = v.length ? v[v.length >> 1] : null;
-    L.forEach(el => { const x = SK.num(el.value), w = med != null && x != null && x > 0 && (x > med * 2.5 || x < med / 3); el.classList.toggle('warn', !!w);
-      if (w) { const h = D().hotels[+el.dataset.k.split('.')[1]] || {}; bad.push(`${h.name || '?'}${h.loc ? ' (' + h.loc + ')' : ''}: ${el.dataset.k.split('.').pop().replace('sgl','Single').replace('dbl','Double').replace('tpl','Triple')} = ${x}`); } }); });
-  const b = $('#warnBox'); if (b) { b.hidden = !bad.length; b.innerHTML = bad.length ? '⚠️ Bu fiyatlar diğerlerinden çok farklı, yanlış yazılmış olabilir – kontrol edin:<br>' + bad.map(esc).join('<br>') : ''; }
+    L.forEach(el => { const x = SK.num(el.value), hi = +el.dataset.k.split('.')[1], key = el.dataset.k.replace(/^hotels\.\d+\./, ''), h = D().hotels[hi] || {};
+      const ok = h.okp && h.okp[key] != null && +h.okp[key] === x;
+      const w = !ok && med != null && x != null && x > 0 && (x > med * 2.5 || x < med / 3); el.classList.toggle('warn', !!w);
+      if (w) bad.push({ hi, key, x, t: `${h.name || '?'}${h.loc ? ' (' + h.loc + ')' : ''}: ${key.split('.').pop().replace('sgl','Single').replace('dbl','Double').replace('tpl','Triple')} = ${x}` }); }); });
+  const b = $('#warnBox'); if (!b) return; b.hidden = !bad.length;
+  b.innerHTML = bad.length ? '⚠️ Bu fiyatlar diğerlerinden çok farklı, yanlış yazılmış olabilir – kontrol edin:' +
+    bad.map((z, j) => `<div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><span>${esc(z.t)}</span><button class="btn sm" data-okp="${j}" style="padding:3px 10px">✓ Doğrudur</button></div>`).join('') +
+    (bad.length > 1 ? `<div style="margin-top:8px"><button class="btn sm" data-okp="all" style="padding:3px 10px">✓ Hepsi doğru</button></div>` : '') : '';
+  $$('[data-okp]').forEach(btn => btn.onclick = () => { const L = btn.dataset.okp === 'all' ? bad : [bad[+btn.dataset.okp]];
+    L.forEach(z => { const h = D().hotels[z.hi]; if (!h) return; h.okp = Object.assign({}, h.okp || {}, { [z.key]: z.x }); }); mark(); checkPrices(); SK.toast('Tamam: doğru olarak işaretlendi ✓'); });
 }
+
 function bind0(){
   $$('[data-dest]').forEach(b => b.onclick = () => { cur = +b.dataset.dest; PROG = null; render(); window.scrollTo({ top: 0 }); });
   $$('[data-progs]').forEach(b => b.onclick = () => { PROG = b.dataset.progs; render(); });

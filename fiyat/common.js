@@ -404,7 +404,8 @@
   };
   SK.teklifUrl = (o) => {
     if (SK.DEMO) return new URL(SK.CFG.shortPage, SK.DEMO.liveBase).href + '#' + SK.mkShort(o);
-    return new URL(SK.CFG.shortPage, location.href.split('#')[0]).href + '#' + SK.mkShort(o);
+    const tok = SK.mkShort(o), m = tok.match(/^([a-z]{3}[a-z]\d+)(?![\dg])/), sub = m && +o.n >= 1 && +o.n <= 21 ? m[1] + '/' : '';   // 03.12.2026: g/<paket>/ = WhatsApp önizlemesinde paketin adı (yoksa 404.html g/'ye yönlendirir)
+    return new URL(SK.CFG.shortPage + sub, location.href.split('#')[0]).href + '#' + tok;
   };
 
   /* ---------- Veri yükleme ---------- */
