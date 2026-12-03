@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Kawar</title>
-<link rel="stylesheet" href="style.css?v=1796162342">
+<link rel="stylesheet" href="style.css?v=1796162343">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162342"></script>
+<script src="common.js?v=1796162343"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -113,6 +113,19 @@ function start(){
   if (!A._mig9) { const ist = (A.dests||[]).find(d => d.id === 'istanbul'), hs = (ist && ist.hotels) || [];
     if (hs.some(h => /^lions royal liberty$/i.test((h.name||'').trim()))) hs.forEach(h => { if (/^lions royal$/i.test((h.name||'').trim())) h.active = false; });
     A._mig9 = 1; dirty = true; }
+  // (bir defalık) Lions Royal tek satır (70/75/105, yılbaşı yok); Rayelin adlarına semt eklenir
+  if (!A._mig10) { const ist = (A.dests||[]).find(d => d.id === 'istanbul');
+    if (ist && ist.hotels) { const nm = h => (h.name||'').trim().toLowerCase();
+      const lr = ist.hotels.filter(h => /^lions royal( liberty)?$/.test(nm(h)));
+      if (lr.length) { const keep = lr.find(h => nm(h) === 'lions royal') || lr[0];
+        ist.hotels = ist.hotels.filter(h => h === keep || !lr.includes(h));
+        Object.assign(keep, { name: 'Lions Royal', active: true, sgl: 70, dbl: 75, tpl: 105 });
+        if (!keep.site || /liberty/i.test(keep.site)) keep.site = 'Hotel Lions Royal|Fatih – Laleli';
+        if (keep.ny) ['sgl','dbl','tpl','fam','con','valid'].forEach(k => delete keep.ny[k]); }
+      ist.hotels.forEach(h => { if (nm(h) !== 'rayelin') return; const l = (h.loc||'').toLowerCase();
+        const sx = /taksim/.test(l) ? 'Taksim' : /vezneciler/.test(l) ? 'Vezneciler' : /aksaray/.test(l) ? 'Aksaray' : '';
+        if (sx) { if (!h.site) h.site = 'Hotel Rayelin|' + h.loc; h.name = 'Rayelin ' + sx; } }); }
+    A._mig10 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
