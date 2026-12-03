@@ -90,7 +90,9 @@
     "web": "https://www.google.com/search?q=Bekdas%20Hotel%20Deluxe%20Istanbul",
     "area": "Laleli",
     "real": 1,
-    "soc": "https://www.instagram.com/bekdashoteldeluxe.spa/"
+    "soc": "https://www.instagram.com/bekdashoteldeluxe.spa/",
+    "v": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/01.mp4#v-bekdas",
+    "img": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/card.jpg"
    }
   ],
   "LV": {
@@ -220,6 +222,40 @@
     [
      "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/08.mp4",
      "ژور و سەرشۆک ب درێژی"
+    ]
+   ],
+   "v-bekdas": [
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/01.mp4",
+     "هوتێلێ هەمیێ ببینە – مەلەڤانگەهـ و سپا"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/02.mp4",
+     "جهێ خوارنا تێشتێ"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/03.mp4",
+     "ژورا یەک کەسی"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/04.mp4",
+     "ژورا دو کەسی – ژن و مێر"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/05.mp4",
+     "ژورا دو کەسی دو تەخت ١"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/06.mp4",
+     "ژورا دو کەسی دو تەخت ٢"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/07.mp4",
+     "ژورا سێ کەسی تەختەک مەزن یەک بچیک"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/bekdas/08.mp4",
+     "ژورا سێ کەسی سێ تەخت"
     ]
    ]
   }

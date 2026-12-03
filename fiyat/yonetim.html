@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Kawar</title>
-<link rel="stylesheet" href="style.css?v=1796162340">
+<link rel="stylesheet" href="style.css?v=1796162341">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162340"></script>
+<script src="common.js?v=1796162341"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -109,6 +109,10 @@ function start(){
   if (!A._mig8) { const ist = (A.dests||[]).find(d => d.id === 'istanbul');
     ((ist && ist.hotels) || []).forEach(h => { if (/rayelin/i.test(h.name || '') && /aksaray/i.test(h.loc || '') && h.ny && SK.num(h.ny.dbl) === 1335) h.ny.dbl = 135; });
     A._mig8 = 1; dirty = true; }
+  // (bir defalık) Lions Royal ile Lions Royal Liberty aynı otel → tek satır: eski "Lions Royal" satırı gizlenir (silinmez)
+  if (!A._mig9) { const ist = (A.dests||[]).find(d => d.id === 'istanbul'), hs = (ist && ist.hotels) || [];
+    if (hs.some(h => /^lions royal liberty$/i.test((h.name||'').trim()))) hs.forEach(h => { if (/^lions royal$/i.test((h.name||'').trim())) h.active = false; });
+    A._mig9 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
