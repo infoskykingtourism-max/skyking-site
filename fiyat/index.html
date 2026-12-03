@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796162337">
+<link rel="stylesheet" href="style.css?v=1796162338">
 <style>
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -52,9 +52,9 @@
 </style>
 </head>
 <body>
-<div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Yönetim">⚙️</button></div>
+<div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796162337"></script>
+<script src="common.js?v=1796162338"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -129,7 +129,7 @@ function main(){
    Gece / gün: gidiş şekline göre hazır gelir, çalışan değiştirebilir (fiyatı etkilemez). En çok 120 otel. */
 const MAXH = 120;
 const slot = c => ({ c, h: '', p: '' });
-const comOf = d => { S.mc = S.mc || {}; return S.mc[d.id] != null ? S.mc[d.id] : (SK.num(d.com) || (d.id === 'antalya' ? 100 : 0)); };
+const comOf = d => { S.mc = S.mc || {}; return S.mc[d.id] != null ? S.mc[d.id] : (SK.num(d.com) || 0); };
 function mstate(d){ S.m = S.m || {}; if (!S.m[d.id]) S.m[d.id] = { opts: d.mode === 'multi' ? [{ s: (d.cities||[]).map(slot) }] : [{ s: [slot(d.cities[0])] }, { s: [slot(d.cities[0])] }] }; return S.m[d.id]; }
 const cityKu = c => (SK.CITY[c] || {}).ku0 || c;
 const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/\b(hotel|otel|oteli)\b/g, '').replace(/[^a-z0-9]/g, '');
