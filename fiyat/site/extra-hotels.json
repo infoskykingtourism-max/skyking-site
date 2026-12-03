@@ -1,0 +1,83 @@
+{
+ "istanbul.html": [
+  {
+   "n": 44,
+   "name": "Ilkbal Deluxe",
+   "loc": "Fatih – Laleli",
+   "tags": [
+    "4",
+    "pool"
+   ],
+   "map": "https://www.google.com/maps/search/?api=1&query=Ilkbal%20Deluxe%20Hotel%20Spa%20Koska%20Caddesi%2043%20Laleli%20Istanbul",
+   "web": "https://www.google.com/search?q=Ilkbal%20Deluxe%20Hotel%20Istanbul",
+   "area": "Laleli",
+   "real": 1,
+   "soc": "https://www.facebook.com/p/%C4%B0lkbal-Deluxe-HOTEL-SPA-100067570150120/"
+  },
+  {
+   "n": 45,
+   "name": "Sorriso",
+   "loc": "Fatih – Laleli",
+   "tags": [
+    "4"
+   ],
+   "map": "https://www.google.com/maps/search/?api=1&query=Sorriso%20Hotel%20Ordu%20Caddesi%2060%20Laleli%20Istanbul",
+   "web": "https://www.google.com/search?q=Sorriso%20Hotel%20Istanbul",
+   "area": "Laleli",
+   "real": 1,
+   "soc": "https://www.facebook.com/p/Sorriso-Hotel-Istanbul-100063756720803/"
+  },
+  {
+   "n": 46,
+   "name": "Sorriso Due",
+   "loc": "Fatih – Laleli",
+   "tags": [
+    "4"
+   ],
+   "map": "https://www.google.com/maps/search/?api=1&query=Sorriso%20Hotel%20Due%20Aga%20Yokusu%2012%20Laleli%20Istanbul",
+   "web": "https://www.google.com/search?q=Sorriso%20Hotel%20Due%20Istanbul",
+   "area": "Laleli",
+   "real": 1,
+   "soc": "https://www.instagram.com/sorrisoduehotel/"
+  },
+  {
+   "n": 47,
+   "name": "Lions Royal Liberty",
+   "loc": "Fatih – Laleli",
+   "tags": [
+    "3"
+   ],
+   "map": "https://www.google.com/maps/search/?api=1&query=Liberty%20Hotel%20Aga%20Yokusu%2018%20Laleli%20Istanbul",
+   "web": "https://www.google.com/search?q=Lions%20Royal%20Liberty%20Hotel%20Laleli%20Istanbul",
+   "area": "Laleli",
+   "real": 1
+  },
+  {
+   "n": 48,
+   "name": "Martinenz",
+   "loc": "Fatih – Laleli",
+   "tags": [
+    "3"
+   ],
+   "map": "https://www.google.com/maps/search/?api=1&query=Martinenz%20Hotel%20Koska%20Caddesi%206%20Laleli%20Istanbul",
+   "web": "https://www.google.com/search?q=Martinenz%20Hotel%20Istanbul",
+   "area": "Laleli",
+   "real": 1,
+   "soc": "https://www.facebook.com/martinenzhotel/"
+  },
+  {
+   "n": 49,
+   "name": "Bekdaş Deluxe",
+   "loc": "Fatih – Laleli",
+   "tags": [
+    "4",
+    "pool"
+   ],
+   "map": "https://www.google.com/maps/search/?api=1&query=Bekdas%20Hotel%20Deluxe%20Spa%20Derinkuyu%20Sokak%204%20Laleli%20Istanbul",
+   "web": "https://www.google.com/search?q=Bekdas%20Hotel%20Deluxe%20Istanbul",
+   "area": "Laleli",
+   "real": 1,
+   "soc": "https://www.instagram.com/bekdashoteldeluxe.spa/"
+  }
+ ]
+}

@@ -21,6 +21,14 @@
   SK.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   SK.num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
   SK.uid = () => Math.random().toString(36).slice(2, 9);
+  // Otel adı: "Hotel/Otel" kelimesi çıkar, her kelimenin baş harfi büyük (yönetici nasıl yazarsa yazsın)
+  SK.hname = s => { const o = String(s == null ? '' : s).trim(); if (!o) return o;
+    let r = o.replace(/(^|[^\p{L}])(hotels?|hotell|otel|oteli|otelleri)(?=$|[^\p{L}])/giu, '$1').replace(/\s+/g, ' ')
+      .replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\(\)/g, '').replace(/^[\s&|,.\-–]+|[\s&|,.\-–]+$/g, '').trim();
+    if (!r) r = o;
+    return r.replace(/(^|[\s(\-–\/&.])(\p{Ll})/gu, (m, a, b) => a + b.toLocaleUpperCase('tr')); };
+  // uygundan pahalıya (fiyatı olmayan sonda)
+  SK.byPrice = (rows, f) => rows.map((r, i) => [r, i]).sort((a, b) => { const x = f(a[0]), y = f(b[0]); return (x == null ? Infinity : x) - (y == null ? Infinity : y) || a[1] - b[1]; }).map(z => z[0]);
   const KU_DIG = '٠١٢٣٤٥٦٧٨٩';
   SK.kuNum = n => String(n);   // Kawar: bütün rakamlar İngilizce (0-9) olsun
   SK.today = (plus = 0) => { const t = new Date(); t.setDate(t.getDate() + plus); return t.getFullYear() + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0'); };
@@ -137,7 +145,7 @@
       k: [kid(rule.inf, D, false), kid(rule.c26, D, true), kid(rule.c612, D, true)].map(x => x == null ? null : Math.ceil(x)) }; }).filter(r => r.hs.length && !isNaN(r.p));
     // sütunlar: kişi başı + çocuklar (yönetici sayfasında açık olanlar)
     const lab = [['pp', -1], ...[['s_inf', 0], ['s_c26', 1], ['s_c612', 2]].filter(([, j]) => { const r = [rule.inf, rule.c26, rule.c612][j]; return r && r.m && r.m !== 'none'; })];
-    return { P, rows, lab, manual: true, multi: dest.mode === 'multi' };
+    return { P, rows: SK.byPrice(rows, r => r.v), lab, manual: true, multi: dest.mode === 'multi' };
   };
   const arNights = n => n == 1 ? 'ليلة واحدة' : n == 2 ? 'ليلتان' : n >= 3 && n <= 10 ? `${SK.kuNum(n)} ليالٍ` : `${SK.kuNum(n)} ليلة`;
   const arDays = n => n >= 3 && n <= 10 ? `${SK.kuNum(n)} أيام` : `${SK.kuNum(n)} يوماً`;
@@ -223,7 +231,7 @@
   SK.quote = function (dest, type, nights, ticket, over) {
     const rule = (dest.rules || []).find(r => r.type === type) || { type };
     const P = SK.pkgAuto(dest, type, nights);
-    const rows = dest.hotels.filter(h => h.active !== false).map(h => SK.hotelFor(h, type)).filter(h => SK.num(h.dbl) != null || SK.num(h.sgl) != null).map(h => {
+    let rows = dest.hotels.filter(h => h.active !== false).map(h => SK.hotelFor(h, type)).filter(h => SK.num(h.dbl) != null || SK.num(h.sgl) != null).map(h => {
       let own = over && over[h.id] != null ? over[h.id] : null;
       if (own != null && typeof own !== 'object') own = { com: own };
       const all = over && over['*'] ? over['*'] : null;   // pas / transfer: bütün oteller için
@@ -232,6 +240,7 @@
       const cur = Object.assign({}, base, ov || {});
       return { h, com: cur.com, cost: cur, base, changed: !!own && Object.keys(own).length > 0, v: SK.calc(dest, rule, h, P.nights, ticket, ov) };
     });
+    rows = SK.byPrice(rows, R => R.v[0] != null ? R.v[0] : R.v[1]);
     if (P.roomOnly) { const tp = rows.some(R => R.v[2] != null);
       return { P, rule, cols: [1, 1, tp ? 1 : 0, 0, 0], lab: [['r_dbl', 0], ['r_sgl', 1], ...(tp ? [['r_tpl', 2]] : [])], rows }; }
     return { P, rule, cols: SK.cols(rule), rows };
@@ -246,7 +255,7 @@
         id: d.id, name: d.name, page: d.page, costs: d.costs,
         rules: (d.rules || []).filter(r => r.active !== false),
         hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({
-          id: h.id, name: h.name, loc: h.loc, valid: h.valid || '', stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '',
+          id: h.id, name: SK.hname(h.name), loc: h.loc, valid: h.valid || '', stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '',
           dbl: h.dbl, sgl: h.sgl, tpl: h.tpl ?? null, bus: h.bus, trD: h.trD, trS: h.trS, com: h.com,
           ...(h.ny ? { ny: h.ny } : {})
         }))
@@ -255,8 +264,8 @@
   };
   // Antalya / Trabzon / çok şehirli grup: otel listesi (Excel'deki isimler) – fiyat yok, çalışan yazar
   SK.cityList = (A, c) => { const ist = A.dests.find(d => d.id === 'istanbul');
-    if (c === 'istanbul' && ist) return ist.hotels.filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '' }));
-    return ((A.cityLists || {})[c] || []).map(x => typeof x === 'string' ? { n: x, l: '' } : x).filter(x => x.n); };
+    if (c === 'istanbul' && ist) return ist.hotels.filter(h => h.active !== false && h.name).map(h => ({ n: SK.hname(h.name), l: h.loc || '' }));
+    return ((A.cityLists || {})[c] || []).map(x => typeof x === 'string' ? { n: x, l: '' } : x).filter(x => x.n).map(x => Object.assign({}, x, { n: SK.hname(x.n) })); };
   SK.cityCost = (A, c) => { const ist = A.dests.find(x => x.id === 'istanbul');
     if (c === 'istanbul' && ist) return { tr: SK.num((ist.costs || {}).trD) || 0, trS: SK.num((ist.costs || {}).trS), bus: SK.num((ist.costs || {}).bus) || 0 };
     const k = (A.cityCosts || {})[c] || {}; return { tr: SK.num(k.tr) || 0, trS: SK.num(k.trS), bus: SK.num(k.bus) || 0 }; };
@@ -299,7 +308,7 @@
         return {
           id: d.id, name: d.name, page: d.page,
           rules: (d.rules || []).map(r => ({ type: r.type, active: r.active, via: r.via, inf: r.inf, c26: r.c26, c612: r.c612 })),
-          hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({ id: h.id, name: h.name, loc: h.loc, stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '' })),
+          hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({ id: h.id, name: SK.hname(h.name), loc: h.loc, stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '' })),
           pt
         };
       })
@@ -311,7 +320,7 @@
     const P = SK.pkgAuto(dest, type, nights), T = SK.TYPES[SK.viaOf(dest, type)] || SK.TYPES.sirnak, t = +ticket || 0;
     const tab = (dest.pt || {})[type] || {}, all = (dl && dl['*']) || {};
     const ce = x => x == null ? null : Math.ceil(Math.round(x * 100) / 100);
-    const rows = dest.hotels.filter(h => tab[h.id]).map(h => {
+    let rows = dest.hotels.filter(h => tab[h.id]).map(h => {
       const dd = Object.assign({}, all, (dl && dl[h.id]) || {}), g = k => SK.num(dd[k]) || 0;
       if (P.roomOnly) { const n = Math.max(1, P.nights); return { h, v: tab[h.id].map(x => x == null ? null : ce((x + g('com')) * n)).concat([null, null]) }; }
       const pr = tab[h.id][P.nights - SK.CFG.nights[0]]; if (!pr) return null;
@@ -321,6 +330,7 @@
       const kid = (r, minusOk) => { if (!r || r.m === 'none' || D == null) return null; if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0); return (SK.num(r.v) || 0) + (r.tk ? t : 0); };
       return { h, v: [D, S, kid(rule.inf, false), kid(rule.c26, true), kid(rule.c612, true)].map(ce) };
     }).filter(Boolean);
+    rows = SK.byPrice(rows, R => R.v[0] != null ? R.v[0] : R.v[1]);
     if (P.roomOnly) { const tp = rows.some(R => R.v[2] != null); return { P, rule, cols: [1, 1, tp ? 1 : 0, 0, 0], lab: [['r_dbl', 0], ['r_sgl', 1], ...(tp ? [['r_tpl', 2]] : [])], rows }; }
     return { P, rule, cols: SK.cols(rule), rows };
   };
@@ -423,6 +433,10 @@
 
   /* Mevcut şehir sayfasından (istanbul.html) otel fotoğrafı/videosu/sosyal medyası, tur programı ve ses kayıtları okunur */
   SK.siteCache = {};
+  // Şehir sayfasında (skyking-tours) olmayan yeni oteller: site/extra-hotels.json → { "istanbul.html": [otel, ...] }
+  const ME = (document.currentScript && document.currentScript.src) || location.href;
+  SK.siteExtra = page => (SK._ex = SK._ex || fetch(new URL('site/extra-hotels.json?v=' + Date.now(), ME).href).then(r => r.ok ? r.json() : {}).catch(() => ({})))
+    .then(x => (x && x[page]) || []);
   SK.loadSite = async function (page, base) {
     if (!page) return null;
     if (SK.DEMO && SK.DEMO.site) return SK.DEMO.site[page] || null;
@@ -457,6 +471,8 @@
       const hs = html.indexOf('<div class="lg skl"'), he = html.indexOf('<h1 id="ttl"', hs);
       const hero = hs > 0 && he > hs ? html.slice(hs, he).replace(/src="(\.\.\/[^"]+)"/g, (m, u) => `src="${abs(u)}"`) : '';
       const DV = abs2(grab('DV', 'var ')), LV = abs2(grab('LV', 'var '));
+      const ex = await SK.siteExtra(page), have = new Set(hotels.map(SK.siteKey));
+      ex.forEach(h => { if (!have.has(SK.siteKey(h))) hotels.push(h); });
       return { url, hotels, tours, sights, css, hero, DV, LV, L: grab('L', 'const ') || {}, voice: { prices: grab('VOICE'), program: grab('VOICE2') } };
     })();
     SK.siteCache[url] = p;

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Sky King Travel & Tourism</title>
 <meta property="og:title" content="Sky King Travel & Tourism">
-<link rel="stylesheet" href="style.css?v=1796162334">
+<link rel="stylesheet" href="style.css?v=1796162335">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -91,7 +91,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796162334"></script>
+<script src="common.js?v=1796162335"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -325,11 +325,11 @@ function prices(){
   const fb = new URL('../img/022b53c9e5380c02.jpg', site.url).href;
   const ig = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
   const fbI = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>';
-  const card = (h, priceHtml) => `<div class="h${h.vip?' hvip':''}"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||'')}" alt=""${h.vip?` onerror="this.onerror=null;this.src='${esc(fb)}'"`:''}>${h.vip?'<b class="vipb">👑 VIP</b>':''}${h.real||h.vip?'':`<span>📷 ${T('area')} <bdi>${esc(h.area==='Findikzade'?'Fındıkzade':(h.area||''))}</bdi></span>`}</div><div class="hrow en"><div class="nm">${esc(h.name)}</div><div class="ar">📍 ${esc(h.loc)}</div></div>
+  const card = (h, priceHtml) => `<div class="h${h.vip?' hvip':''}"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||fb)}" alt=""${h.vip?` onerror="this.onerror=null;this.src='${esc(fb)}'"`:''}>${h.vip?'<b class="vipb">👑 VIP</b>':''}${h.real||h.vip?'':`<span>📷 ${T('area')} <bdi>${esc(h.area==='Findikzade'?'Fındıkzade':(h.area||''))}</bdi></span>`}</div><div class="hrow en"><div class="nm">${esc(SK.hname(h.name))}</div><div class="ar">📍 ${esc(h.loc)}</div></div>
     <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map')}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage')}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid')}</a>`:(h.vip&&h.soc?`<a class="bkg vsoc ${/instagram\.com/.test(h.soc)?'vig':'vfb'}" href="${esc(h.soc)}" target="_blank" rel="noopener">${/instagram\.com/.test(h.soc)?'📸 Instagram':'📘 Facebook'}</a>`:`<span class="vd off">${T('vid')} · ${T('soon')}</span>`)}${h.soc&&!h.vip?(/instagram\.com/.test(h.soc)?`<a class="hsoc ig" title="Instagram" href="${esc(h.soc)}" target="_blank" rel="noopener">${ig}</a>`:`<a class="hsoc fb" title="Facebook" href="${esc(h.soc)}" target="_blank" rel="noopener">${fbI}</a>`):''}</div>${priceHtml||''}</div>`;
   const cards = Q.rows.map(R => {
     const m = SK.matchSite(site, R.h) || {};
-    const h = Object.assign({ name: R.h.name, loc: R.h.loc, real: 1 }, m, { name: m.name || R.h.name, loc: m.loc || R.h.loc, vip: 0 });
+    const h = Object.assign({ name: R.h.name, loc: R.h.loc, real: 1 }, m, { name: R.h.name || m.name, loc: m.loc || R.h.loc, vip: 0 });
     const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>`;
     return card(h, pr);
   }).join('');
@@ -353,13 +353,13 @@ function pricesSimple(labels){
     const img = m.img || '', tags = [h.stars?'⭐'.repeat(h.stars):'', (h.tags||[]).includes('pool')?'🏊':'', (h.tags||[]).includes('kitchen')?'🍳':'', (h.tags||[]).includes('park')?'🅿️':''].filter(Boolean).join(' ');
     return `<article class="hr b${h.band||1}">
       <div class="side"><div class="ph" style="${img?`background-image:url('${esc(img)}')`:''}">${img?'':i+1}</div>
-      <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div>${tags?`<div class="lc">${tags}</div>`:''}</div></div>
-      <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(h.name)}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
+      <div class="info"><div class="nm">${esc(SK.hname(h.name))}</div><div class="lc">📍 ${esc(h.loc)}</div>${tags?`<div class="lc">${tags}</div>`:''}</div></div>
+      <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(SK.hname(h.name))}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
     </article>`; }).join('');
   const vips = (site && site.hotels || []).filter(h => h.vip === 1).slice(0, SK.CFG.vipMax || 15);
   $('#bodyP').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
       <div class="side"><div class="ph" style="${h.img?`background-image:url('${esc(h.img)}')`:''}"></div>
-      <div class="info"><div class="nm">${esc(h.name)}</div><div class="lc">📍 ${esc(h.loc)}</div></div></div>
+      <div class="info"><div class="nm">${esc(SK.hname(h.name))}</div><div class="lc">📍 ${esc(h.loc)}</div></div></div>
       <div class="act"><span class="pill" style="align-self:center">💬 ${esc(L('askPrice'))}</span>${actions(h.v, h.map)}</div></article>`).join('') : '');
 }
 /* ---------- otel videoları: eski sitedeki gibi doğrudan oynar (Drive'a gitmez) ---------- */
@@ -403,8 +403,8 @@ function pricesM(){
   const SL = (base && base.L && (base.L[lang] || base.L.ku)) || {}, T = k => SL[k] || '';
   const card = (x) => {
     const ss = SITES[x.c] || base, m = (ss && SK.matchSite(ss, { name: x.n, loc: x.l })) || {};
-    const h = Object.assign({ name: x.n, loc: x.l }, m, { name: m.name || x.n, loc: m.loc || x.l });
-    return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||'')}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(h.name)}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
+    const h = Object.assign({ name: x.n, loc: x.l }, m, { name: x.n || m.name, loc: m.loc || x.l });
+    return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||(base && base.url ? new URL('../img/022b53c9e5380c02.jpg', base.url).href : ''))}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(SK.hname(h.name))}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
       <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map') || '📍'}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage') || 'Google'}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid') || '🎬'}</a>`:''}</div></div>`;
   };
   const price = r => `<div class="skp" style="--n:${Q.lab.length}">${Q.lab.map(([k, j]) => `<div class="${j < 0 ? 'm' : ''}"><small>${lab(L(k))}</small><b class="en">${SK.money(j < 0 ? r.v : r.k[j])}</b></div>`).join('')}</div>`;

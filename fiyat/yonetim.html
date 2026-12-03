@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Fiyat Yönetimi</title>
-<link rel="stylesheet" href="style.css?v=1796162334">
+<link rel="stylesheet" href="style.css?v=1796162335">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
@@ -44,7 +44,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1796162334"></script>
+<script src="common.js?v=1796162335"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -95,6 +95,14 @@ function start(){
   if (!A._mig5) { A.busLegs = Object.assign({}, SK.LEG_DEF, A.busLegs || {}, { sg: 10, dr: 25 }); A._mig5 = 1; dirty = true; }
   // (bir defalık) bütün gruplarda otobüs kişi başı: Duhok→Şırnak 10$, Şırnak→Duhok 15$, Duhok→Diyarbakır 20$, Diyarbakır→Duhok 25$
   if (!A._mig6) { const L = { sg: 10, sr: 15, dg: 20, dr: 25 }; ['busLegs','busLegsA','busLegsT'].forEach(k => { A[k] = Object.assign({}, A[k] || {}, L); }); A._mig6 = 1; dirty = true; }
+  // (bir defalık) otel adları: "Hotel" kalkar, baş harfler büyük; İstanbul'a yeni eklenen 6 otelin doğru adı ve site bilgisi
+  if (!A._mig7) { const N = { ikbaldeluxe: 'Ilkbal Deluxe', ilkbaldeluxe: 'Ilkbal Deluxe', sorisso: 'Sorriso', sorriso: 'Sorriso', sorissodue: 'Sorriso Due', sorrisodue: 'Sorriso Due',
+      lionsroyalliberty: 'Lions Royal Liberty', martinenz: 'Martinenz', bektas: 'Bekdaş Deluxe', bekdas: 'Bekdaş Deluxe', bekdasdeluxe: 'Bekdaş Deluxe' };
+    const k = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]/g, '');
+    (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { if (h.name) h.name = SK.hname(h.name);
+      const n = d.id === 'istanbul' && N[k(h.name)]; if (n) { h.name = n; if (!h.loc || /^\s*laleli\s*$/i.test(h.loc)) h.loc = 'Fatih – Laleli'; h.site = n + '|Fatih – Laleli'; } }));
+    Object.values(A.cityLists || {}).forEach(L => L.forEach((x, i) => { if (typeof x === 'string') L[i] = SK.hname(x); else if (x && x.n) x.n = SK.hname(x.n); }));
+    A._mig7 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
@@ -193,6 +201,8 @@ function render(){
   if (SK.isManual(d)) return renderM(d);
   if (!(d.rules||[]).some(r => r.type === 'yilbasi')) { const b = (d.rules||[]).find(r => r.type === 'sirnak') || {}; (d.rules = d.rules||[]).push({ type: 'yilbasi', active: true, via: 'sirnak', inf: structuredClone(b.inf||{m:'fixed',v:49}), c26: structuredClone(b.c26||{m:'minus',v:100,tk:true}), c612: structuredClone(b.c612||{m:'minus',v:30,tk:true}) }); }
   if (!(d.rules||[]).some(r => r.type === 'hotel')) d.rules.push({ type: 'hotel', active: true, com: 0, inf: { m: 'none' }, c26: { m: 'none' }, c612: { m: 'none' } });
+  // oteller her zaman uygundan pahalıya (Double, yoksa Single; Yılbaşı sayfasında Yılbaşı fiyatı) – fiyatsızlar sonda
+  d.hotels = SK.byPrice(d.hotels || [], h => { const z = SEASON ? (h.ny || {}) : h, v = SK.num(z.dbl); return v != null ? v : SK.num(z.sgl); });
   app.innerHTML = `
   ${destBar()}
   <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ${SEASON?'ghost':''}" data-season="">🏨 Normal fiyatlar</button><button class="btn ${SEASON?'':'ghost'}" data-season="ny">🎄 Yılbaşı fiyatları</button></div>
@@ -208,7 +218,7 @@ function render(){
         <th class="g3">Pas</th><th class="g3">Transfer</th><th class="g3">Komisyon</th><th class="g3">Transfer<br>single</th>
         <th>Yıldız</th><th>Havuz · Mutfak · Otopark</th><th>Satır rengi</th><th></th></tr></thead>
     <tbody>${d.hotels.map((h,i) => `<tr class="b${h.band||1}">
-      <td style="white-space:nowrap"><button class="btn sm ghost" data-up="${i}" title="Yukarı">▲</button><button class="btn sm ghost" data-dn="${i}" title="Aşağı">▼</button></td>
+      <td>${i+1}</td>
       <td>${chk(`hotels.${i}.active`)}</td>
       <td>${inp(`hotels.${i}.name`,'text','w')}</td><td>${inp(`hotels.${i}.loc`,'text','w')}</td>
       <td>${inp(`hotels.${i}.sgl`,'number')}</td><td>${inp(`hotels.${i}.dbl`,'number')}</td><td>${inp(`hotels.${i}.tpl`,'number')}</td>
@@ -247,6 +257,8 @@ function bind0(){
     if (el.tagName === 'SELECT' && el.type === 'select-one' && e_render(el)) render();
   });
   $$('[data-season]').forEach(b => b.onclick = () => { SEASON = b.dataset.season; render(); window.scrollTo({ top: 0 }); });
+  // otel adı: alandan çıkınca "Hotel" kalkar, kelimelerin baş harfi büyük olur
+  $$('[data-k$=".name"]').forEach(el => el.addEventListener('change', () => { const v = SK.hname(el.value); if (v !== el.value) { el.value = v; set(D(), el.dataset.k, v); mark(); } }));
 }
 function bind(){
   bind0();
