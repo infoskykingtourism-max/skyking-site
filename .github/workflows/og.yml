@@ -45,5 +45,5 @@ jobs:
         run: |
           git config user.name "Sky King"
           git config user.email "info.skykingtourism@gmail.com"
-          git add -A fiyat g 404.html .github/patches/applied.txt
+          git add -A fiyat g img 404.html .github/patches/applied.txt
           git diff --cached --quiet || (git commit -m "Paket önizlemeleri ve fiyat sistemi güncellemesi" && git push)
