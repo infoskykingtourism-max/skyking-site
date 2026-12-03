@@ -534,8 +534,8 @@
   SK.drawCard = async function (pub, Q, lang, date) {
     const F = "'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif";
     try { await Promise.all([document.fonts.load(`700 30px 'Noto Sans Arabic'`), document.fonts.load(`500 22px 'Noto Sans Arabic'`)]); } catch (e) { }
-    const cols = Q.cols, rows = Q.rows;
-    const W = 1240, rowH = 58, headH = 250, legH = 66, thH = 74, footH = 150;
+    const cols = Q.cols; let rows = Q.rows;
+    const W = 1240, rowH = 58, headH = 250, legH = 0, thH = 74, footH = 150;
     const H = headH + legH + thH + rows.length * rowH + footH;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
@@ -560,19 +560,14 @@
     if (Q.lab) { defs.push({ k: 'no', w: 60 }, { k: 'hotel', w: 330 }, { k: 'loc', w: 260 }); Q.lab.forEach(([k, i]) => defs.push({ k, i, w: 165, t: SK.L(lang, k, { n: Q.P.nTxt ? (Q.P.nTxt[lang] || Q.P.nTxt.ku || '') : '' }) })); }
     // 04.12.2026: renk fiyata göre otomatik – en ucuz %20 uygun, sonraki %50 daha pahalı, en pahalı %30
     const pk = R => { const v = R.v || []; for (const c of defs) if (c.i != null && v[c.i] != null && v[c.i] !== '') return +String(v[c.i]).replace(/,/g, ''); const f = v.find(a => a != null && a !== ''); return f == null ? null : +String(f).replace(/,/g, ''); };
+    rows = SK.byPrice(rows, pk);   // 04.12.2026: ucuzdan pahalıya, renkler karışmasın
     const pr = rows.map(pk), srt = pr.filter(v => v != null && !isNaN(v)).sort((a, b) => a - b), nn = srt.length;
     const n1 = nn < 3 ? (nn ? 1 : 0) : Math.max(1, Math.round(nn * 0.2)), n3 = nn < 3 ? (nn > 1 ? 1 : 0) : Math.max(1, Math.round(nn * 0.3));
     const tierOf = v => { if (v == null || isNaN(v) || !nn) return 2; const i = srt.indexOf(v); return i < n1 ? 1 : i >= nn - n3 ? 3 : 2; };
     const TC = { 1: { bg: '#dff3e5', bar: '#2e9e5b', fg: '#0d1b3e', pr: '#1d7a43', ln: '#bfe0c9' }, 2: { bg: '#fdf1d6', bar: '#e0a526', fg: '#0d1b3e', pr: '#0d1b3e', ln: '#ecdcb3' }, 3: { bg: '#0d1b3e', bar: '#e9c46a', fg: '#ffffff', pr: '#e9c46a', ln: '#33477a' } };
-    const TL = lang === 'ar' ? { 1: 'مناسب', 2: 'أغلى', 3: 'الأغلى' } : { 1: 'گونجاو', 2: 'گرانتر', 3: 'گرانترین' };
     const total = defs.reduce((a, c) => a + c.w, 0); const scale = (W - 40) / total;
     let cx = W - 20; defs.forEach(c => { c.w *= scale; c.r = cx; cx -= c.w; c.c = c.r - c.w / 2; });
     let y = headH;
-    { // renk açıklaması
-      x.fillStyle = '#f5f7fb'; x.fillRect(0, y, W, legH); x.font = `700 23px ${F}`; x.textBaseline = 'middle'; x.direction = 'rtl'; x.textAlign = 'right';
-      let lx = W - 40; [1, 2, 3].forEach(t => { const tw = x.measureText(TL[t]).width; x.fillStyle = TC[t].bg; x.strokeStyle = TC[t].bar; x.lineWidth = 3; x.beginPath(); x.roundRect ? x.roundRect(lx - tw - 66, y + 14, tw + 66, 42, 21) : x.rect(lx - tw - 66, y + 14, tw + 66, 42); x.fill(); x.stroke(); x.fillStyle = TC[t].bar; x.beginPath(); x.arc(lx - 22, y + 35, 9, 0, 7); x.fill(); x.fillStyle = TC[t].fg; x.fillText(TL[t], lx - 40, y + 36); lx -= tw + 66 + 18; });
-      y += legH;
-    }
     x.fillStyle = GOLD; x.fillRect(20, y + 8, W - 40, thH - 8);
     x.fillStyle = NAVY; x.textAlign = 'center';
     defs.forEach(c => {
