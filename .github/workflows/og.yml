@@ -1,0 +1,160 @@
+# Sky King: müşteri linki önizlemeleri (g/<paket>/) + fiyat sistemi güncellemesi (03.12.2026)
+# fiyat/public.json her değiştiğinde paket önizleme sayfaları yeniden oluşturulur.
+name: Paket önizlemeleri
+on:
+  push:
+    branches: [gh-pages]
+    paths: ['.github/workflows/og.yml', 'fiyat/public.json']
+permissions:
+  contents: write
+concurrency: og
+jobs:
+  og:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Güncelleme (bir kez)
+        run: |
+          if ! grep -q 'g/<paket>/' fiyat/common.js; then
+            cat > /tmp/core.patch <<'PATCH_EOF'
+            diff --git a/404.html b/404.html
+            new file mode 100644
+            index 0000000..316e393
+            --- /dev/null
+            +++ b/404.html
+            @@ -0,0 +1,3 @@
+            +<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sky King Travel &amp; Tourism</title>
+            +<script>(function(){var p=location.pathname,m=p.match(/^(.*\/g\/)[^\/]+\/?$/);if(m){location.replace(m[1]+location.hash);return;}})();</script></head>
+            +<body style="background:#0d1b3e;color:#e9c46a;font-family:sans-serif;text-align:center;padding:40px"><a style="color:#e9c46a" href="/skyking-site/">Sky King Travel &amp; Tourism</a></body></html>
+            diff --git a/fiyat/common.js b/fiyat/common.js
+            index 30a3625..89d5e7e 100644
+            --- a/fiyat/common.js
+            +++ b/fiyat/common.js
+            @@ -404,7 +404,8 @@
+               };
+               SK.teklifUrl = (o) => {
+                 if (SK.DEMO) return new URL(SK.CFG.shortPage, SK.DEMO.liveBase).href + '#' + SK.mkShort(o);
+            -    return new URL(SK.CFG.shortPage, location.href.split('#')[0]).href + '#' + SK.mkShort(o);
+            +    const tok = SK.mkShort(o), m = tok.match(/^([a-z]{3}[a-z]\d+)(?![\dg])/), sub = m && +o.n >= 1 && +o.n <= 21 ? m[1] + '/' : '';   // 03.12.2026: g/<paket>/ = WhatsApp önizlemesinde paketin adı (yoksa 404.html g/'ye yönlendirir)
+            +    return new URL(SK.CFG.shortPage + sub, location.href.split('#')[0]).href + '#' + tok;
+               };
+             
+               /* ---------- Veri yükleme ---------- */
+            diff --git a/fiyat/index.html b/fiyat/index.html
+            index 11c211a..ac582a5 100644
+            --- a/fiyat/index.html
+            +++ b/fiyat/index.html
+            @@ -54,7 +54,7 @@
+             <body>
+             <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
+             <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
+            -<script src="common.js?v=1796162344"></script>
+            +<script src="common.js?v=1796337000"></script>
+             <script>
+             (async function(){
+             const {$,$$,esc,tx,L} = SK;
+            diff --git a/fiyat/teklif.html b/fiyat/teklif.html
+            index 0e6fa2e..0252458 100644
+            --- a/fiyat/teklif.html
+            +++ b/fiyat/teklif.html
+            @@ -90,7 +90,7 @@
+             <body>
+             <div id="app"></div>
+             <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
+            -<script src="common.js?v=1796162344"></script>
+            +<script src="common.js?v=1796337000"></script>
+             <script>
+             (async function(){
+             const {$,$$,esc,tx} = SK;
+            diff --git a/fiyat/yonetim.html b/fiyat/yonetim.html
+            index ebf38c7..1d8e9ae 100644
+            --- a/fiyat/yonetim.html
+            +++ b/fiyat/yonetim.html
+            @@ -46,7 +46,7 @@
+               <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
+             <div class="wrap" id="app"></div>
+             <dialog id="dlg"></dialog>
+            -<script src="common.js?v=1796162344"></script>
+            +<script src="common.js?v=1796337000"></script>
+             <script>
+             (function(){
+             const {$,$$,esc} = SK;
+            @@ -133,7 +133,7 @@ function start(){
+               if (!A._nyClean2) { const RK = ['sgl','dbl','tpl','fam','con','valid'], e = v => v == null ? '' : String(v); let ch = false;
+                 (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { const z = h.ny; if (z && RK.some(k => e(z[k]) !== '') && RK.every(k => e(z[k]) === e(h[k]))) { RK.forEach(k => delete z[k]); ch = true; } }));
+                 A._nyClean2 = 1; if (ch) dirty = true; }
+            -  ['bSet','bBak','bSave'].forEach(id => $('#'+id).classList.remove('hide'));
+            +  ['bSet','bBak'].forEach(id => $('#'+id).classList.remove('hide'));   // kayıt otomatik: Kaydet düğmesi gizli (03.12.2026)
+               $('#state').textContent = 'Açık';
+               render();
+               if (dirty) { $('#state').textContent = 'Kaydediliyor…'; autoSave(); }   // yarım kalan değişiklik: sormadan yayınlanır
+            @@ -276,11 +276,20 @@ function checkPrices(){
+               const els = $$('.tbl input[data-k]').filter(el => /^hotels\.\d+\.(ny\.)?(sgl|dbl|tpl)$/.test(el.dataset.k) && !!SEASON === el.dataset.k.includes('.ny.')), G = {};
+               els.forEach(el => { const g = el.dataset.k.replace(/^hotels\.\d+\./, ''); (G[g] = G[g] || []).push(el); });
+               const bad = [];
+            +  // "✓ Doğrudur" denen fiyat (otelin okp alanında aynı rakam) bir daha uyarı vermez; rakam değişirse uyarı yine çıkar (03.12.2026)
+               Object.values(G).forEach(L => { const v = L.map(el => SK.num(el.value)).filter(x => x != null && x > 0).sort((a, b) => a - b); const med = v.length ? v[v.length >> 1] : null;
+            -    L.forEach(el => { const x = SK.num(el.value), w = med != null && x != null && x > 0 && (x > med * 2.5 || x < med / 3); el.classList.toggle('warn', !!w);
+            -      if (w) { const h = D().hotels[+el.dataset.k.split('.')[1]] || {}; bad.push(`${h.name || '?'}${h.loc ? ' (' + h.loc + ')' : ''}: ${el.dataset.k.split('.').pop().replace('sgl','Single').replace('dbl','Double').replace('tpl','Triple')} = ${x}`); } }); });
+            -  const b = $('#warnBox'); if (b) { b.hidden = !bad.length; b.innerHTML = bad.length ? '⚠️ Bu fiyatlar diğerlerinden çok farklı, yanlış yazılmış olabilir – kontrol edin:<br>' + bad.map(esc).join('<br>') : ''; }
+            +    L.forEach(el => { const x = SK.num(el.value), hi = +el.dataset.k.split('.')[1], key = el.dataset.k.replace(/^hotels\.\d+\./, ''), h = D().hotels[hi] || {};
+            +      const ok = h.okp && h.okp[key] != null && +h.okp[key] === x;
+            +      const w = !ok && med != null && x != null && x > 0 && (x > med * 2.5 || x < med / 3); el.classList.toggle('warn', !!w);
+            +      if (w) bad.push({ hi, key, x, t: `${h.name || '?'}${h.loc ? ' (' + h.loc + ')' : ''}: ${key.split('.').pop().replace('sgl','Single').replace('dbl','Double').replace('tpl','Triple')} = ${x}` }); }); });
+            +  const b = $('#warnBox'); if (!b) return; b.hidden = !bad.length;
+            +  b.innerHTML = bad.length ? '⚠️ Bu fiyatlar diğerlerinden çok farklı, yanlış yazılmış olabilir – kontrol edin:' +
+            +    bad.map((z, j) => `<div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><span>${esc(z.t)}</span><button class="btn sm" data-okp="${j}" style="padding:3px 10px">✓ Doğrudur</button></div>`).join('') +
+            +    (bad.length > 1 ? `<div style="margin-top:8px"><button class="btn sm" data-okp="all" style="padding:3px 10px">✓ Hepsi doğru</button></div>` : '') : '';
+            +  $$('[data-okp]').forEach(btn => btn.onclick = () => { const L = btn.dataset.okp === 'all' ? bad : [bad[+btn.dataset.okp]];
+            +    L.forEach(z => { const h = D().hotels[z.hi]; if (!h) return; h.okp = Object.assign({}, h.okp || {}, { [z.key]: z.x }); }); mark(); checkPrices(); SK.toast('Tamam: doğru olarak işaretlendi ✓'); });
+             }
+            +
+             function bind0(){
+               $$('[data-dest]').forEach(b => b.onclick = () => { cur = +b.dataset.dest; PROG = null; render(); window.scrollTo({ top: 0 }); });
+               $$('[data-progs]').forEach(b => b.onclick = () => { PROG = b.dataset.progs; render(); });
+            diff --git a/g/index.html b/g/index.html
+            index 8cdf2e9..a0c67a1 100644
+            --- a/g/index.html
+            +++ b/g/index.html
+            @@ -91,7 +91,7 @@
+             <body>
+             <div id="app"></div>
+             <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
+            -<script src="common.js?v=1796162344"></script>
+            +<script src="common.js?v=1796337000"></script>
+             <script>
+             (async function(){
+             const {$,$$,esc,tx} = SK;
+          PATCH_EOF
+            sed -i 's/^  //' /tmp/core.patch
+            git apply --whitespace=nowarn /tmp/core.patch
+          fi
+      - name: Önizleme sayfaları
+        run: |
+          npm i --no-save --silent jsdom@24
+          cat > /tmp/gen.js <<'GEN_EOF'
+          const {JSDOM}=require('jsdom'); const fs=require('fs');
+          const dom=new JSDOM('<!doctype html><html><body></body></html>',{runScripts:'outside-only',url:'https://infoskykingtourism-max.github.io/skyking-site/fiyat/x.html'});
+          dom.window.TextEncoder=TextEncoder; dom.window.TextDecoder=TextDecoder; dom.window.eval(fs.readFileSync('fiyat/common.js','utf8')); const SK=dom.window.SK;
+          const pub=JSON.parse(fs.readFileSync('fiyat/public.json','utf8')); const dests=pub.dests.slice(); const im=SK.istMan(pub.dests.find(d=>d.id==='istanbul')); if(im) dests.push(im);
+          const B='https://infoskykingtourism-max.github.io/skyking-site', esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); let n0=0;
+          for(const d of dests){ const code=SK.destCode(d); const types=Object.keys(SK.TYPES).filter(k=>(d.rules||[]).some(r=>r.type===k)||k==='sirnak');
+           for(const y of types) for(let n=1;n<=21;n++){ let P; try{ P=SK.pkgAuto(d,y,n,n+1); }catch(e){ continue; }
+            const slug=code+y[0]+n, T=esc('✈️ '+P.name.ku+' | '+P.name.ar), D=esc(P.roomOnly?'Sky King Travel & Tourism – هوتێل و بها ل ڤێرێ ببینە | الفنادق والأسعار':'Sky King Travel & Tourism – بها، هوتێل و پرۆگرامێ گەشتێ ل ڤێرێ ببینە | الأسعار والفنادق وبرنامج الرحلة'), u=B+'/g/'+slug+'/';
+            fs.mkdirSync('g/'+slug,{recursive:true});
+            fs.writeFileSync('g/'+slug+'/index.html','<!DOCTYPE html>\n<html lang="ku" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">\n<title>'+T+'</title><link rel="icon" type="image/png" sizes="32x32" href="'+B+'/img/sk-icon-32.png"><link rel="apple-touch-icon" href="'+B+'/img/sk-icon-180.png">\n<meta property="og:type" content="website"><meta property="og:site_name" content="Sky King Travel &amp; Tourism"><meta property="og:title" content="'+T+'"><meta property="og:description" content="'+D+'"><meta name="description" content="'+D+'">\n<meta property="og:image" content="'+B+'/img/sk-og.jpg"><meta property="og:image:secure_url" content="'+B+'/img/sk-og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sky King Travel &amp; Tourism"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="'+u+'">\n<script>location.replace(\'../\'+location.hash);</script>\n<style>body{margin:0;background:#0d1b3e;color:#e9c46a;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}a{color:#e9c46a}</style></head>\n<body><a href="../">Sky King Travel &amp; Tourism</a></body></html>\n'); n0++; } }
+          console.log('stubs', n0);
+          GEN_EOF
+          NODE_PATH=$PWD/node_modules node /tmp/gen.js
+          rm -rf node_modules package-lock.json package.json
+      - name: Kaydet
+        run: |
+          git config user.name "Sky King"
+          git config user.email "info.skykingtourism@gmail.com"
+          git add -A fiyat g 404.html
+          git diff --cached --quiet || (git commit -m "Paket önizlemeleri ve fiyat sistemi güncellemesi" && git push)
