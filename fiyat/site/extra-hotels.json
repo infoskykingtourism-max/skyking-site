@@ -43,19 +43,25 @@
     "web": "https://www.google.com/search?q=Sorriso%20Hotel%20Due%20Istanbul",
     "area": "Laleli",
     "real": 1,
-    "soc": "https://www.instagram.com/sorrisoduehotel/"
+    "soc": "https://www.instagram.com/sorrisoduehotel/",
+    "v": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/01.mp4#v-sorrisodue",
+    "img": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/card.jpg"
    },
    {
     "n": 47,
     "name": "Lions Royal Liberty",
     "loc": "Fatih – Laleli",
     "tags": [
-     "3"
+     "4",
+     "pool"
     ],
-    "map": "https://www.google.com/maps/search/?api=1&query=Liberty%20Hotel%20Aga%20Yokusu%2018%20Laleli%20Istanbul",
-    "web": "https://www.google.com/search?q=Lions%20Royal%20Liberty%20Hotel%20Laleli%20Istanbul",
+    "map": "https://www.google.com/maps/search/?api=1&query=Lions%20Royal%20Hotel%20Istanbul&query_place_id=ChIJ997gDqu5yhQR9v25rm1q2Hs",
+    "web": "https://www.google.com/search?q=Lions%20Royal%20Hotel%20Istanbul",
     "area": "Laleli",
-    "real": 1
+    "real": 1,
+    "v": "https://drive.google.com/open?id=1Py7-Y4TqnNYeHXOJtExeL_XhrQPeMiP9&usp=drive_copy",
+    "img": "https://infoskykingtourism-max.github.io/skyking-tours/img/82aecd49df7b5fcd.jpg",
+    "soc": "https://www.instagram.com/lionsroyalhotel/"
    },
    {
     "n": 48,
@@ -180,6 +186,40 @@
     [
      "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/05.mp4",
      "ژورا دو تەختی و سەرشۆک"
+    ]
+   ],
+   "v-sorrisodue": [
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/01.mp4",
+     "بەردەرکێ هوتێلێ"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/02.mp4",
+     "هۆل و ژورا دو تەختی"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/03.mp4",
+     "ژورا چار کەسی – خێزانی"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/04.mp4",
+     "ژورا سێ کەسی تەختەک مەزن یەک بچیک"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/05.mp4",
+     "ژورا سێ کەسی سێ تەخت"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/06.mp4",
+     "ژورا دو تەختی و سەرشۆک"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/07.mp4",
+     "ژور، بەلکۆن و سەرشۆک"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorrisodue/08.mp4",
+     "ژور و سەرشۆک ب درێژی"
     ]
    ]
   }
