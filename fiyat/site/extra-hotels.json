@@ -28,7 +28,9 @@
     "web": "https://www.google.com/search?q=Sorriso%20Hotel%20Istanbul",
     "area": "Laleli",
     "real": 1,
-    "soc": "https://www.facebook.com/p/Sorriso-Hotel-Istanbul-100063756720803/"
+    "soc": "https://www.instagram.com/sorrisohotel/",
+    "v": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorriso/01.mp4#v-sorriso",
+    "img": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorriso/card.jpg"
    },
    {
     "n": 46,
@@ -140,6 +142,20 @@
     [
      "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/ilkbal/13.mp4",
      "جادەیا هوتێلێ"
+    ]
+   ],
+   "v-sorriso": [
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorriso/01.mp4",
+     "ژورێن هوتێلێ: دو کەسی، دو تەخت و سێ کەسی"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorriso/02.mp4",
+     "ژورا سێ کەسی تەختەک مەزن یەک بچیک"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorriso/03.mp4",
+     "ژورا دو تەختی و سەرشۆک و بەلکۆن"
     ]
    ]
   }
