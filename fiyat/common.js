@@ -546,7 +546,7 @@
     pills.push(P.roomOnly ? (ar ? `سعر الغرفة لكامل ${ndTxt}` : `بهایێ ژوورێ بۆ هەمی ${ndTxt}`) : (ar ? 'السعر للشخص الواحد – التذكرة مشمولة' : 'بها بۆ ئێک کەسی – ' + SK.tx(P.ticketName, lang) + ' تێدایە'));
     const incl = (P.includes[lang] || P.includes.ku || []).filter(t => !/^\d+\s*(شەڤ|ليال|ليلة)/.test(t));
     const mc = document.createElement('canvas').getContext('2d'); mc.font = `600 22px ${F}`; mc.direction = 'rtl';
-    const incW = W - 330, chipL = []; let cl = [], cw0 = 0;
+    const incW = W - 370, chipL = []; let cl = [], cw0 = 0;
     incl.forEach(t => { const w = mc.measureText(t).width + 58; if (cl.length && cw0 + w > incW) { chipL.push(cl); cl = []; cw0 = 0; } cl.push([t, w]); cw0 += w + 10; }); if (cl.length) chipL.push(cl);
     const headH = Math.max(305, 200 + (chipL.length ? 34 + chipL.length * 50 : 0) + 40);
     const rowH = 58, legH = 0, thH = 74, footH = 170;
@@ -558,21 +558,14 @@
     x.fillStyle = '#f5f7fb'; x.fillRect(0, 0, W, H);
     const g = x.createLinearGradient(0, 0, W, headH); g.addColorStop(0, '#081129'); g.addColorStop(0.55, '#0f1f48'); g.addColorStop(1, NAVY2);
     x.fillStyle = g; x.fillRect(0, 0, W, headH);
-    { const rg = x.createRadialGradient(150, 125, 10, 150, 125, 260); rg.addColorStop(0, 'rgba(233,196,106,.20)'); rg.addColorStop(1, 'rgba(233,196,106,0)'); x.fillStyle = rg; x.fillRect(0, 0, 420, headH); }
+    { const rg = x.createRadialGradient(172, headH / 2, 10, 172, headH / 2, 230); rg.addColorStop(0, 'rgba(233,196,106,.20)'); rg.addColorStop(1, 'rgba(233,196,106,0)'); x.fillStyle = rg; x.fillRect(0, 0, 420, headH); }
     x.strokeStyle = 'rgba(233,196,106,.10)'; x.lineWidth = 1; for (let i = -headH; i < W; i += 46) { x.beginPath(); x.moveTo(i, headH); x.lineTo(i + headH, 0); x.stroke(); }
     const gl = x.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, '#b8892c'); gl.addColorStop(.5, '#f6dc8c'); gl.addColorStop(1, '#b8892c');
     x.fillStyle = gl; x.fillRect(0, headH - 6, W, 6);
-    // logo: altın halka + parıltı + yazı
-    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-icon-256.png', ME).href; await im.decode();
-      const cx0 = 150, cy0 = 112, R0 = 82;
-      x.save(); x.shadowColor = 'rgba(233,196,106,.55)'; x.shadowBlur = 30; x.fillStyle = '#0a1530'; x.beginPath(); x.arc(cx0, cy0, R0 + 8, 0, 7); x.fill(); x.restore();
-      const rgd = x.createLinearGradient(cx0 - R0, cy0 - R0, cx0 + R0, cy0 + R0); rgd.addColorStop(0, '#f6dc8c'); rgd.addColorStop(.5, '#b8892c'); rgd.addColorStop(1, '#f6dc8c');
-      x.strokeStyle = rgd; x.lineWidth = 5; x.beginPath(); x.arc(cx0, cy0, R0 + 8, 0, 7); x.stroke();
-      x.save(); x.beginPath(); x.arc(cx0, cy0, R0, 0, 7); x.clip(); x.drawImage(im, cx0 - R0 - 6, cy0 - R0 - 6, 2 * R0 + 12, 2 * R0 + 12); x.restore();
-      x.direction = 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = gl; x.font = `800 30px 'Segoe UI',Arial,sans-serif`; if ('letterSpacing' in x) x.letterSpacing = '6px'; x.fillText('SKY KING', cx0 + 3, cy0 + R0 + 40);
-      if ('letterSpacing' in x) x.letterSpacing = '3px'; x.fillStyle = '#c8d3ee'; x.font = `600 14px 'Segoe UI',Arial,sans-serif`; x.fillText('TRAVEL & TOURISM', cx0 + 2, cy0 + R0 + 68);
-      if ('letterSpacing' in x) x.letterSpacing = '0px';
+    // logo: Sky King kanatlı logo (04.12.2026)
+    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-wide.png?v=1', ME).href; await im.decode();
+      const lw = 300, lh = Math.round(lw * im.naturalHeight / im.naturalWidth), lx = 22, ly = Math.max(24, Math.round((headH - lh) / 2) - 6);
+      x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; x.shadowOffsetY = 4; x.drawImage(im, lx, ly, lw, lh); x.restore();
     } catch (e) { }
     x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
     x.fillStyle = GOLD; x.font = `700 46px ${F}`; x.fillText(SK.tx(P.name, lang), W - 40, 70);
