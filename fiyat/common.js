@@ -544,9 +544,10 @@
     const g = x.createLinearGradient(0, 0, W, headH); g.addColorStop(0, '#0a1530'); g.addColorStop(1, NAVY2);
     x.fillStyle = g; x.fillRect(0, 0, W, headH);
     x.fillStyle = GOLD; x.fillRect(0, headH - 6, W, 6);
+    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-icon-256.png', ME).href; await im.decode(); x.save(); x.beginPath(); x.roundRect ? x.roundRect(40, 38, 170, 170, 26) : x.rect(40, 38, 170, 170); x.clip(); x.drawImage(im, 40, 38, 170, 170); x.restore(); } catch (e) { }   // logo (03.12.2026)
     x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
     x.fillStyle = GOLD; x.font = `700 46px ${F}`; x.fillText(SK.tx(Q.P.name, lang), W - 40, 82);
-    x.fillStyle = '#ffffff'; x.font = `500 26px ${F}`; x.fillText(SK.L(lang, 'perPerson') + '  ·  ' + SK.L(lang, 'dateOf', { d: SK.fmtD(date) }), W - 40, 146);
+    x.fillStyle = '#ffffff'; x.font = `500 26px ${F}`; x.fillText((Q.P.roomOnly ? '' : SK.L(lang, 'perPerson') + '  ·  ') + SK.L(lang, 'dateOf', { d: SK.fmtD(date) }), W - 40, 146);
     x.fillStyle = '#c8d3ee'; x.font = `400 21px ${F}`;
     const items = (Q.P.includes[lang] || []).map(t => '✓ ' + t), lines = [''];
     items.forEach(t => { const cur = lines[lines.length - 1], nx = cur ? cur + '   ' + t : t; if (x.measureText(nx).width > W - 80 && cur) lines.push(t); else lines[lines.length - 1] = nx; });
@@ -554,14 +555,17 @@
     const defs = [
       { k: 'no', w: 60 }, { k: 'hotel', w: 280 }, { k: 'loc', w: 290 },
       { k: 'dbl', w: 150, i: 0, h: 'h_dbl' }, { k: 'sgl', w: 125, i: 1 }, { k: 'inf', w: 110, i: 2, h: 'h_inf' }, { k: 'c26', w: 125, i: 3, h: 'h_c26' }, { k: 'c612', w: 125, i: 4, h: 'h_c612' }
-    ].filter(c => c.i == null || cols[c.i]);
+    ].filter(c => !Q.lab && (c.i == null || cols[c.i]));
+    // Q.lab (sadece otel / elle gruplar, 03.12.2026): sütunlar [anahtar, değer sırası]
+    if (Q.lab) { defs.push({ k: 'no', w: 60 }, { k: 'hotel', w: 330 }, { k: 'loc', w: 260 }); Q.lab.forEach(([k, i]) => defs.push({ k, i, w: 165, t: SK.L(lang, k, { n: Q.P.nTxt ? (Q.P.nTxt[lang] || Q.P.nTxt.ku || '') : '' }) })); }
     const total = defs.reduce((a, c) => a + c.w, 0); const scale = (W - 40) / total;
     let cx = W - 20; defs.forEach(c => { c.w *= scale; c.r = cx; cx -= c.w; c.c = c.r - c.w / 2; });
     let y = headH;
     x.fillStyle = GOLD; x.fillRect(20, y + 8, W - 40, thH - 8);
     x.fillStyle = NAVY; x.textAlign = 'center';
     defs.forEach(c => {
-      if (c.h) { const [a, b] = SK.L(lang, c.h).split('|'); x.font = `700 21px ${F}`; x.fillText(a, c.c, y + 32); x.font = `600 17px ${F}`; x.fillText(b, c.c, y + 58); }
+      if (c.t) { const p = String(c.t).split(' – '); x.font = `700 20px ${F}`; if (p.length > 1) { x.fillText(fitT(x, p[0], c.w - 8), c.c, y + 32); x.font = `600 17px ${F}`; x.fillText(fitT(x, p.slice(1).join(' – '), c.w - 8), c.c, y + 58); } else x.fillText(fitT(x, p[0], c.w - 8), c.c, y + 42); }
+      else if (c.h) { const [a, b] = SK.L(lang, c.h).split('|'); x.font = `700 21px ${F}`; x.fillText(a, c.c, y + 32); x.font = `600 17px ${F}`; x.fillText(b, c.c, y + 58); }
       else { x.font = `700 22px ${F}`; x.fillText(SK.L(lang, c.k), c.c, y + 42); }
     });
     y += thH;
@@ -603,4 +607,15 @@
   SK.toBlob = cv => new Promise(r => { try { cv.toBlob(b => r(b), 'image/png'); } catch (e) { r(null); } });
   SK.toast = (msg, ms = 2200) => { let t = SK.$('#sk-toast'); if (!t) { t = document.createElement('div'); t.id = 'sk-toast'; document.body.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); };
   SK.copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) { } ta.remove(); return ok; } };
+})();
+
+/* 03.12.2026: çalışan sayfası – teklif görseli (🖼️ وێنە): telefonda paylaş, bilgisayarda indir */
+(function () { const SK = window.SK; if (!SK) return;
+  SK.imgSend = async function (pub, Q, name, msg) {
+    const b = await SK.toBlob(await SK.drawCard(pub, Q, 'ku', SK.today())); if (!b) return SK.toast('وێنە نەهاتە چێکرن');
+    const file = new File([b], name.replace(/[^\w\-.]+/g, '_') + '.png', { type: 'image/png' });
+    const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!SK.DEMO && mob && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: msg }); return; } catch (e) { } }
+    SK.saveBlob(b, file.name); SK.toast('وێنە هاتە داگرتن ✓');
+  };
 })();

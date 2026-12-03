@@ -54,7 +54,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796337000"></script>
+<script src="common.js?v=1796340000"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -253,11 +253,15 @@ function outM(d){
   const msg = SK.L(S.lang, 'share', { p: name, u: url });
   if (SK.DEMO && url) SK.DEMO.lastUrl = url;
   o.innerHTML = `<div style="margin-bottom:10px"><b style="font-size:17px">${esc(name)}</b> <span class="mut">· ${opts.length} ${d.mode === 'multi' ? 'بژاردە' : 'هوتێل'}</span></div>
-    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button></div>
+    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button></div>
     ${miss ? `<div class="banner" style="margin-top:10px">${esc(miss)}</div>` : ''}
     <details style="margin-top:10px"><summary class="mut" style="cursor:pointer;font-size:13px">✅ بها پێکدهێت ژ (گەشتیار دبینیت)</summary><ul class="minc">${(PK.includes.ku||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
   $('#bWa').onclick = e => { if (miss) { e.preventDefault(); SK.toast(miss); } };
   $('#bCopy').onclick = async () => { if (miss) return SK.toast(miss); SK.toast(await SK.copy(url) ? 'لینک هاتە کۆپیکرن ✓' : url); };
+  $('#bImg').onclick = async () => { if (miss) return SK.toast(miss);
+    const QM = SK.quoteM(d, S.y, t, opts, nd[0], nd[1], bl, bc && bc.t), idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
+    const Qd = { P: QM.P, cols: [1, 0, 0, 0, 0], lab: QM.lab.map(([k]) => [k, idx[k]]), rows: QM.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) };
+    await SK.imgSend(pub, Qd, `SkyKing-${d.id}-${S.y}-${nd[0]}-${SK.today()}`, msg); };
 }
 const COSTF = [['com','کۆمیسیۆن $'],['bus','پاس $'],['trD','ترانسفێر $'],['trS','ترانسفێر سینگل $']];
 const ALLK = ['bus','trD','trS'];
@@ -274,6 +278,7 @@ function out(){
     <div class="row" style="gap:8px;margin-bottom:12px">
       <a class="btn sm wa" id="bWa" target="_blank">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a>
       <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
+      <button class="btn sm ghost" id="bImg">🖼️ وێنە</button>
     </div>`}
     ${!ROOM() && S.o['*'] && CF.some(([k]) => S.o['*'][k] != null) ? `<div class="banner" style="margin-bottom:10px">بۆ هەمی هوتێلان: ${CF.filter(([k]) => S.o['*'][k] != null).map(([k,lb]) => lb.replace(' $','') + ': $' + S.o['*'][k]).join(' · ')} <button class="btn sm ghost" id="allReset" style="margin-inline-start:8px">↺ وەک بەرێ</button></div>` : ''}
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k,{ n: Q.P.nTxt ? Q.P.nTxt.ku : '' })}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
@@ -308,6 +313,7 @@ function out(){
   // تنێ نڤیسین و لینک دچنە واتسئاپێ (بێ وێنە)
 
   $('#bCopy').onclick = async () => SK.toast(await SK.copy(url) ? 'لینک هاتە کۆپیکرن ✓' : url);
+  $('#bImg').onclick = async () => SK.imgSend(pub, Q, `SkyKing-${d.id}-${S.y}-${S.n}-${SK.today()}`, msg);
 
 }
 gate();
