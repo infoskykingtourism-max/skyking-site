@@ -68,7 +68,9 @@
     "web": "https://www.google.com/search?q=Martinenz%20Hotel%20Istanbul",
     "area": "Laleli",
     "real": 1,
-    "soc": "https://www.facebook.com/martinenzhotel/"
+    "soc": "https://www.facebook.com/martinenzhotel/",
+    "v": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/01.mp4#v-martinenz",
+    "img": "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/card.jpg"
    },
    {
     "n": 49,
@@ -156,6 +158,28 @@
     [
      "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/sorriso/03.mp4",
      "ژورا دو تەختی و سەرشۆک و بەلکۆن"
+    ]
+   ],
+   "v-martinenz": [
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/01.mp4",
+     "بەردەرکێ هوتێلێ"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/02.mp4",
+     "ڕێسێپشن و هۆلا هوتێلێ"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/03.mp4",
+     "ژورا دو کەسی"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/04.mp4",
+     "ژورا سێ کەسی"
+    ],
+    [
+     "https://infoskykingtourism-max.github.io/skyking-site/fiyat/media/hotels/martinenz/05.mp4",
+     "ژورا دو تەختی و سەرشۆک"
     ]
    ]
   }
