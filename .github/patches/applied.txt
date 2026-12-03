@@ -3,3 +3,4 @@
 2026-12-04-sira.patch
 2026-12-04-baslik.patch
 2026-12-04-logo.patch
+2026-12-04-logo-img.patch
