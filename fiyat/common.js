@@ -436,7 +436,7 @@
   // Şehir sayfasında (skyking-tours) olmayan yeni oteller: site/extra-hotels.json → { "istanbul.html": [otel, ...] }
   const ME = (document.currentScript && document.currentScript.src) || location.href;
   SK.siteExtra = page => (SK._ex = SK._ex || fetch(new URL('site/extra-hotels.json?v=' + Date.now(), ME).href).then(r => r.ok ? r.json() : {}).catch(() => ({})))
-    .then(x => (x && x[page]) || []);
+    .then(x => { const e = (x && x[page]) || []; return Array.isArray(e) ? { hotels: e, LV: {} } : { hotels: e.hotels || [], LV: e.LV || {} }; });
   SK.loadSite = async function (page, base) {
     if (!page) return null;
     if (SK.DEMO && SK.DEMO.site) return SK.DEMO.site[page] || null;
@@ -470,9 +470,10 @@
         .replace(/url\((['"]?)(\.\.\/[^)'"]+)\1\)/g, (m, q, u) => `url(${q}${abs(u)}${q})`);
       const hs = html.indexOf('<div class="lg skl"'), he = html.indexOf('<h1 id="ttl"', hs);
       const hero = hs > 0 && he > hs ? html.slice(hs, he).replace(/src="(\.\.\/[^"]+)"/g, (m, u) => `src="${abs(u)}"`) : '';
-      const DV = abs2(grab('DV', 'var ')), LV = abs2(grab('LV', 'var '));
+      const DV = abs2(grab('DV', 'var '));
       const ex = await SK.siteExtra(page), have = new Set(hotels.map(SK.siteKey));
-      ex.forEach(h => { if (!have.has(SK.siteKey(h))) hotels.push(h); });
+      ex.hotels.forEach(h => { if (!have.has(SK.siteKey(h))) hotels.push(h); });
+      const LV = Object.assign({}, abs2(grab('LV', 'var ')) || {}, ex.LV);   // yeni otellerin videoları (#v-...)
       return { url, hotels, tours, sights, css, hero, DV, LV, L: grab('L', 'const ') || {}, voice: { prices: grab('VOICE'), program: grab('VOICE2') } };
     })();
     SK.siteCache[url] = p;
