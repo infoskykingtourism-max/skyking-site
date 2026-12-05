@@ -512,6 +512,10 @@
       #pdf-sheet .pdf-confirm { margin-top: 18px; font-size: 16px; background: #fdf6e0; border: 1px solid #e8d48a; border-radius: 10px; padding: 12px 16px; }
       #pdf-sheet .pdf-foot { margin-top: 14px; font-size: 14px; color: #5a6a8a; text-align: center; }
       .steps { text-align: right; margin: 0 0 16px; padding-inline-start: 22px; line-height: 1.9; }
+      .thanks-only { text-align: center; padding: 18px 6px 8px; }
+      .thanks-line { font-size: 20px; font-weight: 700; color: #0a1e46; line-height: 1.9; margin: 0 0 6px; }
+      #success-thanks { display: none; }
+      #success-thanks.show { display: block; }
       .btn-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: #0a1e46; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
     </style>
   </head>
@@ -525,20 +529,23 @@
       <!-- ============ Locked view (already submitted on this device) ============ -->
       <div id="locked">
         <div class="success-card">
-          <div class="check" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <div class="thanks-only">
+            <p class="thanks-line">سوپاس بو تژی کرنا فورمێ، فورماتە هاتە ڤرێکرن.</p>
+            <p class="thanks-line">ئەگەر یا گونجایبوی بو کاری دێ پەیوەندی ب تە هێتە کرن.</p>
           </div>
-          <h2>تە بەری نوکە فورم فرێکرییە</h2>
-          <p>بەرسڤێن تە بەری نوکە گەهشتینە مە. ئەگەر پێدڤی ب گوهۆڕینێ هەبیت، پەیوەندیێ ب مە بکە.</p>
-          <footer style="padding-bottom:0">
-            <div>دهوک - گەلی / جادا دێرا</div>
-          </footer>
         </div>
       </div>
 
       <!-- ============ Success view ============ -->
       <div id="success">
         <div class="success-card">
+          <div id="success-thanks">
+          <div class="thanks-only">
+            <p class="thanks-line">سوپاس بو تژی کرنا فورمێ، فورماتە هاتە ڤرێکرن.</p>
+            <p class="thanks-line">ئەگەر یا گونجایبوی بو کاری دێ پەیوەندی ب تە هێتە کرن.</p>
+          </div>
+          </div>
+          <div id="success-actions">
           <div class="check" aria-hidden="true">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
@@ -555,6 +562,7 @@
             ڤەکرنا واتساپێ
           </a>
           <button type="button" class="btn-pdf" id="pdf-again">داونلودکرنا PDFێ</button>
+          </div>
         </div>
       </div>
 
@@ -957,6 +965,12 @@
           a.remove();
         }
         document.getElementById('pdf-again').addEventListener('click', downloadPdf);
+        function showThanks() {
+          document.getElementById('success-actions').style.display = 'none';
+          document.getElementById('success-thanks').classList.add('show');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        waAgain.addEventListener('click', function () { setTimeout(showThanks, 400); });
 
         /* ---- Compose the answers text ---- */
         function buildMessage() {
@@ -1060,7 +1074,9 @@
               try { file = new File([blob], pdfFileName, { type: 'application/pdf' }); } catch (err) {}
               if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
                 finish(lastWaUrl, false);
-                navigator.share({ files: [file], title: 'فورما وەرگرتنا کارمەندان' }).catch(function () {
+                navigator.share({ files: [file], title: 'فورما وەرگرتنا کارمەندان' }).then(function () {
+                  showThanks();
+                }).catch(function () {
                   downloadPdf();
                 });
               } else {
