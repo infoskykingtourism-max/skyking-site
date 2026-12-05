@@ -368,6 +368,7 @@ function prices(){
     const m = SK.matchSite(site, R.h) || {};
     const h = Object.assign({ name: R.h.name, loc: R.h.loc, real: 1 }, m, { name: R.h.name || m.name, loc: m.loc || R.h.loc, vip: 0 });
     const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>`;
+    if (!m.name) return `<div class="h hm"><div class="hrow en"><div class="nm">${esc(SK.hname(R.h.name))}</div></div>${pr}</div>`;   // 05.12.2026: elle yazılan otel: sadece isim + fiyat
     return card(h, pr);
   }).join('');
   const vips = (site.hotels || []).filter(h => h.vip).slice(0, SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
@@ -381,7 +382,7 @@ function prices(){
    .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
    .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
    .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}
-   .skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}</style><div dir="rtl" lang="${lang}">${html}</div>`;
+   .hm .hrow{padding:14px 14px 8px}.hm .nm{font-size:17px}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}</style><div dir="rtl" lang="${lang}">${html}</div>`;
 }
 function pricesSimple(labels){
   const used = new Set();
@@ -441,6 +442,7 @@ function pricesM(){
   const card = (x) => {
     const ss = SITES[x.c] || base, m = (ss && SK.matchSite(ss, { name: x.n, loc: x.l })) || {};
     const h = Object.assign({ name: x.n, loc: x.l }, m, { name: x.n || m.name, loc: m.loc || x.l });
+    if (!m.name) return `<div class="h hm"><div class="hrow en"><div class="nm">${esc(SK.hname(h.name))}</div>${Q.multi ? `<div class="ar">${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</div>` : ''}</div></div>`;   // 05.12.2026: elle yazılan otel: sadece isim + fiyat
     return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||(base && base.url ? new URL('../img/022b53c9e5380c02.jpg', base.url).href : ''))}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(SK.hname(h.name))}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
       <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map') || '📍'}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage') || 'Google'}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid') || '🎬'}</a>`:''}</div></div>`;
   };
@@ -455,7 +457,7 @@ function pricesM(){
    .skp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;padding:4px 12px 12px}
    .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
    .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
-   .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}
+   .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}.hm .hrow{padding:14px 14px 8px}.hm .nm{font-size:17px}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}
    .mopt{border:1px solid var(--line);border-radius:18px;padding:10px;margin:0 0 14px;background:var(--card)}
    .mlab{font-weight:800;color:var(--gold2);margin:0 4px 8px}
    .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
