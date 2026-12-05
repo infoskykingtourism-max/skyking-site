@@ -12,7 +12,8 @@
     siteBase: 'https://infoskykingtourism-max.github.io/skyking-tours/turkey/',   // istanbul.html vb. sayfaların yeri
     teklifPage: 'teklif.html',
     shortPage: '../g/',               // müşteriye giden kısa link: .../skyking-site/g/#kod
-    nights: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], defNights: 6
+    nights: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], defNights: 6,   // fiyat tablosu (pt) bu gecelerle kayıtlı – değiştirme
+    nightsUI: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]           // 05.12.2026: çalışan 2–14 gece seçebilir (2-3 gece tablodan hesaplanır)
   }, SK.CFG || {});
 
   /* ---------- Küçük yardımcılar ---------- */
@@ -323,7 +324,10 @@
     let rows = dest.hotels.filter(h => tab[h.id]).map(h => {
       const dd = Object.assign({}, all, (dl && dl[h.id]) || {}), g = k => SK.num(dd[k]) || 0;
       if (P.roomOnly) { const n = Math.max(1, P.nights); return { h, v: tab[h.id].map(x => x == null ? null : ce((x + g('com')) * n)).concat([null, null]) }; }
-      const pr = tab[h.id][P.nights - SK.CFG.nights[0]]; if (!pr) return null;
+      const ar = tab[h.id], i0 = P.nights - SK.CFG.nights[0];
+      let pr = ar[i0];   // 05.12.2026: tabloda olmayan gece (2, 3): fiyat geceyle doğru orantılı → ilk iki geceden hesaplanır
+      if (!pr && ar[0] && ar[1]) pr = [0, 1].map(k => ar[0][k] == null || ar[1][k] == null ? null : Math.round((ar[0][k] + i0 * (ar[1][k] - ar[0][k])) * 100) / 100);
+      if (!pr) return null;
       const bus = T.useBus ? g('bus') : 0;
       const D = pr[0] == null ? null : pr[0] + g('com') + bus + (T.useTr ? g('trD') : 0) + t;
       const S = pr[1] == null ? null : pr[1] + g('com') + bus + (T.useTr ? g('trS') : 0) + t;

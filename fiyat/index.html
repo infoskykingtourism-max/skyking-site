@@ -55,7 +55,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796520000"></script>
+<script src="common.js?v=1796530000"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -96,7 +96,7 @@ function main(){
   if (SK.isManual(d)) return mainM(d);
   if (S.im && d.id === 'istanbul') { const m = imOf(d); if (m && m.rules.length) return mainM(m); }
   // Yılbaşı düğmesi hep görünür; sadece Yılbaşı fiyatı yazılan oteller listelenir
-  if (!ROOM() && S.n < SK.CFG.nights[0]) S.n = SK.CFG.defNights;
+  if (!ROOM() && S.n < (SK.CFG.nightsUI || SK.CFG.nights)[0]) S.n = SK.CFG.defNights;
   const types = (d?.rules || []).map(r => r.type).filter(y => SK.TYPES[y]);
   if (!types.includes(S.y)) S.y = types[0];
   app.innerHTML = `
@@ -111,7 +111,7 @@ function main(){
     <div class="card"><div class="step"><i>4</i>چەند شەڤ؟</div>
       <div class="nights">${[1,2,3,...SK.CFG.nights].map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>` : `
     <div class="card"><div class="step"><i>3</i>چەند شەڤ؟</div>
-      <div class="nights">${SK.CFG.nights.map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>
+      <div class="nights">${(SK.CFG.nightsUI || SK.CFG.nights).map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>4</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,S.n).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}"></div>`}
     <div class="card" id="out"></div>
