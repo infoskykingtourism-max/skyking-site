@@ -55,7 +55,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796510000"></script>
+<script src="common.js?v=1796520000"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -130,7 +130,12 @@ function main(){
    Gece / gün: gidiş şekline göre hazır gelir, çalışan değiştirebilir (fiyatı etkilemez). En çok 120 otel. */
 const MAXH = 120;
 const slot = c => ({ c, h: '', p: '' });
-const comOf = d => { S.mc = S.mc || {}; return S.mc[d.id] != null ? S.mc[d.id] : (SK.num(d.com) || 0); };
+const comOf = d => { S.mc = S.mc || {}; return S.mc[d.id] != null ? S.mc[d.id] : (SK.num(d.com) || 100); };   // 05.12.2026: kendi otelleri: komisyon varsayılan 100$, çalışan değiştirebilir
+// 05.12.2026: otel linkini kısalt (reklam/izleme parametreleri atılır; Booking'de sadece otel sayfası)
+const cleanU = u => { u = String(u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u) && /^[\w.-]+\.[a-z]{2,}/i.test(u)) u = 'https://' + u; if (!/^https?:\/\//i.test(u)) return '';
+  try { const U = new URL(u), keep = ['q', 'query', 'cid', 'id', 'hotel_id', 'place_id', 'query_place_id', 'ftid', 'api']; U.hash = ''; if (/\/aclk|doubleclick|googleadservices/i.test(U.hostname + U.pathname)) return u.slice(0, 300);
+    if (/(^|\.)booking\.com$/i.test(U.hostname)) U.search = ''; else [...U.searchParams.keys()].forEach(k => { if (!keep.includes(k)) U.searchParams.delete(k); });
+    return U.toString().replace(/\?$/, '').slice(0, 300); } catch (e) { return u.slice(0, 300); } };
 function mstate(d){ S.m = S.m || {}; if (!S.m[d.id]) S.m[d.id] = { opts: d.mode === 'multi' ? [{ s: (d.cities||[]).map(slot) }] : [{ s: [slot(d.cities[0])] }, { s: [slot(d.cities[0])] }] }; return S.m[d.id]; }
 const cityKu = c => (SK.CITY[c] || {}).ku0 || c;
 const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/\b(hotel|otel|oteli)\b/g, '').replace(/[^a-z0-9]/g, '');
@@ -226,7 +231,7 @@ function mainM(d){
   $$('[data-sg]').forEach(el => el.onchange = () => { M.opts[+el.dataset.sg].sg = el.checked; outM(d); });
   $$('.mcs').forEach(el => el.onchange = () => { X(el).c = el.value; main(); });
   $$('.mhi').forEach(el => el.oninput = () => { const x = X(el); x.h = el.value; const u = el.parentElement.querySelector('.mui'); if (u) u.style.display = (el.value.trim() && idxOf(d, el.value, x.c) < 0) ? '' : 'none'; outM(d); });
-  $$('.mui').forEach(el => el.oninput = () => { X(el).u = el.value; outM(d); });   // 05.12.2026: elle yazılan otelin linki
+  $$('.mui').forEach(el => { el.oninput = () => { X(el).u = el.value; outM(d); }; el.onchange = () => { const c = cleanU(el.value); if (c && c !== el.value) { el.value = c; el.oninput(); } if (/\/aclk|doubleclick|googleadservices/i.test(el.value)) SK.toast('⚠️ ئەڤ لینکا ڕیکلاما گووگلێ یە، دبیت کار نەکەت – لینکا هوتێلێ ب خۆ دانە (ئینستاگرام، بووکینگ، گووگل مەپ)', 6000); }; });   // 05.12.2026: elle yazılan otelin linki
   // yazılan kısa ismi listedeki tam isimle değiştir (örn. "nur" → "Hotel Nur")
   $$('.mhi').forEach(el => el.onchange = () => { const x = X(el), i = idxOf(d, el.value, x.c); if (i >= 0 && d.list[i].n !== el.value) { el.value = d.list[i].n; el.oninput(); } });
   $$('.mpi').forEach(el => el.oninput = () => { X(el).p = el.value; outM(d); });
@@ -246,7 +251,7 @@ function outM(d){
   const busN = bl ? 'پاس' : S.y === 'diyarbakir' ? 'پاسا دیاربەکرێ' : 'پاسا شرناخێ', tk = S.y === 'bus' ? 'پاس' : 'پلێت';
   // her seçenek: geçerli oteller + fiyatlarının toplamı + pas + transfer → linke toplam yazılır, müşteri sayfası bileti ekler
   const calc = x => { const ok = x.s.filter(z => String(z.h || '').trim()); const ps = ok.map(z => SK.num(z.p));   // 05.12.2026: listede olmayan (elle yazılan) otel de gider
-    return { h: ok.map(z => { const i = idxOf(d, z.h, z.c); if (i >= 0) return i; let u = String(z.u || '').trim(); if (u && !/^https?:\/\//i.test(u) && /^[\w.-]+\.[a-z]{2,}/i.test(u)) u = 'https://' + u; return { n: String(z.h).trim(), c: z.c, l: '', man: 1, u: /^https?:\/\//i.test(u) ? u : '' }; }), hp: ps.every(v => v != null) && ps.length ? ps.reduce((a, b) => a + b, 0) : null, sg: !!x.sg }; };
+    return { h: ok.map(z => { const i = idxOf(d, z.h, z.c); if (i >= 0) return i; return { n: String(z.h).trim(), c: z.c, l: '', man: 1, u: cleanU(z.u) }; }), hp: ps.every(v => v != null) && ps.length ? ps.reduce((a, b) => a + b, 0) : null, sg: !!x.sg }; };
   const opts = M.opts.map(calc).filter(x => x.h.length && x.hp != null).map(x => ({ h: x.h, p: x.hp + add(x.sg) }));
   M.opts.forEach((x, i) => { const f = $(`[data-f="${i}"]`); if (!f) return; const c = calc(x);
     f.innerHTML = c.hp != null ? `→ <b>${SK.money(Math.ceil(c.hp + add(c.sg) + (t || 0)))}</b> <small class="mut" style="font-weight:400">(هوتێل ${c.hp}${busS ? ' + ' + busN + ' ' + busS : ''} + ترانسفێر${c.sg ? ' سینگل' : ''} ${trOf(d, c.sg)} + کۆمیسیۆن ${com} + ${tk} ${t == null ? '?' : t})</small>` : ''; });

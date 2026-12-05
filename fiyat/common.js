@@ -373,10 +373,13 @@
     const me = MH.length ? b64u(JSON.stringify(MH)) : '';
     const s = [code + String(o.y)[0] + o.n + (o.g ? 'g' + o.g : '') + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : '') + (o.bl ? 'b' + o.bl : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     const e = o.bl === 'cc' ? b64u(String(o.bt || '')) : null;   // kendi yazdığı otobüs yazısı linkin sonunda
-    return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (me ? '#' + me : '')).slice(0, 4) + (e != null || me ? '~' + (e || '') : '') + (me ? '~' + me : '');
+    // 05.12.2026: ek bilgiler '.x…' (otobüs yazısı) ve '.y…' (elle yazılan oteller) ile; '~' WhatsApp'ta linki bölüyordu
+    return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (me ? '#' + me : '')).slice(0, 4) + (e != null ? '.x' + e : '') + (me ? '.y' + me : '');
   };
   SK.parseShort = (tok0) => {
-    let tok = String(tok0), enc = null, me = null; const tp = tok.split('~'); if (tp.length > 1) { tok = tp[0]; enc = tp[1] ? tp[1] : (tp.length > 2 ? null : ''); me = tp[2] || null; }
+    let tok = String(tok0), enc = null, me = null; const di = tok.search(/\.[xy]/);
+    if (di > 0) { tok.slice(di + 1).split('.').forEach(p => { if (p[0] === 'x') enc = p.slice(1); else if (p[0] === 'y') me = p.slice(1) || null; }); tok = tok.slice(0, di); }
+    else { const tp = tok.split('~'); if (tp.length > 1) { tok = tp[0]; enc = tp[1] ? tp[1] : (tp.length > 2 ? null : ''); me = tp[2] || null; } }   // eski linkler (~)
     const m0 = String(tok).match(/^([a-z]{3})([a-z])(\d+)(?:g(\d+))?(a?)(d?)(?:b([sdxb]{2}|cc))?-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
     if (!m0) return null;
     const m = [m0[0], m0[1], m0[2], m0[3], m0[5], m0[6], m0[8], m0[9], m0[10], m0[11]], bl = m0[7] || null, gd = m0[4] ? +m0[4] : null;   // gd: gün sayısı (yoksa gece+1)
