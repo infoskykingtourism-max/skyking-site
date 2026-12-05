@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>فورما وەرگرتنا کارمەندان</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #0a1f3d;
+        --navy-2: #0e2c56;
+        --gold: #c9a227;
+        --gold-soft: #e8c95a;
+        --page-bg: #eef1f6;
+        --card-bg: #ffffff;
+        --ink: #14213d;
+        --ink-soft: #4a5872;
+        --line: #d9dfe9;
+        --field-bg: #f7f9fc;
+        --danger: #c0392b;
+        --danger-bg: #fdf0ee;
+        --ok: #1e7d46;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #060f22;
+          --card-bg: #0d2142;
+          --ink: #eef2f9;
+          --ink-soft: #a9b6cc;
+          --line: #27406b;
+          --field-bg: #0a1a33;
+          --danger: #ff8a7a;
+          --danger-bg: #3a1d18;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Noto Naskh Arabic", "Noto Kufi Arabic", serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        line-height: 1.7;
+      }
+      h1, h2, h3, .brand, button, .radio-pill, .submit-btn {
+        font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", sans-serif;
+      }
+
+      /* ---------- Header ---------- */
+      header {
+        background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+        color: #fff;
+        padding: 28px 18px 64px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      header::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .brand {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 4px;
+        color: #fff;
+        direction: ltr;
+      }
+      .brand .crown { color: var(--gold-soft); letter-spacing: 0; }
+      .brand-sub {
+        direction: ltr;
+        font-family: "Noto Kufi Arabic", sans-serif;
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: var(--gold-soft);
+        margin-top: 2px;
+        text-transform: uppercase;
+      }
+      header h1 {
+        margin: 2px 0 6px;
+        font-size: 26px;
+        font-weight: 700;
+      }
+      header p {
+        margin: 0;
+        font-size: 16px;
+        color: #cdd8ea;
+      }
+
+      /* ---------- Layout ---------- */
+      main {
+        max-width: 640px;
+        margin: -40px auto 0;
+        padding: 0 14px 250px;
+        position: relative;
+        z-index: 1;
+      }
+      section.card {
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 18px 8px;
+        margin-bottom: 16px;
+        box-shadow: 0 6px 24px rgba(10, 31, 61, 0.08);
+      }
+      section.card h2 {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--gold);
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      section.card h2 .num {
+        background: var(--navy);
+        color: var(--gold-soft);
+        width: 26px; height: 26px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        section.card h2 .num { background: var(--gold); color: var(--navy); }
+      }
+
+      /* ---------- Job description ---------- */
+      .job-card {
+        background: var(--card-bg);
+        border: 1.5px solid var(--gold);
+        border-radius: var(--radius);
+        padding: 20px 18px 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 6px 24px rgba(10, 31, 61, 0.08);
+      }
+      .job-card h2 {
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0 0 10px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--gold);
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .job-card h2 .job-icon {
+        background: var(--navy);
+        color: var(--gold-soft);
+        width: 30px; height: 30px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .job-card h2 .job-icon { background: var(--gold); color: var(--navy); }
+      }
+      .job-card .job-intro { margin: 0 0 10px; font-size: 16.5px; }
+      .job-card ul {
+        margin: 0 0 12px;
+        padding: 0;
+        list-style: none;
+      }
+      .job-card ul li {
+        position: relative;
+        padding-inline-start: 26px;
+        margin-bottom: 8px;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .job-card ul li::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 2px;
+        top: 11px;
+        width: 9px; height: 9px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.18);
+      }
+      .job-card .job-closing {
+        margin: 0;
+        padding: 10px 12px;
+        background: var(--field-bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        text-align: center;
+      }
+
+      .field { margin-bottom: 18px; }
+      label.q, .q {
+        display: block;
+        font-weight: 600;
+        font-size: 16.5px;
+        margin-bottom: 8px;
+      }
+      .req { color: var(--danger); }
+      .hint { font-size: 13.5px; color: var(--ink-soft); margin-top: 4px; }
+
+      input[type="text"], input[type="tel"], input[type="number"], textarea, select {
+        width: 100%;
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--field-bg);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 11px 13px;
+        min-height: 48px;
+      }
+      textarea { min-height: 92px; resize: vertical; }
+      input:focus, textarea:focus, select:focus {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+        border-color: var(--gold);
+      }
+
+      /* ---------- Radio pills (real, visible radio inputs) ---------- */
+      .radios { display: flex; flex-wrap: wrap; gap: 10px; }
+      .radio-pill {
+        flex: 1 1 40%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 48px;
+        padding: 10px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--field-bg);
+        font-size: 15.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: border-color .15s, background .15s, color .15s;
+      }
+      .radio-pill input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        margin: 0;
+        accent-color: var(--gold);
+        cursor: pointer;
+      }
+      .radio-pill:has(input:checked) {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .radio-pill:has(input:checked) { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+      }
+      .radio-pill:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+      /* ---------- Sliders ---------- */
+      .slider-row { margin-bottom: 20px; }
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 4px;
+      }
+      .slider-head .q { margin-bottom: 0; }
+      .pct {
+        font-family: "Noto Kufi Arabic", sans-serif;
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--navy);
+        background: #fdf6dd;
+        border: 1px solid var(--gold);
+        border-radius: 8px;
+        padding: 1px 12px;
+        min-width: 64px;
+        text-align: center;
+        direction: ltr;
+      }
+      @media (prefers-color-scheme: dark) {
+        .pct { color: var(--gold-soft); background: #241d05; }
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 44px;
+        accent-color: var(--gold);
+        cursor: pointer;
+        margin: 0;
+      }
+      .scale {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        margin-top: -6px;
+      }
+
+      /* ---------- Salary ---------- */
+      .salary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .salary-grid .cur { grid-column: 1 / -1; }
+      .salary-grid label.small { font-size: 14px; font-weight: 600; display: block; margin-bottom: 4px; }
+
+      /* ---------- Errors ---------- */
+      .field.error input[type="text"], .field.error input[type="tel"],
+      .field.error input[type="number"], .field.error textarea, .field.error select {
+        border-color: var(--danger);
+        background: var(--danger-bg);
+      }
+      .field.error .radio-pill { border-color: var(--danger); }
+      .err-msg {
+        display: none;
+        color: var(--danger);
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 6px;
+      }
+      .field.error .err-msg { display: block; }
+      #form-error {
+        display: none;
+        background: var(--danger-bg);
+        border: 1.5px solid var(--danger);
+        color: var(--danger);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+      #form-error.show { display: block; }
+
+      /* ---------- Truth notice & confirmation ---------- */
+      .truth-notice {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fdf6dd;
+        border: 1.5px solid var(--gold);
+        color: var(--ink);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", sans-serif;
+        font-size: 16.5px;
+        font-weight: 700;
+        line-height: 1.6;
+        box-shadow: 0 6px 24px rgba(10, 31, 61, 0.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        .truth-notice { background: #241d05; }
+      }
+      .truth-notice svg { flex: none; color: #97760f; }
+      @media (prefers-color-scheme: dark) {
+        .truth-notice svg { color: var(--gold-soft); }
+      }
+      .bar-notice {
+        margin: 0 0 8px;
+        font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.6;
+        text-align: center;
+        color: var(--ink);
+      }
+      .confirm-field { margin-bottom: 10px; }
+      .confirm-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 10px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--field-bg);
+        font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .confirm-pill input[type="checkbox"] {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin: 0;
+        accent-color: var(--gold);
+        cursor: pointer;
+      }
+      .field.error .confirm-pill { border-color: var(--danger); background: var(--danger-bg); }
+
+      /* ---------- Sticky submit ---------- */
+      .submit-bar {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 10;
+        background: var(--card-bg);
+        border-top: 1px solid var(--line);
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        box-shadow: 0 -6px 20px rgba(10, 31, 61, 0.10);
+      }
+      .submit-bar .inner { max-width: 640px; margin: 0 auto; }
+      .submit-btn {
+        width: 100%;
+        min-height: 54px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(160deg, var(--gold-soft), var(--gold));
+        color: var(--navy);
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .submit-btn:active { transform: scale(0.99); }
+
+      /* ---------- Footer ---------- */
+      footer {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15px;
+        padding: 6px 18px 10px;
+      }
+      footer .phones { direction: ltr; font-family: "Noto Kufi Arabic", sans-serif; font-weight: 600; color: var(--ink); }
+      footer a { color: inherit; text-decoration: none; }
+
+      /* ---------- Success / locked ---------- */
+      #success, #locked { display: none; }
+      #success.show, #locked.show { display: block; }
+      .success-card {
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 30px 20px 24px;
+        text-align: center;
+        box-shadow: 0 6px 24px rgba(10, 31, 61, 0.08);
+      }
+      .check {
+        width: 68px; height: 68px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: #e7f4ec;
+        border: 2px solid var(--ok);
+        color: var(--ok);
+        display: flex; align-items: center; justify-content: center;
+      }
+      @media (prefers-color-scheme: dark) { .check { background: #0f2c1c; } }
+      .success-card h2 { font-size: 22px; margin: 0 0 8px; }
+      .success-card p { margin: 0 0 18px; color: var(--ink-soft); font-size: 16px; }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 52px;
+        border-radius: 12px;
+        font-family: "Noto Kufi Arabic", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-bottom: 10px;
+        text-decoration: none;
+      }
+      .btn-wa { background: #25d366; color: #06330f; border: none; }
+      .summary {
+        text-align: start;
+        background: var(--field-bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14.5px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 0 0 16px;
+        max-height: 260px;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>فورما وەرگرتنا کارمەندان</h1>
+      <p>تکایە زانیاریێن خو ب دروستی تژی بکە</p>
+    </header>
+
+    <main>
+      <!-- ============ Locked view (already submitted on this device) ============ -->
+      <div id="locked">
+        <div class="success-card">
+          <div class="check" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2>تە بەری نوکە فورم فرێکرییە</h2>
+          <p>بەرسڤێن تە بەری نوکە گەهشتینە مە. ئەگەر پێدڤی ب گوهۆڕینێ هەبیت، پەیوەندیێ ب مە بکە.</p>
+          <footer style="padding-bottom:0">
+            <div>دهوک - گەلی / جادا دێرا</div>
+          </footer>
+        </div>
+      </div>
+
+      <!-- ============ Success view ============ -->
+      <div id="success">
+        <div class="success-card">
+          <div class="check" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2>بەرسڤێن تە ئامادە بوون</h2>
+          <p>بەرسڤێن تە بو واتساپێ هاتنە ئامادەکرن. تکایە ل واتساپێ ژی پەنجەرا «ناردن»ێ لێبدە دا کو بەرسڤ بگەهنە مە.</p>
+          <div class="summary" id="summary"></div>
+          <a class="btn btn-wa" id="wa-again" href="#" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.4-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7l1.3 3.1c.1.3.1.6-.1.9l-.6.8-.6.7c-.2.2-.4.4-.2.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.4.2.6.1.8-.1l1-1.2c.3-.3.5-.3.9-.1l3 1.4c.4.2.6.3.7.5 0 .1 0 .7-.2 1.3Z"/></svg>
+            ڤەکرنا واتساپێ
+          </a>
+        </div>
+      </div>
+
+      <!-- ============ Form view ============ -->
+      <form id="apply-form" novalidate>
+        <!-- Job description: shown before any form fields -->
+        <section class="job-card" aria-labelledby="job-title">
+          <h2 id="job-title"><span class="job-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span> کار چیە؟ دێ چ کەی ل ئۆفیسێ؟</h2>
+          <p class="job-intro">ئەڤە کۆمپانیەکا گەشت و فڕۆکەڤانیێ یە ل دهوکێ. کارمەندێ ئۆفیسێ دێ ڤان کاران کەت:</p>
+          <ul>
+            <li>بەرسڤدانا تلەفون و واتساپا مشتەریان و رێنیشاندانا وان</li>
+            <li>ئامادەکرنا فایلێن ڤیزەیێ و دویڤچوونا وان تا دەرکەفتنێ</li>
+            <li>گرتن و رێکخستنا پلێتێن فڕۆکێ و گەشتێن گروپێ (ب تایبەت بو تورکیا)</li>
+            <li>وەرگرتن و رادەستکرنا پوست و گەهاندنا DHL</li>
+            <li>کارکرن ب کومپیوتەری: نڤێسینا نامەیان، تژیکرنا فورمان و رێکخستنا زانیاریان</li>
+            <li>هاریکاری د ریکلام و سوشیال مێدیایا شەریکێ دا</li>
+          </ul>
+          <p class="job-closing">ئەگەر تو ب ڤی کاری رازی یی، فورمێ ل خارێ تژی بکە.</p>
+        </section>
+
+        <div class="truth-notice" role="note">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span>هیڤییە زانیاریێن تو دنڤێسی پێدڤیە د راست و درستبن.</span>
+        </div>
+
+        <div id="form-error" role="alert">تکایە هەمی خانەیێن ب ئەستێرک (*) دیارکری تژی بکە.</div>
+
+        <!-- Section 1 -->
+        <section class="card" aria-labelledby="s1">
+          <h2 id="s1"><span class="num">١</span> زانیاریێن کەسی</h2>
+
+          <div class="field" data-required>
+            <label class="q" for="f-name">ناڤێ تە سێ قولی <span class="req">*</span></label>
+            <input type="text" id="f-name" autocomplete="name" placeholder="ناڤێ تە یێ تەمام بنڤێسە" />
+            <div class="err-msg">تکایە ناڤێ خو یێ سێ قولی بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <label class="q" for="f-phone">ژمارا واتساپا تە <span class="req">*</span></label>
+            <input type="tel" id="f-phone" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:left" placeholder="07xx xxx xxxx" />
+            <div class="err-msg">تکایە ژمارا واتساپا خو بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <label class="q" for="f-area">مالا تە ل کیژ تاخێ دهوکێ یە؟ <span class="req">*</span></label>
+            <input type="text" id="f-area" placeholder="ناڤێ تاخێ بنڤێسە" />
+            <div class="err-msg">تکایە ناڤێ تاخێ خو بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-marital">تو شویکری یان سینگل؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-marital">
+              <label class="radio-pill"><input type="radio" name="marital" value="شویکری" />شویکری</label>
+              <label class="radio-pill"><input type="radio" name="marital" value="سینگل" />سینگل</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="card" aria-labelledby="s2">
+          <h2 id="s2"><span class="num">٢</span> کار و دەم</h2>
+
+          <div class="field" data-required>
+            <label class="q" for="f-work">تە بەری نوکە چ کار کرینە؟ ب کورتی بنڤێسە <span class="req">*</span></label>
+            <textarea id="f-work" placeholder="کارێن خو یێن بەری نوکە ب کورتی بنڤێسە"></textarea>
+            <div class="err-msg">تکایە ب کورتی کارێن خو یێن بەری نوکە بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-companyphone">پشتی کاری، تلەفونا شەریکێ ل مال ل دەف تە بیت، تە چ ئاریشە نینن؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-companyphone">
+              <label class="radio-pill"><input type="radio" name="companyphone" value="ئەرێ" />ئەرێ</label>
+              <label class="radio-pill"><input type="radio" name="companyphone" value="نەخێر" />نەخێر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field">
+            <label class="q" for="f-phone-note">ئەگەر ئاریشە هەیە، بنڤێسە</label>
+            <input type="text" id="f-phone-note" placeholder="ب ئارەزوویا تەیە" />
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-night">ل هاڤینێ جاران ب شەڤ تلەفون دهێن تا ١٢ێ شەڤێ، دێ شێی بەرسڤ بدەی؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-night">
+              <label class="radio-pill"><input type="radio" name="night" value="ئەرێ" />ئەرێ</label>
+              <label class="radio-pill"><input type="radio" name="night" value="نەخێر" />نەخێر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-transport">تە ترومبێل هەیە یان دێ ئیشتراکێ چێکەی پشتی وەرگرتنا تە بو هاتنا کاری؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-transport">
+              <label class="radio-pill"><input type="radio" name="transport" value="ترومبێلا من هەیە" />ترومبێلا من هەیە</label>
+              <label class="radio-pill"><input type="radio" name="transport" value="دێ ئیشتراکێ چێکەم" />دێ ئیشتراکێ چێکەم</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-late">ل هەیڤێن هاڤینێ دێ شێی ١–٢ دەمژمێر گیروببی ئەگەر پێدڤی کر؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-late">
+              <label class="radio-pill"><input type="radio" name="late" value="ئەرێ" />ئەرێ</label>
+              <label class="radio-pill"><input type="radio" name="late" value="نەخێر" />نەخێر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-adv-audio">تو دشێی د داهاتیدا ریکلاما بو شەریکێ بکەی ب دەنگ؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-adv-audio">
+              <label class="radio-pill"><input type="radio" name="adv_audio" value="ئەرێ" />ئەرێ</label>
+              <label class="radio-pill"><input type="radio" name="adv_audio" value="نەخێر" />نەخێر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-adv-video">تو دشێی د داهاتیدا ریکلاما بو شەریکێ بکەی ب دەنگ و رەنگ؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-adv-video">
+              <label class="radio-pill"><input type="radio" name="adv_video" value="ئەرێ" />ئەرێ</label>
+              <label class="radio-pill"><input type="radio" name="adv_video" value="نەخێر" />نەخێر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="card" aria-labelledby="s3">
+          <h2 id="s3"><span class="num">٣</span> زمان و شارەزایی</h2>
+          <p class="hint" style="margin-top:-6px">هەر شارەزاییەکێ ژ ٠٪ تا ١٠٠٪ هەلبژێرە.</p>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="q" for="s-ar-understand">زمانێ عەربی – تێگەهشتن</label>
+              <span class="pct" id="v-ar-understand">50%</span>
+            </div>
+            <input type="range" id="s-ar-understand" min="0" max="100" step="5" value="50" />
+            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="q" for="s-ar-speak">زمانێ عەربی – ئاخفتن</label>
+              <span class="pct" id="v-ar-speak">50%</span>
+            </div>
+            <input type="range" id="s-ar-speak" min="0" max="100" step="5" value="50" />
+            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="q" for="s-en-understand">زمانێ ئینگلیزی – تێگەهشتن</label>
+              <span class="pct" id="v-en-understand">50%</span>
+            </div>
+            <input type="range" id="s-en-understand" min="0" max="100" step="5" value="50" />
+            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="q" for="s-en-write">زمانێ ئینگلیزی – نڤێسین</label>
+              <span class="pct" id="v-en-write">50%</span>
+            </div>
+            <input type="range" id="s-en-write" min="0" max="100" step="5" value="50" />
+            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label class="q" for="s-computer">بکارئینانا کومپیوتەری</label>
+              <span class="pct" id="v-computer">50%</span>
+            </div>
+            <input type="range" id="s-computer" min="0" max="100" step="5" value="50" />
+            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+          </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="card" aria-labelledby="s4">
+          <h2 id="s4"><span class="num">٤</span> موچە</h2>
+
+          <div class="field" data-required>
+            <span class="q" id="q-salary">پێشبینییا موچەی بو ئێک هەیڤ <span class="req">*</span></span>
+            <div class="salary-grid">
+              <div>
+                <label class="small" for="f-sal-from">ژ</label>
+                <input type="number" id="f-sal-from" inputmode="numeric" min="0" placeholder="250" />
+              </div>
+              <div>
+                <label class="small" for="f-sal-to">تا</label>
+                <input type="number" id="f-sal-to" inputmode="numeric" min="0" placeholder="400" />
+              </div>
+              <div class="cur">
+                <label class="small" for="f-sal-cur">پارە</label>
+                <select id="f-sal-cur">
+                  <option value="دینارێ عێراقی">دینارێ عێراقی</option>
+                  <option value="دۆلار">دۆلار</option>
+                </select>
+              </div>
+            </div>
+            <div class="err-msg">تکایە رێژا موچەی ژ «ژ» تا «تا» بنڤێسە.</div>
+          </div>
+        </section>
+
+        <footer>
+          <div>دهوک - گەلی / جادا دێرا</div>
+        </footer>
+      </form>
+    </main>
+
+    <div class="submit-bar" id="submit-bar">
+      <div class="inner">
+        <p class="bar-notice">هیڤییە زانیاریێن تو دنڤێسی پێدڤیە د راست و درستبن.</p>
+        <div class="field confirm-field" id="confirm-field">
+          <label class="confirm-pill" for="f-confirm">
+            <input type="checkbox" id="f-confirm" form="apply-form" />
+            <span>ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن. <span class="req">*</span></span>
+          </label>
+          <div class="err-msg">تکایە ڤێ پشتڕاستکرنێ هەلبژێرە.</div>
+        </div>
+        <button type="submit" form="apply-form" class="submit-btn">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.4-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7l1.3 3.1c.1.3.1.6-.1.9l-.6.8-.6.7c-.2.2-.4.4-.2.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.4.2.6.1.8-.1l1-1.2c.3-.3.5-.3.9-.1l3 1.4c.4.2.6.3.7.5 0 .1 0 .7-.2 1.3Z"/></svg>
+          ڤرێکرن ب رێیا واتساپی
+        </button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var form = document.getElementById('apply-form');
+        var formError = document.getElementById('form-error');
+        var success = document.getElementById('success');
+        var locked = document.getElementById('locked');
+        var summaryEl = document.getElementById('summary');
+        var waAgain = document.getElementById('wa-again');
+        var submitBar = document.getElementById('submit-bar');
+        var confirmBox = document.getElementById('f-confirm');
+        var confirmField = document.getElementById('confirm-field');
+        var lastMessage = '';
+        var lastWaUrl = '';
+
+        var DONE_KEY = 'skf_done_v1';
+        var PH_KEY = 'skf_ph_v1';
+
+        function store() {
+          try { return window.localStorage; } catch (e) { return null; }
+        }
+        function hashStr(s) {
+          var h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, ch;
+          for (i = 0; i < s.length; i++) {
+            ch = s.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761);
+            h2 = Math.imul(h2 ^ ch, 1597334677);
+          }
+          h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+          h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+          return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+        }
+        function phoneDigits() {
+          return document.getElementById('f-phone').value.replace(/[^0-9]/g, '');
+        }
+
+        /* Destination assembled at runtime from fragments; never written whole. */
+        function destNumber() {
+          var parts = ['12', '11', '59', '04', '75', '64', '9'];
+          return parts.reverse().join('');
+        }
+
+        /* ---- Already submitted on this device? Lock the form. ---- */
+        var ls = store();
+        if (ls && ls.getItem(DONE_KEY) === '1') {
+          form.style.display = 'none';
+          submitBar.style.display = 'none';
+          locked.classList.add('show');
+        }
+
+        /* ---- Sliders: live % labels ---- */
+        var sliders = [
+          ['s-ar-understand', 'v-ar-understand'],
+          ['s-ar-speak', 'v-ar-speak'],
+          ['s-en-understand', 'v-en-understand'],
+          ['s-en-write', 'v-en-write'],
+          ['s-computer', 'v-computer']
+        ];
+        sliders.forEach(function (pair) {
+          var input = document.getElementById(pair[0]);
+          var label = document.getElementById(pair[1]);
+          var update = function () { label.textContent = input.value + '%'; };
+          input.addEventListener('input', update);
+          update();
+        });
+
+        /* ---- Helpers ---- */
+        function val(id) { return document.getElementById(id).value.trim(); }
+        function radioVal(name) {
+          var el = form.querySelector('input[name="' + name + '"]:checked');
+          return el ? el.value : '';
+        }
+        function setError(field, bad) {
+          field.classList.toggle('error', bad);
+          return !bad;
+        }
+
+        form.addEventListener('input', function (e) {
+          var f = e.target.closest('.field');
+          if (f) f.classList.remove('error');
+        });
+        form.addEventListener('change', function (e) {
+          var f = e.target.closest('.field');
+          if (f) f.classList.remove('error');
+        });
+        confirmBox.addEventListener('change', function () {
+          if (confirmBox.checked) confirmField.classList.remove('error');
+        });
+
+        /* ---- Compose the answers text ---- */
+        function buildMessage() {
+          var lines = [];
+          lines.push('📋 فورما وەرگرتنا کارمەندان');
+          lines.push('——————————');
+          lines.push('ناڤێ سێ قولی: ' + (val('f-name') || '—'));
+          lines.push('ژمارا واتساپێ: ' + (val('f-phone') || '—'));
+          lines.push('تاخێ دهوکێ: ' + (val('f-area') || '—'));
+          lines.push('شویکری / سینگل: ' + (radioVal('marital') || '—'));
+          lines.push('کارێن بەری نوکە: ' + (val('f-work') || '—'));
+          lines.push('پشتی کاری، تلەفونا شەریکێ ل مال ل دەف من بیت، ئاریشە نینە: ' + (radioVal('companyphone') || '—'));
+          if (val('f-phone-note')) lines.push('تێبینی ل سەر تلەفونێ: ' + val('f-phone-note'));
+          lines.push('بەرسڤدانا تلەفونان تا ١٢ێ شەڤێ ل هاڤینێ: ' + (radioVal('night') || '—'));
+          lines.push('هاتنا کاری: ' + (radioVal('transport') || '—'));
+          lines.push('گیروبوون ١–٢ دەمژمێر ل هاڤینێ: ' + (radioVal('late') || '—'));
+          lines.push('ریکلام ب دەنگ: ' + (radioVal('adv_audio') || '—'));
+          lines.push('ریکلام ب دەنگ و رەنگ: ' + (radioVal('adv_video') || '—'));
+          lines.push('عەربی – تێگەهشتن: ' + document.getElementById('s-ar-understand').value + '٪');
+          lines.push('عەربی – ئاخفتن: ' + document.getElementById('s-ar-speak').value + '٪');
+          lines.push('ئینگلیزی – تێگەهشتن: ' + document.getElementById('s-en-understand').value + '٪');
+          lines.push('ئینگلیزی – نڤێسین: ' + document.getElementById('s-en-write').value + '٪');
+          lines.push('بکارئینانا کومپیوتەری: ' + document.getElementById('s-computer').value + '٪');
+          var sf = val('f-sal-from'), st = val('f-sal-to');
+          lines.push('پێشبینییا موچەی: ' + (sf && st ? ('ژ ' + sf + ' تا ' + st + ' ' + val('f-sal-cur')) : '—'));
+          lines.push('پشتڕاستکرن: ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.');
+          return lines.join('\n');
+        }
+
+
+
+        /* ---- Submit ---- */
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var ok = true;
+          var firstBad = null;
+
+          function check(field, bad) {
+            setError(field, bad);
+            if (bad) { ok = false; if (!firstBad) firstBad = field; }
+          }
+
+          check(form.querySelector('#f-name').closest('.field'), val('f-name') === '');
+          check(form.querySelector('#f-phone').closest('.field'), phoneDigits().length < 7);
+          check(form.querySelector('#f-area').closest('.field'), val('f-area') === '');
+          check(form.querySelector('input[name="marital"]').closest('.field'), radioVal('marital') === '');
+          check(form.querySelector('#f-work').closest('.field'), val('f-work') === '');
+          check(form.querySelector('input[name="companyphone"]').closest('.field'), radioVal('companyphone') === '');
+          check(form.querySelector('input[name="night"]').closest('.field'), radioVal('night') === '');
+          check(form.querySelector('input[name="transport"]').closest('.field'), radioVal('transport') === '');
+          check(form.querySelector('input[name="late"]').closest('.field'), radioVal('late') === '');
+          check(form.querySelector('input[name="adv_audio"]').closest('.field'), radioVal('adv_audio') === '');
+          check(form.querySelector('input[name="adv_video"]').closest('.field'), radioVal('adv_video') === '');
+          check(document.getElementById('q-salary').closest('.field'), val('f-sal-from') === '' || val('f-sal-to') === '');
+          check(confirmField, !confirmBox.checked);
+
+          if (!ok) {
+            formError.textContent = 'تکایە هەمی خانەیێن ب ئەستێرک (*) دیارکری تژی بکە.';
+            formError.classList.add('show');
+            (firstBad || formError).scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          /* One submission per phone number on this device. */
+          var lsNow = store();
+          var thisHash = hashStr(phoneDigits());
+          if (lsNow && lsNow.getItem(PH_KEY) && lsNow.getItem(PH_KEY) === thisHash) {
+            formError.textContent = 'ئەڤ ژمارە بەری نوکە بو ڤێ فورمێ هاتییە بکارئینان.';
+            formError.classList.add('show');
+            formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          formError.classList.remove('show');
+
+          lastMessage = buildMessage();
+          lastWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(lastMessage);
+
+          if (lsNow) {
+            try {
+              lsNow.setItem(DONE_KEY, '1');
+              lsNow.setItem(PH_KEY, thisHash);
+            } catch (err) {}
+          }
+
+          summaryEl.textContent = lastMessage;
+          waAgain.href = lastWaUrl;
+
+          form.style.display = 'none';
+          submitBar.style.display = 'none';
+          success.classList.add('show');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          window.open(lastWaUrl, '_blank');
+        });
+      })();
+    </script>
+  </body>
+</html>
