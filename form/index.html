@@ -743,33 +743,6 @@
           </div>
         </section>
 
-        <!-- Section 4 -->
-        <section class="card" aria-labelledby="s4">
-          <h2 id="s4"><span class="num">٤</span> موچە</h2>
-
-          <div class="field" data-required>
-            <span class="q" id="q-salary">پێشبینییا موچەی بو ئێک هەیڤ <span class="req">*</span></span>
-            <div class="salary-grid">
-              <div>
-                <label class="small" for="f-sal-from">ژ</label>
-                <input type="number" id="f-sal-from" inputmode="numeric" min="0" placeholder="250" />
-              </div>
-              <div>
-                <label class="small" for="f-sal-to">تا</label>
-                <input type="number" id="f-sal-to" inputmode="numeric" min="0" placeholder="400" />
-              </div>
-              <div class="cur">
-                <label class="small" for="f-sal-cur">پارە</label>
-                <select id="f-sal-cur">
-                  <option value="دینارێ عێراقی">دینارێ عێراقی</option>
-                  <option value="دۆلار">دۆلار</option>
-                </select>
-              </div>
-            </div>
-            <div class="err-msg">تکایە رێژا موچەی ژ «ژ» تا «تا» بنڤێسە.</div>
-          </div>
-        </section>
-
         <footer>
           <div>دهوک - گەلی / جادا دێرا</div>
         </footer>
@@ -887,7 +860,6 @@
 
         /* ---- Answer pairs (for PDF + text) ---- */
         function buildPairs() {
-          var sf = val('f-sal-from'), st = val('f-sal-to');
           var pairs = [
             ['ناڤێ سێ قولی', val('f-name') || '—'],
             ['ژمارا واتساپێ', val('f-phone') || '—'],
@@ -907,7 +879,6 @@
           pairs.push(['ئینگلیزی – تێگەهشتن', document.getElementById('s-en-understand').value + '٪']);
           pairs.push(['ئینگلیزی – نڤێسین', document.getElementById('s-en-write').value + '٪']);
           pairs.push(['بکارئینانا کومپیوتەری', document.getElementById('s-computer').value + '٪']);
-          pairs.push(['پێشبینییا موچەی', (sf && st ? ('ژ ' + sf + ' تا ' + st + ' ' + val('f-sal-cur')) : '—')]);
           return pairs;
         }
         function escHtml(t) {
@@ -994,8 +965,6 @@
           lines.push('ئینگلیزی – تێگەهشتن: ' + document.getElementById('s-en-understand').value + '٪');
           lines.push('ئینگلیزی – نڤێسین: ' + document.getElementById('s-en-write').value + '٪');
           lines.push('بکارئینانا کومپیوتەری: ' + document.getElementById('s-computer').value + '٪');
-          var sf = val('f-sal-from'), st = val('f-sal-to');
-          lines.push('پێشبینییا موچەی: ' + (sf && st ? ('ژ ' + sf + ' تا ' + st + ' ' + val('f-sal-cur')) : '—'));
           lines.push('پشتڕاستکرن: ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.');
           return lines.join('\n');
         }
@@ -1024,7 +993,6 @@
           check(form.querySelector('input[name="late"]').closest('.field'), radioVal('late') === '');
           check(form.querySelector('input[name="adv_audio"]').closest('.field'), radioVal('adv_audio') === '');
           check(form.querySelector('input[name="adv_video"]').closest('.field'), radioVal('adv_video') === '');
-          check(document.getElementById('q-salary').closest('.field'), val('f-sal-from') === '' || val('f-sal-to') === '');
           check(confirmField, !confirmBox.checked);
 
           if (!ok) {
