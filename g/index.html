@@ -103,7 +103,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796500000"></script>
+<script src="common.js?v=1796510000"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -382,7 +382,7 @@ function prices(){
    .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
    .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
    .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}
-   .hm .hph{position:relative;height:84px;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,rgba(233,196,106,.25),transparent 60%),linear-gradient(135deg,#1c3577,#0b1636);border-bottom:1px solid var(--line)}.hm .hph span{font-size:38px}.hm .hph b{position:absolute;bottom:8px;left:10px;font-size:12px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff;font-weight:600}.hm .hrow{padding:12px 14px 4px}.hm .nm{font-size:17px}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}</style><div dir="rtl" lang="${lang}">${html}</div>`;
+   .hm .hph{position:relative;height:84px;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,rgba(233,196,106,.25),transparent 60%),linear-gradient(135deg,#1c3577,#0b1636);border-bottom:1px solid var(--line)}.hm .hph span{font-size:38px}.hm .hph b{position:absolute;bottom:8px;left:10px;font-size:12px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff;font-weight:600}.hm .hl{display:block;margin:0 12px 12px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#f6dc8c,#e9c46a);color:#0d1b3e;font-weight:800;text-align:center;text-decoration:none;font-size:14px}.hm .hrow{padding:12px 14px 4px}.hm .nm{font-size:17px}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}</style><div dir="rtl" lang="${lang}">${html}</div>`;
 }
 function pricesSimple(labels){
   const used = new Set();
@@ -435,10 +435,10 @@ document.getElementById('dvc').onclick = () => { try { if (history.state && hist
 window.addEventListener('popstate', () => { const x = $('#dvx'); if (x && x.classList.contains('on')) closeVideo(); });
 
 /* 05.12.2026: listede olmayan (elle yazılan) otel kartı: fotoğraf yok; Google Haritalar ve Google araması otelin adı + şehirle */
-function manCard(name, cityTr, cityLab, tMap, tG, pr){
+function manCard(name, cityTr, cityLab, tMap, tG, pr, u){
   const nm0 = String(name || '').trim(), q = encodeURIComponent(nm0 + (/\b(hotel|otel)\b/i.test(nm0) ? ' ' : ' hotel ') + (cityTr || ''));
   return `<div class="h hm"><div class="hph"><span>🏨</span>${cityLab ? `<b>${esc(cityLab)}</b>` : ''}</div><div class="hrow en"><div class="nm">${esc(SK.hname(name))}</div></div>
-    <div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${tMap}</a><a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${tG}</a></div>${pr || ''}</div>`;
+    <div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${tMap}</a><a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">${tG}</a></div>${/^https?:\/\//i.test(u || '') ? `<a class="hl" href="${esc(u)}" target="_blank" rel="noopener">🔗 ${lang === 'ar' ? 'شاهد الفندق' : 'هوتێلێ ببینە'}</a>` : ''}${pr || ''}</div>`;
 }
 /* ---------- Antalya / Trabzon / çok şehirli: çalışanın yazdığı oteller + tek fiyat ---------- */
 function pricesM(){
@@ -448,7 +448,7 @@ function pricesM(){
   const card = (x) => {
     const ss = SITES[x.c] || base, m = (ss && SK.matchSite(ss, { name: x.n, loc: x.l })) || {};
     const h = Object.assign({ name: x.n, loc: x.l }, m, { name: x.n || m.name, loc: m.loc || x.l });
-    if (!m.name) return manCard(h.name, (SK.CITY[x.c] || {}).tr || x.c || (SK.CITY[dest.base || dest.id] || {}).tr || '', Q.multi ? ((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '') : '', T('map') || '📍', T('gpage') || 'Google', '');   // 05.12.2026: elle yazılan otel: sadece isim + fiyat
+    if (!m.name) return manCard(h.name, (SK.CITY[x.c] || {}).tr || x.c || (SK.CITY[dest.base || dest.id] || {}).tr || '', Q.multi ? ((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '') : '', T('map') || '📍', T('gpage') || 'Google', '', x.u);   // 05.12.2026: elle yazılan otel: sadece isim + fiyat
     return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||(base && base.url ? new URL('../img/022b53c9e5380c02.jpg', base.url).href : ''))}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(SK.hname(h.name))}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
       <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map') || '📍'}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage') || 'Google'}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid') || '🎬'}</a>`:''}</div></div>`;
   };
@@ -463,7 +463,7 @@ function pricesM(){
    .skp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;padding:4px 12px 12px}
    .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
    .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
-   .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}.hm .hph{position:relative;height:84px;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,rgba(233,196,106,.25),transparent 60%),linear-gradient(135deg,#1c3577,#0b1636);border-bottom:1px solid var(--line)}.hm .hph span{font-size:38px}.hm .hph b{position:absolute;bottom:8px;left:10px;font-size:12px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff;font-weight:600}.hm .hrow{padding:12px 14px 4px}.hm .nm{font-size:17px}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}
+   .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}.hm .hph{position:relative;height:84px;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,rgba(233,196,106,.25),transparent 60%),linear-gradient(135deg,#1c3577,#0b1636);border-bottom:1px solid var(--line)}.hm .hph span{font-size:38px}.hm .hph b{position:absolute;bottom:8px;left:10px;font-size:12px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff;font-weight:600}.hm .hl{display:block;margin:0 12px 12px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#f6dc8c,#e9c46a);color:#0d1b3e;font-weight:800;text-align:center;text-decoration:none;font-size:14px}.hm .hrow{padding:12px 14px 4px}.hm .nm{font-size:17px}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}
    .mopt{border:1px solid var(--line);border-radius:18px;padding:10px;margin:0 0 14px;background:var(--card)}
    .mlab{font-weight:800;color:var(--gold2);margin:0 4px 8px}
    .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
