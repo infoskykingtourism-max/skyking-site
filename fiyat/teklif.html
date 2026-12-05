@@ -123,7 +123,8 @@ const MP = MAN && !dest.base;     // program ve sesler: İstanbul – elle'de İ
 const BV = ((document.querySelector('script[src*="common.js"]') || {}).src || '').split('v=')[1] || '';   // her yayında yenilensin
 const SITES = {};                 // şehir → eski sitedeki otel kartları (fotoğraf, video…)
 const wa = pub.settings.wa || [];
-const logo = pub.settings.logo ? `<img src="${esc(pub.settings.logo)}" alt="Sky King" onerror="this.remove()">` : '';
+const NAVY = s => String(s || '').split('skyking-tours/img/ccfd13b652f12043.jpg').join('skyking-site/img/sk-hero-navy.jpg');   // 05.12.2026: lacivert logo
+const logo = pub.settings.logo ? `<img src="${esc(NAVY(pub.settings.logo))}" alt="Sky King" onerror="this.remove()">` : '';
 const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
 window.addEventListener('hashchange', () => { if (!SK.DEMO) location.reload(); });
 
@@ -245,7 +246,7 @@ function hero(){
   if (!site || !site.hero) { host.innerHTML = logo ? `<div class="center" style="padding:14px 0 0">${logo}</div>` : ''; return; }
   const root = host.attachShadow({ mode: 'open' });
   const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
-  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}.hero{padding-bottom:4px!important;border-bottom:0!important}</style><div class="hero">${site.hero}</div>`;
+  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}.hero{padding-bottom:4px!important;border-bottom:0!important}</style><div class="hero">${NAVY(site.hero)}</div>`;
 }
 const lab = t => { if (t.length > 14) return esc(t); const i = t.indexOf(' '); return i < 0 ? esc(t) : esc(t.slice(0, i)) + ' <bdi>' + esc(t.slice(i + 1)) + '</bdi>'; };
 function fitTitle(){
