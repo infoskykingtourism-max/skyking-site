@@ -497,6 +497,22 @@
         max-height: 260px;
         overflow-y: auto;
       }
+      /* ---------- PDF sheet (rendered to PDF, offscreen) ---------- */
+      #pdf-sheet {
+        position: fixed; left: -10000px; top: 0; width: 794px;
+        background: #ffffff; color: #14213d; direction: rtl; text-align: right;
+        font-family: "Noto Naskh Arabic", serif; padding: 44px 48px 36px;
+      }
+      #pdf-sheet .pdf-head { background: #0a1e46; color: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 22px; }
+      #pdf-sheet .pdf-head h1 { font-family: "Noto Kufi Arabic", sans-serif; font-size: 30px; margin: 0 0 4px; color: #f0c850; }
+      #pdf-sheet .pdf-head p { margin: 0; font-size: 16px; color: #dbe4f5; }
+      #pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 17px; }
+      #pdf-sheet td { border: 1px solid #d7deeb; padding: 9px 12px; vertical-align: top; }
+      #pdf-sheet td.q { width: 42%; background: #eef2fa; font-weight: 700; color: #0a1e46; }
+      #pdf-sheet .pdf-confirm { margin-top: 18px; font-size: 16px; background: #fdf6e0; border: 1px solid #e8d48a; border-radius: 10px; padding: 12px 16px; }
+      #pdf-sheet .pdf-foot { margin-top: 14px; font-size: 14px; color: #5a6a8a; text-align: center; }
+      .steps { text-align: right; margin: 0 0 16px; padding-inline-start: 22px; line-height: 1.9; }
+      .btn-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: #0a1e46; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
     </style>
   </head>
   <body>
@@ -527,12 +543,18 @@
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
           <h2>بەرسڤێن تە ئامادە بوون</h2>
-          <p>بەرسڤێن تە بو واتساپێ هاتنە ئامادەکرن. تکایە ل واتساپێ ژی پەنجەرا «ناردن»ێ لێبدە دا کو بەرسڤ بگەهنە مە.</p>
+          <p>فورما تە بوو PDF. نوکە ڤان پێنگاڤان بکە:</p>
+          <ol class="steps">
+            <li>پەنجەرا «ڤەکرنا واتساپێ» لێبدە.</li>
+            <li>ل واتساپێ، PDFێ بکە هەڤپێچ (📎) و فرێکە.</li>
+            <li>ئەگەر PDF نەهاتە داونلودکرن، پەنجەرا «داونلودکرنا PDFێ» لێبدە.</li>
+          </ol>
           <div class="summary" id="summary"></div>
           <a class="btn btn-wa" id="wa-again" href="#" target="_blank" rel="noopener">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.4-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7l1.3 3.1c.1.3.1.6-.1.9l-.6.8-.6.7c-.2.2-.4.4-.2.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.4.2.6.1.8-.1l1-1.2c.3-.3.5-.3.9-.1l3 1.4c.4.2.6.3.7.5 0 .1 0 .7-.2 1.3Z"/></svg>
             ڤەکرنا واتساپێ
           </a>
+          <button type="button" class="btn-pdf" id="pdf-again">داونلودکرنا PDFێ</button>
         </div>
       </div>
 
@@ -746,6 +768,8 @@
       </form>
     </main>
 
+    <div id="pdf-sheet" aria-hidden="true"></div>
+
     <div class="submit-bar" id="submit-bar">
       <div class="inner">
         <p class="bar-notice">هیڤییە زانیاریێن تو دنڤێسی پێدڤیە د راست و درستبن.</p>
@@ -763,6 +787,8 @@
       </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
       (function () {
         var form = document.getElementById('apply-form');
@@ -851,6 +877,87 @@
           if (confirmBox.checked) confirmField.classList.remove('error');
         });
 
+        /* ---- Answer pairs (for PDF + text) ---- */
+        function buildPairs() {
+          var sf = val('f-sal-from'), st = val('f-sal-to');
+          var pairs = [
+            ['ناڤێ سێ قولی', val('f-name') || '—'],
+            ['ژمارا واتساپێ', val('f-phone') || '—'],
+            ['تاخێ دهوکێ', val('f-area') || '—'],
+            ['شویکری / سینگل', radioVal('marital') || '—'],
+            ['کارێن بەری نوکە', val('f-work') || '—'],
+            ['پشتی کاری، تلەفونا شەریکێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone') || '—']
+          ];
+          if (val('f-phone-note')) pairs.push(['تێبینی ل سەر تلەفونێ', val('f-phone-note')]);
+          pairs.push(['بەرسڤدانا تلەفونان تا ١٢ێ شەڤێ ل هاڤینێ', radioVal('night') || '—']);
+          pairs.push(['هاتنا کاری', radioVal('transport') || '—']);
+          pairs.push(['گیروبوون ١–٢ دەمژمێر ل هاڤینێ', radioVal('late') || '—']);
+          pairs.push(['ریکلام ب دەنگ', radioVal('adv_audio') || '—']);
+          pairs.push(['ریکلام ب دەنگ و رەنگ', radioVal('adv_video') || '—']);
+          pairs.push(['عەربی – تێگەهشتن', document.getElementById('s-ar-understand').value + '٪']);
+          pairs.push(['عەربی – ئاخفتن', document.getElementById('s-ar-speak').value + '٪']);
+          pairs.push(['ئینگلیزی – تێگەهشتن', document.getElementById('s-en-understand').value + '٪']);
+          pairs.push(['ئینگلیزی – نڤێسین', document.getElementById('s-en-write').value + '٪']);
+          pairs.push(['بکارئینانا کومپیوتەری', document.getElementById('s-computer').value + '٪']);
+          pairs.push(['پێشبینییا موچەی', (sf && st ? ('ژ ' + sf + ' تا ' + st + ' ' + val('f-sal-cur')) : '—')]);
+          return pairs;
+        }
+        function escHtml(t) {
+          return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function buildSheet() {
+          var today = new Date();
+          var dateStr = today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate();
+          var rows = buildPairs().map(function (p) {
+            return '<tr><td class="q">' + escHtml(p[0]) + '</td><td>' + escHtml(p[1]) + '</td></tr>';
+          }).join('');
+          document.getElementById('pdf-sheet').innerHTML =
+            '<div class="pdf-head"><h1>فورما وەرگرتنا کارمەندان</h1><p>مێژوو: ' + dateStr + '</p></div>' +
+            '<table>' + rows + '</table>' +
+            '<div class="pdf-confirm">پشتڕاستکرن: ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.</div>' +
+            '<div class="pdf-foot">دهوک - گەلی / جادا دێرا</div>';
+        }
+        var pdfBlobUrl = '';
+        var pdfFileName = 'form.pdf';
+        function makePdf() {
+          buildSheet();
+          var sheet = document.getElementById('pdf-sheet');
+          return window.html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function (canvas) {
+            var jsPDF = window.jspdf.jsPDF;
+            var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+            var pageW = 210, pageH = 297, margin = 10;
+            var imgW = pageW - margin * 2;
+            var imgH = canvas.height * imgW / canvas.width;
+            var imgData = canvas.toDataURL('image/jpeg', 0.92);
+            if (imgH <= pageH - margin * 2) {
+              pdf.addImage(imgData, 'JPEG', margin, margin, imgW, imgH);
+            } else {
+              var pageCanvasH = Math.floor(canvas.width * (pageH - margin * 2) / imgW);
+              var y = 0, first = true;
+              while (y < canvas.height) {
+                var slice = document.createElement('canvas');
+                slice.width = canvas.width;
+                slice.height = Math.min(pageCanvasH, canvas.height - y);
+                slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+                if (!first) pdf.addPage();
+                pdf.addImage(slice.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, slice.height * imgW / canvas.width);
+                y += pageCanvasH; first = false;
+              }
+            }
+            return pdf.output('blob');
+          });
+        }
+        function downloadPdf() {
+          if (!pdfBlobUrl) return;
+          var a = document.createElement('a');
+          a.href = pdfBlobUrl;
+          a.download = pdfFileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+        document.getElementById('pdf-again').addEventListener('click', downloadPdf);
+
         /* ---- Compose the answers text ---- */
         function buildMessage() {
           var lines = [];
@@ -925,24 +1032,47 @@
           formError.classList.remove('show');
 
           lastMessage = buildMessage();
-          lastWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(lastMessage);
+          var shortMsg = 'سڵاو، فورما وەرگرتنا کارمەندان تژی کر. PDFێ وێ دگەل ڤێ نامێ فرێدکەم.';
+          lastWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(shortMsg);
+          var textWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(lastMessage);
 
-          if (lsNow) {
-            try {
-              lsNow.setItem(DONE_KEY, '1');
-              lsNow.setItem(PH_KEY, thisHash);
-            } catch (err) {}
+          function finish(waUrl, openIt) {
+            if (lsNow) {
+              try {
+                lsNow.setItem(DONE_KEY, '1');
+                lsNow.setItem(PH_KEY, thisHash);
+              } catch (err) {}
+            }
+            summaryEl.textContent = lastMessage;
+            waAgain.href = waUrl;
+            form.style.display = 'none';
+            submitBar.style.display = 'none';
+            success.classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (openIt) window.open(waUrl, '_blank');
           }
 
-          summaryEl.textContent = lastMessage;
-          waAgain.href = lastWaUrl;
-
-          form.style.display = 'none';
-          submitBar.style.display = 'none';
-          success.classList.add('show');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-
-          window.open(lastWaUrl, '_blank');
+          if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) {
+            pdfFileName = 'form-' + phoneDigits() + '.pdf';
+            makePdf().then(function (blob) {
+              pdfBlobUrl = URL.createObjectURL(blob);
+              var file = null;
+              try { file = new File([blob], pdfFileName, { type: 'application/pdf' }); } catch (err) {}
+              if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                finish(lastWaUrl, false);
+                navigator.share({ files: [file], title: 'فورما وەرگرتنا کارمەندان' }).catch(function () {
+                  downloadPdf();
+                });
+              } else {
+                downloadPdf();
+                finish(lastWaUrl, false);
+              }
+            }).catch(function () {
+              finish(textWaUrl, true);
+            });
+          } else {
+            finish(textWaUrl, true);
+          }
         });
       })();
     </script>
