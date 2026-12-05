@@ -41,9 +41,12 @@ jobs:
           GEN_EOF
           NODE_PATH=$PWD/node_modules node /tmp/gen.js
           rm -rf node_modules package-lock.json package.json
+      - name: Simge önbelleği (?v=2)
+        run: |
+          grep -rlE --include='*.html' 'sk-icon-(32|180|256)\.png"' . | xargs -r sed -i -E 's/sk-icon-(32|180|256)\.png"/sk-icon-\1.png?v=2"/g'
       - name: Kaydet
         run: |
           git config user.name "Sky King"
           git config user.email "info.skykingtourism@gmail.com"
-          git add -A fiyat g img 404.html .github/patches/applied.txt
+          git add -A
           git diff --cached --quiet || (git commit -m "Paket önizlemeleri ve fiyat sistemi güncellemesi" && git push)
