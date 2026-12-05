@@ -17,14 +17,26 @@
  .tk-inc{position:relative;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px auto 0;max-width:760px}
  .tk-inc span{background:rgba(11,22,54,.8);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px}
  .tk-wrap{max-width:980px;margin:0 auto;padding:12px}
- .tk-tabs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:14px 0 12px;align-items:stretch}
+ .tk-tabs{display:flex;gap:8px;margin:14px 0 12px;align-items:stretch}
+ .tk-tabs [data-v]{flex:1 1 0;min-width:0}
+ .tk-tabs .ibtn{flex:0 0 64px;min-height:0;border-radius:16px;padding:6px 2px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .tk-tabs .ibtn b{font-size:22px}.tk-tabs .ibtn small{font-size:11px;font-weight:700}
+ .tk-tabs.one .ibtn{flex:0 0 auto;padding:8px 16px;border-radius:999px;flex-direction:row;gap:6px}
+ .tk-tabs.one .ibtn b{font-size:16px}
+ @media(max-width:430px){.tk-tabs{gap:6px}.tk-tabs button{padding:6px 4px}.tk-tabs [data-v] b{font-size:15px}.tk-tabs [data-v] small{font-size:11.5px}.tk-tabs .vbtn,.tk-tabs .ibtn{flex-basis:54px;width:54px}}
+ .imgov{position:fixed;inset:0;z-index:300;background:rgba(4,9,24,.94);overflow:auto;-webkit-overflow-scrolling:touch;padding:56px 8px 24px;text-align:center}
+ .imgov img{width:100%;max-width:1240px;height:auto;border-radius:10px;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+ .imgov .bar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;justify-content:center;padding:8px;background:rgba(4,9,24,.96);border-bottom:1px solid var(--line);z-index:301}
+ .imgov .bar button{border:1px solid var(--gold);background:#0b1636;color:var(--gold);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+ .imgov .bar .x{background:var(--gold);color:var(--navy)}
+ .imgov .ld{color:#c8d3ee;margin-top:30vh;font-weight:700}
  .tk-tabs.one{display:flex;justify-content:center}
  .tk-tabs button{min-height:64px;border-radius:16px;border:1px solid var(--line);background:#0b1636;color:var(--txt);font:inherit;cursor:pointer;padding:8px}
  .tk-tabs b{display:block;font-size:17px}
  .tk-tabs small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
  .tk-tabs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
  .tk-tabs button.on small{color:#3a3316}
- .tk-tabs .vbtn{min-height:0;width:64px;border-radius:16px;padding:6px 2px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .tk-tabs .vbtn{min-height:0;width:64px;flex:0 0 64px;border-radius:16px;padding:6px 2px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
  .tk-tabs .vbtn b{font-size:22px}.tk-tabs .vbtn small{font-size:11px;font-weight:700}
  .tk-tabs.one .vbtn{width:auto;padding:8px 16px;border-radius:999px}
  .vbtn.need{animation:skpulse 1.2s ease-in-out infinite;border-color:var(--gold)}
@@ -112,7 +124,8 @@ const MP = MAN && !dest.base;     // program ve sesler: İstanbul – elle'de İ
 const BV = ((document.querySelector('script[src*="common.js"]') || {}).src || '').split('v=')[1] || '';   // her yayında yenilensin
 const SITES = {};                 // şehir → eski sitedeki otel kartları (fotoğraf, video…)
 const wa = pub.settings.wa || [];
-const logo = pub.settings.logo ? `<img src="${esc(pub.settings.logo)}" alt="Sky King" onerror="this.remove()">` : '';
+const NAVY = s => String(s || '').split('skyking-tours/img/ccfd13b652f12043.jpg').join('skyking-site/img/sk-hero-navy.jpg');   // 05.12.2026: lacivert logo
+const logo = pub.settings.logo ? `<img src="${esc(NAVY(pub.settings.logo))}" alt="Sky King" onerror="this.remove()">` : '';
 const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
 window.addEventListener('hashchange', () => { if (!SK.DEMO) location.reload(); });
 
@@ -177,6 +190,7 @@ function render(){
       ${ROOM ? '' : `<button data-v="prices" class="${view==='prices'?'on':''}"><b>🏨 ${esc(L('prices'))}</b><small>${esc(L('pricesSub'))}</small></button>`}
       <button class="vbtn" id="vbtn" style="display:none"></button>
       ${ROOM ? '' : `<button data-v="program" class="${view==='program'?'on':''}"><b>🗺️ ${esc(L('program'))}</b><small>${esc(L('programSub'))}</small></button>`}
+      <button class="ibtn" id="ibtn">${ROOM ? `<b>🖼️</b><span>${lang==='ar'?'صورة':'وێنە'}</span>` : `<b>🖼️</b><small>${lang==='ar'?'صورة':'وێنە'}</small>`}</button>
     </div>
     <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyG" ${view==='program'?'':'hidden'}></div>
@@ -188,6 +202,7 @@ function render(){
   hero(); fitTitle(); footer();
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
+  if ($('#ibtn')) $('#ibtn').onclick = showImg;
   if ($('#vbtn')) $('#vbtn').onclick = () => {
     if (MP && view === 'program') { const w = progWin(); if (w) { if (curOn()) { STOP.program = 1; w.skProg.stop(); } else { delete STOP.program; w.skProg.play(); } } return vUI(); } if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
   BUILT = {}; showView();
@@ -196,6 +211,28 @@ function render(){
   idle(() => { if (!BUILT.prices) build('prices'); if (!ROOM && !MP && !BUILT.program) build('program'); });
 }
 let BUILT = {};
+/* 05.12.2026: 🖼️ وێنە – müşteri tüm otelleri ve fiyatları tek görselde görür (çalışanın gönderdiği görselin aynısı) */
+async function showImg(){
+  const ar = lang === 'ar', ov = document.createElement('div'); ov.className = 'imgov';
+  ov.innerHTML = `<div class="bar"><button class="sv">${ar ? '📥 حفظ الصورة' : '📥 پاراستنا وێنەی'}</button><button class="x">✕ ${ar ? 'إغلاق' : 'داخستن'}</button></div><div class="ld">${ar ? '...جاري التحضير' : '...چاڤەڕێ بە'}</div>`;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  const close = () => { ov.remove(); document.body.style.overflow = ''; };
+  ov.querySelector('.x').onclick = close;
+  try {
+    let Qd = Q;
+    if (MAN) { const idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
+      Qd = { P: Q.P, cols: [1, 0, 0, 0, 0], lab: Q.lab.map(([k]) => [k, idx[k]]), rows: Q.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) }; }
+    const day = pub.updated ? String(pub.updated).slice(0, 10).replace(/-/g, '') : SK.today();
+    const b = await SK.toBlob(await SK.drawCard(pub, Qd, lang, day)); if (!b) throw 0;
+    const url = URL.createObjectURL(b), im = new Image(); im.src = url; im.alt = pname;
+    ov.querySelector('.ld').replaceWith(im);
+    ov.querySelector('.sv').onclick = async () => {
+      const file = new File([b], 'SkyKing-' + (dest.id || 'group') + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    };
+  } catch(e) { const l = ov.querySelector('.ld'); if (l) l.textContent = ar ? 'تعذر تحضير الصورة' : 'وێنە نەهاتە چێکرن'; }
+}
 function build(v){ if (v === 'prices') (MAN ? pricesM() : prices()); else (MP ? programM() : program()); if (site || (MP && v === 'program')) BUILT[v] = 1; }
 function showView(){
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
@@ -210,7 +247,7 @@ function hero(){
   if (!site || !site.hero) { host.innerHTML = logo ? `<div class="center" style="padding:14px 0 0">${logo}</div>` : ''; return; }
   const root = host.attachShadow({ mode: 'open' });
   const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
-  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}.hero{padding-bottom:4px!important;border-bottom:0!important}</style><div class="hero">${site.hero}</div>`;
+  root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}.hero{padding-bottom:4px!important;border-bottom:0!important}</style><div class="hero">${NAVY(site.hero)}</div>`;
 }
 const lab = t => { if (t.length > 14) return esc(t); const i = t.indexOf(' '); return i < 0 ? esc(t) : esc(t.slice(0, i)) + ' <bdi>' + esc(t.slice(i + 1)) + '</bdi>'; };
 function fitTitle(){
