@@ -141,7 +141,7 @@
     const nd = SK.defND(dest, type), P = SK.pkgAuto(dest, type, +nights || nd[0], +days || (+nights ? +nights + 1 : nd[1]), bl, bt), t = +ticket || 0, L = dest.list || [];
     const rule = (dest.rules || []).find(r => r.type === type) || {};
     const kid = (r, D, minusOk) => { if (!r || !r.m || r.m === 'none') return null; if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0); return (SK.num(r.v) || 0) + (r.tk ? t : 0); };
-    const rows = (opts || []).map(o => { const D = +o.p + t; return { hs: (o.h || []).map(i => L[i]).filter(Boolean), p: +o.p, v: Math.ceil(D),
+    const rows = (opts || []).map(o => { const D = +o.p + t; return { hs: (o.h || []).map(i => (i && typeof i === 'object') ? i : L[i]).filter(Boolean), p: +o.p, v: Math.ceil(D),
       k: [kid(rule.inf, D, false), kid(rule.c26, D, true), kid(rule.c612, D, true)].map(x => x == null ? null : Math.ceil(x)) }; }).filter(r => r.hs.length && !isNaN(r.p));
     // sütunlar: kişi başı + çocuklar (yönetici sayfasında açık olanlar)
     const lab = [['pp', -1], ...[['s_inf', 0], ['s_c26', 1], ['s_c612', 2]].filter(([, j]) => { const r = [rule.inf, rule.c26, rule.c612][j]; return r && r.m && r.m !== 'none'; })];
@@ -368,19 +368,22 @@
     const ov = Object.entries(o.o || {}).map(([k, v]) => { if (typeof v !== 'object') v = { com: v };
       const key = k === '*' ? 'g' : (k.startsWith(code) && /^\d+$/.test(k.slice(code.length)) ? k.slice(code.length) : k);
       const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + (v[x] < 0 ? 'n' : '') + Math.abs(v[x])).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
-    const payload = o.opts ? o.opts.map(x => x.h.join('x') + 'p' + (+x.p)).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
+    const MH = [];   // 05.12.2026: listede olmayan, elle yazılan oteller: m0, m1… (adları linkin sonunda ~~…)
+    const payload = o.opts ? o.opts.map(x => x.h.map(h => (h && typeof h === 'object') ? 'm' + (MH.push([h.c || '', String(h.n || '').trim().slice(0, 60)]) - 1) : h).join('x') + 'p' + (+x.p)).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
+    const me = MH.length ? b64u(JSON.stringify(MH)) : '';
     const s = [code + String(o.y)[0] + o.n + (o.g ? 'g' + o.g : '') + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : '') + (o.bl ? 'b' + o.bl : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
-    if (o.bl === 'cc') { const e = b64u(String(o.bt || '')); return s + '-' + SK.ck(s + '~' + e).slice(0, 4) + '~' + e; }   // kendi yazdığı otobüs yazısı linkin sonunda
-    return s + '-' + SK.ck(s).slice(0, 4);
+    const e = o.bl === 'cc' ? b64u(String(o.bt || '')) : null;   // kendi yazdığı otobüs yazısı linkin sonunda
+    return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (me ? '#' + me : '')).slice(0, 4) + (e != null || me ? '~' + (e || '') : '') + (me ? '~' + me : '');
   };
   SK.parseShort = (tok0) => {
-    let tok = String(tok0), enc = null; const ti = tok.indexOf('~'); if (ti > 0) { enc = tok.slice(ti + 1); tok = tok.slice(0, ti); }
+    let tok = String(tok0), enc = null, me = null; const tp = tok.split('~'); if (tp.length > 1) { tok = tp[0]; enc = tp[1] ? tp[1] : (tp.length > 2 ? null : ''); me = tp[2] || null; }
     const m0 = String(tok).match(/^([a-z]{3})([a-z])(\d+)(?:g(\d+))?(a?)(d?)(?:b([sdxb]{2}|cc))?-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
     if (!m0) return null;
     const m = [m0[0], m0[1], m0[2], m0[3], m0[5], m0[6], m0[8], m0[9], m0[10], m0[11]], bl = m0[7] || null, gd = m0[4] ? +m0[4] : null;   // gd: gün sayısı (yoksa gece+1)
     if (!m) return null;
     const s = String(tok).slice(0, String(tok).lastIndexOf('-'));
-    if (SK.ck(enc != null ? s + '~' + enc : s).slice(0, 4) !== m[9]) return null;
+    if (SK.ck(s + (enc != null ? '~' + enc : '') + (me ? '#' + me : '')).slice(0, 4) !== m[9]) return null;
+    let ML = []; if (me) { try { ML = JSON.parse(ub64u(me)) || []; } catch (e) { return null; } }
     let bt = null; if (enc != null) { try { bt = ub64u(enc); } catch (e) { return null; } }
     const y = Object.keys(SK.TYPES).find(k => k[0] === m[2]); if (!y) return null;
     const o = {};
@@ -388,7 +391,8 @@
       const id = mm[1] === 'g' ? '*' : (/^\d+$/.test(mm[1]) ? m[1] + mm[1] : mm[1]); const r = {};
       mm[2].replace(/([cbds])(n?)([\d.]+)/g, (_, f, neg, v) => { r[KF[f]] = neg ? -v : +v; }); o[id] = r; });
     const isV = m[7].length >= 4;
-    const opts = /^\d+(x\d+)*p[\d.]+(_\d+(x\d+)*p[\d.]+)*$/.test(m[8]) ? m[8].split('_').map(e => { const [hs, pr] = e.split('p'); return { h: hs.split('x').map(Number), p: +pr }; }) : null;
+    const HM = h => h[0] === 'm' ? (ML[+h.slice(1)] ? { n: ML[+h.slice(1)][1], c: ML[+h.slice(1)][0] || undefined, l: '', man: 1 } : null) : +h;
+    const opts = /^m?\d+(xm?\d+)*p[\d.]+(_m?\d+(xm?\d+)*p[\d.]+)*$/.test(m[8]) ? m[8].split('_').map(e => { const [hs, pr] = e.split('p'); return { h: hs.split('x').map(HM).filter(v => v != null), p: +pr }; }) : null;
     return { d: m[1], dc: 1, opts, y, n: +m[3], g: gd, t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], bl, bt, i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
   };
   SK.parseToken = (tok) => {
