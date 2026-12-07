@@ -158,8 +158,8 @@
     const arMid = type === 'bus' ? ' بالباص' : type === 'erbil' ? ' من أربيل' : type === 'diyarbakir' ? ' من ديار بكر' : '';
     const trMid = type === 'bus' ? ' otobüsle' : type === 'erbil' ? ' Erbil\'den' : type === 'diyarbakir' ? ' Diyarbakır\'dan' : ' Şırnak\'tan';
     const inc = {
-      ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مەرسیدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(g)} ڕۆژ`, hotel: 'هوتێل + تێشت', guide: 'ڕێبەر', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busD: 'پاس ژ دهۆکێ بۆ دیاربەکرێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
-      ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(g)}`, hotel: 'فندق + فطور', guide: 'مرشد سياحي', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busD: 'باص من دهوك إلى ديار بكر (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
+      ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(g)} ڕۆژ`, hotel: 'هوتێل دگەل تێشتێ', guide: 'رێبەرێ گەشتیاری یێ یاسایی', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busD: 'پاس ژ دهۆکێ بۆ دیاربەکرێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
+      ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(g)}`, hotel: 'فندق مع الفطور', guide: 'مرشد سياحي مرخّص', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busD: 'باص من دهوك إلى ديار بكر (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
     };
     if (T.roomOnly) return {
       type: type0, via: type, nights: n, roomOnly: true, useBus: false, useTr: false,
@@ -183,7 +183,7 @@
     const cn = l => (dest.cities || []).map(x => l === 'ar' ? (SK.CITY[x] || {}).ar : (SK.CITY[x] || {}).ku0).filter(Boolean).join(' – ');
     const mid = l => !multi ? [] : l === 'ar'
       ? [`التنقل بين المدن بالطائرة أيضاً (${cn(l)})`, 'في جميع المدن: نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة']
-      : [`ژ باژێرەکی بۆ باژێرەکێ دی ژی ب فڕۆکێیە (${cn(l)})`, 'ل هەمی باژێران: ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مەرسیدسا VIP یا تایبەت'];
+      : [`ژ باژێرەکی بۆ باژێرەکێ دی ژی ب فڕۆکێیە (${cn(l)})`, 'ل هەمی باژێران: ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت'];
     const list = l => { const i = inc[l]; return type === 'bus' ? [...(lg ? busL(l) : [i.busI]), ...mid(l), i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide] : [...busL(l), i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide]; };
     return {
       type: type0, via: type, nights: n, days: g, useBus: T.useBus, useTr: T.useTr,
