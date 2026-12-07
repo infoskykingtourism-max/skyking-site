@@ -30,6 +30,11 @@
  .imgov .bar button{border:1px solid var(--gold);background:#0b1636;color:var(--gold);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
  .imgov .bar .x{background:var(--gold);color:var(--navy)}
  .imgov .ld{color:#c8d3ee;margin-top:30vh;font-weight:700}
+ .imgin{text-align:center;margin:0 0 16px}
+ .imgin img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+ .imgin .ld{color:#c8d3ee;font-weight:700;padding:40px 0}
+ .imgin .bar{margin-top:8px}
+ .imgin .bar button{border:1px solid var(--gold);background:#0b1636;color:var(--gold);border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer}
  .tk-tabs.one{display:flex;justify-content:center}
  .tk-tabs button{min-height:64px;border-radius:16px;border:1px solid var(--line);background:#0b1636;color:var(--txt);font:inherit;cursor:pointer;padding:8px}
  .tk-tabs b{display:block;font-size:17px}
@@ -190,8 +195,8 @@ function render(){
       ${ROOM ? '' : `<button data-v="prices" class="${view==='prices'?'on':''}"><b>🏨 ${esc(L('prices'))}</b><small>${esc(L('pricesSub'))}</small></button>`}
       <button class="vbtn" id="vbtn" style="display:none"></button>
       ${ROOM ? '' : `<button data-v="program" class="${view==='program'?'on':''}"><b>🗺️ ${esc(L('program'))}</b><small>${esc(L('programSub'))}</small></button>`}
-      <button class="ibtn" id="ibtn">${ROOM ? `<b>🖼️</b><span>${lang==='ar'?'صورة':'وێنە'}</span>` : `<b>🖼️</b><small>${lang==='ar'?'صورة':'وێنە'}</small>`}</button>
     </div>
+    <div id="imgHost" class="imgin" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyG" ${view==='program'?'':'hidden'}></div>
     ${ROOM ? `<p class="mut center" style="font-size:13.5px;margin:14px 0">${esc(L('note'))}</p>` : `<div class="incb"><h3>✅ ${esc(L('incTitle'))}</h3><ul>${(Q.P.includes[lang]||[]).map(x => `<li>${esc(x)}</li>`).join('')}<li class="inote">${esc(L('note'))}</li></ul></div>`}
@@ -202,7 +207,7 @@ function render(){
   hero(); fitTitle(); footer();
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
-  if ($('#ibtn')) $('#ibtn').onclick = showImg;
+  showImg();
   if ($('#vbtn')) $('#vbtn').onclick = () => {
     if (MP && view === 'program') { const w = progWin(); if (w) { if (curOn()) { STOP.program = 1; w.skProg.stop(); } else { delete STOP.program; w.skProg.play(); } } return vUI(); } if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };
   BUILT = {}; showView();
@@ -212,12 +217,10 @@ function render(){
 }
 let BUILT = {};
 /* 05.12.2026: 🖼️ وێنە – müşteri tüm otelleri ve fiyatları tek görselde görür (çalışanın gönderdiği görselin aynısı) */
+/* 07.12.2026: وێنە sekmesi kaldırıldı – görsel "بها و هوتێل" bölümünün başında hep açık, oteller altında */
 async function showImg(){
-  const ar = lang === 'ar', ov = document.createElement('div'); ov.className = 'imgov';
-  ov.innerHTML = `<div class="bar"><button class="sv">${ar ? '📥 حفظ الصورة' : '📥 پاراستنا وێنەی'}</button><button class="x">✕ ${ar ? 'إغلاق' : 'داخستن'}</button></div><div class="ld">${ar ? '...جاري التحضير' : '...چاڤەڕێ بە'}</div>`;
-  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
-  const close = () => { ov.remove(); document.body.style.overflow = ''; };
-  ov.querySelector('.x').onclick = close;
+  const ar = lang === 'ar', ov = $('#imgHost'); if (!ov) return;
+  ov.innerHTML = `<div class="ld">${ar ? '...جاري التحضير' : '...چاڤەڕێ بە'}</div><div class="bar"><button class="sv">${ar ? '📥 حفظ الصورة' : '📥 پاراستنا وێنەی'}</button></div>`;
   try {
     let Qd = Q;
     if (MAN) { const idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
@@ -238,7 +241,7 @@ function showView(){
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   const P = $('#bodyP'), G = $('#bodyG'); if (!P) return;
   if (!BUILT[view]) build(view);
-  P.hidden = view !== 'prices'; G.hidden = view !== 'program';
+  P.hidden = view !== 'prices'; G.hidden = view !== 'program'; const IH = $('#imgHost'); if (IH) IH.hidden = view !== 'prices';
   vUI();
 }
 
