@@ -154,8 +154,8 @@
     const n = +nights || SK.CFG.defNights, g = +days || n + 1, k = SK.kuNum, ny = !!(SK.TYPES[type] || {}).season, type0 = type;
     type = SK.viaOf(dest, type); const T = SK.TYPES[type] || SK.TYPES.sirnak;
     const c = SK.CITY[dest.id] || SK.CITY[dest.base] || { tr: dest.name.tr, ku: dest.name.ku || dest.name.tr, ku0: dest.name.ku || dest.name.tr, ar: dest.name.ar || dest.name.tr };
-    const kuMid = type === 'bus' ? ' ب پاسێ' : type === 'erbil' ? ' ژ هەولێرێ' : type === 'diyarbakir' ? ' ژ دیاربەکرێ' : '';
-    const arMid = type === 'bus' ? ' بالباص' : type === 'erbil' ? ' من أربيل' : type === 'diyarbakir' ? ' من ديار بكر' : '';
+    const kuMid = type === 'bus' ? ' ب پاسێ' : type === 'erbil' ? ' ژ هەولێرێ' : type === 'diyarbakir' ? ' ژ دیاربەکرێ' : ' ژ شرناخێ';   // 07.12.2026: nereden gittiği hep başlıkta
+    const arMid = type === 'bus' ? ' بالباص' : type === 'erbil' ? ' من أربيل' : type === 'diyarbakir' ? ' من ديار بكر' : ' من شرناخ';
     const trMid = type === 'bus' ? ' otobüsle' : type === 'erbil' ? ' Erbil\'den' : type === 'diyarbakir' ? ' Diyarbakır\'dan' : ' Şırnak\'tan';
     const inc = {
       ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(g)} ڕۆژ`, hotel: 'هوتێل دگەل تێشتێ', guide: 'رێبەرێ گەشتیاری یێ یاسایی', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busD: 'پاس ژ دهۆکێ بۆ دیاربەکرێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
@@ -188,7 +188,7 @@
     return {
       type: type0, via: type, nights: n, days: g, useBus: T.useBus, useTr: T.useTr,
       name: ny
-        ? { tr: `${c.tr} Yılbaşı ${n} gece ${g} gün`, ku: `گروپێ سەرێ ساڵێ ${c.ku} ${k(n)} شەڤ و ${k(g)} روژ`, ar: `مجموعة رأس السنة ${c.ar} ${arNights(n)} و${arDays(g)}` }
+        ? { tr: `${c.tr} Yılbaşı ${n} gece ${g} gün`, ku: `گروپێ سەرێ ساڵێ ${c.ku}${kuMid} ${k(n)} شەڤ و ${k(g)} روژ`, ar: `مجموعة رأس السنة ${c.ar}${arMid} ${arNights(n)} و${arDays(g)}` }
         : { tr: `${c.tr}${trMid} ${n} gece ${g} gün`, ku: `گروپێ ${c.ku}${kuMid} ${k(n)} شەڤ و ${k(g)} روژ`, ar: `مجموعة ${c.ar}${arMid} ${arNights(n)} و${arDays(g)}` },
       ticketName: type === 'bus' ? { tr: 'Otobüs bileti', ku: 'پلێتا پاسێ' } : { tr: 'Uçak bileti', ku: 'پلێتا فڕۆکێ' },
       includes: { ku: list('ku'), ar: list('ar') }
@@ -552,14 +552,15 @@
     const nn0 = P.nights, dd0 = P.days || (P.nights + 1);
     const ndTxt = P.roomOnly ? (P.nTxt ? (P.nTxt[lang] || P.nTxt.ku) : (ar ? nn0 + ' ليالٍ' : nn0 + ' شەڤ')) : (ar ? `${nn0} ليالٍ و${dd0} أيام` : `${nn0} شەڤ و ${dd0} ڕۆژ`);
     const pills = [];
-    if (P.type) { const t1 = tyOf(P.type); if (t1) pills.push(t1); if (P.via && P.via !== P.type && tyOf(P.via)) pills.push(tyOf(P.via)); }
+    if (P.type && P.roomOnly) { const t1 = tyOf(P.type); if (t1) pills.push(t1); if (P.via && P.via !== P.type && tyOf(P.via)) pills.push(tyOf(P.via)); }
     if (!String(SK.tx(P.name, lang)).includes(String(nn0))) pills.push(ndTxt);   // başlıkta gece sayısı varsa tekrar yazılmaz
-    pills.push(P.roomOnly ? (ar ? `سعر الغرفة لكامل ${ndTxt}` : `بهایێ ژوورێ بۆ هەمی ${ndTxt}`) : (ar ? 'السعر للشخص الواحد – التذكرة مشمولة' : 'بها بۆ ئێک کەسی – ' + SK.tx(P.ticketName, lang) + ' تێدایە'));
+    if (P.roomOnly) pills.push(P.roomOnly ? (ar ? `سعر الغرفة لكامل ${ndTxt}` : `بهایێ ژوورێ بۆ هەمی ${ndTxt}`) : (ar ? 'السعر للشخص الواحد – التذكرة مشمولة' : 'بها بۆ ئێک کەسی – ' + SK.tx(P.ticketName, lang) + ' تێدایە'));
     const incl = (P.includes[lang] || P.includes.ku || []).filter(t => !/^\d+\s*(شەڤ|ليال|ليلة)/.test(t));
     const mc = document.createElement('canvas').getContext('2d'); mc.font = `600 22px ${F}`; mc.direction = 'rtl';
     const incW = W - 370, chipL = []; let cl = [], cw0 = 0;
     incl.forEach(t => { const w = mc.measureText(t).width + 58; if (cl.length && cw0 + w > incW) { chipL.push(cl); cl = []; cw0 = 0; } cl.push([t, w]); cw0 += w + 10; }); if (cl.length) chipL.push(cl);
-    const headH = Math.max(305, 200 + (chipL.length ? 34 + chipL.length * 50 : 0) + 40);
+    const pOff = pills.length ? 0 : 56;   // 07.12.2026: grupta başlık altındaki çipler kaldırıldı (bilgi başlıkta)
+    const headH = Math.max(305, 200 - pOff + (chipL.length ? 34 + chipL.length * 50 : 0) + 40);
     const rowH = 58, legH = 0, thH = 74, footH = 170;
     const H = headH + legH + thH + rows.length * rowH + footH;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -579,13 +580,13 @@
       x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; x.shadowOffsetY = 4; x.drawImage(im, lx, ly, lw, lh); x.restore();
     } catch (e) { }
     x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
-    x.fillStyle = GOLD; x.font = `700 46px ${F}`; x.fillText(SK.tx(P.name, lang), W - 40, 70);
+    x.fillStyle = GOLD; { let fs = 46; x.font = `700 ${fs}px ${F}`; while (fs > 26 && x.measureText(SK.tx(P.name, lang)).width > W - 400) { fs -= 2; x.font = `700 ${fs}px ${F}`; } } x.fillText(SK.tx(P.name, lang), W - 40, 70);
     { let px = W - 40; x.font = `700 24px ${F}`; pills.forEach((t, i) => { const w = x.measureText(t).width + 40, last = i === pills.length - 1;
         rr(px - w, 116, w, 46, 23); x.fillStyle = last ? GOLD : 'rgba(255,255,255,.10)'; x.fill(); if (!last) { x.strokeStyle = 'rgba(233,196,106,.65)'; x.lineWidth = 2; x.stroke(); }
         x.fillStyle = last ? NAVY : '#fff'; x.fillText(t, px - 20, 140); px -= w + 12; }); }
     if (chipL.length) {
-      x.fillStyle = GOLD; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'incTitle') + ':', W - 40, 196);
-      x.font = `600 22px ${F}`; chipL.forEach((ln, r) => { let px = W - 40; const yy = 222 + r * 50;
+      x.fillStyle = GOLD; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'incTitle') + ':', W - 40, 196 - pOff);
+      x.font = `600 22px ${F}`; chipL.forEach((ln, r) => { let px = W - 40; const yy = 222 - pOff + r * 50;
         ln.forEach(([t, w]) => { rr(px - w, yy, w, 40, 20); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 1.5; x.stroke();
           x.fillStyle = '#7ee2a0'; x.fillText('✓', px - 16, yy + 21); x.fillStyle = '#eef2fb'; x.fillText(t, px - 42, yy + 21); px -= w + 10; }); });
     }
