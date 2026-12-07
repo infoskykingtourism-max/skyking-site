@@ -561,7 +561,7 @@
     incl.forEach(t => { const w = mc.measureText(t).width + 58; if (cl.length && cw0 + w > incW) { chipL.push(cl); cl = []; cw0 = 0; } cl.push([t, w]); cw0 += w + 10; }); if (cl.length) chipL.push(cl);
     const pOff = pills.length ? 0 : 56;   // 07.12.2026: grupta başlık altındaki çipler kaldırıldı (bilgi başlıkta)
     const headH = Math.max(305, 200 - pOff + (chipL.length ? 34 + chipL.length * 50 : 0) + 40);
-    const rowH = 58, legH = 0, thH = 74, footH = 170;
+    const rowH = 58, legH = 0, thH = 74, footH = 100;
     const H = headH + legH + thH + rows.length * rowH + footH;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
@@ -634,13 +634,8 @@
     });
     x.fillStyle = NAVY; x.fillRect(0, y + 18, W, H - y - 18);
     x.fillStyle = gl; x.fillRect(0, y + 18, W, 4);
-    x.textAlign = 'right'; x.direction = 'rtl'; x.fillStyle = '#ffd6d6'; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'note') + '   ' + SK.fmtD(date), W - 40, y + 58);
-    x.fillStyle = GOLD; x.font = `700 24px ${F}`; x.direction = 'ltr'; x.fillText('Sky King Travel & Tourism – Duhok', W - 40, y + 118);
-    { const nums = (pub.settings.wa || []).map(n => '0' + String(n).replace(/^964/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'));
-      let px = 40; x.textAlign = 'left'; x.direction = 'ltr';
-      nums.forEach(n => { x.font = `700 26px ${F}`; const w = x.measureText(n).width + 78; rr(px, y + 92, w, 52, 26); x.fillStyle = '#25d366'; x.fill();
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(px + 28, y + 118, 15, 0, 7); x.fill(); x.beginPath(); x.moveTo(px + 16, y + 128); x.lineTo(px + 12, y + 138); x.lineTo(px + 24, y + 132); x.fill(); x.font = `16px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif`; x.textAlign = 'center'; x.fillText('📞', px + 28, y + 119);
-        x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = `700 26px ${F}`; x.fillText(n, px + 54, y + 119); px += w + 14; }); }
+    x.textAlign = 'right'; x.direction = 'rtl'; x.fillStyle = '#ffd6d6'; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'note'), W - 40, y + 58);
+    // 07.12.2026: altta sadece not kalır (tarih, Sky King yazısı ve WhatsApp numaraları kaldırıldı)
     return cv;
     function fitT(ctx, s, w) { s = String(s); if (ctx.measureText(s).width <= w) return s; while (s.length > 3 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
   };
