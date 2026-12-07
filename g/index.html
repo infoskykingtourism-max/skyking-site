@@ -336,7 +336,8 @@ async function footer(){
     .soc{flex-wrap:wrap;align-items:center;gap:5px}
     .sc{padding:5px 10px!important;font-size:12px!important}.sc svg{width:16px;height:16px}
     .sc.loc{display:inline-flex!important;margin-top:0}
-    .w2{gap:5px;margin-top:6px}.w2 a{padding:5px 8px;font-size:12.5px}</style>
+    .w2{gap:5px;margin-top:6px}.w2 a{padding:5px 8px;font-size:12.5px}
+    .soc h3{margin:0 4px 0 2px!important;white-space:nowrap}.soc{flex-wrap:nowrap}.sc.loc{white-space:nowrap;min-width:0;padding:4px 10px!important}</style>
    <div dir="rtl" lang="${lang}">
     <div class="fb3">
       ${F.faq?`<button class="faqb" data-p="faqp" aria-expanded="false"><i class="em">❓</i>${FT('faq')}</button>`:''}
@@ -345,8 +346,8 @@ async function footer(){
     </div>
     ${F.faq}${shell(F.vid)}${shell(F.pho)}
     <div class="grp"><h3>${FT('grpT')}</h3><div class="gch">${(pub.dests||[]).map(x => { const nm = (SK.CITY[x.id]||{})[lang === 'ar' ? 'ar' : 'ku0'] || tx(x.name, lang); return `<a class="gc${x.id === (dest.base || dest.id) ? ' on' : ''}" target="_blank" rel="noopener" href="https://wa.me/${wa[0]||''}?text=${encodeURIComponent(FT0('grpMsg').replace('{g}', nm))}">🕌 ${esc(nm)}</a>`; }).join('')}</div></div>
-    <div class="fol"><h3>${FT('follow')}</h3>
-      <div class="soc"><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener" aria-label="Instagram">${igI}</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener" aria-label="Facebook">${fbI}</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener" aria-label="TikTok">${ttI}</a><a class="sc loc" style="--c:#0f9d58" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 ${FT('loc')}</a></div>
+    <div class="fol">
+      <div class="soc"><h3>${FT('follow')}</h3><a class="sc" style="--c:#e1306c" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener" aria-label="Instagram">${igI}</a><a class="sc" style="--c:#1877f2" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener" aria-label="Facebook">${fbI}</a><a class="sc" style="--c:#111;border-color:#444" href="https://www.tiktok.com/@skykingtraveltourism" target="_blank" rel="noopener" aria-label="TikTok">${ttI}</a><a class="sc loc" style="--c:#0f9d58" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener" aria-label="${FT('loc')}" title="${FT('loc')}"><b style="font-size:16px;line-height:1">📍</b></a></div>
       <div class="w2">${wa.map(n => `<a href="https://wa.me/${n}" target="_blank" rel="noopener">💬 <span>${waN(n)}</span></a>`).join('')}</div>
     </div>
     <div class="xl"><a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>${FT('srv')}</span><span class="xar">‹</span></a></div>
