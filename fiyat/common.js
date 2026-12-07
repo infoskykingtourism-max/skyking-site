@@ -575,9 +575,9 @@
     const gl = x.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, '#b8892c'); gl.addColorStop(.5, '#f6dc8c'); gl.addColorStop(1, '#b8892c');
     x.fillStyle = gl; x.fillRect(0, headH - 6, W, 6);
     // logo: Sky King kanatlı logo (04.12.2026)
-    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-wide.png?v=1', ME).href; await im.decode();
-      const lw = 300, lh = Math.round(lw * im.naturalHeight / im.naturalWidth), lx = 22, ly = Math.max(24, Math.round((headH - lh) / 2) - 6);
-      x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; x.shadowOffsetY = 4; x.drawImage(im, lx, ly, lw, lh); x.restore();
+    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-navy-wide.png?v=1', ME).href; await im.decode();
+      const lw = 340, lh = Math.round(lw * im.naturalHeight / im.naturalWidth), lx = 8, ly = Math.max(24, Math.round((headH - lh) / 2) - 6);
+      x.drawImage(im, lx, ly, lw, lh);   // 07.12.2026: lacivert logo (siyah yerine)
     } catch (e) { }
     x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
     x.fillStyle = GOLD; { let fs = 46; x.font = `700 ${fs}px ${F}`; while (fs > 26 && x.measureText(SK.tx(P.name, lang)).width > W - 400) { fs -= 2; x.font = `700 ${fs}px ${F}`; } } x.fillText(SK.tx(P.name, lang), W - 40, 70);
