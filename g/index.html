@@ -114,7 +114,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1796530004"></script>
+<script src="common.js?v=1796530005"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -381,7 +381,7 @@ function prices(){
   }).join('');
   const vips = (site.hotels || []).filter(h => h.vip).slice(0, SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
   const html = `<h2>🏨 ${T('hotels')} <small>${Q.rows.length}</small></h2><div class="hotels">${cards}</div>
-    ${vips.length?`<div class="viph"><h2>👑 ${T('vipT')} <small>${vips.length}</small></h2><p>${T('vipD')}</p></div><div class="hotels">${vips.map(h => card(h)).join('')}</div>`:''}`;
+    ${vips.length?`<div class="viph"><h2>👑 ${T('vipT')} <small>${vips.length}</small></h2><p>${esc(L('vipSub'))}</p></div><div class="hotels">${vips.map(h => card(h)).join('')}</div>`:''}`;
   $('#bodyP').innerHTML = '<div id="hotHost"></div>';
   const root = $('#hotHost').attachShadow({ mode: 'open' });
   const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
