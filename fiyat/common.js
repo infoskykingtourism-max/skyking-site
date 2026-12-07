@@ -49,7 +49,7 @@
       invalid: 'ئەڤ لینکە نە دروستە. بۆ بهایان پەیوەندیێ ب مە بکە.', note: 'تێبینی: ئەڤ بهایێن تو د بینی یێن ئەڤروکەنە.',
       book: 'هیڤیە ب واتسئاپی زانیاریان بدە بۆ تۆمارکرنێ', s_vid: 'ڤیدیۆ', s_map: 'لوکەیشن', loading: '...چاڤەڕێ بە', free: 'بەلاش', allPhotos: 'هەمی هوتێل و وێنە و جهێن گەشتێ',
       pool: 'مسبح', kitchen: 'مطبخ', park: 'پارکینگ', h_inf: 'زاروک|0-2 سالی', h_c26: 'زاروک 2-6|(بێ تەخت)', h_c612: 'زاروک 6-12|(ب تەخت)',
-      progEmpty: 'پرۆگرامێ تمام ل سەر لاپەڕێ مە یێ گەشتێ یە', vip: 'هوتێلێن VIP – لوکس', vipSub: 'بۆ بهایێ وان ب واتسئاپێ پەیوەندیێ ب مە بکە',
+      progEmpty: 'پرۆگرامێ تمام ل سەر لاپەڕێ مە یێ گەشتێ یە', vip: 'هوتێلێن VIP – لوکس', vipSub: 'بو حجزکرنا ڤان هوتێلا پێدڤیە وێنێ هوتێلێ ب واتساپی بو مە ڤرێکەی دا زانیاریێن بهای ب دەینە هەوەیێن بەرێز.',
       askPrice: 'بها بپرسە', vOn: 'دەنگی ب ڕاوەستینە', vOff: 'گوهداری بکە',
       share: '✈️ *Sky King Travel & Tourism*\n{p}\n\nبۆ دیتنا بها، هوتێل و پرۆگرامێ گەشتێ ل سەر لینکی کلیک بکە 👇\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
@@ -64,7 +64,7 @@
       invalid: 'هذا الرابط غير صحيح. تواصل معنا للحصول على الأسعار.', note: 'ملاحظة: هذه الأسعار هي أسعار اليوم.',
       book: 'يرجى إرسال معلوماتك عبر واتساب للتسجيل', s_vid: 'فيديو', s_map: 'الموقع', loading: '...يرجى الانتظار', free: 'مجاناً', allPhotos: 'كل الفنادق والصور وأماكن الرحلات',
       pool: 'مسبح', kitchen: 'مطبخ', park: 'موقف سيارات', h_inf: 'طفل|0-2 سنة', h_c26: 'طفل 2-6|(بدون سرير)', h_c612: 'طفل 6-12|(مع سرير)',
-      progEmpty: 'البرنامج الكامل موجود على صفحتنا', vip: 'فنادق VIP – فاخرة', vipSub: 'لمعرفة أسعارها تواصل معنا عبر واتساب',
+      progEmpty: 'البرنامج الكامل موجود على صفحتنا', vip: 'فنادق VIP – فاخرة', vipSub: 'لحجز هذه الفنادق يرجى إرسال صورة الفندق إلينا عبر واتساب لنزوّدكم بمعلومات الأسعار.',
       askPrice: 'اسأل عن السعر', vOn: 'إيقاف الصوت', vOff: 'استمع',
       share: '✈️ *Sky King Travel & Tourism*\n{p}\n\nاضغط على الرابط لمشاهدة الأسعار والفنادق وبرنامج الرحلة 👇\n{u}', bookMsg: 'مرحباً، أريد الحجز: {p} – {h}'
     }
@@ -575,8 +575,8 @@
     const gl = x.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, '#b8892c'); gl.addColorStop(.5, '#f6dc8c'); gl.addColorStop(1, '#b8892c');
     x.fillStyle = gl; x.fillRect(0, headH - 6, W, 6);
     // logo: Sky King kanatlı logo (04.12.2026)
-    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-navy-wide.png?v=1', ME).href; await im.decode();
-      const lw = 340, lh = Math.round(lw * im.naturalHeight / im.naturalWidth), lx = 8, ly = Math.max(24, Math.round((headH - lh) / 2) - 6);
+    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-cut.png?v=1', ME).href; await im.decode();
+      const lw = 300, lh = Math.round(lw * im.naturalHeight / im.naturalWidth), lx = 28, ly = Math.max(24, Math.round((headH - lh) / 2) - 6);
       x.drawImage(im, lx, ly, lw, lh);   // 07.12.2026: lacivert logo (siyah yerine)
     } catch (e) { }
     x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
