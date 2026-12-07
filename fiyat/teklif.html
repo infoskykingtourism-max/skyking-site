@@ -47,6 +47,10 @@
  .tk-tabs:not(.one) .vbtn b,.tk-tabs .pbtn b{font-size:17px;display:block}
  .tk-tabs:not(.one) .vbtn small,.tk-tabs .pbtn small{font-size:12.5px;font-weight:400;display:block;margin-top:2px}
  .tk-tabs:not(.one) .vbtn.on small{color:#3a3316}
+ .tk-tabs:not(.one) .vbtn,.tk-tabs .pbtn{min-height:50px!important;display:flex!important;align-items:center;justify-content:center}
+ .tk-tabs:not(.one) .vbtn b,.tk-tabs .pbtn b{font-size:15px;color:#fff;white-space:nowrap}
+ .tk-tabs:not(.one) .vbtn.on b{color:#1b1300}
+ @media(max-width:430px){.tk-tabs:not(.one) .vbtn b,.tk-tabs .pbtn b{font-size:13.5px}}
  @media(max-width:430px){.tk-tabs:not(.one) .vbtn b,.tk-tabs .pbtn b{font-size:15px}.tk-tabs:not(.one) .vbtn small,.tk-tabs .pbtn small{font-size:11.5px}}
  .vbtn.need{animation:skpulse 1.2s ease-in-out infinite;border-color:var(--gold)}
  @keyframes skpulse{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,.6)}50%{box-shadow:0 0 0 8px rgba(233,196,106,0)}}
@@ -184,7 +188,7 @@ const curOn = () => { if (MP && view === 'program') { const w = progWin(); retur
 // izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
 const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,#pbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
 ['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
-function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.classList.toggle('need', !!pend && !STOP[view] && !(MP && view === 'program')); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : (on ? `<b>⏹ ${sh}</b><small>${lang==='ar'?'لإيقاف الصوت اضغط هنا':'بۆ ڕاوەستاندنا دەنگی کلیک بکە'}</small>` : `<b>🔊 ${sh}</b><small>${lang==='ar'?'إذا أردت الاستماع إلى البرنامج اضغط هنا':'ئەگەر تە بڤێت گوهداریا پروگرامی بکەی کلیک بکە'}</small>`); if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.classList.toggle('need', !!pend && !STOP[view] && !(MP && view === 'program')); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : (on ? `<b>⏹ ${lang==='ar'?'إيقاف الصوت':'دەنگی ڕاوەستینە'}</b>` : `<b>🔊 ${lang==='ar'?'استمع إلى البرنامج':'گوهداریا پروگرامی بکە'}</b>`); if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
 // önce açık sekmenin sesi; o hazır olunca (veya en geç 3 sn sonra) diğer sekmenin sesi de indirilir
 function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
   const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
@@ -241,7 +245,7 @@ async function showImg(){
 function build(v){ if (v === 'prices') (MAN ? pricesM() : prices()); else (MP ? programM() : program()); if (site || (MP && v === 'program')) BUILT[v] = 1; }
 function showView(){
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
-  const pb = $('#pbtn'); if (pb) pb.innerHTML = view === 'program' ? `<b>🏨 ${esc(L('prices'))}</b><small>${lang==='ar'?'للعودة إلى الأسعار والفنادق اضغط هنا':'بۆ زڤڕینێ بۆ بها و هوتێلان کلیک بکە'}</small>` : `<b>🗺️ ${esc(L('program'))}</b><small>${lang==='ar'?'إذا أردت مشاهدة برنامج الرحلة اضغط هنا':'ئەگەر تە بڤێت پروگرامێ گەشتێ ببینی کلیک بکە'}</small>`;
+  const pb = $('#pbtn'); if (pb) pb.innerHTML = view === 'program' ? `<b>🏨 ${lang==='ar'?'العودة إلى الأسعار':'زڤڕە بۆ بها و هوتێلان'}</b>` : `<b>🗺️ ${lang==='ar'?'شاهد برنامج الرحلة':'پروگرامێ گەشتێ ببینە'}</b>`;
   const P = $('#bodyP'), G = $('#bodyG'); if (!P) return;
   if (!BUILT[view]) build(view);
   P.hidden = view !== 'prices'; G.hidden = view !== 'program'; const IH = $('#imgHost'); if (IH) IH.hidden = view !== 'prices';
