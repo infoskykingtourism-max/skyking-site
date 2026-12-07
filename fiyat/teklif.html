@@ -43,6 +43,11 @@
  .tk-tabs .vbtn{min-height:0;width:64px;flex:0 0 64px;border-radius:16px;padding:6px 2px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
  .tk-tabs .vbtn b{font-size:22px}.tk-tabs .vbtn small{font-size:11px;font-weight:700}
  .tk-tabs.one .vbtn{width:auto;padding:8px 16px;border-radius:999px}
+ .tk-tabs:not(.one) .vbtn,.tk-tabs .pbtn{flex:1 1 0!important;width:auto!important;min-width:0;min-height:64px;padding:8px!important;border-radius:16px;display:block;text-align:center;line-height:1.35}
+ .tk-tabs:not(.one) .vbtn b,.tk-tabs .pbtn b{font-size:17px;display:block}
+ .tk-tabs:not(.one) .vbtn small,.tk-tabs .pbtn small{font-size:12.5px;font-weight:400;display:block;margin-top:2px}
+ .tk-tabs:not(.one) .vbtn.on small{color:#3a3316}
+ @media(max-width:430px){.tk-tabs:not(.one) .vbtn b,.tk-tabs .pbtn b{font-size:15px}.tk-tabs:not(.one) .vbtn small,.tk-tabs .pbtn small{font-size:11.5px}}
  .vbtn.need{animation:skpulse 1.2s ease-in-out infinite;border-color:var(--gold)}
  @keyframes skpulse{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,.6)}50%{box-shadow:0 0 0 8px rgba(233,196,106,0)}}
  .vbtn{border:1px solid var(--gold2);background:rgba(233,196,106,.1);color:var(--gold);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
@@ -148,7 +153,7 @@ document.title = pname + ' – Sky King';
    Önce fiyat/voice/<şehir>-prices.mp3 / -program.mp3 dosyası denenir (küçük, hemen gelir);
    yoksa eski sitedeki sayfanın içindeki kayıt kullanılır.
    Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
-const AU = {}, STOP = {}, VBAD = {}; let pend = false;
+const AU = {}, STOP = { prices: 1, program: 1 }, VBAD = {}; let pend = false;   // 07.12.2026: ses kendiliğinden çalmaz, müşteri isterse basar
 const vfile = k => new URL('voice/' + (MP ? dest.prog + '-' + ((dest.voice || {})[k] || 'VOICE') : (dest.base || dest.id) + '-' + k) + '.mp3', document.baseURI).href;
 const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
 function au(k){
@@ -177,9 +182,9 @@ function playView(){
 }
 const curOn = () => { if (MP && view === 'program') { const w = progWin(); return !!(w && w.skProg.on && w.skProg.on()); } const a = AU[view]; return (a && !a.paused && !a.ended) || (pend && !STOP[view]); };
 // izin bekleyen ses: ilk gerçek dokunuşta başlat (touchend / click / pointerup tarayıcıya "kullanıcı izni" sayılır)
-const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
+const kick = ev => { if (!pend || STOP[view]) return; if (ev.target.closest && ev.target.closest('#vbtn,#pbtn,[data-v]')) return; const a = au(view); if (!a) return; const p = a.play(); if (p && p.then) p.then(() => { pend = false; vUI(); }).catch(() => {}); };
 ['touchend','click','pointerup'].forEach(e => document.addEventListener(e, kick, true));
-function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.classList.toggle('need', !!pend && !STOP[view] && !(MP && view === 'program')); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : `<b>${on ? '⏹' : '🔊'}</b><small>${sh}</small>`; if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
+function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.classList.toggle('on', on); b.classList.toggle('need', !!pend && !STOP[view] && !(MP && view === 'program')); const sh = lang === 'ar' ? (on ? 'إيقاف' : 'استمع') : (on ? 'ڕاوەستینە' : 'گوهداری'); b.innerHTML = ROOM ? (on ? '⏹ ' + esc(L('vOn')) : '🔊 ' + esc(L('vOff'))) : (on ? `<b>⏹ ${sh}</b><small>${lang==='ar'?'لإيقاف الصوت اضغط هنا':'بۆ ڕاوەستاندنا دەنگی کلیک بکە'}</small>` : `<b>🔊 ${sh}</b><small>${lang==='ar'?'إذا أردت الاستماع إلى البرنامج اضغط هنا':'ئەگەر تە بڤێت گوهداریا پروگرامی بکەی کلیک بکە'}</small>`); if (b.closest('.tk-tabs:not(.one)')) { b.style.display = ''; b.style.visibility = has(view) ? '' : 'hidden'; } else b.style.display = has(view) ? '' : 'none'; }
 // önce açık sekmenin sesi; o hazır olunca (veya en geç 3 sn sonra) diğer sekmenin sesi de indirilir
 function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
   const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
@@ -190,9 +195,8 @@ function render(){
 
   <div class="tk-wrap">
     <div class="tk-tabs${ROOM ? ' one' : ''}">
-      ${ROOM ? '' : `<button data-v="prices" class="${view==='prices'?'on':''}"><b>🏨 ${esc(L('prices'))}</b><small>${esc(L('pricesSub'))}</small></button>`}
       <button class="vbtn" id="vbtn" style="display:none"></button>
-      ${ROOM ? '' : `<button data-v="program" class="${view==='program'?'on':''}"><b>🗺️ ${esc(L('program'))}</b><small>${esc(L('programSub'))}</small></button>`}
+      ${ROOM ? '' : `<button class="pbtn" id="pbtn"></button>`}
     </div>
     <div id="imgHost" class="imgin" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
@@ -204,6 +208,7 @@ function render(){
   `;   // alttaki büyük WhatsApp düğmesi kaldırıldı (altta iki WhatsApp var)
   hero(); fitTitle(); footer();
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
+  if ($('#pbtn')) $('#pbtn').onclick = () => { view = view === 'program' ? 'prices' : 'program'; playView(); showView(); window.scrollTo({ top: 0 }); };
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
   showImg();
   if ($('#vbtn')) $('#vbtn').onclick = () => {
@@ -237,6 +242,7 @@ async function showImg(){
 function build(v){ if (v === 'prices') (MAN ? pricesM() : prices()); else (MP ? programM() : program()); if (site || (MP && v === 'program')) BUILT[v] = 1; }
 function showView(){
   $$('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const pb = $('#pbtn'); if (pb) pb.innerHTML = view === 'program' ? `<b>🏨 ${esc(L('prices'))}</b><small>${lang==='ar'?'للعودة إلى الأسعار والفنادق اضغط هنا':'بۆ زڤڕینێ بۆ بها و هوتێلان کلیک بکە'}</small>` : `<b>🗺️ ${esc(L('program'))}</b><small>${lang==='ar'?'إذا أردت مشاهدة برنامج الرحلة اضغط هنا':'ئەگەر تە بڤێت پروگرامێ گەشتێ ببینی کلیک بکە'}</small>`;
   const P = $('#bodyP'), G = $('#bodyG'); if (!P) return;
   if (!BUILT[view]) build(view);
   P.hidden = view !== 'prices'; G.hidden = view !== 'program'; const IH = $('#imgHost'); if (IH) IH.hidden = view !== 'prices';
