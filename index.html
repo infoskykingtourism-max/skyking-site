@@ -193,6 +193,42 @@ footer a:hover{color:var(--gold2)}
 #lb img,#lb video{max-width:96vw;max-height:88vh;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 #lb .x{position:absolute;top:16px;inset-inline-end:18px;width:46px;height:46px;border-radius:50%;background:var(--gold);border:none;font-size:22px;font-weight:900;cursor:pointer}
 .gal figure{cursor:zoom-in}
+
+.mapband{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:26px;padding:30px 22px;position:relative;overflow:hidden}
+.wmap{width:100%;height:auto;opacity:.95}
+.mpin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px}
+.mpin i{width:13px;height:13px;border-radius:50%;background:#ff5a5a;border:2.5px solid #fff;box-shadow:0 0 0 6px rgba(255,90,90,.3);display:block;animation:pl 1.8s ease-in-out infinite}
+@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.mpin span{background:#fff;color:var(--navy);font-weight:900;font-size:12.5px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+#flagrow2{margin-top:20px}
+@media(max-width:640px){
+ section{padding:44px 0 6px}
+ .hero .inner{padding:118px 0 56px}
+ .hero h1{font-size:31px}
+ .hero p{font-size:15.5px}
+ .ctas .btn{flex:1 1 42%;justify-content:center;padding:13px 10px;font-size:15px}
+ .stats{gap:8px;margin-top:26px}
+ .stat{min-width:0;flex:1;padding:10px 6px}
+ .stat b{font-size:21px}
+ .stat span{font-size:11.5px}
+ .card{padding:20px}
+ .feat .ph{min-height:220px}
+ .feat .bd{padding:22px}
+ .tour .ph{height:175px}
+ .vstrip{grid-template-columns:repeat(3,1fr)}
+ .vstrip img{height:96px}
+ .gal img,.gal video{height:150px}
+ .contact{padding:24px 18px}
+ .ctaband{padding:30px 18px}
+ .revband{padding:26px 16px}
+ .socials{grid-template-columns:1fr}
+ .flag{font-size:12.5px;padding:5px 9px}
+ .flag img{width:21px;height:15px}
+ .mapband{padding:18px 10px}
+ .mpin span{font-size:11px}
+ .shead h2{font-size:25px}
+ .btn{padding:13px 18px}
+}
 [dir="ltr"] body{font-family:'Montserrat','Noto Naskh Arabic',sans-serif}
 </style>
 </head>
@@ -266,12 +302,21 @@ footer a:hover{color:var(--gold2)}
   <div class="visa-band rv">
     <h2 style="font-size:clamp(24px,3.6vw,36px);font-weight:900" data-t="vih"></h2>
     <p style="color:#dbe6fb;max-width:700px;margin-top:8px" data-t="vip"></p>
-    <div class="chips" id="visachips"></div><div class="flags" id="flagrow"></div>
+    <div class="chips" id="visachips"></div>
     <a class="btn gold" href="https://skyking-visa.github.io" target="_blank" rel="noopener" data-t="vib"></a>
     <div class="vstrip"><img src="media/visa1.jpg" alt="" onclick="openLB('media/visa1.jpg')"><img src="media/visa3.jpg" alt="" onclick="openLB('media/visa3.jpg')"><img src="media/visa5.jpg" alt="" onclick="openLB('media/visa5.jpg')"><img src="media/visa7.jpg" alt="" onclick="openLB('media/visa7.jpg')"><img src="media/visa9.jpg" alt="" onclick="openLB('media/visa9.jpg')"><img src="media/visa11.jpg" alt="" onclick="openLB('media/visa11.jpg')"><img src="media/visa13.jpg" alt="" onclick="openLB('media/visa13.jpg')"><img src="media/visa15.jpg" alt="" onclick="openLB('media/visa15.jpg')"><img src="media/visa17.jpg" alt="" onclick="openLB('media/visa17.jpg')"><img src="media/visa19.jpg" alt="" onclick="openLB('media/visa19.jpg')"><img src="media/visa21.jpg" alt="" onclick="openLB('media/visa21.jpg')"><img src="media/visa23.jpg" alt="" onclick="openLB('media/visa23.jpg')"></div>
   </div>
 </div></section>
 
+
+<section id="world"><div class="wrap">
+  <div class="shead rv"><div class="kick">WORLDWIDE</div><h2 data-t="woh"></h2><p data-t="wop"></p></div>
+  <div class="mapband rv">
+    <img class="wmap" src="img/world-map.png" alt="World map">
+    <div class="mpin" style="inset-inline-start:56%;top:34%"><i></i><span data-t="mpin"></span></div>
+    <div class="flags" id="flagrow2"></div>
+  </div>
+</div></section>
 <section id="gallery"><div class="wrap">
   <div class="shead rv"><div class="kick">GALLERY</div><h2 data-t="gah"></h2><p data-t="gap"></p></div>
   <div class="gal" id="galgrid"></div><button class="morebtn" id="galmore" onclick="toggleGal()"></button>
@@ -368,7 +413,7 @@ toh:"گەشتێن تورکیا",top:"گەشتێن گروپی ژ دهۆک و هە
 ftag:"گەشتا هەلبژارتی",fh:"ئیستەنبوڵ — گەشتا گروپی",fnote:"فرۆکە، هوتێل، ترانسفێر و ڕێبەر دگەلە. ڤیزا پێدڤی یە. بۆ بهایێ گەشتێ ب واتساپ پەیوەندی بکە.",
 fgo:"زانیاریێن گەشتێ",prwa:"بها ب واتساپ بپرسە",frows:[["دەم","7 ڕۆژ / 6 شەڤ"],["ڕێکەفتن","ژ دهۆکێ ب پاسێ"],["هوتێل","دگەل تێشتا سپێدێ"],["ترانسفێر","تایبەت و بێ چاڤەڕێبوون"]],
 vih:"ڤیزا بۆ هەمی جیهانێ",vip:"دۆسیا تە ب شێوەیەکێ دروست ئامادە دکەین و ژڤانێن قونسلخانێ دگرین. هندەک ژ ڤیزێن مە وەرگرتین ببینە:",vib:"ڤیزێن وەرگرتی ببینە",
-gah:"گالەری",gap:"وێنە و ڤیدیۆ ژ گەشت و ڤیزێن مە.",
+woh:"ل هەمی جیهانێ کار دکەین",wop:"ڤیزا، بلیت، هوتێل و ترانسفێر بۆ هەمی وەلاتان — ژ دهۆکێ بۆ هەمی جیهانێ.",mpin:"دهۆک — سکای کینگ",gah:"گالەری",gap:"وێنە و ڤیدیۆ ژ گەشت و ڤیزێن مە.",
 rvh:"مشتەریێن مە چ دبێژن؟",rvp:"هەلسەنگاندنێن مشتەریێن مە ل Google بخوینە، و ئەگەر تە گەشت دگەل مە کریە هەلسەنگاندنا خۆ بنڤێسە.",rvb:"هەلسەنگاندنان ببینە",
 sth:"چەوا کار دکەت",fqh:"پرسیارێن دووبارە",
 cth:"گەشتا تە یا داهاتی ژ ڤێرە دەست پێ دکەت",ctp:"ئەڤرۆ ب واتساپ پەیوەندی ب مە بکە؛ بهایێ گەشتا تە و هەمی زانیاریان دێ بۆ تە ڤرێکەین.",
@@ -390,7 +435,7 @@ toh:"رحلات تركيا",top:"رحلات جماعية من دهوك وأرب�
 ftag:"الرحلة المميزة",fh:"إسطنبول — رحلة جماعية",fnote:"يشمل الطيران والفندق والتوصيل والمرشد. التأشيرة مطلوبة. لمعرفة السعر تواصل عبر واتساب.",
 fgo:"تفاصيل الرحلة",prwa:"اسأل عن السعر واتساب",frows:[["المدة","7 أيام / 6 ليالٍ"],["الانطلاق","من دهوك بالباص"],["الفندق","مع الإفطار"],["التوصيل","خاص دون انتظار"]],
 vih:"تأشيرات لكل العالم",vip:"نجهز ملفك بشكل صحيح ونحجز مواعيد القنصليات. شاهد بعض التأشيرات التي حصلنا عليها:",vib:"شاهد التأشيرات",
-gah:"المعرض",gap:"صور وفيديوهات من رحلاتنا وتأشيراتنا.",
+woh:"نعمل في كل العالم",wop:"تأشيرات وتذاكر وفنادق وتوصيل لكل الدول — من دهوك إلى كل العالم.",mpin:"دهوك — سكاي كينغ",gah:"المعرض",gap:"صور وفيديوهات من رحلاتنا وتأشيراتنا.",
 rvh:"ماذا يقول عملاؤنا؟",rvp:"اقرأ تقييمات عملائنا على Google، وإذا سافرت معنا اترك تقييمك.",rvb:"شاهد التقييمات",
 sth:"كيف نعمل",fqh:"الأسئلة الشائعة",
 cth:"رحلتك القادمة تبدأ من هنا",ctp:"تواصل معنا اليوم عبر واتساب؛ سنرسل لك سعر رحلتك وكل التفاصيل.",
@@ -412,7 +457,7 @@ toh:"Turkey Tours",top:"Group tours from Duhok and Erbil — flights, hotels, tr
 ftag:"Featured tour",fh:"Istanbul — Group Tour",fnote:"Includes flight, hotel, transfer and guide. Visa required. Ask the price on WhatsApp.",
 fgo:"Tour details",prwa:"Ask price on WhatsApp",frows:[["Duration","7 days / 6 nights"],["Departure","From Duhok by bus"],["Hotel","With breakfast"],["Transfer","Private, no waiting"]],
 vih:"Visas for the Whole World",vip:"We prepare your file properly and book consulate appointments. See some of our approved visas:",vib:"See approved visas",
-gah:"Gallery",gap:"Photos and videos from our tours and visas.",
+woh:"We Work Worldwide",wop:"Visas, tickets, hotels and transfers to every country — from Duhok to the whole world.",mpin:"Duhok — Skyking",gah:"Gallery",gap:"Photos and videos from our tours and visas.",
 rvh:"What our travellers say",rvp:"Read our travellers' reviews on Google — and if you travelled with us, leave yours.",rvb:"Read reviews",
 sth:"How It Works",fqh:"Frequently Asked Questions",
 cth:"Your next trip starts here",ctp:"Message us on WhatsApp today; we will send your trip price and all the details.",
@@ -440,8 +485,8 @@ const ICONS=[
 '<svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16A1.5 1.5 0 1 1 8 14.5 1.5 1.5 0 0 1 6.5 16zm11 0a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 17.5 16zM5 11l1.5-4.5h11L19 11H5z"/></svg>',
 '<svg viewBox="0 0 24 24"><path d="M22 12.5c0-1.3-1-2.4-2.3-2.5L13 9.4V4.8a2.3 2.3 0 0 0-4.6 0v4.6L2.6 10A2.5 2.5 0 0 0 .3 12.5c0 1.3 1 2.4 2.3 2.5l5.8.6v3.9l-2 1.4V23l4.3-1.2L15 23v-2.1l-2-1.4v-3.9l5.8-.6c1.3-.1 2.3-1.2 2.3-2.5z"/></svg>'];
 
-const FLAGS=[["de","Almanya"],["fr","Fransa"],["it","İtalya"],["es","İspanya"],["nl","Hollanda"],["gr","Yunanistan"],["at","Avusturya"],["se","İsveç"],["no","Norveç"],["ch","İsviçre"],["us","Amerika"],["gb","İngiltere"],["ca","Kanada"],["tr","Türkiye"],["ae","BAE"],["qa","Katar"],["eg","Mısır"],["az","Azerbaycan"],["ge","Gürcistan"],["th","Tayland"]];
-function renderFlags(){document.getElementById('flagrow').innerHTML=FLAGS.map(f=>`<span class="flag"><img src="https://flagcdn.com/w80/${f[0]}.png" alt="">${f[1]}</span>`).join('');}
+const FLAGS=[["de", "ئەڵمانیا", "ألمانيا", "Germany"], ["fr", "فەرەنسا", "فرنسا", "France"], ["it", "ئیتالیا", "إيطاليا", "Italy"], ["es", "ئیسپانیا", "إسبانيا", "Spain"], ["nl", "هۆڵەندا", "هولندا", "Netherlands"], ["be", "بەلجیکا", "بلجيكا", "Belgium"], ["at", "نەمسا", "النمسا", "Austria"], ["ch", "سویسرا", "سويسرا", "Switzerland"], ["se", "سوێد", "السويد", "Sweden"], ["no", "نەرویج", "النرويج", "Norway"], ["dk", "دانیمارک", "الدنمارك", "Denmark"], ["fi", "فینلاند", "فنلندا", "Finland"], ["gr", "یۆنان", "اليونان", "Greece"], ["pl", "پۆڵەندا", "بولندا", "Poland"], ["cz", "چیک", "التشيك", "Czechia"], ["hu", "هەنگاریا", "هنغاريا", "Hungary"], ["pt", "پورتوگال", "البرتغال", "Portugal"], ["ie", "ئیرلاندا", "أيرلندا", "Ireland"], ["gb", "بەریتانیا", "بريطانيا", "UK"], ["us", "ئەمریکا", "أمريكا", "USA"], ["ca", "کەنەدا", "كندا", "Canada"], ["tr", "تورکیا", "تركيا", "Turkey"], ["ae", "ئیمارات", "الإمارات", "UAE"], ["qa", "قەتەر", "قطر", "Qatar"], ["sa", "سعودیە", "السعودية", "Saudi Arabia"], ["eg", "میسر", "مصر", "Egypt"], ["az", "ئازەربایجان", "أذربيجان", "Azerbaijan"], ["ge", "گورجستان", "جورجيا", "Georgia"], ["am", "ئەرمینیا", "أرمينيا", "Armenia"], ["th", "تایلاند", "تايلاند", "Thailand"], ["my", "مالیزیا", "ماليزيا", "Malaysia"], ["sg", "سینگاپور", "سنغافورة", "Singapore"], ["jp", "ژاپۆن", "اليابان", "Japan"], ["kr", "کۆریا", "كوريا", "Korea"], ["cn", "چین", "الصين", "China"], ["au", "ئۆسترالیا", "أستراليا", "Australia"]];
+function renderFlags(){const li={ku:1,ar:2,en:3}[curL];document.getElementById('flagrow2').innerHTML=FLAGS.map(f=>`<span class="flag"><img src="https://flagcdn.com/w80/${f[0]}.png" alt="" loading="lazy">${f[li]}</span>`).join('');}
 let galOpen=false;
 function toggleGal(){galOpen=!galOpen; document.querySelectorAll('#galgrid .extra').forEach(e=>e.style.display=galOpen?'':'none'); document.getElementById('galmore').textContent=galOpen?T[curL].gless:T[curL].gmore;}
 function openLB(src){const c=document.getElementById('lbc'); c.innerHTML=src.endsWith('.mp4')?`<video src="${src}" controls autoplay playsinline></video>`:`<img src="${src}">`; document.getElementById('lb').classList.add('open');}
