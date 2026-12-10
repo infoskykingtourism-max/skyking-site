@@ -374,23 +374,32 @@
       const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + (v[x] < 0 ? 'n' : '') + Math.abs(v[x])).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
     const MH = [];   // 05.12.2026: listede olmayan, elle yazılan oteller: m0, m1… (adları linkin sonunda ~~…)
     const payload = o.opts ? o.opts.map(x => x.h.map(h => (h && typeof h === 'object') ? 'm' + (MH.push([h.c || '', String(h.n || '').trim().slice(0, 60)].concat(h.u ? [String(h.u).trim().slice(0, 400)] : [])) - 1) : h).join('x') + 'p' + (+x.p)).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
-    const me = MH.length ? b64u(JSON.stringify(MH)) : '';
     const s = [code + String(o.y)[0] + o.n + (o.g ? 'g' + o.g : '') + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : '') + (o.bl ? 'b' + o.bl : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     const e = o.bl === 'cc' ? b64u(String(o.bt || '')) : null;   // kendi yazdığı otobüs yazısı linkin sonunda
     // 05.12.2026: ek bilgiler '.x…' (otobüs yazısı) ve '.y…' (elle yazılan oteller) ile; '~' WhatsApp'ta linki bölüyordu
-    return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (me ? '#' + me : '')).slice(0, 4) + (e != null ? '.x' + e : '') + (me ? '.y' + me : '');
+    // 10.12.2026: elle yazılan oteller artık '.n' ile ve kısa: satır başına şehir⇥ad(⇥site). Uzun JSON+site adresleri linki ~1000 harfe çıkarıyordu,
+    // WhatsApp linki yarıda kesiyordu (müşteri sayfası açılmıyordu). Site adresleri sadece link LINKMAX harfi geçmeyecekse eklenir.
+    const ln = x => (x[0] ? x[0] + '\t' : '\t') + SK.hname(String(x[1])).replace(/[\t\n]/g, ' ');
+    let rows = MH.map(ln);
+    const tail0 = s.length + (e != null ? 2 + e.length : 0) + 7, fit = r => tail0 + (r.length ? 2 + b64u(r.join('\n')).length : 0) <= SK.LINKMAX;
+    MH.forEach((x, i) => { if (!x[2]) return; const u = String(x[2]).replace(/^https?:\/\//i, '').replace(/\/+$/, ''); if (!u) return;
+      const r2 = rows.slice(); r2[i] = ln(x) + '\t' + u; if (fit(r2)) rows = r2; });
+    const mn = rows.length ? b64u(rows.join('\n')) : '';
+    return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (mn ? '#n' + mn : '')).slice(0, 4) + (e != null ? '.x' + e : '') + (mn ? '.n' + mn : '');
   };
+  SK.LINKMAX = 380;   // linkin '#'den sonraki kısmı en fazla bu kadar harf (site adresi bu sınıra göre eklenir)
   SK.parseShort = (tok0) => {
-    let tok = String(tok0), enc = null, me = null; const di = tok.search(/\.[xy]/);
-    if (di > 0) { tok.slice(di + 1).split('.').forEach(p => { if (p[0] === 'x') enc = p.slice(1); else if (p[0] === 'y') me = p.slice(1) || null; }); tok = tok.slice(0, di); }
+    let tok = String(tok0), enc = null, me = null, mn = null; const di = tok.search(/\.[xyn]/);
+    if (di > 0) { tok.slice(di + 1).split('.').forEach(p => { if (p[0] === 'x') enc = p.slice(1); else if (p[0] === 'y') me = p.slice(1) || null; else if (p[0] === 'n') mn = p.slice(1) || null; }); tok = tok.slice(0, di); }
     else { const tp = tok.split('~'); if (tp.length > 1) { tok = tp[0]; enc = tp[1] ? tp[1] : (tp.length > 2 ? null : ''); me = tp[2] || null; } }   // eski linkler (~)
     const m0 = String(tok).match(/^([a-z]{3})([a-z])(\d+)(?:g(\d+))?(a?)(d?)(?:b([sdxb]{2}|cc))?-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
     if (!m0) return null;
     const m = [m0[0], m0[1], m0[2], m0[3], m0[5], m0[6], m0[8], m0[9], m0[10], m0[11]], bl = m0[7] || null, gd = m0[4] ? +m0[4] : null;   // gd: gün sayısı (yoksa gece+1)
     if (!m) return null;
     const s = String(tok).slice(0, String(tok).lastIndexOf('-'));
-    if (SK.ck(s + (enc != null ? '~' + enc : '') + (me ? '#' + me : '')).slice(0, 4) !== m[9]) return null;
+    if (SK.ck(s + (enc != null ? '~' + enc : '') + (me ? '#' + me : '') + (mn ? '#n' + mn : '')).slice(0, 4) !== m[9]) return null;
     let ML = []; if (me) { try { ML = JSON.parse(ub64u(me)) || []; } catch (e) { return null; } }
+    if (mn) { try { ML = ub64u(mn).split('\n').map(r => { const f = r.split('\t'); return [f[0] || '', f[1] || '', f[2] ? 'https://' + f[2] : '']; }); } catch (e) { return null; } }
     let bt = null; if (enc != null) { try { bt = ub64u(enc); } catch (e) { return null; } }
     const y = Object.keys(SK.TYPES).find(k => k[0] === m[2]); if (!y) return null;
     const o = {};
@@ -654,6 +663,36 @@
 
 /* 03.12.2026: çalışan sayfası – teklif görseli (🖼️ وێنە): telefonda paylaş, bilgisayarda indir */
 (function () { const SK = window.SK; if (!SK) return;
+  /* 10.12.2026: müşteriye giden link her zaman otomatik kısaltılır (is.gd, olmazsa v.gd). WhatsApp'ta sadece kısa link + önizleme (grup adı ve logo) görünür. */
+  SK._sh = {};
+  SK.shorten = function (url) {
+    if (!url || SK.DEMO) return Promise.resolve(url);
+    if (SK._sh[url]) return SK._sh[url];
+    const jp = host => new Promise((res, rej) => {
+      const cb = '_skS' + Math.random().toString(36).slice(2), sc = document.createElement('script');
+      let t; const done = () => { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); };
+      t = setTimeout(() => { window[cb] = () => {}; sc.remove(); rej(new Error('timeout')); }, 8000);
+      window[cb] = d => { done(); (d && d.shorturl) ? res(d.shorturl) : rej(new Error((d && d.errormessage) || 'err')); };
+      sc.onerror = () => { done(); rej(new Error('net')); };
+      sc.src = 'https://' + host + '/create.php?format=json&logstats=0&callback=' + cb + '&url=' + encodeURIComponent(url);
+      document.head.appendChild(sc);
+    });
+    const p = jp('is.gd').catch(() => jp('v.gd')).catch(() => url);
+    SK._sh[url] = p; p.then(u => { if (u === url) delete SK._sh[url]; });
+    return p;
+  };
+  // WhatsApp / لینک / وێنە butonları: hep kısa link kullanır
+  SK.wireShare = function (url, mkMsg, imgFn) {
+    const key = url, wa = SK.$('#bWa'), cp = SK.$('#bCopy'), im = SK.$('#bImg'); SK._cur = key; let U = url;
+    const waOf = u => 'https://wa.me/?text=' + encodeURIComponent(mkMsg(u));
+    const setU = u => { if (SK._cur !== key) return; U = u; if (wa) wa.href = waOf(U); };
+    setU(url);
+    clearTimeout(SK._shT); SK._shT = setTimeout(() => SK.shorten(url).then(setU), 500);
+    const get = async () => { if (U !== url) return U; const u = await SK.shorten(url); setU(u); return u; };
+    if (wa) wa.onclick = async e => { if (U !== url) return; e.preventDefault(); const w = window.open('', '_blank'); const h = waOf(await get()); if (w) w.location.href = h; else location.href = h; };
+    if (cp) cp.onclick = async () => { const u = await get(); SK.toast(await SK.copy(u) ? 'لینک هاتە کۆپیکرن ✓' : u); };
+    if (im) im.onclick = async () => imgFn(mkMsg(await get()));
+  };
   SK.imgSend = async function (pub, Q, name, msg) {
     const b = await SK.toBlob(await SK.drawCard(pub, Q, 'ku', SK.today())); if (!b) return SK.toast('وێنە نەهاتە چێکرن');
     const file = new File([b], name.replace(/[^\w\-.]+/g, '_') + '.png', { type: 'image/png' });
