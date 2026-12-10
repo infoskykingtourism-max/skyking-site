@@ -18,9 +18,9 @@ body{font-family:'Noto Naskh Arabic','Montserrat',sans-serif;background:var(--bg
 ::selection{background:var(--gold);color:#111}
 a{text-decoration:none;color:inherit}
 .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
-header{position:fixed;top:0;inset-inline:0;z-index:100;background:rgba(8,22,48,.95);backdrop-filter:blur(8px)}
-.hbar{display:flex;align-items:center;gap:14px;padding:12px 0}
-.hname{color:#fff;font-weight:900;font-size:17px}
+header{position:fixed;top:0;inset-inline:0;z-index:100;background:#081630}
+.hbar{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.hname{color:#fff;font-weight:900;font-size:17px;white-space:nowrap}
 .hname small{display:block;color:var(--gold2);font-size:11.5px;font-weight:700}
 nav{margin-inline-start:auto;display:flex;gap:2px}
 nav a{color:#dbe6fb;font-weight:700;font-size:14.5px;padding:7px 11px;border-radius:9px}
@@ -47,6 +47,7 @@ nav a:hover{background:rgba(255,255,255,.09);color:#fff}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px;position:relative;z-index:1}
 .stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:15px;padding:12px 22px;text-align:center;flex:1;min-width:120px}
 .stat b{display:block;font-size:27px;color:var(--gold2);font-family:Montserrat;font-weight:900}
+.stat .cnt{font-size:inherit;color:inherit;font-family:inherit;font-weight:inherit}
 .stat span{font-size:12.5px;color:#dbe6fb}
 section{padding:54px 0 6px;scroll-margin-top:80px}
 .shead{margin-bottom:24px}
@@ -58,11 +59,11 @@ section{padding:54px 0 6px;scroll-margin-top:80px}
 .g2{grid-template-columns:1fr 1fr}
 .g3{grid-template-columns:repeat(3,1fr)}
 @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
-.tl{position:relative;padding-inline-start:26px}
-.tl:before{content:"";position:absolute;inset-inline-start:8px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--gold),var(--line));border-radius:3px}
+.tl{position:relative;padding-inline-start:32px}
+.tl:before{content:"";position:absolute;inset-inline-start:12px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--gold),var(--line));border-radius:3px}
 .tli{position:relative;padding:0 0 22px}
 .tli:last-child{padding-bottom:2px}
-.tli:before{content:"";position:absolute;inset-inline-start:-25px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 0 0 2px var(--gold)}
+.tli:before{content:"";position:absolute;inset-inline-start:-27px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:3px solid #fff;box-shadow:0 0 0 2px var(--gold)}
 .tli b{color:var(--navy);font-size:17px}
 .tli .yr{color:var(--gold);font-weight:900;font-family:Montserrat;font-size:13.5px}
 .tli p{color:var(--mut);font-size:15px}
@@ -85,7 +86,7 @@ footer{background:#050f24;color:#aebfe0;margin-top:60px;padding:30px 0 90px;text
 footer a{color:var(--gold2);font-weight:700}
 .wafloat{position:fixed;bottom:20px;inset-inline-end:20px;z-index:90;width:60px;height:60px;border-radius:50%;background:#22b358;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 32px rgba(0,0,0,.35)}
 .wafloat svg{width:31px;height:31px;fill:#fff}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .65s,transform .65s}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .4s,transform .4s}
 .rv.in{opacity:1;transform:none}
 [dir="ltr"] body{font-family:'Montserrat','Noto Naskh Arabic',sans-serif}
 @media(max-width:640px){
@@ -233,7 +234,7 @@ links:[["RG","ResearchGate","Kawar Abdulqader","https://www.researchgate.net/sea
 cons:[["☎","Korek","0750 459 1112","tel:+9647504591112"],["☎","Asiacell","0771 659 1112","tel:+9647716591112"],["@","Üniversite e-postası","kawar.abdulqader@uoz.edu.krd","mailto:kawar.abdulqader@uoz.edu.krd"],["@","Gmail","kawarabdulqader1112@gmail.com","mailto:kawarabdulqader1112@gmail.com"]]},
 en:{name:"Kawar Maasom Abdulqader",hsub:"University of Zakho",n1:"About",n2:"Education & Career",n3:"Works",n4:"Profiles",n5:"Contact",
 tit:"Lecturer in Turkish Language & Literature",uni:"University of Zakho — College of Arts, Department of Turkish Language & Literature",
-bcv:"Download CV",bwa:"WhatsApp",bmail:"Email",s1:"papers & presentations",s2:"books & translations",s3:"lecturer since",s4:"languages",
+bcv:"Download CV",bwa:"WhatsApp",bmail:"Email",s1:"papers",s2:"books",s3:"lecturer since",s4:"languages",
 abh:"About Me",abp:"I have been a lecturer in Turkish Language and Literature at the University of Zakho since 2019, teaching Turkish, Diction and Written Expression. In 2024–2026 I also taught Turkish for foreigners at Cihan University–Duhok. My research focuses on Turkish language teaching, Turkish–Kurdish comparative linguistics and translation; I have 14 papers/presentations and 11 books/translations, including the Zanin Turkish teaching set (A1, A2, B1).",
 ints:["Turkish language teaching","Turkish–Kurdish comparative linguistics","Translation","Diction & written expression","Technology in language teaching"],
 edh:"Education & Career",
@@ -257,7 +258,7 @@ function setLang(l){
   observeRv();
 }
 function observeRv(){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);}}),{threshold:.1});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);}}),{threshold:.03,rootMargin:'0px 0px 60px 0px'});
   document.querySelectorAll('.rv:not(.in)').forEach(e=>io.observe(e));
 }
 function counters(){
