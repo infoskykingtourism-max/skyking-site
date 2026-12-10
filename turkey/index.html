@@ -1,10 +1,241 @@
-<!DOCTYPE html>
-<html lang="ku"><head><meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-32.png?v=2"><link rel="icon" type="image/png" sizes="256x256" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-256.png?v=2"><link rel="apple-touch-icon" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-180.png?v=2">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
 <title>Skyking Turkey Tours</title>
-<link rel="canonical" href="https://infoskykingtourism-max.github.io/skyking-tours/turkey/">
-<meta http-equiv="refresh" content="0;url=https://infoskykingtourism-max.github.io/skyking-tours/turkey/">
-<script>location.replace("https://infoskykingtourism-max.github.io/skyking-tours/turkey/"+location.search+location.hash);</script>
-</head><body style="background:#0b1020;color:#f3d27a;font-family:sans-serif;text-align:center;padding-top:30vh">
-<a style="color:#f3d27a" href="https://infoskykingtourism-max.github.io/skyking-tours/turkey/">Skyking Turkey Tours</a>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600&family=Plus+Jakarta+Sans:wght@600;800&display=swap">
+<style>
+/* Layout: two-step chooser — destination grid, then a tour/hotel split; brand navy + gold, single dark look to match the tour pages */
+:root{
+  --bg:#0b1020;--bg2:#121a30;--card:#161f38;--line:#26314f;
+  --gold:#e9b44c;--gold2:#f6d58b;--tx:#eef1f8;--mu:#9aa5c0;--wa:#25d366;--ink:#1b1300;
+  --f-disp:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,sans-serif;
+  --f-body:"Noto Sans Arabic","Plus Jakarta Sans",system-ui,sans-serif;
+  --f-lat:"Plus Jakarta Sans",system-ui,sans-serif;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f-body);line-height:1.6}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:980px;margin:0 auto;padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{text-align:center;padding-block:18px 18px}
+header img{width:min(220px,60vw);height:auto;display:block;margin:0 auto;-webkit-mask-image:radial-gradient(ellipse 66% 62% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 66% 62% at 50% 50%,#000 55%,transparent 100%)}
+h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(24px,5vw,32px);margin:4px 0 0;text-wrap:balance}
+.sub{color:var(--mu);margin:2px 0 0}
+.lang{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.steps{display:flex;justify-content:center;gap:8px;margin:20px 0 6px;font-size:13.5px;color:var(--mu)}
+.steps span{display:flex;align-items:center;gap:6px}
+.steps i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font-family:var(--f-lat);font-weight:800;font-size:12px}
+.steps .on{color:var(--gold2)}.steps .on i{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.steps b{width:28px;height:1px;background:var(--line);align-self:center}
+h2{font-family:var(--f-disp);font-weight:800;font-size:21px;margin:18px 0 12px;text-wrap:balance}
+.lbl{font-size:13px;color:var(--mu);letter-spacing:.3px;margin:22px 0 10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.grid.combo{grid-template-columns:repeat(2,1fr)}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.grid.combo{grid-template-columns:1fr}}
+.dest{position:relative;display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);text-align:start;padding:0;transition:transform .15s,border-color .15s}
+.dest:hover{transform:translateY(-2px);border-color:var(--gold)}
+.ph{display:flex;aspect-ratio:16/10;max-width:100%}
+.combo .ph{aspect-ratio:16/7}
+.ph img{flex:1;min-width:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph img+img{border-inline-start:2px solid var(--bg)}
+.cap{position:absolute;inset:auto 0 0 0;padding:28px 14px 12px;background:linear-gradient(180deg,transparent,#0b1020f0 70%)}
+.cap b{display:block;font-family:var(--f-disp);font-weight:800;font-size:20px;line-height:1.3}
+.cap small{display:block;color:var(--mu);font-size:12.5px;font-family:var(--f-lat);direction:ltr;text-align:end}
+.combo .cap b{font-size:18px}
+.badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--gold);color:var(--ink);font-weight:800;font-size:12px;border-radius:8px;padding:2px 9px}
+/* step 2 */
+.back{display:inline-flex;align-items:center;gap:6px;margin-top:18px}
+.sel{display:flex;gap:14px;align-items:center;margin-top:14px}
+.sel .ph{width:120px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;flex:none}
+.sel b{font-family:var(--f-disp);font-weight:800;font-size:24px;display:block;line-height:1.3}
+.sel small{color:var(--mu);font-family:var(--f-lat);direction:ltr;display:block;text-align:start}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media (max-width:560px){.pick{grid-template-columns:1fr}}
+.opt{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);transition:transform .15s,border-color .15s}
+.opt:hover{transform:translateY(-2px);border-color:var(--gold)}
+.opt .im{aspect-ratio:16/8;max-width:100%;overflow:hidden}
+.opt .im img{width:100%;height:100%;object-fit:cover;display:block}
+.opt .in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.opt b{font-family:var(--f-disp);font-weight:800;font-size:21px}
+.opt span{color:var(--mu);font-size:14px}
+.opt em{font-style:normal;align-self:flex-start;margin-top:8px;background:var(--gold);color:var(--ink);font-weight:800;border-radius:999px;padding:5px 16px;font-size:14px}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.wa{display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#05290f;font-weight:800;border-radius:12px;padding:10px 16px}
+.wa svg{width:20px;height:20px;fill:currentColor}
+.ph-n{color:var(--mu);font-family:var(--f-lat);direction:ltr;font-size:14px;user-select:all}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.faq{margin-top:28px;display:flex;flex-direction:column;gap:8px}
+.faq h2{font-family:var(--f-disp);font-weight:800;font-size:20px;margin:0 0 4px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.faq details[open]{border-color:var(--gold)}
+.faq summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:600;font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold);font-family:var(--f-lat);font-weight:800;font-size:20px;line-height:1;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 12px;color:var(--gold2);font-weight:600}
+.faqw{margin-top:22px;text-align:center}
+.faqw>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--gold2);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 16px}
+.faqw>summary::-webkit-details-marker{display:none}
+.faqw[open]>summary{border-color:var(--gold)}
+.faqw .faq{margin-top:12px;text-align:start}
+.faqb{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--gold2);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
+.faqb[aria-expanded="true"]{border-color:var(--gold)}
+.combo .cap{text-align:center}.combo .cap small{text-align:center}
+#faqp{margin-top:14px}
+footer{justify-content:flex-start}.ph-n{flex-basis:100%}
+.wa{border:0;cursor:pointer;font:inherit;font-weight:800}
+.wa[aria-expanded="true"]{box-shadow:0 0 0 2px var(--gold)}
+[hidden]{display:none!important}
+.wap{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wap a{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--wa);color:#05290f;border-radius:14px;padding:12px 8px;font-weight:800}
+.wap a span{font-family:var(--f-lat);font-size:15px}
+.gal{margin-top:14px}
+.gal h2{font-family:var(--f-disp);font-weight:800;font-size:20px;margin:0 0 10px}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pg button{padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);aspect-ratio:4/3}
+.pg img{width:100%;height:100%;object-fit:cover;display:block}
+.vg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vg video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border-radius:14px;border:1px solid var(--line);display:block}
+@media (max-width:640px){.pg{grid-template-columns:1fr 1fr}.vg{grid-template-columns:1fr 1fr}}
+.lb{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:50;padding:16px}
+.lb img{max-width:100%;max-height:90vh;border-radius:12px}
+.lb button{position:absolute;top:14px;inset-inline-end:14px;background:var(--gold);color:var(--ink);border:0;border-radius:999px;width:40px;height:40px;font-size:22px;font-weight:800}
+footer{flex-wrap:nowrap;gap:6px}
+footer .wa,footer .faqb{flex:none;white-space:nowrap;padding:9px 10px;font-size:13.5px;gap:5px;justify-content:center}
+footer .wa svg{width:18px;height:18px}
+footer .sh{display:none}
+footer.short .wa,footer.short .faqb{flex:1 0 auto}footer.short .lf{display:none}footer.short .sh{display:inline}
+footer.tiny .wa,footer.tiny .faqb{padding:8px 7px;font-size:12px;gap:3px}
+footer.tiny .wa svg,footer.tiny .em{display:none}
+footer .em{font-style:normal}
+footer.tiny{gap:4px}footer.tiny .wa,footer.tiny .faqb{padding:8px 6px;font-size:11.5px;border-radius:10px}
+.ph{position:relative}
+header{padding-top:0}
+header h1{margin-top:18px!important}
+header img{width:100vw!important;max-width:none!important;margin-inline:calc(50% - 50vw)!important;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 85%,transparent 100%)!important;mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 85%,transparent 100%)!important}
+@media (min-width:700px){header img{width:min(100%,640px)!important;margin-inline:auto!important;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%)!important;mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%)!important}}
+.cap.mc{display:grid;grid-template-columns:repeat(var(--n),1fr);padding-inline:0}
+.cap.mc .cc{text-align:center;min-width:0;padding-inline:6px}
+.cap.mc .cc b{font-size:18px}.cap.mc .cc small{text-align:center}
+.pls{position:absolute;bottom:22px;transform:translateX(50%);font:800 22px/1 var(--f-lat);font-style:normal;color:var(--gold);text-shadow:0 1px 4px #000}
+@media (max-width:420px){.cap.mc .cc b{font-size:16px}}
+.xl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.xb{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:13px 14px;font-weight:700;font-size:14.5px}
+.xb .xar{display:none}
+.xb{justify-content:center;text-align:center;padding:11px 8px!important;font-size:13.5px!important;gap:6px!important}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header>
+    <style>
+.skl{position:relative;display:block;aspect-ratio:800/462;margin:0 auto;overflow:hidden}
+.skl .lgf{position:absolute;inset:0;animation:sklBob 1.25s linear 1.3s 1 both}
+.skl img{position:absolute!important;display:block!important;max-width:none!important;height:auto!important;margin:0!important;-webkit-mask-image:none!important;mask-image:none!important;-webkit-user-drag:none;user-select:none}
+.skl .lgb{left:0;top:0;width:100%!important;height:100%!important}
+.skl .wl{left:4%;top:18.18%;width:37.875%!important;transform-origin:94% 62%;animation:sklL 1.25s linear 1.3s 1 both}
+.skl .wr{left:58.125%;top:18.4%;width:37.875%!important;transform-origin:6% 62%;animation:sklR 1.25s linear 1.3s 1 both}
+.skl .lgt{left:37%;top:3.463%;width:26.125%!important}
+.skl .l0{left:18.625%;top:66.883%;width:8.750%!important;--i:0}
+.skl .l1{left:27.875%;top:67.100%;width:8.750%!important;--i:1}
+.skl .l2{left:36.250%;top:67.100%;width:9.375%!important;--i:2}
+.skl .l3{left:49.500%;top:67.100%;width:8.750%!important;--i:3}
+.skl .l4{left:58.625%;top:67.100%;width:3.000%!important;--i:4}
+.skl .l5{left:62.500%;top:67.100%;width:8.875%!important;--i:5}
+.skl .l6{left:71.875%;top:66.883%;width:10.000%!important;--i:6}
+.skl .lt{transform-origin:50% 85%;animation:sklIn .75s cubic-bezier(.2,.8,.25,1) calc(.35s + var(--i)*.1s) both,sklHop .7s ease-in-out calc(1.95s + var(--i)*.09s) 1}
+@keyframes sklIn{0%{opacity:0;transform:translateY(85%) scale(.5) rotate(-14deg);filter:blur(5px) brightness(1.8)}55%{opacity:1;transform:translateY(-16%) scale(1.14) rotate(3deg);filter:blur(0) brightness(1.35)}78%{transform:translateY(5%) scale(.97) rotate(-1deg);filter:brightness(1)}100%{opacity:1;transform:none;filter:none}}
+@keyframes sklHop{0%,100%{transform:none;filter:none}40%{transform:translateY(-22%) scale(1.08);filter:brightness(1.45)}70%{transform:translateY(4%) scale(.98)}}
+@keyframes sklL{0%{transform:rotate(0) scale(1,1);animation-timing-function:cubic-bezier(.3,0,.3,1)}8%{transform:rotate(-3deg) scale(1,.98);animation-timing-function:cubic-bezier(.2,.6,.3,1)}30%{transform:rotate(16deg) scale(.95,1.07);animation-timing-function:cubic-bezier(.6,0,.85,.4)}50%{transform:rotate(-13deg) scale(1.02,.8);animation-timing-function:cubic-bezier(.2,.7,.3,1)}72%{transform:rotate(5deg) scale(.99,1.03);animation-timing-function:ease-in-out}88%{transform:rotate(-1.5deg) scale(1,.99);animation-timing-function:ease-out}100%{transform:rotate(0) scale(1,1)}}
+@keyframes sklR{0%{transform:rotate(0) scale(1,1);animation-timing-function:cubic-bezier(.3,0,.3,1)}8%{transform:rotate(3deg) scale(1,.98);animation-timing-function:cubic-bezier(.2,.6,.3,1)}30%{transform:rotate(-16deg) scale(.95,1.07);animation-timing-function:cubic-bezier(.6,0,.85,.4)}50%{transform:rotate(13deg) scale(1.02,.8);animation-timing-function:cubic-bezier(.2,.7,.3,1)}72%{transform:rotate(-5deg) scale(.99,1.03);animation-timing-function:ease-in-out}88%{transform:rotate(1.5deg) scale(1,.99);animation-timing-function:ease-out}100%{transform:rotate(0) scale(1,1)}}
+@keyframes sklBob{0%{transform:translateY(0);animation-timing-function:ease-in-out}30%{transform:translateY(2.2%);animation-timing-function:cubic-bezier(.6,0,.85,.4)}52%{transform:translateY(-3.4%);animation-timing-function:cubic-bezier(.2,.7,.3,1)}78%{transform:translateY(.8%);animation-timing-function:ease-out}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.skl *{animation:none!important}}
+header .skl{width:100vw;margin-inline:calc(50% - 50vw);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 85%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 10%,#000 85%,transparent 100%)}
+@media (min-width:700px){header .skl{width:min(100%,640px);margin-inline:auto;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%)}}
+</style>
+<div class="lg skl" role="img" aria-label="Sky King Travel &amp; Tourism"><div class="lgf"><img class="lgb" src="../img/ccfd13b652f12043.jpg" alt=""><img class="wl" src="../img/c3722dc499af7454.webp" alt=""><img class="wr" src="../img/f7283c6ac448d7b6.webp" alt=""><img class="lgt" src="../img/30b91ecd829bc768.webp" alt=""><img class="lt l0" src="../img/17b3012e5bc3ab56.webp" alt=""><img class="lt l1" src="../img/86e8d3230b78fd1a.webp" alt=""><img class="lt l2" src="../img/2dc2ad33da36f38a.webp" alt=""><img class="lt l3" src="../img/cbd22a544577dc5e.webp" alt=""><img class="lt l4" src="../img/63705f2a62a88214.webp" alt=""><img class="lt l5" src="../img/51bb1e13fe4cbdb0.webp" alt=""><img class="lt l6" src="../img/8a6164132707089d.webp" alt=""></div></div>
+    <h1>گەشتێن تورکیا</h1>
+  </header>
+  <main id="app"></main>
+  <footer>
+    <button class="wa" id="wab" type="button" aria-expanded="false" aria-controls="wap"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>واتسئاپ</span></button>
+    <button class="faqb" id="faqb" type="button" aria-expanded="false" aria-controls="faqp"><i class="em">❓</i>پسیار و بەرسڤ</button>
+    <button class="faqb" id="vidb" type="button" aria-expanded="false" aria-controls="vidp"><i class="em">🎥</i><span class="lf">ڤیدیۆیێن گروپێن کەڤن</span><span class="sh">ڤیدیۆیێن کەڤن</span></button>
+    <button class="faqb" id="phob" type="button" aria-expanded="false" aria-controls="phop"><i class="em">📷</i><span class="lf">وێنەیێن گروپێن کەڤن</span><span class="sh">وێنەیێن کەڤن</span></button>
+  </footer>
+  <div class="wap" id="wap" hidden>
+    <a href="https://wa.me/9647507396237" target="_blank" rel="noopener"><b>واتسئاپ ١</b><span dir="ltr">0750 739 6237</span></a>
+    <a href="https://wa.me/9647507396238" target="_blank" rel="noopener"><b>واتسئاپ ٢</b><span dir="ltr">0750 739 6238</span></a>
+  </div>
+  <section class="faq" id="faqp" hidden aria-label="پسیار و بەرسڤ">
+    <details><summary>ئەرێ ئەڤە گەشتا گروپییە یان پاکێجە؟</summary><p>بەلێ، گروپێ گەشتیارییە.</p></details>
+    <details><summary>چ ل سەر گروپێیە؟</summary><p>پرانیا گەشتان: هاتن و چوون دگەل پلێتێن فڕۆکێ، گەهاندن ژ مەتاری بۆ هوتێلێ و بەروڤاژی، دابینکرنا هوتێلێ و ڕێبەرێ گەشتیاری.</p></details>
+    <details><summary>گروپ چەند ڕۆژن؟</summary><p>پرانیا گروپان ٦ شەڤ و ٧ ڕۆژن، بەلێ تو دشێی ڕۆژان زێدە یان کێم بکەی و هەر دێ دگەل گروپێ بی.</p></details>
+    <details><summary>ئەڤ گروپە کەنگی دچیت؟</summary><p>ڕۆژانە گروپ یێ هەی، و ژ دهۆکێ و هەر وەسا ژ هەولێرێ دچیت.</p></details>
+    <details><summary>بهایێ گروپی چەندە؟</summary><p>ژبەر مێژوویێن جیاواز، دڤێت ب ڕێکا واتسئاپێ داخوازا بهایان بکەی.</p></details>
+    <details><summary>چاوا خۆ تۆمار بکەم؟</summary><p>بها ب ڕێکا FIB یان Qi Card دهێتە دان، یان دشێی سەرەدانا نڤێسینگەهێ بکەی.</p></details>
+    <details><summary>ئەرێ پارە پێشوەخت دهێتە دان؟</summary><p>بەلێ، پارە پێشوەخت دهێتە دان.</p></details>
+    <details><summary>چەند کیلۆ بار دگەل خۆ ببەم؟</summary><p>ژ شڕنەخێ ١٥ کیلۆ، و ژ هەولێرێ ٢٠ یان ٢٥ کیلۆ.</p></details>
+    <details><summary>ئەرێ تێشت دگەل هوتێلێ هەیە؟</summary><p>بەلێ، هەمی هوتێل تێشت دگەل.</p></details>
+    <details><summary>ئەرێ ڤیزە پێدڤییە؟</summary><p>بەلێ، دڤێت مسافری ڤیزە هەبیت.</p></details>
+    <details><summary>دڤێت پاسەپۆرتا من چەند ماوە مابیت دا بشێم گەشتێ بکەم؟</summary><p>٦ هەیڤ.</p></details>
+  </section>
+  <section class="gal" id="vidp" hidden aria-label="ڤیدیۆیێن گروپێن کەڤن"><h2>🎥 ڤیدیۆیێن گروپێن کەڤن</h2><div class="vg"><video src="media/video1.mp4" poster="media/video1.jpg" controls playsinline preload="none"></video><video src="media/video2.mp4" poster="media/video2.jpg" controls playsinline preload="none"></video><video src="media/video3.mp4" poster="media/video3.jpg" controls playsinline preload="none"></video><video src="media/video4.mp4" poster="media/video4.jpg" controls playsinline preload="none"></video><video src="media/video5.mp4" poster="media/video5.jpg" controls playsinline preload="none"></video><video src="media/video6.mp4" poster="media/video6.jpg" controls playsinline preload="none"></video><video src="media/video7.mp4" poster="media/video7.jpg" controls playsinline preload="none"></video><video src="media/video8.mp4" poster="media/video8.jpg" controls playsinline preload="none"></video><video src="media/video9.mp4" poster="media/video9.jpg" controls playsinline preload="none"></video><video src="media/video10.mp4" poster="media/video10.jpg" controls playsinline preload="none"></video><video src="media/video11.mp4" poster="media/video11.jpg" controls playsinline preload="none"></video><video src="media/video12.mp4" poster="media/video12.jpg" controls playsinline preload="none"></video><video src="media/video13.mp4" poster="media/video13.jpg" controls playsinline preload="none"></video><video src="media/video14.mp4" poster="media/video14.jpg" controls playsinline preload="none"></video><video src="media/video15.mp4" poster="media/video15.jpg" controls playsinline preload="none"></video><video src="media/video16.mp4" poster="media/video16.jpg" controls playsinline preload="none"></video><video src="media/video17.mp4" poster="media/video17.jpg" controls playsinline preload="none"></video><video src="media/video18.mp4" poster="media/video18.jpg" controls playsinline preload="none"></video><video src="media/video19.mp4" poster="media/video19.jpg" controls playsinline preload="none"></video><video src="media/video20.mp4" poster="media/video20.jpg" controls playsinline preload="none"></video><video src="media/video21.mp4" poster="media/video21.jpg" controls playsinline preload="none"></video><video src="media/video22.mp4" poster="media/video22.jpg" controls playsinline preload="none"></video><video src="media/video23.mp4" poster="media/video23.jpg" controls playsinline preload="none"></video><video src="media/video24.mp4" poster="media/video24.jpg" controls playsinline preload="none"></video><video src="media/video25.mp4" poster="media/video25.jpg" controls playsinline preload="none"></video><video src="media/video26.mp4" poster="media/video26.jpg" controls playsinline preload="none"></video><video src="media/video27.mp4" poster="media/video27.jpg" controls playsinline preload="none"></video><video src="media/video28.mp4" poster="media/video28.jpg" controls playsinline preload="none"></video><video src="media/video29.mp4" poster="media/video29.jpg" controls playsinline preload="none"></video><video src="media/video30.mp4" poster="media/video30.jpg" controls playsinline preload="none"></video><video src="media/video31.mp4" poster="media/video31.jpg" controls playsinline preload="none"></video><video src="media/video32.mp4" poster="media/video32.jpg" controls playsinline preload="none"></video><video src="media/video33.mp4" poster="media/video33.jpg" controls playsinline preload="none"></video><video src="media/video34.mp4" poster="media/video34.jpg" controls playsinline preload="none"></video><video src="media/video35.mp4" poster="media/video35.jpg" controls playsinline preload="none"></video><video src="media/video36.mp4" poster="media/video36.jpg" controls playsinline preload="none"></video><video src="media/video37.mp4" poster="media/video37.jpg" controls playsinline preload="none"></video><video src="media/video38.mp4" poster="media/video38.jpg" controls playsinline preload="none"></video><video src="media/video39.mp4" poster="media/video39.jpg" controls playsinline preload="none"></video><video src="media/video40.mp4" poster="media/video40.jpg" controls playsinline preload="none"></video><video src="media/video41.mp4" poster="media/video41.jpg" controls playsinline preload="none"></video><video src="media/video42.mp4" poster="media/video42.jpg" controls playsinline preload="none"></video><video src="media/video43.mp4" poster="media/video43.jpg" controls playsinline preload="none"></video><video src="media/video44.mp4" poster="media/video44.jpg" controls playsinline preload="none"></video><video src="media/video45.mp4" poster="media/video45.jpg" controls playsinline preload="none"></video><video src="media/video46.mp4" poster="media/video46.jpg" controls playsinline preload="none"></video><video src="media/video47.mp4" poster="media/video47.jpg" controls playsinline preload="none"></video><video src="media/video49.mp4" poster="media/video49.jpg" controls playsinline preload="none"></video><video src="media/video50.mp4" poster="media/video50.jpg" controls playsinline preload="none"></video><video src="media/video51.mp4" poster="media/video51.jpg" controls playsinline preload="none"></video><video src="media/video52.mp4" poster="media/video52.jpg" controls playsinline preload="none"></video><video src="media/video53.mp4" poster="media/video53.jpg" controls playsinline preload="none"></video><video src="media/video54.mp4" poster="media/video54.jpg" controls playsinline preload="none"></video><video src="media/video55.mp4" poster="media/video55.jpg" controls playsinline preload="none"></video><video src="media/video56.mp4" poster="media/video56.jpg" controls playsinline preload="none"></video><video src="media/video57.mp4" poster="media/video57.jpg" controls playsinline preload="none"></video><video src="media/video58.mp4" poster="media/video58.jpg" controls playsinline preload="none"></video><video src="media/video59.mp4" poster="media/video59.jpg" controls playsinline preload="none"></video><video src="media/video60.mp4" poster="media/video60.jpg" controls playsinline preload="none"></video><video src="media/video61.mp4" poster="media/video61.jpg" controls playsinline preload="none"></video><video src="media/video62.mp4" poster="media/video62.jpg" controls playsinline preload="none"></video><video src="media/video63.mp4" poster="media/video63.jpg" controls playsinline preload="none"></video><video src="media/video64.mp4" poster="media/video64.jpg" controls playsinline preload="none"></video><video src="media/video65.mp4" poster="media/video65.jpg" controls playsinline preload="none"></video><video src="media/video66.mp4" poster="media/video66.jpg" controls playsinline preload="none"></video><video src="media/video67.mp4" poster="media/video67.jpg" controls playsinline preload="none"></video><video src="media/video68.mp4" poster="media/video68.jpg" controls playsinline preload="none"></video><video src="media/video69.mp4" poster="media/video69.jpg" controls playsinline preload="none"></video><video src="media/video70.mp4" poster="media/video70.jpg" controls playsinline preload="none"></video><video src="media/video71.mp4" poster="media/video71.jpg" controls playsinline preload="none"></video><video src="media/video72.mp4" poster="media/video72.jpg" controls playsinline preload="none"></video><video src="media/video73.mp4" poster="media/video73.jpg" controls playsinline preload="none"></video><video src="media/video74.mp4" poster="media/video74.jpg" controls playsinline preload="none"></video><video src="media/video75.mp4" poster="media/video75.jpg" controls playsinline preload="none"></video><video src="media/video76.mp4" poster="media/video76.jpg" controls playsinline preload="none"></video><video src="media/video77.mp4" poster="media/video77.jpg" controls playsinline preload="none"></video><video src="media/video78.mp4" poster="media/video78.jpg" controls playsinline preload="none"></video><video src="media/video79.mp4" poster="media/video79.jpg" controls playsinline preload="none"></video><video src="media/video80.mp4" poster="media/video80.jpg" controls playsinline preload="none"></video><video src="media/video81.mp4" poster="media/video81.jpg" controls playsinline preload="none"></video><video src="media/video82.mp4" poster="media/video82.jpg" controls playsinline preload="none"></video><video src="media/video83.mp4" poster="media/video83.jpg" controls playsinline preload="none"></video><video src="media/video84.mp4" poster="media/video84.jpg" controls playsinline preload="none"></video></div></section>
+  <section class="gal" id="phop" hidden aria-label="وێنەیێن گروپێن کەڤن"><h2>📷 وێنەیێن گروپێن کەڤن</h2><div class="pg"><button type="button" data-src="media/photo1.jpg?v=2" aria-label="وێنەیێ گروپێ 1"><img src="media/photo1.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo2.jpg?v=2" aria-label="وێنەیێ گروپێ 2"><img src="media/photo2.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo3.jpg?v=2" aria-label="وێنەیێ گروپێ 3"><img src="media/photo3.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo4.jpg?v=2" aria-label="وێنەیێ گروپێ 4"><img src="media/photo4.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo5.jpg?v=2" aria-label="وێنەیێ گروپێ 5"><img src="media/photo5.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo6.jpg?v=2" aria-label="وێنەیێ گروپێ 6"><img src="media/photo6.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo7.jpg?v=2" aria-label="وێنەیێ گروپێ 7"><img src="media/photo7.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo8.jpg?v=2" aria-label="وێنەیێ گروپێ 8"><img src="media/photo8.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo9.jpg?v=2" aria-label="وێنەیێ گروپێ 9"><img src="media/photo9.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo10.jpg?v=2" aria-label="وێنەیێ گروپێ 10"><img src="media/photo10.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo11.jpg?v=2" aria-label="وێنەیێ گروپێ 11"><img src="media/photo11.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo12.jpg?v=2" aria-label="وێنەیێ گروپێ 12"><img src="media/photo12.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo13.jpg?v=2" aria-label="وێنەیێ گروپێ 13"><img src="media/photo13.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo14.jpg?v=2" aria-label="وێنەیێ گروپێ 14"><img src="media/photo14.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo15.jpg?v=2" aria-label="وێنەیێ گروپێ 15"><img src="media/photo15.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo16.jpg?v=2" aria-label="وێنەیێ گروپێ 16"><img src="media/photo16.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo17.jpg?v=2" aria-label="وێنەیێ گروپێ 17"><img src="media/photo17.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo18.jpg?v=2" aria-label="وێنەیێ گروپێ 18"><img src="media/photo18.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo19.jpg?v=2" aria-label="وێنەیێ گروپێ 19"><img src="media/photo19.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo20.jpg?v=2" aria-label="وێنەیێ گروپێ 20"><img src="media/photo20.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo21.jpg?v=2" aria-label="وێنەیێ گروپێ 21"><img src="media/photo21.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo22.jpg?v=2" aria-label="وێنەیێ گروپێ 22"><img src="media/photo22.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo23.jpg?v=2" aria-label="وێنەیێ گروپێ 23"><img src="media/photo23.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo24.jpg?v=2" aria-label="وێنەیێ گروپێ 24"><img src="media/photo24.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo25.jpg?v=2" aria-label="وێنەیێ گروپێ 25"><img src="media/photo25.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo26.jpg?v=2" aria-label="وێنەیێ گروپێ 26"><img src="media/photo26.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo27.jpg?v=2" aria-label="وێنەیێ گروپێ 27"><img src="media/photo27.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo28.jpg?v=2" aria-label="وێنەیێ گروپێ 28"><img src="media/photo28.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo29.jpg?v=2" aria-label="وێنەیێ گروپێ 29"><img src="media/photo29.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo30.jpg?v=2" aria-label="وێنەیێ گروپێ 30"><img src="media/photo30.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo31.jpg?v=2" aria-label="وێنەیێ گروپێ 31"><img src="media/photo31.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo32.jpg?v=2" aria-label="وێنەیێ گروپێ 32"><img src="media/photo32.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo33.jpg?v=2" aria-label="وێنەیێ گروپێ 33"><img src="media/photo33.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo34.jpg?v=2" aria-label="وێنەیێ گروپێ 34"><img src="media/photo34.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo35.jpg?v=2" aria-label="وێنەیێ گروپێ 35"><img src="media/photo35.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo36.jpg?v=2" aria-label="وێنەیێ گروپێ 36"><img src="media/photo36.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo37.jpg?v=2" aria-label="وێنەیێ گروپێ 37"><img src="media/photo37.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo38.jpg?v=2" aria-label="وێنەیێ گروپێ 38"><img src="media/photo38.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo39.jpg?v=2" aria-label="وێنەیێ گروپێ 39"><img src="media/photo39.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo40.jpg?v=2" aria-label="وێنەیێ گروپێ 40"><img src="media/photo40.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo41.jpg?v=2" aria-label="وێنەیێ گروپێ 41"><img src="media/photo41.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo42.jpg?v=2" aria-label="وێنەیێ گروپێ 42"><img src="media/photo42.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo43.jpg?v=2" aria-label="وێنەیێ گروپێ 43"><img src="media/photo43.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo44.jpg?v=2" aria-label="وێنەیێ گروپێ 44"><img src="media/photo44.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo45.jpg?v=2" aria-label="وێنەیێ گروپێ 45"><img src="media/photo45.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo46.jpg?v=2" aria-label="وێنەیێ گروپێ 46"><img src="media/photo46.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo47.jpg?v=2" aria-label="وێنەیێ گروپێ 47"><img src="media/photo47.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo48.jpg?v=2" aria-label="وێنەیێ گروپێ 48"><img src="media/photo48.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo49.jpg?v=2" aria-label="وێنەیێ گروپێ 49"><img src="media/photo49.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo50.jpg?v=2" aria-label="وێنەیێ گروپێ 50"><img src="media/photo50.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo51.jpg?v=2" aria-label="وێنەیێ گروپێ 51"><img src="media/photo51.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo52.jpg?v=2" aria-label="وێنەیێ گروپێ 52"><img src="media/photo52.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo53.jpg?v=2" aria-label="وێنەیێ گروپێ 53"><img src="media/photo53.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo54.jpg?v=2" aria-label="وێنەیێ گروپێ 54"><img src="media/photo54.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo55.jpg?v=2" aria-label="وێنەیێ گروپێ 55"><img src="media/photo55.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button><button type="button" data-src="media/photo56.jpg?v=2" aria-label="وێنەیێ گروپێ 56"><img src="media/photo56.jpg?v=2" alt="گروپێ Skyking" loading="lazy"></button></div></section>
+  <div class="xl">
+    <a class="xb" href="https://tinyurl.com/skyking-service" target="_blank" rel="noopener"><span>🌐</span><span>خزمەتگوزاریێن سکای کینگ</span><span class="xar">‹</span></a>
+    <a class="xb" href="https://tinyurl.com/kawar-abdulqader" target="_blank" rel="noopener"><span>👤</span><span>ڕێڤەبەرێ سکای کینگ</span><span class="xar">‹</span></a>
+  </div>
+  <div class="lb" id="lb" hidden><button type="button" aria-label="داخستن">×</button><img alt=""></div>
+
+</div>
+
+<script>
+const IMG={"83a55d90": "../img/05df2d2516b9f7e8.jpg", "e38858ab": "../img/7097682f63b96c58.jpg", "4bbafe57": "../img/5c9d13edaacce488.jpg", "86473630": "../img/c40b43da727adb91.jpg", "860f08dc": "../img/179a6a1be771912e.jpg", "9e4256c5": "../img/ab13f4cd68abff33.jpg", "c15ef309": "../img/e65b92e695da7ab8.jpg", "c49e1eb5": "../img/782e36a1d28c6f7b.jpg", "073fd3bc": "../img/60eba1a53d930df3.jpg", "3bfda453": "../img/fa96ed538dfece9e.jpg", "0b487bb4": "../img/3819a527cf525afa.jpg", "3fa8058e": "../img/16ff55022b4e63a3.jpg"};
+const D=[
+ {id:"istanbul",f:"istanbul.html",c:["ist"],im:["83a55d90"],ku:"ئەستەنبول",ar:"إسطنبول",en:"Istanbul"},
+ {id:"antalya",f:"antalya.html",c:["ant"],im:["e38858ab"],ku:"ئەنتالیا",ar:"أنطاليا",en:"Antalya"},
+ {id:"trabzon",f:"trabzon.html",c:["trb"],im:["4bbafe57"],ku:"ترابزۆن",ar:"طرابزون",en:"Trabzon"},
+ {id:"istanbul-antalya",f:"istanbul-antalya.html",c:["ist","ant"],im:["86473630", "860f08dc"],en:"Istanbul + Antalya"},
+ {id:"istanbul-trabzon",f:"istanbul-trabzon.html",c:["ist","trb"],im:["9e4256c5", "c15ef309"],en:"Istanbul + Trabzon"},
+ {id:"antalya-trabzon",f:"antalya-trabzon.html",c:["ant","trb"],im:["c49e1eb5", "073fd3bc"],en:"Antalya + Trabzon"},
+ {id:"istanbul-antalya-trabzon",f:"istanbul-antalya-trabzon.html",c:["ist","ant","trb"],im:["3bfda453", "0b487bb4", "3fa8058e"],en:"Istanbul + Antalya + Trabzon",top:1}
+];
+const CN={ist:{ku:"ئەستەنبول",ar:"إسطنبول"},ant:{ku:"ئەنتالیا",ar:"أنطاليا"},trb:{ku:"ترابزۆن",ar:"طرابزون"}};
+const T={
+ ku:{ttl:"گەشتێن تورکیا",sub:"پێشی جهێ گەشتێ هەلبژێرە، پاشان تور یان هوتێل",s1:"جهـ",s2:"تور یان هوتێل",one:"ئێک باژێر",multi:"چەند باژێر پێکڤە",q1:"دێ چیتە کیرێ؟",q2:"تە چ دڤێت؟",
+     tour:"پرۆگرامێ گەشتێ (تور)",tourD:"گەشت و سەیران و جهێن دیتنێ",hotel:"هوتێل",hotelD:"هوتێل و بها و جهێ وان",open:"ڤەکە",back:"→ گوهۆڕینا جهی",wa:"پەیوەندی ب واتسئاپێ",all:"هەر سێ باژێر"},
+ ar:{ttl:"رحلات تركيا",sub:"اختر الوجهة أولاً، ثم الجولات أو الفنادق",s1:"الوجهة",s2:"جولات أو فنادق",one:"مدينة واحدة",multi:"عدة مدن معاً",q1:"إلى أين تريد السفر؟",q2:"ماذا تريد؟",
+     tour:"برنامج الرحلة (جولات)",tourD:"الجولات والنزهات والأماكن السياحية",hotel:"الفنادق",hotelD:"الفنادق وأسعارها ومواقعها",open:"افتح",back:"→ تغيير الوجهة",wa:"تواصل عبر واتساب",all:"المدن الثلاث"}
+};
+const L="ku";
+const $=id=>document.getElementById(id);
+const nm=d=>d.c.map(k=>CN[k][L]).join(" + ");
+const ph=d=>`<div class="ph">${d.im.map(k=>`<img src="${IMG[k]}" alt="" loading="lazy">`).join("")}</div>`;
+const card=d=>`<a class="dest" href="${d.f}" target="_blank" rel="noopener">${ph(d)}${d.c.length>1?`<div class="cap mc" style="--n:${d.c.length}">${d.c.map((k,i)=>`<span class="cc"><b>${CN[k][L]}</b><small>${d.en.split(" + ")[i]}</small></span>`).join("")}${d.c.slice(1).map((_,i)=>`<i class="pls" style="inset-inline-start:${(i+1)*100/d.c.length}%">+</i>`).join("")}</div>`:`<div class="cap"><b>${nm(d)}</b><small>${d.en}</small></div>`}</a>`;
+$("app").innerHTML=`<div class="grid">${D.slice(0,3).map(card).join("")}</div><div class="grid combo" style="margin-top:12px">${D.slice(3).map(card).join("")}</div>`;
+const PN=[["wab","wap"],["faqb","faqp"],["vidb","vidp"],["phob","phop"]];
+PN.forEach(([b,p])=>document.getElementById(b).onclick=()=>{const el=document.getElementById(p),o=el.hidden;PN.forEach(([bb,pp])=>{document.getElementById(pp).hidden=true;document.getElementById(bb).setAttribute("aria-expanded",false)});if(o){el.hidden=false;document.getElementById(b).setAttribute("aria-expanded",true);el.scrollIntoView({behavior:"smooth",block:"nearest"})}});
+
+document.querySelectorAll('#vidb,#phob,#faqb,#wab').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('#vidp video').forEach(v=>{if(document.getElementById('vidp').hidden)v.pause()})));
+document.querySelectorAll('#vidp video').forEach(v=>v.addEventListener('play',()=>document.querySelectorAll('#vidp video').forEach(o=>{if(o!==v)o.pause()})));
+(()=>{const lb=document.getElementById('lb'),im=lb.querySelector('img');document.querySelectorAll('#phop .pg button').forEach(b=>b.onclick=()=>{im.src=b.dataset.src;lb.hidden=false});lb.onclick=e=>{if(e.target!==im)lb.hidden=true};document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true})})();
+
+(()=>{const f=document.querySelector('footer');const fit=()=>{f.classList.remove('short','tiny');if(f.scrollWidth>f.clientWidth+1)f.classList.add('short');if(f.scrollWidth>f.clientWidth+1)f.classList.add('tiny')};fit();addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})();
+</script>
+
+<style>#skFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#060a16}html.skf,html.skf body{overflow:hidden}</style>
+<script>(function(){var ov=null,A=null;window.SKA=null;
+function stop(){try{if(A){A.pause()}}catch(e){}A=null;window.SKA=null}
+window.skClose=function(inside){if(ov){ov.remove();ov=null}document.documentElement.classList.remove('skf');stop();if(inside&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}};
+function openG(f){var id=f.replace(/\.html.*$/,'');stop();A=new Audio('voice/'+id+'.mp3');A.setAttribute('playsinline','');A.preload='auto';var p;try{p=A.play()}catch(e){}if(p&&p.catch)p.catch(function(){});
+window.SKA={a:A,home:id.indexOf('-')>0?'VOICE0':'VOICEH'};
+ov=document.createElement('iframe');ov.id='skFrame';ov.setAttribute('allow','autoplay');ov.src=f;document.body.appendChild(ov);document.documentElement.classList.add('skf');
+try{history.pushState({skg:1},'','#'+id)}catch(e){}}
+addEventListener('popstate',function(){if(ov)skClose()});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.dest');if(!a)return;if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();openG(a.getAttribute('href'))},true);
+})();</script>
 </body></html>
