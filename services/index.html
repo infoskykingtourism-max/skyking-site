@@ -196,10 +196,10 @@ footer a:hover{color:var(--gold2)}
 
 .mapband{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:26px;padding:30px 22px;position:relative;overflow:hidden}
 .wmap{width:100%;height:auto;opacity:.95}
-.mpin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px}
+.mpin{position:absolute;transform:translate(-50%,-50%);display:block}
 .mpin i{width:13px;height:13px;border-radius:50%;background:#ff5a5a;border:2.5px solid #fff;box-shadow:0 0 0 6px rgba(255,90,90,.3);display:block;animation:pl 1.8s ease-in-out infinite}
 @keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-.mpin span{background:#fff;color:var(--navy);font-weight:900;font-size:12.5px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.mpin span{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;color:var(--navy);font-weight:900;font-size:12.5px;padding:3px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 #flagrow2{margin-top:20px}
 @media(max-width:640px){
  section{padding:44px 0 6px}
@@ -343,7 +343,7 @@ footer h4,footer a{text-align:start}
   <div class="shead rv"><div class="kick">WORLDWIDE</div><h2 data-t="woh"></h2><p data-t="wop"></p></div>
   <div class="mapband rv">
     <div class="mapwrap"><img class="wmap" src="../img/world-map.png" alt="World map">
-    <div class="mpin" style="left:62%;top:37.5%"><i></i><span data-t="mpin"></span></div></div>
+    <div class="mpin" style="left:61.3%;top:38.8%"><i></i><span data-t="mpin"></span></div></div>
     <div class="flags" id="flagrow2"></div>
   </div>
 </div></section>
