@@ -183,6 +183,16 @@ footer a:hover{color:var(--gold2)}
  .visa-band:after{opacity:.45}
  .gal img,.gal video{height:180px}
 }
+
+.flags{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.flag{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:7px 13px;font-weight:700;font-size:14.5px}
+.flag img{width:26px;height:19px;border-radius:3px;object-fit:cover}
+.morebtn{display:block;margin:22px auto 0;background:var(--navy);color:#fff;font-weight:900;padding:12px 30px;border-radius:13px;border:none;cursor:pointer;font-family:inherit;font-size:15.5px}
+#lb{position:fixed;inset:0;background:rgba(3,8,20,.94);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+#lb.open{display:flex}
+#lb img,#lb video{max-width:96vw;max-height:88vh;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#lb .x{position:absolute;top:16px;inset-inline-end:18px;width:46px;height:46px;border-radius:50%;background:var(--gold);border:none;font-size:22px;font-weight:900;cursor:pointer}
+.gal figure{cursor:zoom-in}
 [dir="ltr"] body{font-family:'Montserrat','Noto Naskh Arabic',sans-serif}
 </style>
 </head>
@@ -256,18 +266,15 @@ footer a:hover{color:var(--gold2)}
   <div class="visa-band rv">
     <h2 style="font-size:clamp(24px,3.6vw,36px);font-weight:900" data-t="vih"></h2>
     <p style="color:#dbe6fb;max-width:700px;margin-top:8px" data-t="vip"></p>
-    <div class="chips" id="visachips"></div>
+    <div class="chips" id="visachips"></div><div class="flags" id="flagrow"></div>
     <a class="btn gold" href="https://skyking-visa.github.io" target="_blank" rel="noopener" data-t="vib"></a>
-    <div class="vstrip">
-      <img src="../media/visa1.jpg" alt=""><img src="../media/visa5.jpg" alt=""><img src="../media/visa9.jpg" alt="">
-      <img src="../media/visa13.jpg" alt=""><img src="../media/visa17.jpg" alt=""><img src="../media/visa21.jpg" alt="">
-    </div>
+    <div class="vstrip"><img src="../media/visa1.jpg" alt="" onclick="openLB('../media/visa1.jpg')"><img src="../media/visa3.jpg" alt="" onclick="openLB('../media/visa3.jpg')"><img src="../media/visa5.jpg" alt="" onclick="openLB('../media/visa5.jpg')"><img src="../media/visa7.jpg" alt="" onclick="openLB('../media/visa7.jpg')"><img src="../media/visa9.jpg" alt="" onclick="openLB('../media/visa9.jpg')"><img src="../media/visa11.jpg" alt="" onclick="openLB('../media/visa11.jpg')"><img src="../media/visa13.jpg" alt="" onclick="openLB('../media/visa13.jpg')"><img src="../media/visa15.jpg" alt="" onclick="openLB('../media/visa15.jpg')"><img src="../media/visa17.jpg" alt="" onclick="openLB('../media/visa17.jpg')"><img src="../media/visa19.jpg" alt="" onclick="openLB('../media/visa19.jpg')"><img src="../media/visa21.jpg" alt="" onclick="openLB('../media/visa21.jpg')"><img src="../media/visa23.jpg" alt="" onclick="openLB('../media/visa23.jpg')"></div>
   </div>
 </div></section>
 
 <section id="gallery"><div class="wrap">
   <div class="shead rv"><div class="kick">GALLERY</div><h2 data-t="gah"></h2><p data-t="gap"></p></div>
-  <div class="gal" id="galgrid"></div>
+  <div class="gal" id="galgrid"></div><button class="morebtn" id="galmore" onclick="toggleGal()"></button>
 </div></section>
 
 <section><div class="wrap">
@@ -346,6 +353,7 @@ footer a:hover{color:var(--gold2)}
   </div>
 </footer>
 
+<div id="lb"><button class="x" onclick="closeLB()">✕</button><div id="lbc"></div></div>
 <a class="wafloat" href="https://wa.me/9647507396237" target="_blank" rel="noopener" aria-label="WhatsApp">
   <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.77 9.77 0 0 1-4.98-1.37l-.36-.21-3.7.97 1-3.61-.24-.37a9.77 9.77 0 1 1 8.29 4.59m8.3-18.1A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.54 0 11.88-5.34 11.88-11.9 0-3.18-1.24-6.16-3.49-8.41"/></svg>
 </a>
@@ -366,14 +374,14 @@ sth:"چەوا کار دکەت",fqh:"پرسیارێن دووبارە",
 cth:"گەشتا تە یا داهاتی ژ ڤێرە دەست پێ دکەت",ctp:"ئەڤرۆ ب واتساپ پەیوەندی ب مە بکە؛ بهایێ گەشتا تە و هەمی زانیاریان دێ بۆ تە ڤرێکەین.",
 coh:"پەیوەندی ب مە بکە",c1:"واتساپ و پەیوەندی",c2:"دهۆک",c3:"ئیمەیڵ",addr:"دهۆک - گەلی / جادا دێرا",rev:"هەلسەنگاندنا مە بکە",map:"جهێ مە ل سەر نەخشەیێ",all:"هەمی خزمەتگوزاری",turl:"گەشتێن تورکیا",
 fp:"سکای کینگ — گەشتیاری و فرۆکەڤانی ل دهۆکێ. ڤیزا، بلیت، گەشتێن تورکیا و پوستێ ب لەز.",
-svc:[["ڤیزە","شەنگن، ئەمریکا، بەریتانیا، کەنەدا و تورکیا — دۆسیا و ژڤان."],["بلیتێن فرۆکێ","بۆ هەمی وەلاتێن جیهانێ ب بهایێن گونجای."],["گەشتێن گروپی","تورکیا هەر ڕۆژ ژ دهۆک و هەولێرێ."],["هوتێل","حجزا هوتێلان ل هەمی جیهانێ."],["پوستێ ب لەز (DHL)","هنارتن و وەرگرتن بۆ هەمی جیهانێ."],["ترانسفێرا فرۆکەخانێ","ڤەگواستنا تایبەت و بێ چاڤەڕێبوون."],["بیمەیا گەشتێ","بیمەیا تەندروستی و گەشتێ یا پەسەندکری."],["ژڤانێن قونسلخانێ","گرتنا ژڤانان و ئامادەکرنا دۆسیێ."]],
+svc:[["ڤیزە","شەنگن، ئەمریکا، بەریتانیا، کەنەدا و تورکیا — دۆسیا و ژڤان."],["بلیتێن فرۆکێ","بۆ هەمی وەلاتێن جیهانێ ب بهایێن گونجای."],["گەشتێن گروپی","تورکیا هەر ڕۆژ ژ دهۆک و هەولێرێ."],["هوتێل","حجزا هوتێلان ل هەمی جیهانێ."],["پوستێ ب لەز (DHL)","هنارتن و وەرگرتن بۆ هەمی جیهانێ."],["ترانسفێرا فرۆکەخانێ","ڤەگواستنا تایبەت و بێ چاڤەڕێبوون."],["بیمەیا گەشتێ","بیمەیا تەندروستی و گەشتێ یا پەسەندکری."],["ژڤانێن قونسلخانێ","ژڤان، دۆسیا، وەرگێڕان، بیمە، وێنە و پڕکرنا فۆرمان — هەمی خزمەتا ڤیزایێ."],["وەرگێڕان","وەرگێڕانا بەلگەنامەیان بۆ ڤیزا و قونسلخانێ — کوردی، عەرەبی، تورکی، ئینگلیزی."],["ترانسفێر و بلیت ل هەمی جیهانێ","ترانسفێرا فرۆکەخانێ و بلیتێن فرۆکێ ل هەمی وەلاتان."],["ئۆتۆمبێلا تایبەت و شۆفێر","ئۆتۆمبێلا تایبەت بۆ گەشت و کارێن تە ل تورکیا و عێراقێ."],["فرۆکەیا تایبەت (چارتر)","حجزا فرۆکەیێن تایبەت بۆ گروپ و کەسان."]],
 tours:[["ئانتالیا","گەشتا گروپی — هوتێل، ترانسفێر و ڕێبەر","https://infoskykingtourism-max.github.io/skyking-tours/turkey/antalya.html","../turkey/media/photo3.jpg"],["ترابزۆن","گەشتا گروپی — هوتێل، ترانسفێر و ڕێبەر","https://infoskykingtourism-max.github.io/skyking-tours/turkey/trabzon.html","../turkey/media/photo4.jpg"],["ئیستەنبوڵ + ئانتالیا","گەشتا گروپی یا تێکەل","https://infoskykingtourism-max.github.io/skyking-tours/turkey/istanbul-antalya.html","../turkey/media/photo5.jpg"]],
 tourgo:"زانیاریێن زێدەتر",
 visac:["ڤیزا شەنگن","ڤیزا ئەمریکا","ڤیزا بەریتانیا","ڤیزا کەنەدا","ڤیزا تورکیا","ژڤانێن قونسلخانێ","بیمە","وەرگێڕانا بەلگەنامەیان"],
 steps:[["پەیوەندی بکە","ب واتساپ یان پەیوەندیێ گەشتا خۆ بێژە."],["ئامادە دکەین","بلیت، هوتێل و دۆسیا تە ئامادە دکەین."],["گەشتێ بکە","ب ئارامی گەشتێ بکە؛ ئەم دگەل تەینە."]],
 faq:[["گەشتا تورکیا چ دگەلە؟","فرۆکە یان پاس، هوتێل دگەل تێشتا سپێدێ، ترانسفێر و ڕێبەر. ڤیزا پێدڤی یە و پاسپۆرت دڤێت 6 هەیڤان سەرڤە بیت."],["پارە چەوا ددەم؟","ب FIB یان Qi Card یان ل ئۆفیسێ، پێشوەخت."],["ڤیزا چەند دەم دبەت؟","ل دویڤ وەلاتی یە؛ دۆسیا تە دێ ئامادە کەین و ژڤانێ دێ گرین، و هەر گاڤا ئەنجام هات دێ ئاگەهدار کەین."]],
 gal:[["../turkey/media/photo6.jpg","گەشتا گروپی"],["../media/visa3.jpg","ڤیزا وەرگرتی"],["../turkey/media/photo7.jpg","گەشتا تورکیا"],["../media/visa7.jpg","ڤیزا وەرگرتی"]],
-marq:["ئیستەنبوڵ","ئانتالیا","ترابزۆن","ڤیزا شەنگن","ڤیزا تورکیا","DHL","بلیتێن فرۆکێ","هوتێل"]},
+gmore:"زێدەتر ببینە",gless:"کێمتر ببینە",marq:["ئیستەنبوڵ","ئانتالیا","ترابزۆن","ڤیزا شەنگن","ڤیزا تورکیا","DHL","بلیتێن فرۆکێ","هوتێل"]},
 ar:{n1:"خدماتنا",n2:"رحلات تركيا",n3:"التأشيرات",n4:"المعرض",n5:"اتصل بنا",n6:"الأسئلة",call:"اتصل الآن",bdg:"رحلات تركيا كل يوم — دهوك وأربيل",
 h1:"رحلتك القادمة تبدأ <span>مع سكاي كينغ</span>",hp:"تأشيرات، تذاكر طيران، رحلات جماعية إلى تركيا، فنادق، بريد سريع وتوصيل — كلها من مكان واحد في دهوك وبخدمة احترافية.",
 bwa:"واتساب",btour:"رحلات تركيا",bvisa:"التأشيرات",s1:"تأشيرة تم الحصول عليها",s2:"دولة",s3:"دعم متواصل",
@@ -388,14 +396,14 @@ sth:"كيف نعمل",fqh:"الأسئلة الشائعة",
 cth:"رحلتك القادمة تبدأ من هنا",ctp:"تواصل معنا اليوم عبر واتساب؛ سنرسل لك سعر رحلتك وكل التفاصيل.",
 coh:"اتصل بنا",c1:"واتساب واتصال",c2:"دهوك",c3:"البريد",addr:"دهوك - كلي / شارع ديرا",rev:"قيّمنا",map:"موقعنا على الخريطة",all:"كل الخدمات",turl:"رحلات تركيا",
 fp:"سكاي كينغ — سياحة وطيران في دهوك. تأشيرات وتذاكر ورحلات تركيا وبريد سريع.",
-svc:[["التأشيرات","شنغن وأمريكا وبريطانيا وكندا وتركيا — ملف ومواعيد."],["تذاكر الطيران","لكل دول العالم بأسعار مناسبة."],["الرحلات الجماعية","تركيا كل يوم من دهوك وأربيل."],["الفنادق","حجز فنادق في كل العالم."],["البريد السريع (DHL)","إرسال واستلام لكل العالم."],["توصيل المطار","توصيل خاص دون انتظار."],["تأمين السفر","تأمين صحي وسفر معتمد."],["مواعيد القنصليات","حجز المواعيد وتجهيز الملف."]],
+svc:[["التأشيرات","شنغن وأمريكا وبريطانيا وكندا وتركيا — ملف ومواعيد."],["تذاكر الطيران","لكل دول العالم بأسعار مناسبة."],["الرحلات الجماعية","تركيا كل يوم من دهوك وأربيل."],["الفنادق","حجز فنادق في كل العالم."],["البريد السريع (DHL)","إرسال واستلام لكل العالم."],["توصيل المطار","توصيل خاص دون انتظار."],["تأمين السفر","تأمين صحي وسفر معتمد."],["مواعيد القنصليات","مواعيد وملف وترجمة وتأمين وصور وتعبئة نماذج — كل خدمة التأشيرة."],["الترجمة","ترجمة الوثائق للتأشيرات والقنصليات — كوردي وعربي وتركي وإنجليزي."],["توصيل وتذاكر حول العالم","توصيل المطارات وتذاكر الطيران في كل الدول."],["سيارة خاصة وسائق","سيارة خاصة لرحلاتك وأعمالك في تركيا والعراق."],["طيران خاص (چارتر)","حجز طائرات خاصة للمجموعات والأفراد."]],
 tours:[["أنطاليا","رحلة جماعية — فندق وتوصيل ومرشد","https://infoskykingtourism-max.github.io/skyking-tours/turkey/antalya.html","../turkey/media/photo3.jpg"],["طرابزون","رحلة جماعية — فندق وتوصيل ومرشد","https://infoskykingtourism-max.github.io/skyking-tours/turkey/trabzon.html","../turkey/media/photo4.jpg"],["إسطنبول + أنطاليا","رحلة جماعية مشتركة","https://infoskykingtourism-max.github.io/skyking-tours/turkey/istanbul-antalya.html","../turkey/media/photo5.jpg"]],
 tourgo:"التفاصيل",
 visac:["تأشيرة شنغن","تأشيرة أمريكا","تأشيرة بريطانيا","تأشيرة كندا","تأشيرة تركيا","مواعيد القنصليات","التأمين","ترجمة الوثائق"],
 steps:[["تواصل معنا","أخبرنا برحلتك عبر واتساب أو الاتصال."],["نجهز كل شيء","التذكرة والفندق والملف جاهزون."],["سافر براحة","سافر مطمئناً؛ نحن معك."]],
 faq:[["ماذا تشمل رحلة تركيا؟","طيران أو باص، فندق مع الإفطار، توصيل ومرشد. التأشيرة مطلوبة والجواز يجب أن يكون صالحاً 6 أشهر."],["كيف أدفع؟","عبر FIB أو Qi Card أو في المكتب، مقدماً."],["كم تستغرق التأشيرة؟","حسب الدولة؛ نجهز ملفك ونحجز الموعد ونعلمك فور صدور النتيجة."]],
 gal:[["../turkey/media/photo6.jpg","رحلة جماعية"],["../media/visa3.jpg","تأشيرة مستلمة"],["../turkey/media/photo7.jpg","رحلة تركيا"],["../media/visa7.jpg","تأشيرة مستلمة"]],
-marq:["إسطنبول","أنطاليا","طرابزون","تأشيرة شنغن","تأشيرة تركيا","DHL","تذاكر طيران","فنادق"]},
+gmore:"عرض المزيد",gless:"عرض أقل",marq:["إسطنبول","أنطاليا","طرابزون","تأشيرة شنغن","تأشيرة تركيا","DHL","تذاكر طيران","فنادق"]},
 en:{n1:"Services",n2:"Turkey Tours",n3:"Visas",n4:"Gallery",n5:"Contact",n6:"FAQ",call:"Call us",bdg:"Turkey tours daily — Duhok & Erbil",
 h1:"Your next trip starts <span>with Skyking</span>",hp:"Visas, flight tickets, Turkey group tours, hotels, express mail and transfers — all in one place in Duhok, with professional service.",
 bwa:"WhatsApp",btour:"Turkey Tours",bvisa:"Visas",s1:"approved visas",s2:"countries",s3:"support",
@@ -410,14 +418,14 @@ sth:"How It Works",fqh:"Frequently Asked Questions",
 cth:"Your next trip starts here",ctp:"Message us on WhatsApp today; we will send your trip price and all the details.",
 coh:"Contact Us",c1:"WhatsApp & calls",c2:"Duhok",c3:"Email",addr:"Duhok - Gali / Dera Street",rev:"Rate us",map:"Find us on the map",all:"All services",turl:"Turkey tours",
 fp:"Skyking Tourism & Aviation in Duhok. Visas, tickets, Turkey tours and express mail.",
-svc:[["Visas","Schengen, USA, UK, Canada and Turkey — file & appointments."],["Flight Tickets","To every country at fair prices."],["Group Tours","Turkey departures from Duhok and Erbil."],["Hotels","Hotel bookings worldwide."],["Express Mail (DHL)","Sending and receiving worldwide."],["Airport Transfers","Private transfer, no waiting."],["Travel Insurance","Accepted health & travel insurance."],["Consulate Appointments","Appointments and file preparation."]],
+svc:[["Visas","Schengen, USA, UK, Canada and Turkey — file & appointments."],["Flight Tickets","To every country at fair prices."],["Group Tours","Turkey departures from Duhok and Erbil."],["Hotels","Hotel bookings worldwide."],["Express Mail (DHL)","Sending and receiving worldwide."],["Airport Transfers","Private transfer, no waiting."],["Travel Insurance","Accepted health & travel insurance."],["Consulate Appointments","Appointments, file, translation, insurance, photos and form filling — full visa service."],["Translation","Document translation for visas and consulates — Kurdish, Arabic, Turkish, English."],["Transfers & Tickets Worldwide","Airport transfers and flight tickets in every country."],["Private Car & Driver","Private car for your trips and business in Turkey and Iraq."],["Private Flights (Charter)","Charter flight booking for groups and individuals."]],
 tours:[["Antalya","Group tour — hotel, transfer & guide","https://infoskykingtourism-max.github.io/skyking-tours/turkey/antalya.html","../turkey/media/photo3.jpg"],["Trabzon","Group tour — hotel, transfer & guide","https://infoskykingtourism-max.github.io/skyking-tours/turkey/trabzon.html","../turkey/media/photo4.jpg"],["Istanbul + Antalya","Combined group tour","https://infoskykingtourism-max.github.io/skyking-tours/turkey/istanbul-antalya.html","../turkey/media/photo5.jpg"]],
 tourgo:"Details",
 visac:["Schengen Visa","USA Visa","UK Visa","Canada Visa","Turkey Visa","Consulate Appointments","Insurance","Document Translation"],
 steps:[["Contact us","Tell us your trip on WhatsApp or by phone."],["We prepare it","Ticket, hotel and file — all ready."],["Travel easy","Travel with peace of mind; we are with you."]],
 faq:[["What does the Turkey tour include?","Flight or bus, hotel with breakfast, transfer and guide. A visa is required and your passport must be valid for 6 months."],["How do I pay?","By FIB or Qi Card, or at our office — in advance."],["How long does a visa take?","It depends on the country; we prepare your file, book the appointment and inform you as soon as the result arrives."]],
 gal:[["../turkey/media/photo6.jpg","Group tour"],["../media/visa3.jpg","Approved visa"],["../turkey/media/photo7.jpg","Turkey tour"],["../media/visa7.jpg","Approved visa"]],
-marq:["Istanbul","Antalya","Trabzon","Schengen Visa","Turkey Visa","DHL","Flight Tickets","Hotels"]}
+gmore:"Show more",gless:"Show less",marq:["Istanbul","Antalya","Trabzon","Schengen Visa","Turkey Visa","DHL","Flight Tickets","Hotels"]}
 };
 const ICONS=[
 '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 1 1 0 5z"/></svg>',
@@ -427,8 +435,20 @@ const ICONS=[
 '<svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg>',
 '<svg viewBox="0 0 24 24"><path d="M18.9 6.4 17.5 5l-1.4 1.4-1.8-1.8 1.4-1.4L14.3 1.8 12.9 3.2 11.1 1.4 9.7 2.8l1.4 1.4-1.8 1.8-1.4-1.4L6.5 6l1.4 1.4-1.8 1.8L4.7 7.8 3.3 9.2l1.4 1.4-3.2 3.2c-.8.8-.8 2 0 2.8l4.6 4.6c.8.8 2 .8 2.8 0l3.2-3.2 1.4 1.4 1.4-1.4-1.4-1.4 1.8-1.8 1.4 1.4 1.4-1.4-1.4-1.4 1.8-1.8 1.4 1.4 1.4-1.4z"/></svg>',
 '<svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5zm-2 16-4-4 1.4-1.4L10 14.2l6.6-6.6L18 9z"/></svg>',
-'<svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg>'];
-function setLang(l){
+'<svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM5 8V6h14v2z"/></svg>','<svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>',
+'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm7 6h-3a15.6 15.6 0 0 0-1.4-3.6A8 8 0 0 1 19 8zM12 4a14 14 0 0 1 1.9 4h-3.8A14 14 0 0 1 12 4zM4.3 14a8.2 8.2 0 0 1 0-4h3.3a16.5 16.5 0 0 0 0 4H4.3zm.7 2h3a15.6 15.6 0 0 0 1.4 3.6A8 8 0 0 1 5 16zm3-8H5a8 8 0 0 1 4.4-3.6A15.6 15.6 0 0 0 8 8zm4 12a14 14 0 0 1-1.9-4h3.8A14 14 0 0 1 12 20zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6A15.6 15.6 0 0 0 16 16h3a8 8 0 0 1-4.4 3.6zM16.4 14a16.5 16.5 0 0 0 0-4h3.3a8.2 8.2 0 0 1 0 4h-3.3z"/></svg>',
+'<svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16A1.5 1.5 0 1 1 8 14.5 1.5 1.5 0 0 1 6.5 16zm11 0a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 17.5 16zM5 11l1.5-4.5h11L19 11H5z"/></svg>',
+'<svg viewBox="0 0 24 24"><path d="M22 12.5c0-1.3-1-2.4-2.3-2.5L13 9.4V4.8a2.3 2.3 0 0 0-4.6 0v4.6L2.6 10A2.5 2.5 0 0 0 .3 12.5c0 1.3 1 2.4 2.3 2.5l5.8.6v3.9l-2 1.4V23l4.3-1.2L15 23v-2.1l-2-1.4v-3.9l5.8-.6c1.3-.1 2.3-1.2 2.3-2.5z"/></svg>'];
+
+const FLAGS=[["de","Almanya"],["fr","Fransa"],["it","İtalya"],["es","İspanya"],["nl","Hollanda"],["gr","Yunanistan"],["at","Avusturya"],["se","İsveç"],["no","Norveç"],["ch","İsviçre"],["us","Amerika"],["gb","İngiltere"],["ca","Kanada"],["tr","Türkiye"],["ae","BAE"],["qa","Katar"],["eg","Mısır"],["az","Azerbaycan"],["ge","Gürcistan"],["th","Tayland"]];
+function renderFlags(){document.getElementById('flagrow').innerHTML=FLAGS.map(f=>`<span class="flag"><img src="https://flagcdn.com/w80/${f[0]}.png" alt="">${f[1]}</span>`).join('');}
+let galOpen=false;
+function toggleGal(){galOpen=!galOpen; document.querySelectorAll('#galgrid .extra').forEach(e=>e.style.display=galOpen?'':'none'); document.getElementById('galmore').textContent=galOpen?T[curL].gless:T[curL].gmore;}
+function openLB(src){const c=document.getElementById('lbc'); c.innerHTML=src.endsWith('.mp4')?`<video src="${src}" controls autoplay playsinline></video>`:`<img src="${src}">`; document.getElementById('lb').classList.add('open');}
+function closeLB(){document.getElementById('lb').classList.remove('open'); document.getElementById('lbc').innerHTML='';}
+document.getElementById('lb').addEventListener('click',e=>{if(e.target.id==='lb')closeLB();});
+let curL='ku';
+function setLang(l){ curL=l; renderFlags();
   const t=T[l]; document.documentElement.lang=l; document.documentElement.dir=(l==='en')?'ltr':'rtl';
   document.querySelectorAll('[data-t]').forEach(e=>{const k=e.getAttribute('data-t'); if(t[k]!=null) e.innerHTML=t[k];});
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
@@ -441,10 +461,11 @@ function setLang(l){
   document.getElementById('visachips').innerHTML=t.visac.map(c=>`<span class="chip">${c}</span>`).join('');
   document.getElementById('stepgrid').innerHTML=t.steps.map((s,i)=>`<div class="card step rv"><div class="n">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
   document.getElementById('faqgrid').innerHTML=t.faq.map(f=>`<details class="rv"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
-  const vids=[["../media/visa2.mp4","../media/visa2.jpg"],["../media/visa10.mp4","../media/visa10.jpg"],["../media/visa14.mp4","../media/visa14.jpg"],["../media/visa20.mp4","../media/visa20.jpg"]];
-  document.getElementById('galgrid').innerHTML=
-    t.gal.map(g=>`<figure class="rv"><img src="${g[0]}" alt=""><figcaption>${g[1]}</figcaption></figure>`).join('')+
-    vids.map(v=>`<figure class="rv"><video src="${v[0]}" poster="${v[1]}" preload="none" playsinline></video><button class="playb" onclick="playV(this)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><figcaption>🎬</figcaption></figure>`).join('');
+  const phs=[["../turkey/media/photo6.jpg",t.gal[0][1]],["../media/visa3.jpg",t.gal[1][1]],["../turkey/media/photo7.jpg",t.gal[2][1]],["../media/visa7.jpg",t.gal[3][1]],["../turkey/media/photo8.jpg",t.gal[0][1]],["../media/visa11.jpg",t.gal[1][1]],["../turkey/media/photo9.jpg",t.gal[2][1]],["../media/visa15.jpg",t.gal[1][1]],["../turkey/media/photo10.jpg",t.gal[0][1]],["../media/visa19.jpg",t.gal[1][1]],["../turkey/media/photo11.jpg",t.gal[2][1]],["../media/visa23.jpg",t.gal[1][1]]];
+  const vids=[["../media/visa2.mp4","../media/visa2.jpg"],["../media/visa10.mp4","../media/visa10.jpg"],["../media/visa14.mp4","../media/visa14.jpg"],["../media/visa20.mp4","../media/visa20.jpg"],["../media/visa6.mp4","../media/visa6.jpg"],["../media/visa16.mp4","../media/visa16.jpg"],["../media/visa22.mp4","../media/visa22.jpg"],["../media/visa12.mp4","../media/visa12.jpg"]];
+  const items=phs.map(g=>`<figure class="rv" onclick="openLB('${g[0]}')"><img src="${g[0]}" alt=""><figcaption>${g[1]}</figcaption></figure>`).concat(vids.map(v=>`<figure class="rv" onclick="openLB('${v[0]}')"><video src="${v[0]}" poster="${v[1]}" preload="none" playsinline></video><button class="playb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><figcaption>🎬</figcaption></figure>`));
+  document.getElementById('galgrid').innerHTML=items.map((x,i)=>i>=8?x.replace('class="rv"','class="rv extra" style="display:none"'):x).join('');
+  galOpen=false; document.getElementById('galmore').textContent=t.gmore;
   observeRv();
 }
 function playV(b){const v=b.parentElement.querySelector('video'); v.controls=true; v.play(); b.remove();}
