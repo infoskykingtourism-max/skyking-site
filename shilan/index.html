@@ -108,6 +108,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
 .kv:last-child{border-bottom:0}
 .kv b{white-space:nowrap}
 @media print{body{background:#fff}header,nav,.noprint{display:none!important}main{padding:0;max-width:none}.card{box-shadow:none;border:0}}
+@keyframes spin{to{transform:rotate(360deg)}}.spinning{display:inline-block;animation:spin .8s linear infinite}
 </style>
 </head>
 <body>
@@ -115,6 +116,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
   <div class="hrow">
     <img src="icon-192.png" alt="logo">
     <div class="htitle"><b>DENTAL CLINIC</b><span>Dr. Shilan Fareeq</span></div>
+    <button class="langbtn" id="refreshBtn" title="Refresh">🔄</button>
     <button class="langbtn" id="langBtn">English</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -148,7 +150,7 @@ treatList:'چارەسەریێن بەردەوام',addTreat:'چارەسەری ز�
 waRemind:'بیرئینان ب واتساپێ',call:'پەیوەندی',openPatient:'ڤەکە',newPatient:'نەخۆشێ نوو',
 sharedNote:'ئەڤ هەیڤە داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.',
 clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.',
-appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…',receipt:'وەسل',receiptNo:'ژمارا وەسلێ',paidTotal:'کۆیێ هاتیە دان',thanks:'سوپاس بۆ هاتنا وە',payments:'پارەدان',debtRemains:'دەین ما',hesabat:'حسابات',cashBox:'کاسا',collected:'هاتیە وەرگرتن',paidOut:'هاتیە دان',cashNow:'نها د کاسایێ دا',whoOwes:'دەین ل کییە؟',patientsOwe:'نەخۆش دەینێ کلینیکێنە',clinicOwesLab:'کلینیک دەینێ مختبرانە',clinicOwesSup:'کلینیک دەینێ مکتەبانە',thisMonth:'ئەڤ مەهە',allTime:'هەمی دەم',billed:'هەمی بهایێ چارەسەریان',treatCount:'چارەسەری',noDebt:'چ دەین نینە',back:'ڤەگەڕێ',edit:'دەستکاری',del:'ژێبرن',undo:'ڤەگەڕینە',confirmDel:'پشتڕاستی ژێ ببە؟',deletedMsg:'هاتە ژێبرن',savedMsg:'هاتە پاشکەفتکرن',newPat:'نەخۆشێ نوو',patReg:'تۆمارکرنا نەخۆشی',todayAppts:'وادەیێن ئەڤرۆ'},
+appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…',receipt:'وەسل',receiptNo:'ژمارا وەسلێ',paidTotal:'کۆیێ هاتیە دان',thanks:'سوپاس بۆ هاتنا وە',payments:'پارەدان',debtRemains:'دەین ما',hesabat:'حسابات',cashBox:'کاسا',collected:'هاتیە وەرگرتن',paidOut:'هاتیە دان',cashNow:'نها د کاسایێ دا',whoOwes:'دەین ل کییە؟',patientsOwe:'نەخۆش دەینێ کلینیکێنە',clinicOwesLab:'کلینیک دەینێ مختبرانە',clinicOwesSup:'کلینیک دەینێ مکتەبانە',thisMonth:'ئەڤ مەهە',allTime:'هەمی دەم',billed:'هەمی بهایێ چارەسەریان',treatCount:'چارەسەری',noDebt:'چ دەین نینە',back:'ڤەگەڕێ',edit:'دەستکاری',del:'ژێبرن',undo:'ڤەگەڕینە',confirmDel:'پشتڕاستی ژێ ببە؟',deletedMsg:'هاتە ژێبرن',savedMsg:'هاتە پاشکەفتکرن',newPat:'نەخۆشێ نوو',patReg:'تۆمارکرنا نەخۆشی',todayAppts:'وادەیێن ئەڤرۆ',refresh:'نووکرن',refreshed:'هاتە نووکرن ✓',refreshing:'دهێتە نووکرن…'},
 en:{home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
 thisMonth:'This month',income:'Income',collected:'Collected',patientDebt:'Patient debts',labDebt:'Lab debt',supDebt:'Supplier debt',expenses:'Expenses',
 newTreat:'New treatment',newLab:'New lab order',newExp:'New expense',recent:'Recent activity',
@@ -171,7 +173,7 @@ treatList:'Common treatments',addTreat:'Add treatment',noteBelow:'Note is below'
 waRemind:'WhatsApp reminder',call:'Call',openPatient:'Open',newPatient:'New patient',
 sharedNote:'This month: income minus shared costs = profit, split 50/50.',
 clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.',
-appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)',myNotes:'My notes',newNote:'New note',noteText:'Write a note…',receipt:'Receipt',receiptNo:'Receipt no',paidTotal:'Total paid',thanks:'Thank you for your visit',payments:'Payments',debtRemains:'Debt remains',hesabat:'Accounts',cashBox:'Cash box',collected:'Collected',paidOut:'Paid out',cashNow:'Cash now',whoOwes:'Who owes whom',patientsOwe:'Patients owe the clinic',clinicOwesLab:'Clinic owes labs',clinicOwesSup:'Clinic owes suppliers',thisMonth:'This month',allTime:'All time',billed:'Total billed',treatCount:'Treatments',noDebt:'No debt',back:'Back',edit:'Edit',del:'Delete',undo:'Undo',confirmDel:'Delete this record?',deletedMsg:'Deleted',savedMsg:'Saved',newPat:'New patient',patReg:'Patient record',todayAppts:"Today's appointments"}};
+appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)',myNotes:'My notes',newNote:'New note',noteText:'Write a note…',receipt:'Receipt',receiptNo:'Receipt no',paidTotal:'Total paid',thanks:'Thank you for your visit',payments:'Payments',debtRemains:'Debt remains',hesabat:'Accounts',cashBox:'Cash box',collected:'Collected',paidOut:'Paid out',cashNow:'Cash now',whoOwes:'Who owes whom',patientsOwe:'Patients owe the clinic',clinicOwesLab:'Clinic owes labs',clinicOwesSup:'Clinic owes suppliers',thisMonth:'This month',allTime:'All time',billed:'Total billed',treatCount:'Treatments',noDebt:'No debt',back:'Back',edit:'Edit',del:'Delete',undo:'Undo',confirmDel:'Delete this record?',deletedMsg:'Deleted',savedMsg:'Saved',newPat:'New patient',patReg:'Patient record',todayAppts:"Today's appointments",refresh:'Refresh',refreshed:'Refreshed ✓',refreshing:'Refreshing…'}};
 var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
@@ -191,6 +193,21 @@ function syncNow(){if(syncing||!DB.set.syncKey||SYNC_URL.indexOf('http')!==0)ret
   if(mergeDB(remote)){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}render();}
   return fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:DB.set.syncKey,db:DB})});
  }).then(function(){syncing=false;}).catch(function(){syncing=false;});}
+
+var refreshing=false;
+function refreshNow(){if(refreshing)return;refreshing=true;var b=document.getElementById('refreshBtn');if(b)b.innerHTML='<span class="spinning">🔄</span>';toast(t('refreshing'));
+ try{syncNow();}catch(e){}
+ var done=function(){refreshing=false;if(b)b.innerHTML='🔄';render();toast(t('refreshed'));};
+ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(function(reg){if(!reg){setTimeout(done,900);return;}
+  var reloaded=false;var onCC=function(){if(reloaded)return;reloaded=true;var m=document.getElementById('modal');if(m&&m.innerHTML){done();return;}location.reload();};
+  navigator.serviceWorker.addEventListener('controllerchange',onCC);
+  reg.update().then(function(){setTimeout(function(){if(!reloaded)done();},1400);}).catch(function(){setTimeout(done,900);});
+ }).catch(function(){setTimeout(done,900);});}else setTimeout(done,900);}
+(function(){var b=document.getElementById('refreshBtn');if(b)b.addEventListener('click',refreshNow);
+ var startY=0,pulling=false;
+ document.addEventListener('touchstart',function(e){if(window.scrollY<=0){startY=e.touches[0].clientY;pulling=true;}},{passive:true});
+ document.addEventListener('touchmove',function(e){if(pulling&&window.scrollY<=0&&e.touches[0].clientY-startY>80){pulling=false;refreshNow();}},{passive:true});
+ document.addEventListener('touchend',function(){pulling=false;},{passive:true});})();
 setInterval(function(){if(DB.set.syncKey&&SYNC_URL.indexOf('http')===0&&!syncing)syncNow();},45000);
 var S={view:'home',month:ym(new Date()),q:'',pat:null,lab:null,sup:null};
 function ym(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
