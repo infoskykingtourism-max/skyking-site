@@ -294,7 +294,7 @@ function vHome(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0
  var recent=DB.tx.filter(function(x){return !x.del;}).slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,8);
  var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=today();});
  return (DB.set.syncKey?'':'<div class="card" style="background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00">🔴 '+t('syncOff')+'</h2><div class="acts"><button class="btn pri" data-view="settings">'+t('settings')+'</button></div></div>')+(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')+
- '<div class="card"><h2>'+rangeLabel()+'</h2><div class="grid2">'+
+ '<div class="card"><div class="grid2">'+
  '<div class="stat"><div class="l">'+t('collected')+'</div><div class="v">'+fmt(mc.inc.USD,'USD')+'<br><small>'+fmt(mc.inc.IQD,'IQD')+'</small></div></div>'+
  '<div class="stat"><div class="l">'+t('netShared')+'</div><div class="v">'+fmt(mc.net.USD,'USD')+'<br><small>'+fmt(mc.net.IQD,'IQD')+'</small></div></div>'+
  '<div class="stat"><div class="l">'+t('patientDebt')+'</div><div class="v '+(pd.USD||pd.IQD?'neg':'')+'">'+fmt(pd.USD,'USD')+'<br><small>'+fmt(pd.IQD,'IQD')+'</small></div></div>'+
