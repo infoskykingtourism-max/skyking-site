@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3b5e">
-<title>Dental Clinic — Dr. Shilan Fareeq</title>
+<title>Dr. Shilan Fareeq Clinic</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -115,7 +115,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
 <header>
   <div class="hrow">
     <img src="shilan-photo.jpg" alt="Dr. Shilan" style="border-radius:50%;object-fit:cover;border:2px solid #fff">
-    <div class="htitle"><b>DENTAL CLINIC</b><span>Dr. Shilan Fareeq</span></div>
+    <div class="htitle"><b>Dr. Shilan Fareeq Clinic</b></div>
     <button class="langbtn" id="payBtn" title="Ödeme">💰</button><button class="langbtn" id="kurBtn" title="Kur">$</button><button class="langbtn" id="refreshBtn" title="Refresh">🔄</button>
     <button class="langbtn" id="langBtn">English</button>
   </div>
@@ -615,7 +615,7 @@ function wireSegs(){document.querySelectorAll('.seg').forEach(function(sg){sg.qu
 function addTx(x){x.i=uid();x.u=Date.now();DB.tx.push(x);save();}
 /* ===== PDF ===== */
 function pdfDoc(title,bodyHtml){var w=window.open('','_blank');var dir=DB.set.lang==='ku'?'rtl':'ltr';
- w.document.write('<!DOCTYPE html><html dir="'+dir+'"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#12212e}h1{color:#0b3b5e;font-size:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d7e3ec;padding:7px;text-align:start}td.n,th.n{text-align:end}tr.tot td{background:#e8f3fb;font-weight:bold}.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0d4f7c;padding-bottom:10px;margin-bottom:14px}.hd img{width:54px}</style></head><body><div class="hd"><img src="'+new URL('icon-192.png',location.href).href+'"><div><h1 style="margin:0">DENTAL CLINIC</h1><div>Dr. Shilan Fareeq · 0750 912 1101</div></div></div><h2>'+esc(title)+'</h2>'+bodyHtml+'<script>setTimeout(function(){window.print();},400);<\/script></body></html>');w.document.close();}
+ w.document.write('<!DOCTYPE html><html dir="'+dir+'"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#12212e}h1{color:#0b3b5e;font-size:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d7e3ec;padding:7px;text-align:start}td.n,th.n{text-align:end}tr.tot td{background:#e8f3fb;font-weight:bold}.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0d4f7c;padding-bottom:10px;margin-bottom:14px}.hd img{width:54px}</style></head><body><div class="hd"><img src="'+new URL('icon-192.png',location.href).href+'"><div><h1 style="margin:0">Dr. Shilan Fareeq Clinic</h1><div>0750 912 1101</div></div></div><h2>'+esc(title)+'</h2>'+bodyHtml+'<script>setTimeout(function(){window.print();},400);<\/script></body></html>');w.document.close();}
 function formReceipt(x){var paid=treatPaid(x),left=treatLeft(x);
  var txt='🦷 Dr. Shilan Fareeq Clinic\n'+t('patientName')+': '+x.pat+'\n'+t('treatment')+': '+(x.treat||'')+'\n'+t('date')+': '+dshow(x.d)+'\n'+t('total')+': '+fmt(x.total,x.cur)+'\n'+t('paidTotal')+': '+fmt(paid,x.cur)+'\n'+t('remaining')+': '+fmt(left,x.cur)+'\n'+t('thanks');
  var ph=String(x.ph||'').replace(/[^0-9]/g,'');if(ph&&ph.charAt(0)==='0')ph='964'+ph.slice(1);
