@@ -62,6 +62,7 @@ input[type=date],input[type=time]{min-width:0}
 .mini{background:#eef4f8;border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-size:.85rem;cursor:pointer;margin-inline-start:5px}.mini.del{background:#fdecea}
 .tab{position:relative}
 .bdg{position:absolute;top:1px;inset-inline-end:calc(50% - 24px);background:#e5484d;color:#fff;border-radius:999px;min-width:19px;height:19px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+@keyframes spin{to{transform:rotate(360deg)}}.spinning{display:inline-block;animation:spin .8s linear infinite}
 </style>
 </head>
 <body>
@@ -69,7 +70,8 @@ input[type=date],input[type=time]{min-width:0}
  <div class="hrow">
   <img src="icon-192.png" alt="logo">
   <div><h1>DENTAL CLINIC</h1><p>Dr. Shilan Fareeq</p></div>
-  <button class="lang" id="langBtn">English</button>
+  <button class="lang" id="refreshBtn" title="Refresh">🔄</button>
+    <button class="lang" id="langBtn">English</button>
  </div>
  <nav class="tabs" id="tabs"></nav>
 </header>
@@ -80,8 +82,8 @@ input[type=date],input[type=time]{min-width:0}
 'use strict';
 var LS='shilan_dental_v1';
 var STR={
-ku:{appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',patients:'نەخۆش',settings:'رێکخستن',employee:'کارمەند',today:'ئەڤرۆ',tomorrow:'سبە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',noData:'هێشتا چ نینە',patientName:'ناڤێ نەخۆشی',gender:'رەگەز',female:'کچ',male:'کوڕ',phone:'ژمارا تەلەفونێ',treatment:'چارەسەری چییە؟',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',note:'تێبینی (ئارەزوومەندانە)',save:'پاشەکەفت بکە',cancel:'هەڵوەشینە',date:'بەروار',time:'دەمژمێر',remText:'بیرئینان چییە؟',done:'هاتە کرن',saved:'هاتە پاشەکەفت کرن',deleted:'هاتە ژێبرن',back:'ڤەگەڕێ',edit:'دەستکاری',del:'ژێبرن',undo:'ڤەگەڕینە',confirmDel:'پشتڕاستی ژێ ببە؟',savedMsg:'هاتە پاشکەفتکرن',newPat:'نەخۆشێ نوو',patReg:'تۆمارکرنا نەخۆشی',search:'لێگەڕیان…',language:'زمان',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',empPhoto:'وێنێ من',uploadPhoto:'وێنە هەلبژێرە',call:'پەیوەندی',dueRem:'بیرئینانێن دەمێ وان هاتی',kur:'بهایێ دولارێ',iqd:'دینار',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…'},
-en:{appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',patients:'Patients',settings:'Settings',employee:'Employee',today:'Today',tomorrow:'Tomorrow',weekAppts:'This week appointments',noAppt:'No appointments',noData:'Nothing yet',patientName:'Patient name',gender:'Gender',female:'Female',male:'Male',phone:'Phone number',treatment:'Treatment',pickDay:'Pick a day',pickTime:'Pick a time',note:'Note (optional)',save:'Save',cancel:'Cancel',date:'Date',time:'Time',remText:'Reminder text',done:'Done',saved:'Saved',deleted:'Deleted',back:'Back',edit:'Edit',del:'Delete',undo:'Undo',confirmDel:'Delete this record?',savedMsg:'Saved',newPat:'New patient',patReg:'Patient record',search:'Search…',language:'Language',syncKey:'Sync key (from Kawar)',empPhoto:'My photo',uploadPhoto:'Choose photo',call:'Call',dueRem:'Due reminders',kur:'Exchange rate',iqd:'Dinar',myNotes:'My notes',newNote:'New note',noteText:'Write a note…'}};
+ku:{appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',patients:'نەخۆش',settings:'رێکخستن',employee:'کارمەند',today:'ئەڤرۆ',tomorrow:'سبە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',noData:'هێشتا چ نینە',patientName:'ناڤێ نەخۆشی',gender:'رەگەز',female:'کچ',male:'کوڕ',phone:'ژمارا تەلەفونێ',treatment:'چارەسەری چییە؟',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',note:'تێبینی (ئارەزوومەندانە)',save:'پاشەکەفت بکە',cancel:'هەڵوەشینە',date:'بەروار',time:'دەمژمێر',remText:'بیرئینان چییە؟',done:'هاتە کرن',saved:'هاتە پاشەکەفت کرن',deleted:'هاتە ژێبرن',back:'ڤەگەڕێ',edit:'دەستکاری',del:'ژێبرن',undo:'ڤەگەڕینە',confirmDel:'پشتڕاستی ژێ ببە؟',savedMsg:'هاتە پاشکەفتکرن',newPat:'نەخۆشێ نوو',patReg:'تۆمارکرنا نەخۆشی',refresh:'نووکرن',refreshed:'هاتە نووکرن ✓',refreshing:'دهێتە نووکرن…',search:'لێگەڕیان…',language:'زمان',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',empPhoto:'وێنێ من',uploadPhoto:'وێنە هەلبژێرە',call:'پەیوەندی',dueRem:'بیرئینانێن دەمێ وان هاتی',kur:'بهایێ دولارێ',iqd:'دینار',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…'},
+en:{appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',patients:'Patients',settings:'Settings',employee:'Employee',today:'Today',tomorrow:'Tomorrow',weekAppts:'This week appointments',noAppt:'No appointments',noData:'Nothing yet',patientName:'Patient name',gender:'Gender',female:'Female',male:'Male',phone:'Phone number',treatment:'Treatment',pickDay:'Pick a day',pickTime:'Pick a time',note:'Note (optional)',save:'Save',cancel:'Cancel',date:'Date',time:'Time',remText:'Reminder text',done:'Done',saved:'Saved',deleted:'Deleted',back:'Back',edit:'Edit',del:'Delete',undo:'Undo',confirmDel:'Delete this record?',savedMsg:'Saved',newPat:'New patient',patReg:'Patient record',refresh:'Refresh',refreshed:'Refreshed ✓',refreshing:'Refreshing…',search:'Search…',language:'Language',syncKey:'Sync key (from Kawar)',empPhoto:'My photo',uploadPhoto:'Choose photo',call:'Call',dueRem:'Due reminders',kur:'Exchange rate',iqd:'Dinar',myNotes:'My notes',newNote:'New note',noteText:'Write a note…'}};
 var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 function defDB(){return {tx:[],set:{lang:'ku',partner:'',salary:400000,salaryCur:'IQD',diploma:300,implant:100,rate:1480,emp:'Jiyan Fareeq'}};}
 var DB=defDB();
@@ -108,6 +110,21 @@ function syncNow(){if(syncing||!DB.set.syncKey||SYNC_URL.indexOf('http')!==0)ret
   if(mergeDB(remote)){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}render();}
   return fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:DB.set.syncKey,db:DB})});
  }).then(function(){syncing=false;}).catch(function(){syncing=false;});}
+
+var refreshing=false;
+function refreshNow(){if(refreshing)return;refreshing=true;var b=document.getElementById('refreshBtn');if(b)b.innerHTML='<span class="spinning">🔄</span>';toast(t('refreshing'));
+ try{syncNow();}catch(e){}
+ var done=function(){refreshing=false;if(b)b.innerHTML='🔄';render();toast(t('refreshed'));};
+ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(function(reg){if(!reg){setTimeout(done,900);return;}
+  var reloaded=false;var onCC=function(){if(reloaded)return;reloaded=true;var m=document.getElementById('modal');if(m&&m.innerHTML){done();return;}location.reload();};
+  navigator.serviceWorker.addEventListener('controllerchange',onCC);
+  reg.update().then(function(){setTimeout(function(){if(!reloaded)done();},1400);}).catch(function(){setTimeout(done,900);});
+ }).catch(function(){setTimeout(done,900);});}else setTimeout(done,900);}
+(function(){var b=document.getElementById('refreshBtn');if(b)b.addEventListener('click',refreshNow);
+ var startY=0,pulling=false;
+ document.addEventListener('touchstart',function(e){if(window.scrollY<=0){startY=e.touches[0].clientY;pulling=true;}},{passive:true});
+ document.addEventListener('touchmove',function(e){if(pulling&&window.scrollY<=0&&e.touches[0].clientY-startY>80){pulling=false;refreshNow();}},{passive:true});
+ document.addEventListener('touchend',function(){pulling=false;},{passive:true});})();
 setInterval(function(){if(DB.set.syncKey&&SYNC_URL.indexOf('http')===0&&!syncing)syncNow();},45000);
 function addTx(x){x.i=uid();x.u=Date.now();DB.tx.push(x);save();}
 var toastT=null;function toast(m,undoId){var el=document.getElementById('toast');el.firstElementChild.innerHTML=esc(m)+(undoId?' <button data-act="undoDel" data-i="'+undoId+'" style="background:#fff;color:var(--nvy);border:none;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer">'+t('undo')+'</button>':'');el.style.display='flex';clearTimeout(toastT);toastT=setTimeout(function(){el.style.display='none';},undoId?7000:2200);}
