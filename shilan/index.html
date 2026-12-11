@@ -220,6 +220,7 @@ function t(k){return (STR[DB.set.lang]||STR.ku)[k]||STR.en[k]||k;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function nOf(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?0:n;}
 function fmt(v,c){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:c==='IQD'?0:2});return (v<0?'-':'')+(c==='IQD'?s+' IQD':'$'+s);}
+function fmtPair(u,i){var p=[];if(Math.abs(u)>0.004)p.push(fmt(u,'USD'));if(Math.abs(i)>0.4)p.push(fmt(i,'IQD'));if(!p.length)return fmt(0,'IQD');return p.length===2?p[0]+'<br><small>'+p[1]+'</small>':p[0];}
 function dshow(d){if(!d)return'';var p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
 function inMonth(tx,m){return (tx.d||'').slice(0,7)===m;}
 function txs(type,m){return DB.tx.filter(function(x){return x.t===type&&!x.del&&(!m||inMonth(x,m));});}
@@ -295,12 +296,12 @@ function vHome(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0
  var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=today();});
  return (DB.set.syncKey?'':'<div class="card" style="background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00">🔴 '+t('syncOff')+'</h2><div class="acts"><button class="btn pri" data-view="settings">'+t('settings')+'</button></div></div>')+(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')+
  '<div class="card"><div class="grid2">'+
- '<div class="stat"><div class="l">'+t('collected')+'</div><div class="v">'+fmt(mc.inc.USD,'USD')+'<br><small>'+fmt(mc.inc.IQD,'IQD')+'</small></div></div>'+
- '<div class="stat"><div class="l">'+t('netShared')+'</div><div class="v">'+fmt(mc.net.USD,'USD')+'<br><small>'+fmt(mc.net.IQD,'IQD')+'</small></div></div>'+
- '<div class="stat"><div class="l">'+t('patientDebt')+'</div><div class="v '+(pd.USD||pd.IQD?'neg':'')+'">'+fmt(pd.USD,'USD')+'<br><small>'+fmt(pd.IQD,'IQD')+'</small></div></div>'+
- '<div class="stat"><div class="l">'+t('labDebt')+'</div><div class="v '+(ld.USD||ld.IQD?'neg':'')+'">'+fmt(ld.USD,'USD')+'<br><small>'+fmt(ld.IQD,'IQD')+'</small></div></div>'+
- '<div class="stat"><div class="l">'+t('supDebt')+'</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmt(sd.USD,'USD')+'<br><small>'+fmt(sd.IQD,'IQD')+'</small></div></div>'+
- '<div class="stat"><div class="l">'+t('expenses')+'</div><div class="v">'+fmt(mc.cexp.USD+mc.jexp.USD,'USD')+'<br><small>'+fmt(mc.cexp.IQD+mc.jexp.IQD,'IQD')+'</small></div></div>'+
+ '<div class="stat"><div class="l">'+t('collected')+'</div><div class="v">'+fmtPair(mc.inc.USD,mc.inc.IQD)+'</div></div>'+
+ '<div class="stat"><div class="l">'+t('netShared')+'</div><div class="v">'+fmtPair(mc.net.USD,mc.net.IQD)+'</div></div>'+
+ '<div class="stat"><div class="l">'+t('patientDebt')+'</div><div class="v '+(pd.USD||pd.IQD?'neg':'')+'">'+fmtPair(pd.USD,pd.IQD)+'</div></div>'+
+ '<div class="stat"><div class="l">'+t('labDebt')+'</div><div class="v '+(ld.USD||ld.IQD?'neg':'')+'">'+fmtPair(ld.USD,ld.IQD)+'</div></div>'+
+ '<div class="stat"><div class="l">'+t('supDebt')+'</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmtPair(sd.USD,sd.IQD)+'</div></div>'+
+ '<div class="stat"><div class="l">'+t('expenses')+'</div><div class="v">'+fmtPair(mc.cexp.USD+mc.jexp.USD,mc.cexp.IQD+mc.jexp.IQD)+'</div></div>'+
  '</div></div>'+
  '<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button></div>'+dateBar()+
 
@@ -317,7 +318,7 @@ function txRow(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'
  return '<div class="row"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><b>'+esc(title)+'</b><div class="sub">'+sub+' '+extra+'</div></div><div class="amt">'+(amt!=null?fmt(amt,cur):'')+'</div>'+((x.t==='treat'||x.t==='pay')?'<button class="mini" data-act="receiptTx" data-i="'+x.i+'" title="'+t('receipt')+'">🧾</button>':'')+'<button class="mini" data-act="editTx" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'" title="'+t('del')+'">🗑</button></div>';}
 function vPatients(){var ps=patients();var q=S.q.toLowerCase();if(q)ps=ps.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||(p.ph||'').indexOf(q)>=0;});
  return '<input class="search" id="q" placeholder="'+t('search')+'" value="'+esc(S.q)+'"><div class="quick" style="grid-template-columns:1fr;margin-top:10px"><button class="btn pri" data-act="newPat"><span class="ic">👤</span>'+t('newPat')+'</button></div><div class="card" style="margin-top:12px">'+(ps.length?ps.map(function(p){var d=patDebt(p);var owes=d.USD>0.004||d.IQD>0.4;
-  return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+' '+gBadge(p.g)+'</b><div class="sub">'+esc(p.ph||'')+' · '+p.treats.length+' '+t('treatments')+'</div></div>'+(owes?'<div class="amt neg">'+fmt(d.USD,'USD')+'<small>'+fmt(d.IQD,'IQD')+'</small></div>':'<span class="badge ok">'+t('paidFull')+'</span>')+'</div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
+  return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+' '+gBadge(p.g)+'</b><div class="sub">'+esc(p.ph||'')+' · '+p.treats.length+' '+t('treatments')+'</div></div>'+(owes?'<div class="amt neg">'+fmtPair(d.USD,d.IQD)+'</div>':'<span class="badge ok">'+t('paidFull')+'</span>')+'</div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function vPatientDetail(){var p=patients().filter(function(x){return x.name===S.pat;})[0];if(!p)return vPatients();var d=patDebt(p);
  var h=backBar()+'<div class="card" style="margin-top:10px"><h2>'+esc(p.name)+' '+gBadge(p.g)+'</h2>'+
  '<div class="kv"><span>'+t('phone')+'</span><b>'+esc(p.ph||'—')+'</b></div><div class="kv"><span>'+t('owes')+'</span><b class="'+(d.USD||d.IQD?'neg':'pos')+'">'+fmt(d.USD,'USD')+' · '+fmt(d.IQD,'IQD')+'</b></div>'+
@@ -339,12 +340,12 @@ function vSupDetail(){var n=S.sup;var b=supBal(n);var buys=DB.tx.filter(function
  '<div class="card"><h2>'+t('payments')+'</h2>'+(pays.length?pays.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function vLab(){var labs=names('lab');var orders=txs('lab').slice().sort(function(a,b){return a.d<b.d?1:-1;});
  var h='<div class="quick" style="grid-template-columns:1fr"><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button></div>';
- h+='<div class="card" style="margin-top:12px"><h2>'+t('labDebt')+'</h2>'+(labs.length?labs.map(function(n){var b=labBal(n);return '<div class="row" data-lab="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+esc(n)+'</b><div class="sub">'+t('balance')+'</div></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-labpay="'+esc(n)+'">'+t('payLab')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ h+='<div class="card" style="margin-top:12px"><h2>'+t('labDebt')+'</h2>'+(labs.length?labs.map(function(n){var b=labBal(n);return '<div class="row" data-lab="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+esc(n)+'</b><div class="sub">'+t('balance')+'</div></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmtPair(b.USD,b.IQD)+'</div><button class="btn sm sky" data-labpay="'+esc(n)+'">'+t('payLab')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  h+='<div class="card"><h2>'+t('order')+'</h2>'+(orders.length?orders.slice(0,30).map(function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+' '+gBadge(x.g)+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.lab||'')+' · '+esc(x.mat||'')+' · '+(x.teeth||[]).join(', ')+'</div></div><div class="amt">'+fmt(x.cost,x.cur)+'</div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  return h;}
 function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
  var h='<div class="card"><h2>'+t('suppliers')+'</h2><button class="btn sky" data-act="newSup" style="margin-bottom:8px">📦 '+t('buy')+'</button>'+
- (sups.length?sups.map(function(n){var b=supBal(n);return '<div class="row" data-sup="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+esc(n)+'</b></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-suppay="'+esc(n)+'">'+t('paySup')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ (sups.length?sups.map(function(n){var b=supBal(n);return '<div class="row" data-sup="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+esc(n)+'</b></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmtPair(b.USD,b.IQD)+'</div><button class="btn sm sky" data-suppay="'+esc(n)+'">'+t('paySup')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  h+='<div class="card"><h2>'+t('clinicExp')+'</h2><div class="hint">'+t('clinicExpNote')+'</div><button class="btn" data-act="newExp" style="margin:8px 0">🧾 '+t('newExp')+'</button>'+
  txs('exp',S.month).map(txRow).join('')+'<div class="kv"><span>'+t('total')+'</span><b>'+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</b></div></div>';
  h+='<div class="card"><h2>'+t('jointCosts')+'</h2><button class="btn" data-act="newJexp" style="margin-bottom:8px">🤝 '+t('newExp')+'</button>'+
@@ -611,7 +612,7 @@ function formKur(){openModal('<h2>$ '+t('kur')+'</h2>'+
  document.getElementById('kUsd').addEventListener('input',function(){conv('u');});
  document.getElementById('kIqd').addEventListener('input',function(){conv('i');});}
 function formPayIn(){var ps=patients().filter(function(p){var d=patDebt(p);return d.USD>0.004||d.IQD>0.4;});
- openModal('<h2>↙ '+t('payIn')+'</h2>'+(ps.length?ps.map(function(p){var d=patDebt(p);return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+'</b></div><div class="amt neg">'+fmt(d.USD,'USD')+'<small>'+fmt(d.IQD,'IQD')+'</small></div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+
+ openModal('<h2>↙ '+t('payIn')+'</h2>'+(ps.length?ps.map(function(p){var d=patDebt(p);return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+'</b></div><div class="amt neg">'+fmtPair(d.USD,d.IQD)+'</div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');}
 function formPayOut(){openModal('<h2>↗ '+t('payOut')+'</h2>'+
  '<div class="quick" style="grid-template-columns:1fr"><button class="btn" data-act="payOutLab">🧪 '+t('payLab')+'</button><button class="btn" data-act="payOutSup">📦 '+t('paySup')+'</button><button class="btn" data-act="newExp">🧾 '+t('clinicExp')+'</button><button class="btn" data-act="newJexp">🤝 '+t('jointExp')+'</button></div>'+
