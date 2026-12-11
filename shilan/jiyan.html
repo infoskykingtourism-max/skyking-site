@@ -244,7 +244,7 @@ window.addEventListener('popstate',function(ev){var m=document.getElementById('m
 function render(){navTrack();setTimeout(renderSyncStatus,0);document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
  document.getElementById('langBtn').textContent=DB.set.lang==='ku'?'English':DB.set.lang==='en'?'Türkçe':'کوردی';
  var tabs=[['appt','📅',t('appt')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['patients','👥',t('patients')],['settings','⚙️',t('settings')]];
- document.getElementById('tabs').innerHTML=tabs.map(function(x){var apptToday=DB.tx.filter(function(y){return y.t==='appt'&&!y.del&&y.d===today();}).length;return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span>'+(x[0]==='appt'&&apptToday?'<span class="bdg">'+apptToday+'</span>':'')+'</button>';}).join('');
+ document.getElementById('tabs').innerHTML=tabs.map(function(x){var apptToday=DB.tx.filter(function(y){return y.t==='appt'&&!y.del&&y.d>=today();}).length;return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span>'+(x[0]==='appt'&&apptToday?'<span class="bdg">'+apptToday+'</span>':'')+'</button>';}).join('');
  var el=document.getElementById('view');
  el.innerHTML=S.view==='appt'?vAppt():S.view==='rem'?vRem():S.view==='notes'?vNotes():S.view==='patients'?vPatients():vSettings();
  var pq=document.getElementById('pq');if(pq)pq.addEventListener('input',function(){S.q=pq.value;var pos=pq.selectionStart;render();var n=document.getElementById('pq');n.focus();n.setSelectionRange(pos,pos);});
