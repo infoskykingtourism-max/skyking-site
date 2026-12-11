@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b5e">
+<title>Dental Clinic — Dr. Shilan Fareeq</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shilan Dental">
+<style>
+:root{--navy:#0b3b5e;--navy2:#0d4f7c;--sky:#2f8fd0;--sky2:#e8f3fb;--ink:#12212e;--muted:#5b6b78;--line:#d7e3ec;--bg:#f2f7fb;--card:#ffffff;--pos:#12805c;--neg:#c0392b;--warn:#b7791f;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic",Tahoma,sans-serif;font-size:16px}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 0;position:sticky;top:0;z-index:20}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow img{width:44px;height:44px;border-radius:10px;background:#fff;padding:3px}
+.htitle{flex:1;min-width:0}
+.htitle b{display:block;font-size:1.05rem;letter-spacing:.02em}
+.htitle span{font-size:.82rem;opacity:.85}
+.langbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-weight:700}
+nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;color:#cfe6f5;padding:9px 12px;font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:#fff;border-bottom-color:#7cc4f2}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(11,59,94,.06)}
+.card h2{margin:0 0 10px;font-size:1.02rem;color:var(--navy)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--sky2);border-radius:12px;padding:10px 12px}
+.stat .l{font-size:.8rem;color:var(--muted);font-weight:700}
+.stat .v{font-size:1.12rem;font-weight:800;color:var(--navy)}
+.stat .v small{font-size:.78rem;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;padding:10px 14px;font-weight:700}
+.btn.pri{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.sky{background:var(--sky);border-color:var(--sky);color:#fff}
+.btn.sm{padding:6px 10px;font-size:.9rem;border-radius:9px}
+.btn.danger{color:var(--neg);border-color:#efc4c0}
+.btn:disabled{opacity:.5}
+.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.quick .btn{flex-direction:column;padding:12px 6px;font-size:.9rem}
+.quick .ic{font-size:1.3rem}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-weight:700;font-size:.88rem;margin-bottom:5px;color:var(--navy)}
+.fld input,.fld select,.fld textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.fld textarea{resize:vertical;min-height:56px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700}
+.seg button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.hint{font-size:.8rem;color:var(--muted)}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sugg button{border:1px dashed var(--sky);color:var(--navy2);background:var(--sky2);border-radius:999px;padding:4px 10px;font-size:.85rem;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .main{flex:1;min-width:0}
+.row .main b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:.82rem;color:var(--muted)}
+.amt{font-weight:800;text-align:end;white-space:nowrap}
+.amt small{display:block;font-weight:700;font-size:.76rem}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .warn{color:var(--warn)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:800;background:var(--sky2);color:var(--navy2)}
+.badge.due{background:#fdecea;color:var(--neg)}
+.badge.ok{background:#e6f4ec;color:var(--pos)}
+.badge.f{background:#fde7f1;color:#b03072}
+.badge.m{background:#e3f0fb;color:#1565a8}
+.teeth{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;direction:ltr}
+.teeth button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 0;font-weight:800;font-size:.86rem;color:var(--navy)}
+.teeth button.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.tlab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700;margin:4px 2px;direction:ltr}
+.modal{position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{margin:2px 0 12px;color:var(--navy)}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts .btn{flex:1}
+table.rep{width:100%;border-collapse:collapse;font-size:.94rem}
+table.rep th,table.rep td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+table.rep td.n,table.rep th.n{text-align:end;font-weight:700;white-space:nowrap}
+table.rep tr.tot td{font-weight:800;background:var(--sky2)}
+.monthbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.monthbar .btn{flex:none}
+.monthbar b{flex:1;text-align:center;color:var(--navy);font-size:1.02rem}
+.empty{text-align:center;color:var(--muted);padding:22px 10px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:16px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;z-index:60;text-align:center;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:10px;background:#fff}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.kv b{white-space:nowrap}
+@media print{body{background:#fff}header,nav,.noprint{display:none!important}main{padding:0;max-width:none}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <img src="icon-192.png" alt="logo">
+    <div class="htitle"><b>DENTAL CLINIC</b><span>Dr. Shilan Fareeq</span></div>
+    <button class="langbtn" id="langBtn">English</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="view"></main>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== i18n ===== */
+var STR={
+ku:{home:'دەسپێک',patients:'نەخۆش',lab:'مختبر',accounts:'حساب',report:'راپۆرت',settings:'رێکخستن',
+thisMonth:'ئەڤ هەیڤە',income:'داهات',collected:'هاتینە وەرگرتن',patientDebt:'دەینێ نەخۆشان',labDebt:'دەینێ مختبرێ',supDebt:'دەینێ مکتەبێ',expenses:'مەسرەف',
+newTreat:'چارەسەریا نوو',newLab:'مختبرا نوو',newExp:'مەسرەفێ نوو',recent:'دووماهی کار',
+patientName:'ناڤێ نەخۆشی',phone:'ژمارا تەلەفونێ',treatment:'چارەسەری',total:'بهایێ گشتی',paidNow:'نها هاتە دان',remaining:'ماوە',date:'بەروار',note:'تێبینی (ئارەزوومەندانە)',
+gender:'رەگەز',female:'مێ',male:'نێر',save:'پاشکەفت بکە',cancel:'پاشگەزبوون',didYouMean:'مەبەستا تە ئەڤە بوو؟',
+search:'گەریان…',noData:'هێشتا چ نینە',pay:'پارە وەرگرە',payLab:'پارێ مختبرێ بدە',paySup:'پارێ مکتەبێ بدە',history:'مێژوو',
+paidFull:'هەمی هاتە دان',owes:'دەینە',amount:'بڕ',currency:'دراڤ',usd:'دولار',iqd:'دینار',
+labName:'ناڤێ مختبرێ',teeth:'ددان (ژمارە هەلبژێرە)',material:'ماددە',otherText:'یان بنڤیسە',labCost:'بهایێ مختبرێ',order:'داواکاری',
+supplier:'مکتەب',item:'شت',suppliers:'مکتەب (پێدڤیێن ددانان)',buy:'کڕینا نوو',balance:'باڵانس',
+clinicExp:'مەسرەفێن کلینیکێ (شیلان بخو ددەت)',jointExp:'مەسرەفێن هەڤپشک',desc:'بۆ چی هاتە مەسرەف کرن؟',
+salary:'مووچە',employee:'کارمەند',diploma:'پارێ دیپلۆمەیێ (شیلان)',monthEnd:'حسابا دوماهیا هەیڤێ',
+netShared:'قازانجا هەڤپشک',shilanShare:'پشکا شیلانێ',partnerShare:'پشکا هەڤپشکێ',partner:'هەڤپشک',
+labCosts:'مەسرەفێ مختبرێ',supCosts:'کڕینێن مکتەبێ',jointCosts:'مەسرەفێن هەڤپشک',salaryLine:'مووچێ کارمەندی',
+pdf:'PDF',pdfAll:'هەمی کار PDF',backup:'پاشکەفتا داتا (Backup)',exportB:'داگرتن',importB:'هینانەڤە',
+rate:'بهایێ دولارێ (دینار)',partnerName:'ناڤێ هەڤپشکی',salaryAmt:'مووچێ Jiyan',diplomaAmt:'دیپلۆمە (هەیڤانە)',implantAmt:'مەسرەفێ ئیمپلانتێ (هەیڤانە، هەڤپشک)',
+markPaid:'هاتە دان',markSalary:'مووچە هاتە دان',markDiploma:'دیپلۆمە هاتە دان',markImplant:'ئیمپلانت هاتە دان',
+saved:'پاشکەفت بوو ✓',deleted:'هاتە ژێبرن',del:'ژێببە',edit:'دەستکاری',sure:'دلنیایی؟',yes:'بەلێ',no:'نەخێر',
+totalOwed:'گشتی دەین',paidSoFar:'هاتینە دان',treatments:'چارەسەری',allTx:'هەمی کار',month:'هەیڤ',print:'چاپ / PDF',
+treatList:'چارەسەریێن بەردەوام',addTreat:'چارەسەری زێدە بکە',noteBelow:'تێبینی ل خوارێیە',
+waRemind:'بیرئینان ب واتساپێ',call:'پەیوەندی',openPatient:'ڤەکە',newPatient:'نەخۆشێ نوو',
+sharedNote:'ئەڤ هەیڤە داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.',
+clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.'},
+en:{home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
+thisMonth:'This month',income:'Income',collected:'Collected',patientDebt:'Patient debts',labDebt:'Lab debt',supDebt:'Supplier debt',expenses:'Expenses',
+newTreat:'New treatment',newLab:'New lab order',newExp:'New expense',recent:'Recent activity',
+patientName:'Patient name',phone:'Phone number',treatment:'Treatment',total:'Total price',paidNow:'Paid now',remaining:'Remaining',date:'Date',note:'Note (optional)',
+gender:'Gender',female:'Female',male:'Male',save:'Save',cancel:'Cancel',didYouMean:'Did you mean?',
+search:'Search…',noData:'Nothing yet',pay:'Take payment',payLab:'Pay lab',paySup:'Pay supplier',history:'History',
+paidFull:'Fully paid',owes:'Owes',amount:'Amount',currency:'Currency',usd:'USD',iqd:'IQD',
+labName:'Lab name',teeth:'Teeth (tap numbers)',material:'Material',otherText:'Or type',labCost:'Lab cost',order:'Order',
+supplier:'Supplier (office)',item:'Item',suppliers:'Suppliers (dental supplies)',buy:'New purchase',balance:'Balance',
+clinicExp:'Clinic expenses (Shilan pays)',jointExp:'Joint expenses',desc:'What was it for?',
+salary:'Salary',employee:'Employee',diploma:'Diploma payment (Shilan)',monthEnd:'Month-end account',
+netShared:'Shared profit',shilanShare:'Shilan share',partnerShare:'Partner share',partner:'Partner',
+labCosts:'Lab costs',supCosts:'Supplier purchases',jointCosts:'Joint expenses',salaryLine:'Employee salary',
+pdf:'PDF',pdfAll:'All transactions PDF',backup:'Data backup',exportB:'Download',importB:'Import',
+rate:'USD rate (IQD)',partnerName:'Partner name',salaryAmt:'Jiyan salary',diplomaAmt:'Diploma (monthly)',implantAmt:'Implant expense (monthly, joint)',
+markPaid:'Mark paid',markSalary:'Salary paid',markDiploma:'Diploma paid',markImplant:'Implant paid',
+saved:'Saved ✓',deleted:'Deleted',del:'Delete',edit:'Edit',sure:'Are you sure?',yes:'Yes',no:'No',
+totalOwed:'Total owed',paidSoFar:'Paid so far',treatments:'Treatments',allTx:'All transactions',month:'Month',print:'Print / PDF',
+treatList:'Common treatments',addTreat:'Add treatment',noteBelow:'Note is below',
+waRemind:'WhatsApp reminder',call:'Call',openPatient:'Open',newPatient:'New patient',
+sharedNote:'This month: income minus shared costs = profit, split 50/50.',
+clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.'}};
+var DEF_TREAT=['Dolgu','Kanal tedavisi','Diş çekimi','Temizlik','Beyazlatma','Kron','Köprü','İmplant','Protez','Ortodonti','Çocuk tedavisi','Kontrol'];
+var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
+/* ===== storage ===== */
+var LS='shilan_dental_v1';
+function load(){try{return JSON.parse(localStorage.getItem(LS))||null;}catch(e){return null;}}
+var DB=load()||{tx:[],set:{lang:'ku',partner:'',salary:400000,salaryCur:'IQD',diploma:300,implant:100,rate:1480,emp:'Jiyan Fareeq'}};
+function save(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
+var S={view:'home',month:ym(new Date()),q:'',pat:null,lab:null,sup:null};
+function ym(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function today(){var d=new Date();return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
+function uid(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*9999);}
+function t(k){return (STR[DB.set.lang]||STR.ku)[k]||STR.en[k]||k;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nOf(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?0:n;}
+function fmt(v,c){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:c==='IQD'?0:2});return (v<0?'-':'')+(c==='IQD'?s+' IQD':'$'+s);}
+function dshow(d){if(!d)return'';var p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+function inMonth(tx,m){return (tx.d||'').slice(0,7)===m;}
+function txs(type,m){return DB.tx.filter(function(x){return x.t===type&&!x.del&&(!m||inMonth(x,m));});}
+function toast(msg){var e=document.getElementById('toast');e.innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(function(){e.innerHTML='';},2200);}
+/* ===== derived ===== */
+function treatPaid(tr){var p=+tr.paid||0;DB.tx.forEach(function(x){if(x.t==='pay'&&x.ref===tr.i&&!x.del)p+=+x.amt||0;});return Math.round(p*100)/100;}
+function treatLeft(tr){return Math.round(((+tr.total||0)-treatPaid(tr))*100)/100;}
+function patients(){var m={};DB.tx.forEach(function(x){if(x.del)return;var n=(x.pat||'').trim();if(!n)return;if(!m[n])m[n]={name:n,g:x.g||'',ph:x.ph||'',treats:[],labs:[]};if(x.ph)m[n].ph=x.ph;if(x.g)m[n].g=x.g;if(x.t==='treat')m[n].treats.push(x);if(x.t==='lab')m[n].labs.push(x);});return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.name<b.name?-1:1;});}
+function patDebt(p){var d={USD:0,IQD:0};p.treats.forEach(function(tr){d[tr.cur]+=treatLeft(tr);});return d;}
+function labBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='lab'&&x.lab===name)b[x.cur]+= +x.cost||0;if(x.t==='labpay'&&x.lab===name)b[x.cur]-= +x.amt||0;});return b;}
+function supBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='sup'&&x.sup===name)b[x.cur]+= +x.amt||0;if(x.t==='suppay'&&x.sup===name)b[x.cur]-= +x.amt||0;});return b;}
+function names(field,type){var s={};DB.tx.forEach(function(x){if(!x.del&&x[field])s[x[field]]=1;});return Object.keys(s);}
+function monthCalc(m){var inc={USD:0,IQD:0},lab={USD:0,IQD:0},sup={USD:0,IQD:0},jexp={USD:0,IQD:0},sal={USD:0,IQD:0},cexp={USD:0,IQD:0};
+ DB.tx.forEach(function(x){if(x.del||!inMonth(x,m))return;
+  if(x.t==='treat')inc[x.cur]+= +x.paid||0;
+  if(x.t==='pay'){var tr=DB.tx.filter(function(y){return y.i===x.ref;})[0];inc[tr?tr.cur:x.cur||'USD']+= +x.amt||0;}
+  if(x.t==='lab')lab[x.cur]+= +x.cost||0;
+  if(x.t==='sup')sup[x.cur]+= +x.amt||0;
+  if(x.t==='jexp')jexp[x.cur]+= +x.amt||0;
+  if(x.t==='salary')sal[x.cur]+= +x.amt||0;
+  if(x.t==='exp')cexp[x.cur]+= +x.amt||0;});
+ var net={USD:inc.USD-lab.USD-sup.USD-jexp.USD-sal.USD,IQD:inc.IQD-lab.IQD-sup.IQD-jexp.IQD-sal.IQD};
+ return {inc:inc,lab:lab,sup:sup,jexp:jexp,sal:sal,cexp:cexp,net:net};}
+function monthPaid(type,m){return DB.tx.some(function(x){return x.t===type&&!x.del&&inMonth(x,m);});}
+/* ===== shared UI ===== */
+function monthBar(){var p=S.month.split('-'),d=new Date(+p[0],+p[1]-1,1);
+ var names={ku:['کانوونا دووێ','شوبات','ئادار','نیسان','گولان','حوزەیران','تیرمەھ','تەباخ','ئیلوون','چریا ئێکێ','چریا دووێ','کانوونا ئێکێ'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+ var lab=(names[DB.set.lang]||names.en)[+p[1]-1]+' '+p[0];
+ return '<div class="monthbar"><button class="btn sm" data-act="mPrev">‹</button><b>'+esc(lab)+'</b><button class="btn sm" data-act="mNext">›</button></div>';}
+function gBadge(g){return g==='f'?'<span class="badge f">♀ '+t('female')+'</span>':g==='m'?'<span class="badge m">♂ '+t('male')+'</span>':'';}
+function amtPair(o){var h='';if(Math.abs(o.USD)>0.004)h+='<div class="amt">'+fmt(o.USD,'USD')+'</div>';if(Math.abs(o.IQD)>0.4)h+='<div class="amt">'+fmt(o.IQD,'IQD')+'</div>';return h||'<div class="amt">'+fmt(0,'USD')+'</div>';}
+function sugg(field,cur){var list=names(field);if(field==='treat')list=DEF_TREAT.concat(list.filter(function(x){return DEF_TREAT.indexOf(x)<0;}));if(field==='mat')list=DEF_MAT.concat(list.filter(function(x){return DEF_MAT.indexOf(x)<0;}));
+ var q=String(cur||'').toLowerCase();var hits=list.filter(function(x){return x.toLowerCase()!==q&&(!q||x.toLowerCase().indexOf(q)>=0);}).slice(0,6);
+ return hits.length?'<div class="sugg">'+hits.map(function(x){return '<button type="button" data-sugg="'+field+'" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'';}
+function fldSugg(id,field){var el=document.getElementById(id);if(!el)return;var host=document.getElementById(id+'-sg');if(host)host.innerHTML=sugg(field,el.value);}
+function curSeg(id,cur){return '<div class="seg" id="'+id+'"><button type="button" data-v="USD" class="'+(cur==='USD'?'on':'')+'">$ '+t('usd')+'</button><button type="button" data-v="IQD" class="'+(cur==='IQD'?'on':'')+'">'+t('iqd')+'</button></div>';}
+function segVal(id){var b=document.querySelector('#'+id+' button.on');return b?b.dataset.v:'';}
+function openModal(html){document.getElementById('modal').innerHTML='<div class="modal" id="modalBg"><div class="sheet">'+html+'</div></div>';}
+function closeModal(){document.getElementById('modal').innerHTML='';}
+function v(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+/* ===== views ===== */
+function vHome(){var mc=monthCalc(S.month);var pd={USD:0,IQD:0};patients().forEach(function(p){var d=patDebt(p);pd.USD+=d.USD;pd.IQD+=d.IQD;});
+ var ld={USD:0,IQD:0};names('lab').forEach(function(n){var b=labBal(n);ld.USD+=b.USD;ld.IQD+=b.IQD;});
+ var sd={USD:0,IQD:0};names('sup').forEach(function(n){var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});
+ var recent=DB.tx.filter(function(x){return !x.del;}).slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,8);
+ return monthBar()+
+ '<div class="card"><h2>'+t('thisMonth')+'</h2><div class="grid2">'+
+ '<div class="stat"><div class="l">'+t('collected')+'</div><div class="v">'+fmt(mc.inc.USD,'USD')+'<br><small>'+fmt(mc.inc.IQD,'IQD')+'</small></div></div>'+
+ '<div class="stat"><div class="l">'+t('netShared')+'</div><div class="v">'+fmt(mc.net.USD,'USD')+'<br><small>'+fmt(mc.net.IQD,'IQD')+'</small></div></div>'+
+ '<div class="stat"><div class="l">'+t('patientDebt')+'</div><div class="v '+(pd.USD||pd.IQD?'neg':'')+'">'+fmt(pd.USD,'USD')+'<br><small>'+fmt(pd.IQD,'IQD')+'</small></div></div>'+
+ '<div class="stat"><div class="l">'+t('labDebt')+'</div><div class="v '+(ld.USD||ld.IQD?'neg':'')+'">'+fmt(ld.USD,'USD')+'<br><small>'+fmt(ld.IQD,'IQD')+'</small></div></div>'+
+ '<div class="stat"><div class="l">'+t('supDebt')+'</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmt(sd.USD,'USD')+'<br><small>'+fmt(sd.IQD,'IQD')+'</small></div></div>'+
+ '<div class="stat"><div class="l">'+t('expenses')+'</div><div class="v">'+fmt(mc.cexp.USD+mc.jexp.USD,'USD')+'<br><small>'+fmt(mc.cexp.IQD+mc.jexp.IQD,'IQD')+'</small></div></div>'+
+ '</div></div>'+
+ '<div class="quick"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button><button class="btn" data-act="newExp"><span class="ic">🧾</span>'+t('newExp')+'</button></div>'+
+ '<div class="card" style="margin-top:12px"><h2>'+t('recent')+'</h2>'+(recent.length?recent.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
+function txRow(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'👤',diploma:'🎓'}[x.t]||'•';
+ var title=x.pat||x.lab||x.sup||x.desc||x.t;var sub=dshow(x.d)+(x.treat?' · '+esc(x.treat):'')+(x.mat?' · '+esc(x.mat):'')+(x.item?' · '+esc(x.item):'');
+ var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var cur=x.cur||'USD';
+ var extra='';if(x.t==='treat'){var l=treatLeft(x);extra=l>0.004?'<span class="badge due">'+t('remaining')+' '+fmt(l,cur)+'</span>':'<span class="badge ok">'+t('paidFull')+'</span>';}
+ return '<div class="row"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><b>'+esc(title)+'</b><div class="sub">'+sub+' '+extra+'</div></div><div class="amt">'+fmt(amt,cur)+'</div></div>';}
+function vPatients(){var ps=patients();var q=S.q.toLowerCase();if(q)ps=ps.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||(p.ph||'').indexOf(q)>=0;});
+ return '<input class="search" id="q" placeholder="'+t('search')+'" value="'+esc(S.q)+'"><div class="card">'+(ps.length?ps.map(function(p){var d=patDebt(p);var owes=d.USD>0.004||d.IQD>0.4;
+  return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+' '+gBadge(p.g)+'</b><div class="sub">'+esc(p.ph||'')+' · '+p.treats.length+' '+t('treatments')+'</div></div>'+(owes?'<div class="amt neg">'+fmt(d.USD,'USD')+'<small>'+fmt(d.IQD,'IQD')+'</small></div>':'<span class="badge ok">'+t('paidFull')+'</span>')+'</div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
+function vPatientDetail(){var p=patients().filter(function(x){return x.name===S.pat;})[0];if(!p)return vPatients();var d=patDebt(p);
+ var h='<button class="btn sm" data-act="backPats">‹ '+t('patients')+'</button><div class="card" style="margin-top:10px"><h2>'+esc(p.name)+' '+gBadge(p.g)+'</h2>'+
+ '<div class="kv"><span>'+t('phone')+'</span><b>'+esc(p.ph||'—')+'</b></div><div class="kv"><span>'+t('owes')+'</span><b class="'+(d.USD||d.IQD?'neg':'pos')+'">'+fmt(d.USD,'USD')+' · '+fmt(d.IQD,'IQD')+'</b></div>'+
+ '<div class="acts">'+(p.ph?'<a class="btn" href="tel:'+esc(p.ph)+'">📞 '+t('call')+'</a><a class="btn" target="_blank" href="https://wa.me/'+esc(p.ph.replace(/[^0-9]/g,''))+'">💬 '+t('waRemind')+'</a>':'')+'<button class="btn pri" data-act="newTreatPat">'+t('newTreat')+'</button></div></div>';
+ h+='<div class="card"><h2>'+t('treatments')+'</h2>'+(p.treats.length?p.treats.slice().sort(function(a,b){return a.d<b.d?1:-1;}).map(function(tr){var l=treatLeft(tr);
+  return '<div class="row"><div class="main"><b>'+esc(tr.treat||'')+'</b><div class="sub">'+dshow(tr.d)+' · '+t('total')+' '+fmt(tr.total,tr.cur)+' · '+t('paidSoFar')+' '+fmt(treatPaid(tr),tr.cur)+(tr.note?' · '+esc(tr.note):'')+'</div></div>'+(l>0.004?'<div><div class="amt neg">'+fmt(l,tr.cur)+'</div><button class="btn sm sky" data-pay="'+tr.i+'">'+t('pay')+'</button></div>':'<span class="badge ok">'+t('paidFull')+'</span>')+'</div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ if(p.labs.length)h+='<div class="card"><h2>'+t('lab')+'</h2>'+p.labs.map(function(x){return '<div class="row"><div class="main"><b>'+esc(x.lab||'')+' · '+esc(x.mat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+(x.teeth||[]).join(', ')+'</div></div><div class="amt">'+fmt(x.cost,x.cur)+'</div></div>';}).join('')+'</div>';
+ return h;}
+function vLab(){var labs=names('lab');var orders=txs('lab').slice().sort(function(a,b){return a.d<b.d?1:-1;});
+ var h='<div class="quick" style="grid-template-columns:1fr"><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button></div>';
+ h+='<div class="card" style="margin-top:12px"><h2>'+t('labDebt')+'</h2>'+(labs.length?labs.map(function(n){var b=labBal(n);return '<div class="row"><div class="main"><b>'+esc(n)+'</b><div class="sub">'+t('balance')+'</div></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-labpay="'+esc(n)+'">'+t('payLab')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ h+='<div class="card"><h2>'+t('order')+'</h2>'+(orders.length?orders.slice(0,30).map(function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+' '+gBadge(x.g)+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.lab||'')+' · '+esc(x.mat||'')+' · '+(x.teeth||[]).join(', ')+'</div></div><div class="amt">'+fmt(x.cost,x.cur)+'</div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ return h;}
+function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
+ var h='<div class="card"><h2>'+t('suppliers')+'</h2><button class="btn sky" data-act="newSup" style="margin-bottom:8px">📦 '+t('buy')+'</button>'+
+ (sups.length?sups.map(function(n){var b=supBal(n);return '<div class="row"><div class="main"><b>'+esc(n)+'</b></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-suppay="'+esc(n)+'">'+t('paySup')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ h+='<div class="card"><h2>'+t('clinicExp')+'</h2><div class="hint">'+t('clinicExpNote')+'</div><button class="btn" data-act="newExp" style="margin:8px 0">🧾 '+t('newExp')+'</button>'+
+ txs('exp',S.month).map(txRow).join('')+'<div class="kv"><span>'+t('total')+'</span><b>'+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</b></div></div>';
+ h+='<div class="card"><h2>'+t('jointExp')+'</h2><button class="btn" data-act="newJexp" style="margin-bottom:8px">🤝 '+t('newExp')+'</button>'+
+ txs('jexp',S.month).map(txRow).join('')+'<div class="kv"><span>'+t('total')+'</span><b>'+fmt(mc.jexp.USD,'USD')+' · '+fmt(mc.jexp.IQD,'IQD')+'</b></div></div>';
+ h+='<div class="card"><h2>'+t('salary')+' — '+esc(DB.set.emp)+'</h2><div class="kv"><span>'+t('amount')+'</span><b>'+fmt(DB.set.salary,DB.set.salaryCur)+'</b></div>'+
+ (monthPaid('salary',S.month)?'<span class="badge ok">'+t('markSalary')+' ✓</span>':'<button class="btn pri" data-act="paySalary">'+t('markSalary')+'</button>')+
+ '<div class="kv"><span>'+t('diploma')+'</span><b>'+fmt(DB.set.diploma,'USD')+'</b></div>'+
+ (monthPaid('diploma',S.month)?'<span class="badge ok">'+t('markDiploma')+' ✓</span>':'<button class="btn pri" data-act="payDiploma">'+t('markDiploma')+'</button>')+
+ '<div class="kv"><span>'+t('implantAmt')+'</span><b>'+fmt(DB.set.implant,'USD')+'</b></div>'+
+ (DB.tx.some(function(x){return x.implant&&!x.del&&inMonth(x,S.month);})?'<span class="badge ok">'+t('markImplant')+' ✓</span>':'<button class="btn pri" data-act="payImplant">'+t('markImplant')+'</button>')+'</div>';
+ return monthBar()+h;}
+function vReport(){var mc=monthCalc(S.month);var half=function(o){return {USD:Math.round(o.USD/2*100)/100,IQD:Math.round(o.IQD/2)};};var hs=half(mc.net);
+ var r=function(lab,o,cls){return '<tr class="'+(cls||'')+'"><td>'+lab+'</td><td class="n">'+fmt(o.USD,'USD')+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td></tr>';};
+ var h=monthBar()+'<div class="card"><h2>'+t('monthEnd')+'</h2><div class="hint">'+t('sharedNote')+'</div><table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+
+ r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)+
+ r(t('netShared'),mc.net,'tot')+r('💙 '+t('shilanShare'),hs,'tot')+r('🤝 '+t('partnerShare')+(DB.set.partner?' ('+esc(DB.set.partner)+')':''),hs,'tot')+'</table>'+
+ '<div class="kv"><span>🎓 '+t('diploma')+'</span><b>'+fmt(DB.set.diploma,'USD')+(monthPaid('diploma',S.month)?' ✓':'')+'</b></div>'+
+ '<div class="kv"><span>'+t('clinicExp')+'</span><b>'+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</b></div>'+
+ '<div class="acts noprint"><button class="btn pri" data-act="pdfReport">🖨 '+t('print')+'</button><button class="btn" data-act="pdfAll">📄 '+t('pdfAll')+'</button></div></div>';
+ var list=DB.tx.filter(function(x){return !x.del&&inMonth(x,S.month);}).sort(function(a,b){return a.d<b.d?1:-1;});
+ h+='<div class="card"><h2>'+t('allTx')+' — '+list.length+'</h2>'+(list.length?list.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ return h;}
+function vSettings(){var s=DB.set;
+ return '<div class="card"><h2>'+t('settings')+'</h2>'+
+ '<div class="fld"><label>'+t('partnerName')+'</label><input id="setPartner" value="'+esc(s.partner||'')+'"></div>'+
+ '<div class="fld"><label>'+t('employee')+'</label><input id="setEmp" value="'+esc(s.emp||'')+'"></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('salaryAmt')+'</label><input id="setSalary" inputmode="numeric" value="'+s.salary+'"></div>'+
+ '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('setSalaryCur',s.salaryCur)+'</div></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('diplomaAmt')+' ($)</label><input id="setDiploma" inputmode="decimal" value="'+s.diploma+'"></div>'+
+ '<div class="fld"><label>'+t('implantAmt')+' ($)</label><input id="setImplant" inputmode="decimal" value="'+s.implant+'"></div></div>'+
+ '<div class="fld"><label>'+t('rate')+'</label><input id="setRate" inputmode="numeric" value="'+s.rate+'"></div>'+
+ '<button class="btn pri" data-act="saveSettings" style="width:100%">'+t('save')+'</button></div>'+
+ '<div class="card"><h2>'+t('backup')+'</h2><div class="acts"><button class="btn" data-act="exportB">⬇ '+t('exportB')+'</button><label class="btn" style="text-align:center">⬆ '+t('importB')+'<input type="file" id="impFile" accept=".json" style="display:none"></label></div></div>';}
+/* ===== forms ===== */
+function patFields(pat){return '<div class="fld"><label>'+t('patientName')+'</label><input id="fPat" value="'+esc(pat||'')+'" autocomplete="off"><div id="fPat-sg"></div></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('gender')+'</label><div class="seg" id="fG"><button type="button" data-v="f">♀ '+t('female')+'</button><button type="button" data-v="m">♂ '+t('male')+'</button></div></div>'+
+ '<div class="fld"><label>'+t('phone')+'</label><input id="fPh" inputmode="tel" dir="ltr" style="text-align:end"></div></div>';}
+function formTreat(pat){openModal('<h2>🦷 '+t('newTreat')+'</h2>'+patFields(pat)+
+ '<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" autocomplete="off"><div id="fTreat-sg"></div></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('total')+'</label><input id="fTotal" inputmode="decimal"></div>'+
+ '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur','IQD')+'</div></div>'+
+ '<div class="fld"><label>'+t('paidNow')+'</label><input id="fPaid" inputmode="decimal"></div>'+
+ '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
+ '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveTreat">'+t('save')+'</button></div>');
+ wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();}
+function formLab(){var up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],lo=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+ var tg=function(a){return a.map(function(n){return '<button type="button" data-tooth="'+n+'">'+n+'</button>';}).join('');};
+ openModal('<h2>🧪 '+t('newLab')+'</h2>'+patFields('')+
+ '<div class="fld"><label>'+t('labName')+'</label><input id="fLab" autocomplete="off"><div id="fLab-sg"></div></div>'+
+ '<div class="fld"><label>'+t('teeth')+'</label><div class="tlab"><span>18–11</span><span>21–28</span></div><div class="teeth" id="teethUp">'+tg(up)+'</div><div class="tlab"><span>48–41</span><span>31–38</span></div><div class="teeth" id="teethLo">'+tg(lo)+'</div></div>'+
+ '<div class="fld"><label>'+t('material')+'</label><div class="seg" id="fMatSeg">'+DEF_MAT.map(function(m){return '<button type="button" data-v="'+esc(m)+'">'+esc(m)+'</button>';}).join('')+'</div><input id="fMat" placeholder="'+t('otherText')+'" style="margin-top:8px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px"><div id="fMat-sg"></div></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('labCost')+'</label><input id="fCost" inputmode="decimal"></div>'+
+ '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur','USD')+'</div></div>'+
+ '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
+ '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveLab">'+t('save')+'</button></div>');
+ wireSugg('fPat','pat');wireSugg('fLab','lab');wireSugg('fMat','mat');wireSegs();
+ document.querySelectorAll('[data-tooth]').forEach(function(b){b.onclick=function(){b.classList.toggle('on');};});
+ document.querySelectorAll('#fMatSeg button').forEach(function(b){b.onclick=function(){document.getElementById('fMat').value=b.dataset.v;};});}
+function formExp(kind){openModal('<h2>'+(kind==='jexp'?'🤝 '+t('jointExp'):'🧾 '+t('clinicExp'))+'</h2>'+
+ '<div class="fld"><label>'+t('desc')+'</label><input id="fDesc" autocomplete="off"><div id="fDesc-sg"></div></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('amount')+'</label><input id="fAmt" inputmode="decimal"></div>'+
+ '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur','IQD')+'</div></div>'+
+ '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
+ '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="'+(kind==='jexp'?'saveJexp':'saveExp')+'">'+t('save')+'</button></div>');
+ wireSugg('fDesc','desc');wireSegs();}
+function formSup(){openModal('<h2>📦 '+t('buy')+'</h2>'+
+ '<div class="fld"><label>'+t('supplier')+'</label><input id="fSup" autocomplete="off"><div id="fSup-sg"></div></div>'+
+ '<div class="fld"><label>'+t('item')+'</label><input id="fItem" autocomplete="off"><div id="fItem-sg"></div></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('amount')+'</label><input id="fAmt" inputmode="decimal"></div>'+
+ '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur','IQD')+'</div></div>'+
+ '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
+ '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveSup">'+t('save')+'</button></div>');
+ wireSugg('fSup','sup');wireSugg('fItem','item');wireSegs();}
+function formPay(title,max,cur,act,data){openModal('<h2>'+esc(title)+'</h2>'+
+ '<div class="fld"><label>'+t('amount')+(max!=null?' ('+t('remaining')+': '+fmt(max,cur)+')':'')+'</label><input id="fAmt" inputmode="decimal" value="'+(max!=null?max:'')+'"></div>'+
+ (max==null?'<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur',cur)+'</div>':'')+
+ '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="'+act+'" '+data+'>'+t('save')+'</button></div>');wireSegs();}
+function wireSugg(id,field){var el=document.getElementById(id);if(!el)return;fldSugg(id,field);el.addEventListener('input',function(){fldSugg(id,field);if(id==='fPat'){var p=patients().filter(function(x){return x.name===el.value.trim();})[0];if(p){var ph=document.getElementById('fPh');if(ph&&p.ph)ph.value=p.ph;if(p.g){document.querySelectorAll('#fG button').forEach(function(b){b.classList.toggle('on',b.dataset.v===p.g);});}}}});}
+function wireSegs(){document.querySelectorAll('.seg').forEach(function(sg){sg.querySelectorAll('button').forEach(function(b){b.onclick=function(){sg.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');};});});}
+function addTx(x){x.i=uid();DB.tx.push(x);save();}
+/* ===== PDF ===== */
+function pdfDoc(title,bodyHtml){var w=window.open('','_blank');var dir=DB.set.lang==='ku'?'rtl':'ltr';
+ w.document.write('<!DOCTYPE html><html dir="'+dir+'"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#12212e}h1{color:#0b3b5e;font-size:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d7e3ec;padding:7px;text-align:start}td.n,th.n{text-align:end}tr.tot td{background:#e8f3fb;font-weight:bold}.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0d4f7c;padding-bottom:10px;margin-bottom:14px}.hd img{width:54px}</style></head><body><div class="hd"><img src="icon-192.png"><div><h1 style="margin:0">DENTAL CLINIC</h1><div>Dr. Shilan Fareeq · 0750 912 1101</div></div></div><h2>'+esc(title)+'</h2>'+bodyHtml+'<script>setTimeout(function(){window.print();},400);<\/script></body></html>');w.document.close();}
+function pdfReport(){var mc=monthCalc(S.month);var hs={USD:Math.round(mc.net.USD/2*100)/100,IQD:Math.round(mc.net.IQD/2)};
+ var r=function(l,o,c){return '<tr class="'+(c||'')+'"><td>'+l+'</td><td class="n">'+fmt(o.USD,'USD')+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td></tr>';};
+ pdfDoc(t('monthEnd')+' — '+S.month,'<table><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)+r(t('netShared'),mc.net,'tot')+r(t('shilanShare'),hs,'tot')+r(t('partnerShare'),hs,'tot')+'</table><p>🎓 '+t('diploma')+': '+fmt(DB.set.diploma,'USD')+'</p><p>'+t('clinicExp')+': '+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</p>');}
+function pdfAll(){var list=DB.tx.filter(function(x){return !x.del&&inMonth(x,S.month);}).sort(function(a,b){return a.d<b.d?-1:1;});
+ var rows=list.map(function(x){var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(x.pat||x.lab||x.sup||x.desc||x.t)+'</td><td>'+esc(x.treat||x.mat||x.item||'')+'</td><td class="n">'+fmt(amt,x.cur||'USD')+'</td><td>'+esc(x.note||'')+'</td></tr>';}).join('');
+ pdfDoc(t('allTx')+' — '+S.month,'<table><tr><th>'+t('date')+'</th><th>'+t('patientName')+'</th><th>'+t('treatment')+'</th><th class="n">'+t('amount')+'</th><th>'+t('note')+'</th></tr>'+rows+'</table>');}
+/* ===== render & actions ===== */
+function render(){var tabs=[['home','🏠 '+t('home')],['patients','👥 '+t('patients')],['lab','🧪 '+t('lab')],['accounts','🧾 '+t('accounts')],['report','📊 '+t('report')],['settings','⚙️ '+t('settings')]];
+ document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'">'+x[1]+'</button>';}).join('');
+ document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
+ document.getElementById('langBtn').textContent=DB.set.lang==='ku'?'English':'کوردی';
+ var el=document.getElementById('view');
+ el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?vLab():S.view==='accounts'?vAccounts():S.view==='report'?vReport():vSettings();
+ var q=document.getElementById('q');if(q){q.addEventListener('input',function(){S.q=q.value;var pos=q.selectionStart;render();var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});}
+ var imp=document.getElementById('impFile');if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.tx){DB=d;save();render();toast(t('saved'));}}catch(e){toast('Error');}};r.readAsText(f);});}
+document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-pay],[data-labpay],[data-suppay],[data-sugg]');if(!el)return;
+ if(el.dataset.view){S.view=el.dataset.view;S.pat=null;render();return;}
+ if(el.dataset.pat){S.pat=el.dataset.pat;render();return;}
+ if(el.dataset.sugg){var map={pat:'fPat',treat:'fTreat',lab:'fLab',mat:'fMat',desc:'fDesc',sup:'fSup',item:'fItem'};var inp=document.getElementById(map[el.dataset.sugg]);if(inp){inp.value=el.dataset.v;inp.dispatchEvent(new Event('input',{bubbles:true}));}return;}
+ if(el.dataset.pay){var tr=DB.tx.filter(function(x){return x.i===el.dataset.pay;})[0];if(tr)formPay(t('pay')+' — '+tr.pat,treatLeft(tr),tr.cur,'savePay','data-ref="'+tr.i+'"');return;}
+ if(el.dataset.labpay){formPay(t('payLab')+' — '+el.dataset.labpay,null,'USD','saveLabPay','data-name="'+esc(el.dataset.labpay)+'"');return;}
+ if(el.dataset.suppay){formPay(t('paySup')+' — '+el.dataset.suppay,null,'USD','saveSupPay','data-name="'+esc(el.dataset.suppay)+'"');return;}
+ var a=el.dataset.act;
+ if(a==='closeM')closeModal();
+ else if(a==='mPrev'||a==='mNext'){var p=S.month.split('-');var d=new Date(+p[0],+p[1]-1+(a==='mNext'?1:-1),1);S.month=ym(d);render();}
+ else if(a==='newTreat')formTreat('');
+ else if(a==='newTreatPat')formTreat(S.pat||'');
+ else if(a==='newLab')formLab();
+ else if(a==='newExp')formExp('exp');
+ else if(a==='newJexp')formExp('jexp');
+ else if(a==='newSup')formSup();
+ else if(a==='backPats'){S.pat=null;render();}
+ else if(a==='saveTreat'){var pat=v('fPat');if(!pat)return toast(t('patientName'));var total=nOf(v('fTotal'));var paid=v('fPaid')===''?total:nOf(v('fPaid'));
+  addTx({t:'treat',pat:pat,g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),total:total,paid:paid,cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
+ else if(a==='savePay'){addTx({t:'pay',ref:el.dataset.ref,amt:nOf(v('fAmt')),d:v('fDate')||today()});closeModal();toast(t('saved'));render();}
+ else if(a==='saveLab'){var teeth=[];document.querySelectorAll('[data-tooth].on').forEach(function(b){teeth.push(+b.dataset.tooth);});
+  addTx({t:'lab',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),lab:v('fLab'),teeth:teeth,mat:v('fMat'),cost:nOf(v('fCost')),cur:segVal('fCur')||'USD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
+ else if(a==='saveLabPay'){addTx({t:'labpay',lab:el.dataset.name,amt:nOf(v('fAmt')),cur:segVal('fCur')||'USD',d:v('fDate')||today()});closeModal();toast(t('saved'));render();}
+ else if(a==='saveSupPay'){addTx({t:'suppay',sup:el.dataset.name,amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today()});closeModal();toast(t('saved'));render();}
+ else if(a==='saveExp'||a==='saveJexp'){addTx({t:a==='saveExp'?'exp':'jexp',desc:v('fDesc'),amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
+ else if(a==='saveSup'){addTx({t:'sup',sup:v('fSup'),item:v('fItem'),amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
+ else if(a==='paySalary'){addTx({t:'salary',desc:DB.set.emp,amt:DB.set.salary,cur:DB.set.salaryCur,d:S.month+'-01'});toast(t('saved'));render();}
+ else if(a==='payDiploma'){addTx({t:'diploma',desc:'Diploma',amt:DB.set.diploma,cur:'USD',d:S.month+'-01'});toast(t('saved'));render();}
+ else if(a==='payImplant'){addTx({t:'jexp',desc:'Implant',amt:DB.set.implant,cur:'USD',d:S.month+'-01',implant:1});toast(t('saved'));render();}
+ else if(a==='saveSettings'){DB.set.partner=v('setPartner');DB.set.emp=v('setEmp')||DB.set.emp;DB.set.salary=nOf(v('setSalary'));DB.set.salaryCur=segVal('setSalaryCur')||'IQD';DB.set.diploma=nOf(v('setDiploma'));DB.set.implant=nOf(v('setImplant'));DB.set.rate=nOf(v('setRate'));save();toast(t('saved'));render();}
+ else if(a==='exportB'){var blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='shilan-dental-backup-'+today()+'.json';a2.click();}
+ else if(a==='pdfReport')pdfReport();
+ else if(a==='pdfAll')pdfAll();
+});
+document.getElementById('langBtn').addEventListener('click',function(){DB.set.lang=DB.set.lang==='ku'?'en':'ku';save();render();});
+document.getElementById('modal').addEventListener('click',function(ev){if(ev.target.id==='modalBg')closeModal();});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+render();
+</script>
+</body>
+</html>
