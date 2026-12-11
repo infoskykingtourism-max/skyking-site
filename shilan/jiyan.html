@@ -281,7 +281,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='saveKur'){DB.set.rate=parseFloat(v('kRate'))||DB.set.rate;DB.set.su=Date.now();save();closeModal();toast(t('saved'));render();}
  else if(a==='newNote'){openModal('<h2>📝 '+t('newNote')+'</h2><div class="fld"><textarea id="fNoteText" placeholder="'+t('noteText')+'"></textarea></div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveNote">'+t('save')+'</button></div>');}
  else if(a==='saveNote'){if(!v('fNoteText'))return;addTx({t:'note',text:v('fNoteText'),who:'jiyan',d:today()});closeModal();toast(t('saved'));render();}
- else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.syncKey=v('setSyncKey');DB.set.su=Date.now();save();toast(t('saved'));render();syncNow();}
+ else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.syncKey=(function(k){return k.toLowerCase()==='shilan-7k4m9x2'?'shilan-7K4M9X2':k;})(v('setSyncKey'));DB.set.su=Date.now();save();toast(t('saved'));render();syncNow();}
 });
 document.getElementById('langBtn').addEventListener('click',function(){DB.set.lang=DB.set.lang==='ku'?'en':DB.set.lang==='en'?'tr':'ku';save();render();});
 document.getElementById('modal').addEventListener('click',function(ev){if(ev.target.id==='modalBg')closeModal();});
