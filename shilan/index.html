@@ -116,7 +116,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
   <div class="hrow">
     <img src="shilan-photo.jpg" alt="Dr. Shilan" style="border-radius:50%;object-fit:cover;border:2px solid #fff">
     <div class="htitle"><b>DENTAL CLINIC</b><span>Dr. Shilan Fareeq</span></div>
-    <button class="langbtn" id="refreshBtn" title="Refresh">🔄</button>
+    <button class="langbtn" id="payBtn" title="Ödeme">💰</button><button class="langbtn" id="kurBtn" title="Kur">$</button><button class="langbtn" id="refreshBtn" title="Refresh">🔄</button>
     <button class="langbtn" id="langBtn">English</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -305,8 +305,8 @@ function vHome(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0
  '<div class="stat"><div class="l">'+t('supDebt')+'</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmt(sd.USD,'USD')+'<br><small>'+fmt(sd.IQD,'IQD')+'</small></div></div>'+
  '<div class="stat"><div class="l">'+t('expenses')+'</div><div class="v">'+fmt(mc.cexp.USD+mc.jexp.USD,'USD')+'<br><small>'+fmt(mc.cexp.IQD+mc.jexp.IQD,'IQD')+'</small></div></div>'+
  '</div></div>'+
- '<div class="quick"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button><button class="btn" data-act="newAppt"><span class="ic">📅</span>'+t('newAppt')+'</button></div>'+
- '<div class="quick" style="margin-top:8px"><button class="btn" data-act="payIn" style="color:var(--pos)"><span class="ic">↙</span>'+t('payIn')+'</button><button class="btn" data-act="payOut" style="color:var(--neg)"><span class="ic">↗</span>'+t('payOut')+'</button><button class="btn" data-act="kurOpen" style="color:var(--pos)"><span class="ic">$</span>'+t('kur')+'</button></div>'+
+ '<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button></div>'+
+
  dailyTxCard(rg[0],rg[1])+'}';}
 function dailyTxCard(from,to){var list=DB.tx.filter(function(x){return !x.del&&x.d>=from&&x.d<=to;}).sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:((b.u||0)-(a.u||0)));}).slice(0,80);
  var byDay={};list.forEach(function(x){(byDay[x.d]=byDay[x.d]||[]).push(x);});
@@ -601,6 +601,7 @@ function formRem(){openModal('<h2>⏰ '+t('newRem')+'</h2>'+
  '<div class="frow"><div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
  '<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time"></div></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveRem">'+t('save')+'</button></div>');}
+function payChoice(){openModal('<h2>💰 '+t('payments')+'</h2><div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="payIn">↙ '+t('payIn')+'</button><button class="btn" data-act="payOut">↗ '+t('payOut')+'</button></div>');}
 function formKur(){openModal('<h2>$ '+t('kur')+'</h2>'+
  '<div class="fld"><label>1$ = ? '+t('iqd')+'</label><input id="kRate" inputmode="numeric" value="'+DB.set.rate+'"></div>'+
  '<div class="frow"><div class="fld"><label>USD</label><input id="kUsd" inputmode="decimal"></div>'+
@@ -656,7 +657,7 @@ window.addEventListener('popstate',function(ev){var m=document.getElementById('m
  var idx=ev.state&&typeof ev.state.ni==='number'?ev.state.ni:NAVST.length-2;if(idx<0)idx=0;
  NAVST=NAVST.slice(0,idx+1);var st=NAVST[idx];if(!st)return;
  NAVREST=true;S.view=st.view;S.pat=st.pat;S.lab=st.lab;S.sup=st.sup;render();NAVREST=false;});
-function render(){var tabs=[['home','🏠',t('home')],['jiyan','📅',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['daily','🗓️',t('dailyWork')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['settings','⚙️',t('settings')]];
+function render(){var tabs=[['home','🏠',t('home')],['jiyan','<img src="'+(DB.set.empPhoto||'jiyan-photo.jpg')+'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle">',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['daily','🗓️',t('dailyWork')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['settings','⚙️',t('settings')]];
  var apptToday=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d>=today();}).length;
  document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span>'+(x[0]==='jiyan'&&apptToday?'<span class="bdg">'+apptToday+'</span>':'')+'</button>';}).join('');
  document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
@@ -740,7 +741,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='pdfReport')pdfReport();
  else if(a==='pdfAll')pdfAll();
 });
-document.getElementById('langBtn').addEventListener('click',function(){DB.set.lang=DB.set.lang==='ku'?'en':DB.set.lang==='en'?'tr':'ku';save();render();});
+document.getElementById('payBtn').addEventListener('click',payChoice);document.getElementById('kurBtn').addEventListener('click',formKur);document.getElementById('langBtn').addEventListener('click',function(){DB.set.lang=DB.set.lang==='ku'?'en':DB.set.lang==='en'?'tr':'ku';save();render();});
 document.getElementById('modal').addEventListener('click',function(ev){if(ev.target.id==='modalBg')closeModal();});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 migrateNotes();render();setTimeout(syncNow,800);
