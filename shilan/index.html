@@ -134,7 +134,7 @@ treatList:'چارەسەریێن بەردەوام',addTreat:'چارەسەری ز�
 waRemind:'بیرئینان ب واتساپێ',call:'پەیوەندی',openPatient:'ڤەکە',newPatient:'نەخۆشێ نوو',
 sharedNote:'ئەڤ هەیڤە داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.',
 clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.',
-appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)'},
+appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…'},
 en:{home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
 thisMonth:'This month',income:'Income',collected:'Collected',patientDebt:'Patient debts',labDebt:'Lab debt',supDebt:'Supplier debt',expenses:'Expenses',
 newTreat:'New treatment',newLab:'New lab order',newExp:'New expense',recent:'Recent activity',
@@ -157,7 +157,7 @@ treatList:'Common treatments',addTreat:'Add treatment',noteBelow:'Note is below'
 waRemind:'WhatsApp reminder',call:'Call',openPatient:'Open',newPatient:'New patient',
 sharedNote:'This month: income minus shared costs = profit, split 50/50.',
 clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.',
-appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)'}};
+appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)',myNotes:'My notes',newNote:'New note',noteText:'Write a note…'}};
 var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
@@ -227,6 +227,10 @@ function openModal(html){document.getElementById('modal').innerHTML='<div class=
 function closeModal(){document.getElementById('modal').innerHTML='';}
 function v(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 /* ===== views ===== */
+var NOTES_LS='shilan_notes_v1';
+function loadNotes(){try{return JSON.parse(localStorage.getItem(NOTES_LS)||'[]');}catch(e){return [];}}
+function saveNotes(n){try{localStorage.setItem(NOTES_LS,JSON.stringify(n));}catch(e){}}
+function notesCard(){var ns=loadNotes();return '<div class="card"><h2>📝 '+t('myNotes')+'</h2>'+(ns.length?ns.map(function(n){return '<div class="row"><div class="main"><b>'+esc(n.text)+'</b><div class="sub">'+dshow(n.d)+'</div></div><button class="btn sm danger" data-notedel="'+n.i+'">✕</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'<div class="acts"><button class="btn" data-act="newNote">+ '+t('newNote')+'</button></div></div>';}
 function vHome(){var mc=monthCalc(S.month);var pd={USD:0,IQD:0};patients().forEach(function(p){var d=patDebt(p);pd.USD+=d.USD;pd.IQD+=d.IQD;});
  var ld={USD:0,IQD:0};names('lab').forEach(function(n){var b=labBal(n);ld.USD+=b.USD;ld.IQD+=b.IQD;});
  var sd={USD:0,IQD:0};names('sup').forEach(function(n){var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});
@@ -244,6 +248,7 @@ function vHome(){var mc=monthCalc(S.month);var pd={USD:0,IQD:0};patients().forEa
  '<div class="quick"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button><button class="btn" data-act="newAppt"><span class="ic">📅</span>'+t('newAppt')+'</button></div>'+
  '<div class="quick" style="margin-top:8px"><button class="btn" data-act="payIn" style="color:var(--pos)"><span class="ic">↙</span>'+t('payIn')+'</button><button class="btn" data-act="payOut" style="color:var(--neg)"><span class="ic">↗</span>'+t('payOut')+'</button><button class="btn" data-act="kurOpen" style="color:var(--pos)"><span class="ic">$</span>'+t('kur')+'</button></div>'+
  '<div class="card" data-view="jiyan" style="margin-top:12px;cursor:pointer;display:flex;align-items:center;gap:12px"><img src="'+(DB.set.empPhoto||'jiyan-photo.jpg')+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--sky)"><div style="flex:1"><b>'+esc(DB.set.emp)+'</b><div class="sub">'+t('appt')+' · '+DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d===today();}).length+' '+t('today')+'</div></div><span style="font-size:1.2rem;color:var(--sky)">›</span></div>'+
+ notesCard()+
  '<div class="card" style="margin-top:12px"><h2>'+t('recent')+'</h2>'+(recent.length?recent.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function txRow(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'👤',diploma:'🎓'}[x.t]||'•';
  var title=x.pat||x.lab||x.sup||x.desc||x.t;var sub=dshow(x.d)+(x.treat?' · '+esc(x.treat):'')+(x.mat?' · '+esc(x.mat):'')+(x.item?' · '+esc(x.item):'');
@@ -416,9 +421,10 @@ function render(){var tabs=[['home','🏠',t('home')],['patients','👥',t('pati
  var q=document.getElementById('q');if(q){q.addEventListener('input',function(){S.q=q.value;var pos=q.selectionStart;render();var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});}
  var epf=document.getElementById('empPhotoFile');if(epf)epf.addEventListener('change',function(){var f=epf.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=256;c.height=256;var g=c.getContext('2d');var s2=Math.min(img.width,img.height);g.drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,256,256);DB.set.empPhoto=c.toDataURL('image/jpeg',0.85);save();toast(t('saved'));render();};img.src=URL.createObjectURL(f);});
  var imp=document.getElementById('impFile');if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.tx){DB=d;save();render();toast(t('saved'));}}catch(e){toast('Error');}};r.readAsText(f);});}
-document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-pay],[data-labpay],[data-suppay],[data-sugg],[data-remdone],[data-apptdel],[data-appttreat]');if(!el)return;
+document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-pay],[data-labpay],[data-suppay],[data-sugg],[data-remdone],[data-apptdel],[data-appttreat],[data-notedel]');if(!el)return;
  if(el.dataset.view){S.view=el.dataset.view;S.pat=null;render();return;}
  if(el.dataset.pat){S.pat=el.dataset.pat;S.view='patients';closeModal();render();return;}
+ if(el.dataset.notedel){saveNotes(loadNotes().filter(function(n){return n.i!==el.dataset.notedel;}));toast(t('deleted'));render();return;}
  if(el.dataset.remdone){var rx=DB.tx.filter(function(x){return x.i===el.dataset.remdone;})[0];if(rx){rx.done=1;rx.u=Date.now();save();toast(t('done'));render();}return;}
  if(el.dataset.apptdel){var ax=DB.tx.filter(function(x){return x.i===el.dataset.apptdel;})[0];if(ax){ax.del=1;ax.u=Date.now();save();toast(t('deleted'));render();}return;}
  if(el.dataset.appttreat){var at=DB.tx.filter(function(x){return x.i===el.dataset.appttreat;})[0];if(at){formTreat(at.pat);setTimeout(function(){var ft=document.getElementById('fTreat');if(ft)ft.value=at.treat||'';var fp=document.getElementById('fPh');if(fp)fp.value=at.ph||'';},50);}return;}
@@ -460,6 +466,8 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='saveAppt'){if(!v('fPat'))return toast(t('patientName'));addTx({t:'appt',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),d:segVal('fDay')||today(),time:segVal('fTime'),note:v('fNote')});closeModal();toast(t('saved'));S.view='jiyan';render();}
  else if(a==='saveRem'){if(!v('fText'))return toast(t('remText'));addTx({t:'rem',text:v('fText'),d:v('fDate')||today(),time:v('fTime')});closeModal();toast(t('saved'));render();}
  else if(a==='saveKur'){DB.set.rate=nOf(v('kRate'))||DB.set.rate;save();closeModal();toast(t('saved'));render();}
+ else if(a==='newNote'){openModal('<h2>📝 '+t('newNote')+'</h2><div class="fld"><textarea id="fNoteText" placeholder="'+t('noteText')+'"></textarea></div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveNote">'+t('save')+'</button></div>');}
+ else if(a==='saveNote'){if(!v('fNoteText'))return;var ns=loadNotes();ns.unshift({i:uid(),text:v('fNoteText'),d:today()});saveNotes(ns);closeModal();toast(t('saved'));render();}
  else if(a==='pdfReport')pdfReport();
  else if(a==='pdfAll')pdfAll();
 });
