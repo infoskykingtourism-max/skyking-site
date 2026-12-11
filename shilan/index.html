@@ -178,7 +178,7 @@ var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
 var LS='shilan_dental_v1';
 function load(){try{return JSON.parse(localStorage.getItem(LS))||null;}catch(e){return null;}}
-var DB=load()||{tx:[],set:{lang:'ku',partner:'',salary:400000,salaryCur:'IQD',diploma:300,implant:100,rate:1480,emp:'Jiyan Fareeq'}};
+var SYNC_KEY='shilan-7K4M9X2';var DB=load()||{tx:[],set:{lang:'ku',partner:'',salary:400000,salaryCur:'IQD',diploma:300,implant:100,rate:1480,emp:'Jiyan Fareeq'}};DB.set.syncKey=SYNC_KEY;
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}queueSync();}
 var SYNC_URL='https://script.google.com/macros/s/AKfycbwOT0DZ3MePKVAXWcdApiXfh4QOJoEbQCrbZcrhPb2jg85lNWljGmLNZ6g_cXX2ze8/exec';
 function mergeDB(remote){if(!remote||!remote.tx)return false;var byId={};DB.tx.forEach(function(x){byId[x.i]=x;});var changed=false;
@@ -447,7 +447,7 @@ function vSettings(){var s=DB.set;
  '<div class="fld"><label>'+t('language')+'</label><div class="seg" id="setLang"><button type="button" data-v="ku" class="'+(s.lang==='ku'?'on':'')+'">کوردی</button><button type="button" data-v="en" class="'+(s.lang==='en'?'on':'')+'">English</button><button type="button" data-v="tr" class="'+(s.lang==='tr'?'on':'')+'">Türkçe</button></div></div>'+
  '<div class="fld"><label>'+t('partnerName')+'</label><input id="setPartner" value="'+esc(s.partner||'')+'"></div>'+
  '<div class="fld"><label>'+t('employee')+'</label><input id="setEmp" value="'+esc(s.emp||'')+'"></div>'+
- '<div class="fld"><label>'+t('syncKey')+'</label><input id="setSyncKey" value="'+esc(s.syncKey||'')+'" placeholder="••••••"><div class="sub" id="syncStatus" style="margin-top:6px;font-weight:700"></div></div>'+
+ '<div class="fld"><div class="sub" id="syncStatus" style="font-weight:700"></div></div>'+
  '<div class="fld"><label>'+t('empPhoto')+'</label><label class="btn" style="text-align:center">📷 '+t('uploadPhoto')+'<input type="file" id="empPhotoFile" accept="image/*" style="display:none"></label></div>'+
  '<div class="frow"><div class="fld"><label>'+t('salaryAmt')+'</label><input id="setSalary" inputmode="numeric" value="'+s.salary+'"></div>'+
  '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('setSalaryCur',s.salaryCur)+'</div></div>'+
@@ -724,7 +724,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='paySalary'){addTx({t:'salary',desc:DB.set.emp,amt:DB.set.salary,cur:DB.set.salaryCur,d:S.month+'-01'});toast(t('saved'));render();}
  else if(a==='payDiploma'){addTx({t:'diploma',desc:'Diploma',amt:DB.set.diploma,cur:'USD',d:S.month+'-01'});toast(t('saved'));render();}
  else if(a==='payImplant'){addTx({t:'jexp',desc:'Implant',amt:DB.set.implant,cur:'USD',d:S.month+'-01',implant:1});toast(t('saved'));render();}
- else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.partner=v('setPartner');DB.set.emp=v('setEmp')||DB.set.emp;DB.set.syncKey=(function(k){return k.toLowerCase()==='shilan-7k4m9x2'?'shilan-7K4M9X2':k;})(v('setSyncKey'));DB.set.su=Date.now();DB.set.salary=nOf(v('setSalary'));DB.set.salaryCur=segVal('setSalaryCur')||'IQD';DB.set.diploma=nOf(v('setDiploma'));DB.set.implant=nOf(v('setImplant'));DB.set.rate=nOf(v('setRate'));save();toast(t('saved'));render();}
+ else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.partner=v('setPartner');DB.set.emp=v('setEmp')||DB.set.emp;DB.set.syncKey=SYNC_KEY;DB.set.su=Date.now();DB.set.salary=nOf(v('setSalary'));DB.set.salaryCur=segVal('setSalaryCur')||'IQD';DB.set.diploma=nOf(v('setDiploma'));DB.set.implant=nOf(v('setImplant'));DB.set.rate=nOf(v('setRate'));save();toast(t('saved'));render();}
  else if(a==='exportB'){var blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='shilan-dental-backup-'+today()+'.json';a2.click();}
  else if(a==='newAppt')formAppt();
  else if(a==='newRem')formRem();
