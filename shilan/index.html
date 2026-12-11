@@ -72,9 +72,17 @@ input[type=date]{min-width:0}
 .badge.ok{background:#e6f4ec;color:var(--pos)}
 .badge.f{background:#fde7f1;color:#b03072}
 .badge.m{background:#e3f0fb;color:#1565a8}
-.teeth{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;direction:ltr}
-.teeth button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 0;font-weight:800;font-size:.86rem;color:var(--navy)}
-.teeth button.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.chart{direction:ltr;background:#f4f9fc;border:1px solid var(--line);border-radius:14px;padding:10px 4px 6px}
+.jaw{display:flex;justify-content:center;align-items:flex-start}
+.jaw.lo{align-items:flex-end;margin-top:2px}
+.tooth{background:none;border:none;padding:1px 0 0;width:6.25%;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.tooth svg{width:19px;height:21px;display:block}
+.tooth path{fill:#fff;stroke:#9db8c6;stroke-width:1.4}
+.tooth span{font-size:10.5px;font-weight:700;color:var(--mut);line-height:1.5;border-radius:6px;padding:0 3px}
+.tooth.on path{fill:var(--pri);stroke:var(--pri2)}
+.tooth.on span{background:var(--pri);color:#fff}
+.midline{width:2px;background:#c9dbe6;border-radius:2px;align-self:stretch;margin:2px 1px}
+.jlab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);font-weight:700;padding:2px 6px 0}
 .tlab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700;margin:4px 2px;direction:ltr}
 .modal{position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -344,19 +352,29 @@ function formTreat(pat){openModal('<h2>🦷 '+t('newTreat')+'</h2>'+patFields(pa
  document.querySelectorAll('#fDebt button').forEach(function(b){b.addEventListener('click',updDebt);});
  ['fTotal','fPaid'].forEach(function(id){document.getElementById(id).addEventListener('input',updDebt);});
  document.querySelectorAll('#fCur button').forEach(function(b){b.addEventListener('click',updDebt);});}
+function toothSVG(n,upper){var pos=n%10;var molar=pos>=6;
+ var p=molar?'M4 4 C4 2 6 1 8 2 L9.5 6 L10.5 2.5 C12 1.5 14 1.5 15.5 2.5 L16.5 6 L18 2 C20 1 22 2 22 4 C22 9 21 12 20 16 C19.3 19 17 19 16.3 16.5 C15.6 14 14.5 13 13 13 C11.5 13 10.4 14 9.7 16.5 C9 19 6.7 19 6 16 C5 12 4 9 4 4 Z'
+ :'M7 3 C7 2 9 1.5 12 1.5 C15 1.5 17 2 17 3 L16.5 10 C16.2 14 15.5 18 14.8 21 C14.4 22.5 13 22.5 12.6 21 L12 15 L11.4 21 C11 22.5 9.6 22.5 9.2 21 C8.5 18 7.8 14 7.5 10 Z';
+ return '<svg viewBox="0 0 24 24"'+(upper?' style="transform:scaleY(-1)"':'')+'><path d="'+p+'"/></svg>';}
+function jawRow(nums,upper){var h='';nums.forEach(function(n,idx){
+ var d=Math.abs(7.5-idx);var off=Math.round(d*d*0.55);
+ h+='<button type="button" class="tooth" data-tooth="'+n+'" style="padding-'+(upper?'top':'bottom')+':'+off+'px">'+toothSVG(n,upper)+'<span>'+n+'</span></button>';
+ if(idx===7)h+='<div class="midline"></div>';});
+ return '<div class="jaw'+(upper?'':' lo')+'">'+h+'</div>';}
 function formLab(){var up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],lo=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
- var tg=function(a){return a.map(function(n){return '<button type="button" data-tooth="'+n+'">'+n+'</button>';}).join('');};
  openModal('<h2>🧪 '+t('newLab')+'</h2>'+patFields('')+
  '<div class="fld"><label>'+t('labName')+'</label><input id="fLab" autocomplete="off"><div id="fLab-sg"></div></div>'+
- '<div class="fld"><label>'+t('teeth')+'</label><div class="tlab"><span>18–11</span><span>21–28</span></div><div class="teeth" id="teethUp">'+tg(up)+'</div><div class="tlab"><span>48–41</span><span>31–38</span></div><div class="teeth" id="teethLo">'+tg(lo)+'</div></div>'+
- '<div class="fld"><label>'+t('material')+'</label><div class="seg" id="fMatSeg">'+DEF_MAT.map(function(m){return '<button type="button" data-v="'+esc(m)+'">'+esc(m)+'</button>';}).join('')+'</div><input id="fMat" placeholder="'+t('otherText')+'" style="margin-top:8px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px"><div id="fMat-sg"></div></div>'+
+ '<div class="fld"><label>'+t('teeth')+'</label><div class="chart"><div class="jlab"><span>18–11</span><span>21–28</span></div>'+jawRow(up,true)+jawRow(lo,false)+'<div class="jlab"><span>48–41</span><span>31–38</span></div></div><div class="sub" id="teethSel" style="margin-top:6px;font-weight:700;color:var(--pri)"></div></div>'+
+'<div class="fld"><label>'+t('material')+'</label><div class="seg" id="fMatSeg">'+DEF_MAT.map(function(m){return '<button type="button" data-v="'+esc(m)+'">'+esc(m)+'</button>';}).join('')+'</div><input id="fMat" placeholder="'+t('otherText')+'" style="margin-top:8px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px"><div id="fMat-sg"></div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('labCost')+'</label><input id="fCost" inputmode="decimal"></div>'+
  '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur','IQD')+'</div></div>'+
  '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
  '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveLab">'+t('save')+'</button></div>');
  wireSugg('fPat','pat');wireSugg('fLab','lab');wireSugg('fMat','mat');wireSegs();
- document.querySelectorAll('[data-tooth]').forEach(function(b){b.onclick=function(){b.classList.toggle('on');};});
+ document.querySelectorAll('[data-tooth]').forEach(function(b){b.onclick=function(){b.classList.toggle('on');
+  var sel=[].map.call(document.querySelectorAll('[data-tooth].on'),function(x){return +x.getAttribute('data-tooth');}).sort(function(a,b){return a-b;});
+  var el=document.getElementById('teethSel');if(el)el.textContent=sel.length?('🦷 '+sel.join(' · ')):'';};});
  document.querySelectorAll('#fMatSeg button').forEach(function(b){b.onclick=function(){document.getElementById('fMat').value=b.dataset.v;document.querySelectorAll('#fMatSeg button').forEach(function(x){x.classList.toggle('on',x===b);});};});}
 function formExp(kind){openModal('<h2>'+(kind==='jexp'?'🤝 '+t('jointExp'):'🧾 '+t('clinicExp'))+'</h2>'+
  '<div class="fld"><label>'+t('desc')+'</label><input id="fDesc" autocomplete="off"><div id="fDesc-sg"></div></div>'+
