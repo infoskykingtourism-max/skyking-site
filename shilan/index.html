@@ -687,7 +687,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='paySalary'){addTx({t:'salary',desc:DB.set.emp,amt:DB.set.salary,cur:DB.set.salaryCur,d:S.month+'-01'});toast(t('saved'));render();}
  else if(a==='payDiploma'){addTx({t:'diploma',desc:'Diploma',amt:DB.set.diploma,cur:'USD',d:S.month+'-01'});toast(t('saved'));render();}
  else if(a==='payImplant'){addTx({t:'jexp',desc:'Implant',amt:DB.set.implant,cur:'USD',d:S.month+'-01',implant:1});toast(t('saved'));render();}
- else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.partner=v('setPartner');DB.set.emp=v('setEmp')||DB.set.emp;DB.set.syncKey=v('setSyncKey');DB.set.su=Date.now();DB.set.salary=nOf(v('setSalary'));DB.set.salaryCur=segVal('setSalaryCur')||'IQD';DB.set.diploma=nOf(v('setDiploma'));DB.set.implant=nOf(v('setImplant'));DB.set.rate=nOf(v('setRate'));save();toast(t('saved'));render();}
+ else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.partner=v('setPartner');DB.set.emp=v('setEmp')||DB.set.emp;DB.set.syncKey=(function(k){return k.toLowerCase()==='shilan-7k4m9x2'?'shilan-7K4M9X2':k;})(v('setSyncKey'));DB.set.su=Date.now();DB.set.salary=nOf(v('setSalary'));DB.set.salaryCur=segVal('setSalaryCur')||'IQD';DB.set.diploma=nOf(v('setDiploma'));DB.set.implant=nOf(v('setImplant'));DB.set.rate=nOf(v('setRate'));save();toast(t('saved'));render();}
  else if(a==='exportB'){var blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='shilan-dental-backup-'+today()+'.json';a2.click();}
  else if(a==='newAppt')formAppt();
  else if(a==='newRem')formRem();
