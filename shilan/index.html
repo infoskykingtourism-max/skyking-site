@@ -116,8 +116,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
   <div class="hrow">
     <img src="shilan-photo.jpg" alt="Dr. Shilan" style="border-radius:50%;object-fit:cover;border:2px solid #fff">
     <div class="htitle"><b>Dr. Shilan Fareeq Clinic</b></div>
-    <button class="langbtn" id="payBtn" title="Ödeme">💰</button><button class="langbtn" id="kurBtn" title="Kur">$</button><button class="langbtn" id="refreshBtn" title="Refresh">🔄</button>
-    <button class="langbtn" id="langBtn">English</button>
+    
   </div>
   <nav class="tabs" id="tabs"></nav>
 </header>
@@ -651,11 +650,10 @@ window.addEventListener('popstate',function(ev){var m=document.getElementById('m
  var idx=ev.state&&typeof ev.state.ni==='number'?ev.state.ni:NAVST.length-2;if(idx<0)idx=0;
  NAVST=NAVST.slice(0,idx+1);var st=NAVST[idx];if(!st)return;
  NAVREST=true;S.view=st.view;S.pat=st.pat;S.lab=st.lab;S.sup=st.sup;render();NAVREST=false;});
-function render(){var tabs=[['home','🏠',t('home')],['jiyan','<img src="'+(DB.set.empPhoto||'jiyan-photo.jpg')+'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle">',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['daily','🗓️',t('dailyWork')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['settings','⚙️',t('settings')]];
+function render(){var tabs=[['home','🏠',t('home')],['jiyan','<img src="'+(DB.set.empPhoto||'jiyan-photo.jpg')+'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle">',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['daily','🗓️',t('dailyWork')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['act:payChoice','💰',t('payments')],['act:kurOpen','$',t('kur')],['act:langCycle','🌐',(DB.set.lang==='ku'?'English':DB.set.lang==='en'?'Türkçe':'کوردی')],['act:refreshNow','🔄',t('refresh')],['settings','⚙️',t('settings')]];
  var apptToday=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d>=today();}).length;
- document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span>'+(x[0]==='jiyan'&&apptToday?'<span class="bdg">'+apptToday+'</span>':'')+'</button>';}).join('');
+ document.getElementById('tabs').innerHTML=tabs.map(function(x){var isAct=x[0].indexOf('act:')===0;return '<button class="tab'+(S.view===x[0]?' on':'')+'" '+(isAct?'data-act="'+x[0].slice(4)+'"':'data-view="'+x[0]+'"')+'><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span>'+(x[0]==='jiyan'&&apptToday?'<span class="bdg">'+apptToday+'</span>':'')+'</button>';}).join('');
  document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
- document.getElementById('langBtn').textContent=DB.set.lang==='ku'?'English':DB.set.lang==='en'?'Türkçe':'کوردی';
  navTrack();setTimeout(renderSyncStatus,0);
  var el=document.getElementById('view');
  el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?(S.lab?vLabDetail():vLab()):S.view==='accounts'?(S.sup?vSupDetail():vAccounts()):S.view==='daily'?vDaily():S.view==='jiyan'?vJiyan():S.view==='rem'?vRemindersPage():S.view==='notes'?vNotesPage():S.view==='report'?vReport():vSettings();
@@ -724,6 +722,9 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='newAppt')formAppt();
  else if(a==='newRem')formRem();
  else if(a==='kurOpen')formKur();
+ else if(a==='payChoice')payChoice();
+ else if(a==='langCycle'){DB.set.lang=DB.set.lang==='ku'?'en':DB.set.lang==='en'?'tr':'ku';save();render();}
+ else if(a==='refreshNow')refreshNow();
  else if(a==='rgRange'){S.rgMode='range';S.from=S.day.slice(0,8)+'01';S.to=S.day;render();}
  else if(a==='rgDay'){S.rgMode='day';render();}
  else if(a==='rgToday'){S.day=today();render();}
@@ -739,7 +740,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='pdfReport')pdfReport();
  else if(a==='pdfAll')pdfAll();
 });
-document.getElementById('payBtn').addEventListener('click',payChoice);document.getElementById('kurBtn').addEventListener('click',formKur);document.getElementById('langBtn').addEventListener('click',function(){DB.set.lang=DB.set.lang==='ku'?'en':DB.set.lang==='en'?'tr':'ku';save();render();});
+
 document.getElementById('modal').addEventListener('click',function(ev){if(ev.target.id==='modalBg')closeModal();});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 migrateNotes();render();setTimeout(syncNow,800);
