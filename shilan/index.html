@@ -23,9 +23,9 @@ header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;pa
 .htitle b{display:block;font-size:1.05rem;letter-spacing:.02em}
 .htitle span{font-size:.82rem;opacity:.85}
 .langbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-weight:700}
-nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:10px}
+nav.tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-top:10px}
 nav.tabs::-webkit-scrollbar{display:none}
-.tab{background:none;border:0;color:#cfe6f5;padding:7px 1px 8px;font-weight:700;font-size:.72rem;line-height:1.25;border-bottom:3px solid transparent;text-align:center}
+.tab{background:none;border:0;color:#cfe6f5;padding:7px 0 8px;font-weight:700;font-size:.66rem;line-height:1.25;border-bottom:3px solid transparent;text-align:center}
 .tab.on{color:#fff;border-bottom-color:#7cc4f2}
 main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(11,59,94,.06)}
@@ -133,7 +133,8 @@ totalOwed:'گشتی دەین',paidSoFar:'هاتینە دان',treatments:'چار
 treatList:'چارەسەریێن بەردەوام',addTreat:'چارەسەری زێدە بکە',noteBelow:'تێبینی ل خوارێیە',
 waRemind:'بیرئینان ب واتساپێ',call:'پەیوەندی',openPatient:'ڤەکە',newPatient:'نەخۆشێ نوو',
 sharedNote:'ئەڤ هەیڤە داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.',
-clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.'},
+clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.',
+appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی'},
 en:{home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
 thisMonth:'This month',income:'Income',collected:'Collected',patientDebt:'Patient debts',labDebt:'Lab debt',supDebt:'Supplier debt',expenses:'Expenses',
 newTreat:'New treatment',newLab:'New lab order',newExp:'New expense',recent:'Recent activity',
@@ -155,7 +156,8 @@ totalOwed:'Total owed',paidSoFar:'Paid so far',treatments:'Treatments',allTx:'Al
 treatList:'Common treatments',addTreat:'Add treatment',noteBelow:'Note is below',
 waRemind:'WhatsApp reminder',call:'Call',openPatient:'Open',newPatient:'New patient',
 sharedNote:'This month: income minus shared costs = profit, split 50/50.',
-clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.'}};
+clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.',
+appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders'}};
 var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
@@ -216,7 +218,8 @@ function vHome(){var mc=monthCalc(S.month);var pd={USD:0,IQD:0};patients().forEa
  var ld={USD:0,IQD:0};names('lab').forEach(function(n){var b=labBal(n);ld.USD+=b.USD;ld.IQD+=b.IQD;});
  var sd={USD:0,IQD:0};names('sup').forEach(function(n){var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});
  var recent=DB.tx.filter(function(x){return !x.del;}).slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,8);
- return monthBar()+
+ var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=today();});
+ return monthBar()+(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')+
  '<div class="card"><h2>'+t('thisMonth')+'</h2><div class="grid2">'+
  '<div class="stat"><div class="l">'+t('collected')+'</div><div class="v">'+fmt(mc.inc.USD,'USD')+'<br><small>'+fmt(mc.inc.IQD,'IQD')+'</small></div></div>'+
  '<div class="stat"><div class="l">'+t('netShared')+'</div><div class="v">'+fmt(mc.net.USD,'USD')+'<br><small>'+fmt(mc.net.IQD,'IQD')+'</small></div></div>'+
@@ -225,7 +228,8 @@ function vHome(){var mc=monthCalc(S.month);var pd={USD:0,IQD:0};patients().forEa
  '<div class="stat"><div class="l">'+t('supDebt')+'</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmt(sd.USD,'USD')+'<br><small>'+fmt(sd.IQD,'IQD')+'</small></div></div>'+
  '<div class="stat"><div class="l">'+t('expenses')+'</div><div class="v">'+fmt(mc.cexp.USD+mc.jexp.USD,'USD')+'<br><small>'+fmt(mc.cexp.IQD+mc.jexp.IQD,'IQD')+'</small></div></div>'+
  '</div></div>'+
- '<div class="quick"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button><button class="btn" data-act="newExp"><span class="ic">🧾</span>'+t('newExp')+'</button></div>'+
+ '<div class="quick"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button><button class="btn" data-act="newAppt"><span class="ic">📅</span>'+t('newAppt')+'</button></div>'+
+ '<div class="quick" style="margin-top:8px"><button class="btn" data-act="payIn" style="color:var(--pos)"><span class="ic">↙</span>'+t('payIn')+'</button><button class="btn" data-act="payOut" style="color:var(--neg)"><span class="ic">↗</span>'+t('payOut')+'</button><button class="btn" data-act="kurOpen" style="color:var(--pos)"><span class="ic">$</span>'+t('kur')+'</button></div>'+
  '<div class="card" style="margin-top:12px"><h2>'+t('recent')+'</h2>'+(recent.length?recent.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function txRow(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'👤',diploma:'🎓'}[x.t]||'•';
  var title=x.pat||x.lab||x.sup||x.desc||x.t;var sub=dshow(x.d)+(x.treat?' · '+esc(x.treat):'')+(x.mat?' · '+esc(x.mat):'')+(x.item?' · '+esc(x.item):'');
@@ -262,6 +266,19 @@ function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
  '<div class="kv"><span>'+t('implantAmt')+'</span><b>'+fmt(DB.set.implant,'USD')+'</b></div>'+
  (DB.tx.some(function(x){return x.implant&&!x.del&&inMonth(x,S.month);})?'<span class="badge ok">'+t('markImplant')+' ✓</span>':'<button class="btn pri" data-act="payImplant">'+t('markImplant')+'</button>')+'</div>';
  return monthBar()+h;}
+function remRow(x){return '<div class="row"><div class="main"><b>'+esc(x.text||'')+'</b><div class="sub">'+dshow(x.d)+(x.time?' · '+esc(x.time):'')+'</div></div><button class="btn sm" data-remdone="'+x.i+'">✓ '+t('done')+'</button></div>';}
+function apptRow(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.time||'')+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="btn sm sky" data-appttreat="'+x.i+'">'+t('toTreat')+'</button><button class="btn sm danger" data-apptdel="'+x.i+'">✕</button></div>';}
+function dayLabel(d){if(d===today())return t('today');var tm=new Date();tm.setDate(tm.getDate()+1);if(d===ym(tm)+'-'+String(tm.getDate()).padStart(2,'0'))return t('tomorrow');var dn={ku:['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};var dt=new Date(d+'T12:00:00');return (dn[DB.set.lang]||dn.en)[dt.getDay()]+' '+dshow(d);}
+function vJiyan(){var s=DB.set;var photo=s.empPhoto?'<img src="'+s.empPhoto+'" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--sky)">':'<div style="width:84px;height:84px;border-radius:50%;background:var(--sky);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800">'+esc((s.emp||'J').slice(0,1))+'</div>';
+ var appts=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d>=today();}).sort(function(a,b){return (a.d+a.time)<(b.d+b.time)?-1:1;});
+ var byDay={};appts.forEach(function(x){(byDay[x.d]=byDay[x.d]||[]).push(x);});
+ var rems=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done;}).sort(function(a,b){return a.d<b.d?-1:1;});
+ var h='<div class="card" style="text-align:center">'+photo+'<h2 style="margin-top:8px">'+esc(s.emp)+'</h2><div class="sub">'+t('employee')+'</div>'+
+ '<div class="kv"><span>'+t('salary')+'</span><b>'+fmt(s.salary,s.salaryCur)+(monthPaid('salary',S.month)?' ✓':'')+'</b></div></div>';
+ h+='<div class="quick" style="grid-template-columns:1fr 1fr"><button class="btn pri" data-act="newAppt"><span class="ic">📅</span>'+t('newAppt')+'</button><button class="btn" data-act="newRem"><span class="ic">⏰</span>'+t('newRem')+'</button></div>';
+ h+='<div class="card" style="margin-top:12px"><h2>'+t('weekAppts')+'</h2>'+(appts.length?Object.keys(byDay).sort().map(function(d){return '<div style="font-weight:800;color:var(--navy);margin:10px 0 2px">'+dayLabel(d)+'</div>'+byDay[d].map(apptRow).join('');}).join(''):'<div class="empty">'+t('noAppt')+'</div>')+'</div>';
+ h+='<div class="card"><h2>'+t('reminders')+'</h2>'+(rems.length?rems.map(remRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ return h;}
 function vReport(){var mc=monthCalc(S.month);var half=function(o){return {USD:Math.round(o.USD/2*100)/100,IQD:Math.round(o.IQD/2)};};var hs=half(mc.net);
  var r=function(lab,o,cls){return '<tr class="'+(cls||'')+'"><td>'+lab+'</td><td class="n">'+fmt(o.USD,'USD')+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td></tr>';};
  var h=monthBar()+'<div class="card"><h2>'+t('monthEnd')+'</h2><div class="hint">'+t('sharedNote')+'</div><table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+
@@ -277,6 +294,7 @@ function vSettings(){var s=DB.set;
  return '<div class="card"><h2>'+t('settings')+'</h2>'+
  '<div class="fld"><label>'+t('partnerName')+'</label><input id="setPartner" value="'+esc(s.partner||'')+'"></div>'+
  '<div class="fld"><label>'+t('employee')+'</label><input id="setEmp" value="'+esc(s.emp||'')+'"></div>'+
+ '<div class="fld"><label>'+t('empPhoto')+'</label><label class="btn" style="text-align:center">📷 '+t('uploadPhoto')+'<input type="file" id="empPhotoFile" accept="image/*" style="display:none"></label></div>'+
  '<div class="frow"><div class="fld"><label>'+t('salaryAmt')+'</label><input id="setSalary" inputmode="numeric" value="'+s.salary+'"></div>'+
  '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('setSalaryCur',s.salaryCur)+'</div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('diplomaAmt')+' ($)</label><input id="setDiploma" inputmode="decimal" value="'+s.diploma+'"></div>'+
@@ -333,6 +351,34 @@ function formPay(title,max,cur,act,data){openModal('<h2>'+esc(title)+'</h2>'+
  (max==null?'<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur',cur)+'</div>':'')+
  '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="'+act+'" '+data+'>'+t('save')+'</button></div>');wireSegs();}
+function formAppt(){var days=[];for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()+i);days.push(ym(d)+'-'+String(d.getDate()).padStart(2,'0'));}
+ var slots=[];for(var h2=9;h2<=20;h2++){slots.push(String(h2).padStart(2,'0')+':00');slots.push(String(h2).padStart(2,'0')+':30');}
+ openModal('<h2>📅 '+t('newAppt')+'</h2>'+patFields('')+
+ '<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" autocomplete="off"><div id="fTreat-sg"></div></div>'+
+ '<div class="fld"><label>'+t('pickDay')+'</label><div class="seg" id="fDay">'+days.map(function(d,i){return '<button type="button" data-v="'+d+'" class="'+(i===0?'on':'')+'">'+dayLabel(d)+'</button>';}).join('')+'</div></div>'+
+ '<div class="fld"><label>'+t('pickTime')+'</label><div class="seg" id="fTime">'+slots.map(function(s2){return '<button type="button" data-v="'+s2+'">'+s2+'</button>';}).join('')+'</div></div>'+
+ '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveAppt">'+t('save')+'</button></div>');
+ wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();}
+function formRem(){openModal('<h2>⏰ '+t('newRem')+'</h2>'+
+ '<div class="fld"><label>'+t('remText')+'</label><input id="fText"></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
+ '<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time"></div></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveRem">'+t('save')+'</button></div>');}
+function formKur(){openModal('<h2>$ '+t('kur')+'</h2>'+
+ '<div class="fld"><label>1$ = ? '+t('iqd')+'</label><input id="kRate" inputmode="numeric" value="'+DB.set.rate+'"></div>'+
+ '<div class="frow"><div class="fld"><label>USD</label><input id="kUsd" inputmode="decimal"></div>'+
+ '<div class="fld"><label>IQD</label><input id="kIqd" inputmode="numeric"></div></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveKur">'+t('save')+'</button></div>');
+ var conv=function(from){var r=nOf(document.getElementById('kRate').value)||DB.set.rate;if(from==='u')document.getElementById('kIqd').value=Math.round(nOf(document.getElementById('kUsd').value)*r);else document.getElementById('kUsd').value=Math.round(nOf(document.getElementById('kIqd').value)/r*100)/100;};
+ document.getElementById('kUsd').addEventListener('input',function(){conv('u');});
+ document.getElementById('kIqd').addEventListener('input',function(){conv('i');});}
+function formPayIn(){var ps=patients().filter(function(p){var d=patDebt(p);return d.USD>0.004||d.IQD>0.4;});
+ openModal('<h2>↙ '+t('payIn')+'</h2>'+(ps.length?ps.map(function(p){var d=patDebt(p);return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+'</b></div><div class="amt neg">'+fmt(d.USD,'USD')+'<small>'+fmt(d.IQD,'IQD')+'</small></div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');}
+function formPayOut(){openModal('<h2>↗ '+t('payOut')+'</h2>'+
+ '<div class="quick" style="grid-template-columns:1fr"><button class="btn" data-act="payOutLab">🧪 '+t('payLab')+'</button><button class="btn" data-act="payOutSup">📦 '+t('paySup')+'</button><button class="btn" data-act="newExp">🧾 '+t('clinicExp')+'</button><button class="btn" data-act="newJexp">🤝 '+t('jointExp')+'</button></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');}
 function wireSugg(id,field){var el=document.getElementById(id);if(!el)return;fldSugg(id,field);el.addEventListener('input',function(){fldSugg(id,field);if(id==='fPat'){var p=patients().filter(function(x){return x.name===el.value.trim();})[0];if(p){var ph=document.getElementById('fPh');if(ph&&p.ph)ph.value=p.ph;if(p.g){document.querySelectorAll('#fG button').forEach(function(b){b.classList.toggle('on',b.dataset.v===p.g);});}}}});}
 function wireSegs(){document.querySelectorAll('.seg').forEach(function(sg){sg.querySelectorAll('button').forEach(function(b){b.onclick=function(){sg.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');};});});}
 function addTx(x){x.i=uid();DB.tx.push(x);save();}
@@ -346,17 +392,21 @@ function pdfAll(){var list=DB.tx.filter(function(x){return !x.del&&inMonth(x,S.m
  var rows=list.map(function(x){var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(x.pat||x.lab||x.sup||x.desc||x.t)+'</td><td>'+esc(x.treat||x.mat||x.item||'')+'</td><td class="n">'+fmt(amt,x.cur||'USD')+'</td><td>'+esc(x.note||'')+'</td></tr>';}).join('');
  pdfDoc(t('allTx')+' — '+S.month,'<table><tr><th>'+t('date')+'</th><th>'+t('patientName')+'</th><th>'+t('treatment')+'</th><th class="n">'+t('amount')+'</th><th>'+t('note')+'</th></tr>'+rows+'</table>');}
 /* ===== render & actions ===== */
-function render(){var tabs=[['home','🏠 '+t('home')],['patients','👥 '+t('patients')],['lab','🧪 '+t('lab')],['accounts','🧾 '+t('accounts')],['report','📊 '+t('report')],['settings','⚙️ '+t('settings')]];
+function render(){var tabs=[['home','🏠 '+t('home')],['patients','👥 '+t('patients')],['lab','🧪 '+t('lab')],['accounts','🧾 '+t('accounts')],['jiyan','📅 '+esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊 '+t('report')],['settings','⚙️ '+t('settings')]];
  document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'">'+x[1]+'</button>';}).join('');
  document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
  document.getElementById('langBtn').textContent=DB.set.lang==='ku'?'English':'کوردی';
  var el=document.getElementById('view');
- el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?vLab():S.view==='accounts'?vAccounts():S.view==='report'?vReport():vSettings();
+ el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?vLab():S.view==='accounts'?vAccounts():S.view==='jiyan'?vJiyan():S.view==='report'?vReport():vSettings();
  var q=document.getElementById('q');if(q){q.addEventListener('input',function(){S.q=q.value;var pos=q.selectionStart;render();var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});}
+ var epf=document.getElementById('empPhotoFile');if(epf)epf.addEventListener('change',function(){var f=epf.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=256;c.height=256;var g=c.getContext('2d');var s2=Math.min(img.width,img.height);g.drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,256,256);DB.set.empPhoto=c.toDataURL('image/jpeg',0.85);save();toast(t('saved'));render();};img.src=URL.createObjectURL(f);});
  var imp=document.getElementById('impFile');if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.tx){DB=d;save();render();toast(t('saved'));}}catch(e){toast('Error');}};r.readAsText(f);});}
-document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-pay],[data-labpay],[data-suppay],[data-sugg]');if(!el)return;
+document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-pay],[data-labpay],[data-suppay],[data-sugg],[data-remdone],[data-apptdel],[data-appttreat]');if(!el)return;
  if(el.dataset.view){S.view=el.dataset.view;S.pat=null;render();return;}
- if(el.dataset.pat){S.pat=el.dataset.pat;render();return;}
+ if(el.dataset.pat){S.pat=el.dataset.pat;S.view='patients';closeModal();render();return;}
+ if(el.dataset.remdone){var rx=DB.tx.filter(function(x){return x.i===el.dataset.remdone;})[0];if(rx){rx.done=1;save();toast(t('done'));render();}return;}
+ if(el.dataset.apptdel){var ax=DB.tx.filter(function(x){return x.i===el.dataset.apptdel;})[0];if(ax){ax.del=1;save();toast(t('deleted'));render();}return;}
+ if(el.dataset.appttreat){var at=DB.tx.filter(function(x){return x.i===el.dataset.appttreat;})[0];if(at){formTreat(at.pat);setTimeout(function(){var ft=document.getElementById('fTreat');if(ft)ft.value=at.treat||'';var fp=document.getElementById('fPh');if(fp)fp.value=at.ph||'';},50);}return;}
  if(el.dataset.sugg){var map={pat:'fPat',treat:'fTreat',lab:'fLab',mat:'fMat',desc:'fDesc',sup:'fSup',item:'fItem'};var inp=document.getElementById(map[el.dataset.sugg]);if(inp){inp.value=el.dataset.v;inp.dispatchEvent(new Event('input',{bubbles:true}));}return;}
  if(el.dataset.pay){var tr=DB.tx.filter(function(x){return x.i===el.dataset.pay;})[0];if(tr)formPay(t('pay')+' — '+tr.pat,treatLeft(tr),tr.cur,'savePay','data-ref="'+tr.i+'"');return;}
  if(el.dataset.labpay){formPay(t('payLab')+' — '+el.dataset.labpay,null,'USD','saveLabPay','data-name="'+esc(el.dataset.labpay)+'"');return;}
@@ -385,6 +435,16 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='payImplant'){addTx({t:'jexp',desc:'Implant',amt:DB.set.implant,cur:'USD',d:S.month+'-01',implant:1});toast(t('saved'));render();}
  else if(a==='saveSettings'){DB.set.partner=v('setPartner');DB.set.emp=v('setEmp')||DB.set.emp;DB.set.salary=nOf(v('setSalary'));DB.set.salaryCur=segVal('setSalaryCur')||'IQD';DB.set.diploma=nOf(v('setDiploma'));DB.set.implant=nOf(v('setImplant'));DB.set.rate=nOf(v('setRate'));save();toast(t('saved'));render();}
  else if(a==='exportB'){var blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='shilan-dental-backup-'+today()+'.json';a2.click();}
+ else if(a==='newAppt')formAppt();
+ else if(a==='newRem')formRem();
+ else if(a==='kurOpen')formKur();
+ else if(a==='payIn')formPayIn();
+ else if(a==='payOut')formPayOut();
+ else if(a==='payOutLab'){closeModal();S.view='lab';render();}
+ else if(a==='payOutSup'){closeModal();S.view='accounts';render();}
+ else if(a==='saveAppt'){if(!v('fPat'))return toast(t('patientName'));addTx({t:'appt',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),d:segVal('fDay')||today(),time:segVal('fTime'),note:v('fNote')});closeModal();toast(t('saved'));S.view='jiyan';render();}
+ else if(a==='saveRem'){if(!v('fText'))return toast(t('remText'));addTx({t:'rem',text:v('fText'),d:v('fDate')||today(),time:v('fTime')});closeModal();toast(t('saved'));render();}
+ else if(a==='saveKur'){DB.set.rate=nOf(v('kRate'))||DB.set.rate;save();closeModal();toast(t('saved'));render();}
  else if(a==='pdfReport')pdfReport();
  else if(a==='pdfAll')pdfAll();
 });
