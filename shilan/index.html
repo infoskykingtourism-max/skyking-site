@@ -79,12 +79,14 @@ input[type=date]{min-width:0}
 .tooth svg{width:19px;height:21px;display:block}
 .tooth path{fill:#fff;stroke:#9db8c6;stroke-width:1.4}
 .tooth span{font-size:10.5px;font-weight:700;color:var(--mut);line-height:1.5;border-radius:6px;padding:0 3px}
-.tooth.on path{fill:var(--pri);stroke:var(--pri2)}
-.tooth.on span{background:var(--pri);color:#fff}
+.tooth.on path{fill:#2ea3e0;stroke:#0b6ea8}
+.tooth.on span{background:#2ea3e0;color:#fff;font-weight:800}
 .midline{width:2px;background:#c9dbe6;border-radius:2px;align-self:stretch;margin:2px 1px}
 .jlab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);font-weight:700;padding:2px 6px 0}
 .mini{background:#eef4f8;border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-size:.85rem;cursor:pointer;margin-inline-start:5px}
 .mini.del{background:#fdecea}
+.tab{position:relative}
+.bdg{position:absolute;top:1px;inset-inline-end:calc(50% - 24px);background:#e5484d;color:#fff;border-radius:999px;min-width:19px;height:19px;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .toast button{background:#fff;color:var(--nvy);border:none;border-radius:8px;padding:4px 10px;font-weight:800;margin-inline-start:10px;cursor:pointer}
 .tlab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700;margin:4px 2px;direction:ltr}
 .modal{position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
@@ -325,10 +327,11 @@ function vJiyan(){var s=DB.set;var photo='<label style="display:block;cursor:poi
  return h;}
 
 function cashCalc(){var c={IQD:{inc:0,out:0},USD:{inc:0,out:0}};
- DB.tx.forEach(function(x){if(x.del)return;
-  if(x.t==='treat')c[x.cur].inc+=x.paid||0;
-  else if(x.t==='pay')c[x.cur].inc+=x.amt||0;
-  else if(x.t==='labpay'||x.t==='suppay'||x.t==='exp'||x.t==='jexp'||x.t==='salary'||x.t==='diploma')c[x.cur].out+=x.amt||0;});
+ var curOf=function(x){if(x.cur==='USD'||x.cur==='IQD')return x.cur;if(x.t==='pay'){var tr=findTx(x.ref);if(tr&&(tr.cur==='USD'||tr.cur==='IQD'))return tr.cur;}return 'IQD';};
+ DB.tx.forEach(function(x){if(x.del)return;var cur=curOf(x);
+  if(x.t==='treat')c[cur].inc+=x.paid||0;
+  else if(x.t==='pay')c[cur].inc+=x.amt||0;
+  else if(x.t==='labpay'||x.t==='suppay'||x.t==='exp'||x.t==='jexp'||x.t==='salary'||x.t==='diploma')c[cur].out+=x.amt||0;});
  return c;}
 function vHesabat(){var c=cashCalc();var money=function(i,u){var p=[];if(Math.abs(i)>0.4)p.push(fmt(i,'IQD'));if(Math.abs(u)>0.004)p.push(fmt(u,'USD'));return p.length?p.join(' · '):fmt(0,'IQD');};
  var cashBox=function(cur){var x=c[cur];return '<div class="card" style="flex:1;text-align:center"><div class="sub">'+t('cashBox')+' · '+(cur==='USD'?'$ '+t('usd'):t('iqd'))+'</div><div class="big" style="color:'+(x.inc-x.out<0?'var(--neg)':'var(--pos)')+'">'+fmt(x.inc-x.out,cur)+'</div><div class="sub">'+t('collected')+': '+fmt(x.inc,cur)+'<br>'+t('paidOut')+': '+fmt(x.out,cur)+'</div></div>';};
@@ -580,7 +583,8 @@ window.addEventListener('popstate',function(ev){var m=document.getElementById('m
  NAVST=NAVST.slice(0,idx+1);var st=NAVST[idx];if(!st)return;
  NAVREST=true;S.view=st.view;S.pat=st.pat;S.lab=st.lab;S.sup=st.sup;render();NAVREST=false;});
 function render(){var tabs=[['home','🏠',t('home')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['hesabat','💰',t('hesabat')],['jiyan','📅',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['settings','⚙️',t('settings')]];
- document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span></button>';}).join('');
+ var apptToday=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d===today();}).length;
+ document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span>'+(x[0]==='jiyan'&&apptToday?'<span class="bdg">'+apptToday+'</span>':'')+'</button>';}).join('');
  document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
  document.getElementById('langBtn').textContent=DB.set.lang==='ku'?'English':'کوردی';
  navTrack();
