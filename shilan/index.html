@@ -135,7 +135,7 @@ treatList:'چارەسەریێن بەردەوام',addTreat:'چارەسەری ز�
 waRemind:'بیرئینان ب واتساپێ',call:'پەیوەندی',openPatient:'ڤەکە',newPatient:'نەخۆشێ نوو',
 sharedNote:'ئەڤ هەیڤە داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.',
 clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.',
-appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…',receipt:'وەسل',receiptNo:'ژمارا وەسلێ',paidTotal:'کۆیێ هاتیە دان',thanks:'سوپاس بۆ هاتنا وە',payments:'پارەدان'},
+appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…',receipt:'وەسل',receiptNo:'ژمارا وەسلێ',paidTotal:'کۆیێ هاتیە دان',thanks:'سوپاس بۆ هاتنا وە',payments:'پارەدان',debtRemains:'دەین ما'},
 en:{home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
 thisMonth:'This month',income:'Income',collected:'Collected',patientDebt:'Patient debts',labDebt:'Lab debt',supDebt:'Supplier debt',expenses:'Expenses',
 newTreat:'New treatment',newLab:'New lab order',newExp:'New expense',recent:'Recent activity',
@@ -158,7 +158,7 @@ treatList:'Common treatments',addTreat:'Add treatment',noteBelow:'Note is below'
 waRemind:'WhatsApp reminder',call:'Call',openPatient:'Open',newPatient:'New patient',
 sharedNote:'This month: income minus shared costs = profit, split 50/50.',
 clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.',
-appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)',myNotes:'My notes',newNote:'New note',noteText:'Write a note…',receipt:'Receipt',receiptNo:'Receipt no',paidTotal:'Total paid',thanks:'Thank you for your visit',payments:'Payments'}};
+appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)',myNotes:'My notes',newNote:'New note',noteText:'Write a note…',receipt:'Receipt',receiptNo:'Receipt no',paidTotal:'Total paid',thanks:'Thank you for your visit',payments:'Payments',debtRemains:'Debt remains'}};
 var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
@@ -333,11 +333,17 @@ function formTreat(pat){openModal('<h2>🦷 '+t('newTreat')+'</h2>'+patFields(pa
  '<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" autocomplete="off"><div id="fTreat-sg"></div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('total')+'</label><input id="fTotal" inputmode="decimal"></div>'+
  '<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur','IQD')+'</div></div>'+
- '<div class="fld"><label>'+t('paidNow')+'</label><input id="fPaid" inputmode="decimal"></div>'+
+ '<div class="fld"><div class="seg" id="fDebt"><button type="button" data-v="full" class="on">✓ '+t('paidFull')+'</button><button type="button" data-v="debt">⚠️ '+t('debtRemains')+'</button></div></div>'+
+ '<div class="fld" id="paidWrap" style="display:none"><label>'+t('paidNow')+'</label><input id="fPaid" inputmode="decimal"><div class="sub" id="debtPrev" style="margin-top:5px;color:var(--neg);font-weight:700"></div></div>'+
  '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
  '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveTreat">'+t('save')+'</button></div>');
- wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();}
+ wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();
+ var updDebt=function(){var debt=segVal('fDebt')==='debt';document.getElementById('paidWrap').style.display=debt?'block':'none';
+  if(debt){var tot=nOf(v('fTotal')),pd=nOf(v('fPaid'));document.getElementById('debtPrev').textContent=t('remaining')+': '+fmt(Math.max(0,tot-pd),segVal('fCur')||'IQD');}};
+ document.querySelectorAll('#fDebt button').forEach(function(b){b.addEventListener('click',updDebt);});
+ ['fTotal','fPaid'].forEach(function(id){document.getElementById(id).addEventListener('input',updDebt);});
+ document.querySelectorAll('#fCur button').forEach(function(b){b.addEventListener('click',updDebt);});}
 function formLab(){var up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],lo=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
  var tg=function(a){return a.map(function(n){return '<button type="button" data-tooth="'+n+'">'+n+'</button>';}).join('');};
  openModal('<h2>🧪 '+t('newLab')+'</h2>'+patFields('')+
@@ -382,7 +388,12 @@ function formAppt(){var days=[];for(var i=0;i<7;i++){var d=new Date();d.setDate(
  '<div class="fld"><label>'+t('pickTime')+'</label><div class="seg" id="fTime">'+slots.map(function(s2){return '<button type="button" data-v="'+s2+'">'+s2+'</button>';}).join('')+'</div></div>'+
  '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveAppt">'+t('save')+'</button></div>');
- wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();}
+ wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();
+ var updDebt=function(){var debt=segVal('fDebt')==='debt';document.getElementById('paidWrap').style.display=debt?'block':'none';
+  if(debt){var tot=nOf(v('fTotal')),pd=nOf(v('fPaid'));document.getElementById('debtPrev').textContent=t('remaining')+': '+fmt(Math.max(0,tot-pd),segVal('fCur')||'IQD');}};
+ document.querySelectorAll('#fDebt button').forEach(function(b){b.addEventListener('click',updDebt);});
+ ['fTotal','fPaid'].forEach(function(id){document.getElementById(id).addEventListener('input',updDebt);});
+ document.querySelectorAll('#fCur button').forEach(function(b){b.addEventListener('click',updDebt);});}
 function formRem(){openModal('<h2>⏰ '+t('newRem')+'</h2>'+
  '<div class="fld"><label>'+t('remText')+'</label><input id="fText"></div>'+
  '<div class="frow"><div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
@@ -458,7 +469,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='newJexp')formExp('jexp');
  else if(a==='newSup')formSup();
  else if(a==='backPats'){S.pat=null;render();}
- else if(a==='saveTreat'){var pat=v('fPat');if(!pat)return toast(t('patientName'));var total=nOf(v('fTotal'));var paid=v('fPaid')===''?total:nOf(v('fPaid'));
+ else if(a==='saveTreat'){var pat=v('fPat');if(!pat)return toast(t('patientName'));var total=nOf(v('fTotal'));var paid=segVal('fDebt')==='debt'?nOf(v('fPaid')):total;
   addTx({t:'treat',pat:pat,g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),total:total,paid:paid,cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
  else if(a==='savePay'){addTx({t:'pay',ref:el.dataset.ref,amt:nOf(v('fAmt')),d:v('fDate')||today()});closeModal();toast(t('saved'));render();}
  else if(a==='saveLab'){var teeth=[];document.querySelectorAll('[data-tooth].on').forEach(function(b){teeth.push(+b.dataset.tooth);});
