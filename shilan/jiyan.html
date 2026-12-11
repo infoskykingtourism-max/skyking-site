@@ -167,7 +167,7 @@ function formEdit(x){if(!x)return;var head='<h2>✏️ '+t('edit')+'</h2>';
   '<div class="fld"><label>'+t('phone')+'</label><input id="fPh" inputmode="tel" dir="ltr" style="text-align:end" value="'+esc(x.ph||'')+'"></div></div>'+
   '<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" value="'+esc(x.treat||'')+'" autocomplete="off"><div id="fTreat-sg"></div></div>'+
   '<div class="frow"><div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+x.d+'"></div>'+
-  '<div class="fld"><label>'+t('time')+'</label><select id="fTime" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px">'+slots.map(function(s){return '<option'+(s===x.time?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>'+
+  '<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time" value="'+esc(x.time||'10:00')+'"></div></div>'+
   '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote">'+esc(x.note||'')+'</textarea></div>'+acts);
   if(x.g)setSeg('fG',x.g);wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();}
  else if(x.t==='pat'){formPatReg(x.pat);}
@@ -182,16 +182,13 @@ function formPatReg(name){var ex=name?patRegTx(name):null;var agg=null;
  '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote">'+esc(ex?ex.note||'':'')+'</textarea></div>'+
  '<div class="acts">'+(ex?'<button class="btn danger" data-act="delTx" data-i="'+ex.i+'">🗑 '+t('del')+'</button>':'')+'<button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="savePatReg" data-p="'+esc(name||'')+'">'+t('save')+'</button></div>');
  var g=(ex&&ex.g)||(agg&&agg.g);if(g)setSeg('fG',g);wireSugg('fPat','pat');wireSegs();}
-function formAppt(pat){var days=[];for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()+i);days.push(ym(d)+'-'+String(d.getDate()).padStart(2,'0'));}
- var slots=[];for(var h2=9;h2<=20;h2++){slots.push(String(h2).padStart(2,'0')+':00');slots.push(String(h2).padStart(2,'0')+':30');}
- var known='';DB.tx.forEach(function(x){if(x.pat===pat&&x.ph)known=x.ph;});
+function formAppt(pat){var known='';DB.tx.forEach(function(x){if(x.pat===pat&&x.ph)known=x.ph;});
  openModal('<h2>📅 '+t('newAppt')+'</h2>'+
  '<div class="fld"><label>'+t('patientName')+'</label><input id="fPat" autocomplete="off" value="'+esc(pat||'')+'"><div id="fPat-sg"></div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('gender')+'</label><div class="seg" id="fG"><button type="button" data-v="f">'+t('female')+'</button><button type="button" data-v="m">'+t('male')+'</button></div></div>'+
  '<div class="fld"><label>'+t('phone')+'</label><input id="fPh" inputmode="tel" value="'+esc(known)+'"></div></div>'+
  '<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" autocomplete="off"><div id="fTreat-sg"></div></div>'+
- '<div class="fld"><label>'+t('pickDay')+'</label><div class="seg" id="fDay">'+days.map(function(d,i){return '<button type="button" data-v="'+d+'" class="'+(i===0?'on':'')+'">'+dayLabel(d)+'</button>';}).join('')+'</div></div>'+
- '<div class="fld"><label>'+t('pickTime')+'</label><div class="seg" id="fTime">'+slots.map(function(s2){return '<button type="button" data-v="'+s2+'">'+s2+'</button>';}).join('')+'</div></div>'+
+ '<div class="frow"><div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'" min="'+today()+'"></div><div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time" value="10:00"></div></div>'+
  '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote"></textarea></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveAppt">'+t('save')+'</button></div>');
  wireSugg('fPat','pat');wireSugg('fTreat','treat');wireSegs();}
@@ -240,7 +237,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
   save();closeModal();render();toast(t('savedMsg'));}
  else if(a==='newAppt')formAppt(el.dataset.pat||'');
  else if(a==='newRem')formRem();
- else if(a==='saveAppt'){if(!v('fPat'))return toast(t('patientName'));addTx({t:'appt',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),d:segVal('fDay')||today(),time:segVal('fTime'),note:v('fNote')});closeModal();toast(t('saved'));S.view='appt';render();}
+ else if(a==='saveAppt'){if(!v('fPat'))return toast(t('patientName'));addTx({t:'appt',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),d:v('fDate')||today(),time:v('fTime'),note:v('fNote')});closeModal();toast(t('saved'));S.view='appt';render();}
  else if(a==='saveRem'){if(!v('fText'))return toast(t('remText'));addTx({t:'rem',text:v('fText'),d:v('fDate')||today(),time:v('fTime')});closeModal();toast(t('saved'));render();}
  else if(a==='kurOpen')formKur();
  else if(a==='saveKur'){DB.set.rate=parseFloat(v('kRate'))||DB.set.rate;DB.set.su=Date.now();save();closeModal();toast(t('saved'));render();}
