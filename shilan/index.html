@@ -213,7 +213,7 @@ function refreshNow(){if(refreshing)return;refreshing=true;var b=document.getEle
  document.addEventListener('touchmove',function(e){if(pulling&&window.scrollY<=0&&e.touches[0].clientY-startY>80){pulling=false;refreshNow();}},{passive:true});
  document.addEventListener('touchend',function(){pulling=false;},{passive:true});})();
 setInterval(function(){if(DB.set.syncKey&&SYNC_URL.indexOf('http')===0&&!syncing)syncNow();},45000);
-var S={view:'home',month:ym(new Date()),q:'',pat:null,lab:null,sup:null,range:'month',from:'',to:''};
+var S={view:'home',month:ym(new Date()),q:'',pat:null,lab:null,sup:null,range:'month',from:'',to:'',day:today(),rgMode:'day'};
 function ym(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function today(){var d=new Date();return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
 function uid(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*9999);}
@@ -246,18 +246,12 @@ function rangeCalc(from,to){var inc={USD:0,IQD:0},lab={USD:0,IQD:0},sup={USD:0,I
  return {inc:inc,lab:lab,sup:sup,jexp:jexp,sal:sal,cexp:cexp,net:net};}
 function monthPaid(type,m){return DB.tx.some(function(x){return x.t===type&&!x.del&&inMonth(x,m);});}
 function monthCalc(m){return rangeCalc(m+'-01',m+'-31');}
-function rangeDates(){var td=today();if(S.range==='today')return [td,td];
- if(S.range==='week'){var d=new Date();d.setDate(d.getDate()-6);return [ym(d)+'-'+String(d.getDate()).padStart(2,'0'),td];}
- if(S.range==='custom')return [S.from||td,S.to||td];
- if(S.range==='all')return ['0000-01-01','9999-12-31'];
- return [S.month+'-01',S.month+'-31'];}
-function rangeLabel(){if(S.range==='today')return t('today');if(S.range==='week')return t('week');if(S.range==='all')return t('allRange');
- if(S.range==='custom'){var r=rangeDates();return dshow(r[0])+' – '+dshow(r[1]);}return t('thisMonth');}
-function rangeBar(){var opts=[['today',t('today')],['week',t('week')],['month',t('month')],['custom',t('customRange')],['all',t('allRange')]];
- var h='<div class="seg" style="margin-bottom:10px">'+opts.map(function(o){return '<button type="button" data-range="'+o[0]+'" class="'+(S.range===o[0]?'on':'')+'">'+o[1]+'</button>';}).join('')+'</div>';
- if(S.range==='custom'){var r=rangeDates();h+='<div class="frow"><div class="fld"><label>'+t('fromD')+'</label><input id="rgFrom" type="date" value="'+r[0]+'"></div><div class="fld"><label>'+t('toD')+'</label><input id="rgTo" type="date" value="'+r[1]+'"></div></div>';}
- if(S.range==='month')h+=monthBar();
- return h;}
+function shiftDay(d,n){var p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);dt.setDate(dt.getDate()+n);return ym(dt)+'-'+String(dt.getDate()).padStart(2,'0');}
+function rangeDates(){var td=today();if(S.rgMode==='range')return [S.from||td,S.to||td];return [S.day||td,S.day||td];}
+function rangeLabel(){var r=rangeDates();if(S.rgMode==='range')return dshow(r[0])+' – '+dshow(r[1]);return dayLabel(r[0])+' · '+dshow(r[0]);}
+function dateBar(){var td=today();
+ if(S.rgMode==='range'){var r=rangeDates();return '<div class="card" style="margin-top:12px"><div class="frow"><div class="fld"><label>'+t('fromD')+'</label><input id="rgFrom" type="date" value="'+r[0]+'"></div><div class="fld"><label>'+t('toD')+'</label><input id="rgTo" type="date" value="'+r[1]+'"></div></div><div class="acts"><button class="btn" data-act="rgDay">📅 '+t('today')+'</button></div></div>';}
+ return '<div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><button class="btn" data-day="-1" style="font-size:1.2rem;padding:6px 14px">‹</button><div style="flex:1;text-align:center"><b style="color:var(--navy)">'+dayLabel(S.day)+' · '+dshow(S.day)+'</b><input id="dayPick" type="date" value="'+S.day+'" style="display:block;margin:4px auto 0;max-width:190px"></div><button class="btn" data-day="1" style="font-size:1.2rem;padding:6px 14px">›</button></div><div class="acts">'+(S.day!==td?'<button class="btn" data-act="rgToday">'+t('today')+'</button>':'')+'<button class="btn" data-act="rgRange">🗓️ '+t('customRange')+'</button></div></div>';}
 /* ===== shared UI ===== */
 function monthBar(){var p=S.month.split('-'),d=new Date(+p[0],+p[1]-1,1);
  var names={ku:['کانوونا دووێ','شوبات','ئادار','نیسان','گولان','حوزەیران','تیرمەھ','تەباخ','ئیلوون','چریا ئێکێ','چریا دووێ','کانوونا ئێکێ'],en:['January','February','March','April','May','June','July','August','September','October','November','December'],tr:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']};
@@ -296,7 +290,7 @@ function vHome(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0
  var sd={USD:0,IQD:0};names('sup').forEach(function(n){var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});
  var recent=DB.tx.filter(function(x){return !x.del;}).slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,8);
  var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=today();});
- return (DB.set.syncKey?'':'<div class="card" style="background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00">🔴 '+t('syncOff')+'</h2><div class="acts"><button class="btn pri" data-view="settings">'+t('settings')+'</button></div></div>')+rangeBar()+(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')+
+ return (DB.set.syncKey?'':'<div class="card" style="background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00">🔴 '+t('syncOff')+'</h2><div class="acts"><button class="btn pri" data-view="settings">'+t('settings')+'</button></div></div>')+(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')+
  '<div class="card"><h2>'+rangeLabel()+'</h2><div class="grid2">'+
  '<div class="stat"><div class="l">'+t('collected')+'</div><div class="v">'+fmt(mc.inc.USD,'USD')+'<br><small>'+fmt(mc.inc.IQD,'IQD')+'</small></div></div>'+
  '<div class="stat"><div class="l">'+t('netShared')+'</div><div class="v">'+fmt(mc.net.USD,'USD')+'<br><small>'+fmt(mc.net.IQD,'IQD')+'</small></div></div>'+
@@ -305,7 +299,7 @@ function vHome(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0
  '<div class="stat"><div class="l">'+t('supDebt')+'</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmt(sd.USD,'USD')+'<br><small>'+fmt(sd.IQD,'IQD')+'</small></div></div>'+
  '<div class="stat"><div class="l">'+t('expenses')+'</div><div class="v">'+fmt(mc.cexp.USD+mc.jexp.USD,'USD')+'<br><small>'+fmt(mc.cexp.IQD+mc.jexp.IQD,'IQD')+'</small></div></div>'+
  '</div></div>'+
- '<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button></div>'+
+ '<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button></div>'+dateBar()+
 
  dailyTxCard(rg[0],rg[1])+'}';}
 function dailyTxCard(from,to){var list=DB.tx.filter(function(x){return !x.del&&x.d>=from&&x.d<=to;}).sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:((b.u||0)-(a.u||0)));}).slice(0,80);
@@ -665,7 +659,8 @@ function render(){var tabs=[['home','🏠',t('home')],['jiyan','<img src="'+(DB.
  navTrack();setTimeout(renderSyncStatus,0);
  var el=document.getElementById('view');
  el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?(S.lab?vLabDetail():vLab()):S.view==='accounts'?(S.sup?vSupDetail():vAccounts()):S.view==='daily'?vDaily():S.view==='jiyan'?vJiyan():S.view==='rem'?vRemindersPage():S.view==='notes'?vNotesPage():S.view==='report'?vReport():vSettings();
- document.querySelectorAll('[data-range]').forEach(function(b){b.addEventListener('click',function(){S.range=b.getAttribute('data-range');render();});});
+ document.querySelectorAll('[data-day]').forEach(function(b){b.addEventListener('click',function(){S.day=shiftDay(S.day,+b.getAttribute('data-day'));render();});});
+ var dp=document.getElementById('dayPick');if(dp)dp.addEventListener('change',function(){if(dp.value){S.day=dp.value;render();}});
  var rf=document.getElementById('rgFrom'),rt=document.getElementById('rgTo');
  if(rf)rf.addEventListener('change',function(){S.from=rf.value;render();});
  if(rt)rt.addEventListener('change',function(){S.to=rt.value;render();});
@@ -729,6 +724,9 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='newAppt')formAppt();
  else if(a==='newRem')formRem();
  else if(a==='kurOpen')formKur();
+ else if(a==='rgRange'){S.rgMode='range';S.from=S.day.slice(0,8)+'01';S.to=S.day;render();}
+ else if(a==='rgDay'){S.rgMode='day';render();}
+ else if(a==='rgToday'){S.day=today();render();}
  else if(a==='payIn')formPayIn();
  else if(a==='payOut')formPayOut();
  else if(a==='payOutLab'){closeModal();S.view='lab';render();}
