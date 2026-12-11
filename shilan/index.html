@@ -83,6 +83,9 @@ input[type=date]{min-width:0}
 .tooth.on span{background:var(--pri);color:#fff}
 .midline{width:2px;background:#c9dbe6;border-radius:2px;align-self:stretch;margin:2px 1px}
 .jlab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);font-weight:700;padding:2px 6px 0}
+.mini{background:#eef4f8;border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-size:.85rem;cursor:pointer;margin-inline-start:5px}
+.mini.del{background:#fdecea}
+.toast button{background:#fff;color:var(--nvy);border:none;border-radius:8px;padding:4px 10px;font-weight:800;margin-inline-start:10px;cursor:pointer}
 .tlab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700;margin:4px 2px;direction:ltr}
 .modal{position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -131,9 +134,9 @@ paidFull:'هەمی هاتە دان',owes:'دەینە',amount:'بڕ',currency:'د
 labName:'ناڤێ مختبرێ',teeth:'ددان (ژمارە هەلبژێرە)',material:'ماددە',otherText:'یان بنڤیسە',labCost:'بهایێ مختبرێ',order:'داواکاری',
 supplier:'مکتەب',item:'شت',suppliers:'مکتەب (پێدڤیێن ددانان)',buy:'کڕینا نوو',balance:'باڵانس',
 clinicExp:'مەسرەفێن کلینیکێ (شیلان بخو ددەت)',jointExp:'مەسرەفێن هەڤپشک',desc:'بۆ چی هاتە مەسرەف کرن؟',
-salary:'مووچە',employee:'کارمەند',diploma:'پارێ دیپلۆمەیێ (شیلان)',monthEnd:'حسابا دوماهیا هەیڤێ',
+salary:'مووچە',employee:'هاریکار',diploma:'پارێ دیپلۆمەیێ (شیلان)',monthEnd:'حسابا دوماهیا هەیڤێ',
 netShared:'قازانجا هەڤپشک',shilanShare:'پشکا شیلانێ',partnerShare:'پشکا هەڤپشکێ',partner:'هەڤپشک',
-labCosts:'مەسرەفێ مختبرێ',supCosts:'کڕینێن مکتەبێ',jointCosts:'مەسرەفێن هەڤپشک',salaryLine:'مووچێ کارمەندی',
+labCosts:'مەسرەفێ مختبرێ',supCosts:'کڕینێن مکتەبێ',jointCosts:'مەسرەفێن هەڤپشک',salaryLine:'مووچێ هاریکاری',
 pdf:'PDF',pdfAll:'هەمی کار PDF',backup:'پاشکەفتا داتا (Backup)',exportB:'داگرتن',importB:'هینانەڤە',
 rate:'بهایێ دولارێ (دینار)',partnerName:'ناڤێ هەڤپشکی',salaryAmt:'مووچێ Jiyan',diplomaAmt:'دیپلۆمە (هەیڤانە)',implantAmt:'مەسرەفێ ئیمپلانتێ (هەیڤانە، هەڤپشک)',
 markPaid:'هاتە دان',markSalary:'مووچە هاتە دان',markDiploma:'دیپلۆمە هاتە دان',markImplant:'ئیمپلانت هاتە دان',
@@ -143,7 +146,7 @@ treatList:'چارەسەریێن بەردەوام',addTreat:'چارەسەری ز�
 waRemind:'بیرئینان ب واتساپێ',call:'پەیوەندی',openPatient:'ڤەکە',newPatient:'نەخۆشێ نوو',
 sharedNote:'ئەڤ هەیڤە داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.',
 clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.',
-appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…',receipt:'وەسل',receiptNo:'ژمارا وەسلێ',paidTotal:'کۆیێ هاتیە دان',thanks:'سوپاس بۆ هاتنا وە',payments:'پارەدان',debtRemains:'دەین ما',hesabat:'حسابات',cashBox:'کاسا',collected:'هاتیە وەرگرتن',paidOut:'هاتیە دان',cashNow:'نها د کاسایێ دا',whoOwes:'دەین ل کییە؟',patientsOwe:'نەخۆش دەینێ کلینیکێنە',clinicOwesLab:'کلینیک دەینێ مختبرانە',clinicOwesSup:'کلینیک دەینێ مکتەبانە',thisMonth:'ئەڤ مەهە',allTime:'هەمی دەم',billed:'هەمی بهایێ چارەسەریان',treatCount:'چارەسەری',noDebt:'چ دەین نینە'},
+appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سبە',done:'هاتە کرن',toTreat:'بکە چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'بهایێ دولارێ',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…',receipt:'وەسل',receiptNo:'ژمارا وەسلێ',paidTotal:'کۆیێ هاتیە دان',thanks:'سوپاس بۆ هاتنا وە',payments:'پارەدان',debtRemains:'دەین ما',hesabat:'حسابات',cashBox:'کاسا',collected:'هاتیە وەرگرتن',paidOut:'هاتیە دان',cashNow:'نها د کاسایێ دا',whoOwes:'دەین ل کییە؟',patientsOwe:'نەخۆش دەینێ کلینیکێنە',clinicOwesLab:'کلینیک دەینێ مختبرانە',clinicOwesSup:'کلینیک دەینێ مکتەبانە',thisMonth:'ئەڤ مەهە',allTime:'هەمی دەم',billed:'هەمی بهایێ چارەسەریان',treatCount:'چارەسەری',noDebt:'چ دەین نینە',back:'ڤەگەڕێ',edit:'دەستکاری',del:'ژێبرن',undo:'ڤەگەڕینە',confirmDel:'پشتڕاستی ژێ ببە؟',deletedMsg:'هاتە ژێبرن',savedMsg:'هاتە پاشکەفتکرن'},
 en:{home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
 thisMonth:'This month',income:'Income',collected:'Collected',patientDebt:'Patient debts',labDebt:'Lab debt',supDebt:'Supplier debt',expenses:'Expenses',
 newTreat:'New treatment',newLab:'New lab order',newExp:'New expense',recent:'Recent activity',
@@ -154,9 +157,9 @@ paidFull:'Fully paid',owes:'Owes',amount:'Amount',currency:'Currency',usd:'USD',
 labName:'Lab name',teeth:'Teeth (tap numbers)',material:'Material',otherText:'Or type',labCost:'Lab cost',order:'Order',
 supplier:'Supplier (office)',item:'Item',suppliers:'Suppliers (dental supplies)',buy:'New purchase',balance:'Balance',
 clinicExp:'Clinic expenses (Shilan pays)',jointExp:'Joint expenses',desc:'What was it for?',
-salary:'Salary',employee:'Employee',diploma:'Diploma payment (Shilan)',monthEnd:'Month-end account',
+salary:'Salary',employee:'Assistant',diploma:'Diploma payment (Shilan)',monthEnd:'Month-end account',
 netShared:'Shared profit',shilanShare:'Shilan share',partnerShare:'Partner share',partner:'Partner',
-labCosts:'Lab costs',supCosts:'Supplier purchases',jointCosts:'Joint expenses',salaryLine:'Employee salary',
+labCosts:'Lab costs',supCosts:'Supplier purchases',jointCosts:'Joint expenses',salaryLine:'Assistant salary',
 pdf:'PDF',pdfAll:'All transactions PDF',backup:'Data backup',exportB:'Download',importB:'Import',
 rate:'USD rate (IQD)',partnerName:'Partner name',salaryAmt:'Jiyan salary',diplomaAmt:'Diploma (monthly)',implantAmt:'Implant expense (monthly, joint)',
 markPaid:'Mark paid',markSalary:'Salary paid',markDiploma:'Diploma paid',markImplant:'Implant paid',
@@ -166,7 +169,7 @@ treatList:'Common treatments',addTreat:'Add treatment',noteBelow:'Note is below'
 waRemind:'WhatsApp reminder',call:'Call',openPatient:'Open',newPatient:'New patient',
 sharedNote:'This month: income minus shared costs = profit, split 50/50.',
 clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.',
-appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)',myNotes:'My notes',newNote:'New note',noteText:'Write a note…',receipt:'Receipt',receiptNo:'Receipt no',paidTotal:'Total paid',thanks:'Thank you for your visit',payments:'Payments',debtRemains:'Debt remains',hesabat:'Accounts',cashBox:'Cash box',collected:'Collected',paidOut:'Paid out',cashNow:'Cash now',whoOwes:'Who owes whom',patientsOwe:'Patients owe the clinic',clinicOwesLab:'Clinic owes labs',clinicOwesSup:'Clinic owes suppliers',thisMonth:'This month',allTime:'All time',billed:'Total billed',treatCount:'Treatments',noDebt:'No debt'}};
+appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',remText:'Reminder text',time:'Time',today:'Today',tomorrow:'Tomorrow',done:'Done',toTreat:'Make treatment',payIn:'Payment received',payOut:'Payment made',kur:'Exchange rate',convert:'Convert',empPhoto:'Employee photo',uploadPhoto:'Choose photo',weekAppts:'This week appointments',noAppt:'No appointments',pickDay:'Pick a day',pickTime:'Pick a time',dueRem:'Due reminders',syncKey:'Sync key (from Kawar)',myNotes:'My notes',newNote:'New note',noteText:'Write a note…',receipt:'Receipt',receiptNo:'Receipt no',paidTotal:'Total paid',thanks:'Thank you for your visit',payments:'Payments',debtRemains:'Debt remains',hesabat:'Accounts',cashBox:'Cash box',collected:'Collected',paidOut:'Paid out',cashNow:'Cash now',whoOwes:'Who owes whom',patientsOwe:'Patients owe the clinic',clinicOwesLab:'Clinic owes labs',clinicOwesSup:'Clinic owes suppliers',thisMonth:'This month',allTime:'All time',billed:'Total billed',treatCount:'Treatments',noDebt:'No debt',back:'Back',edit:'Edit',del:'Delete',undo:'Undo',confirmDel:'Delete this record?',deletedMsg:'Deleted',savedMsg:'Saved'}};
 var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
@@ -198,7 +201,7 @@ function fmt(v,c){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toLocaleString
 function dshow(d){if(!d)return'';var p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
 function inMonth(tx,m){return (tx.d||'').slice(0,7)===m;}
 function txs(type,m){return DB.tx.filter(function(x){return x.t===type&&!x.del&&(!m||inMonth(x,m));});}
-function toast(msg){var e=document.getElementById('toast');e.innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(function(){e.innerHTML='';},2200);}
+var toastT=null;function toast(msg,undoId){var e=document.getElementById('toast');e.innerHTML='<div class="toast">'+esc(msg)+(undoId?'<button data-act="undoDel" data-i="'+undoId+'">'+t('undo')+'</button>':'')+'</div>';clearTimeout(toastT);toastT=setTimeout(function(){e.innerHTML='';},undoId?7000:2200);}
 /* ===== derived ===== */
 function treatPaid(tr){var p=+tr.paid||0;DB.tx.forEach(function(x){if(x.t==='pay'&&x.ref===tr.i&&!x.del)p+=+x.amt||0;});return Math.round(p*100)/100;}
 function treatLeft(tr){return Math.round(((+tr.total||0)-treatPaid(tr))*100)/100;}
@@ -265,26 +268,37 @@ function txRow(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'
  var sub=dshow(x.d)+(x.treat?' · '+esc(x.treat):'')+(x.mat?' · '+esc(x.mat)+(x.teeth&&x.teeth.length?' '+x.teeth.slice().sort(function(a,b){return a-b;}).join(','):''):'')+(x.item?' · '+esc(x.item):'')+(x.t==='appt'&&x.time?' · '+esc(x.time):'');
  var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var cur=x.cur||(refTr?refTr.cur:'IQD');
  var extra='';if(x.t==='treat'){var l=treatLeft(x);extra=l>0.004?'<span class="badge due">'+t('remaining')+' '+fmt(l,cur)+'</span>':'<span class="badge ok">'+t('paidFull')+'</span>';}
- return '<div class="row"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><b>'+esc(title)+'</b><div class="sub">'+sub+' '+extra+'</div></div><div class="amt">'+fmt(amt,cur)+'</div></div>';}
+ return '<div class="row"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><b>'+esc(title)+'</b><div class="sub">'+sub+' '+extra+'</div></div><div class="amt">'+fmt(amt,cur)+'</div><button class="mini" data-act="editTx" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'" title="'+t('del')+'">🗑</button></div>';}
 function vPatients(){var ps=patients();var q=S.q.toLowerCase();if(q)ps=ps.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||(p.ph||'').indexOf(q)>=0;});
  return '<input class="search" id="q" placeholder="'+t('search')+'" value="'+esc(S.q)+'"><div class="card">'+(ps.length?ps.map(function(p){var d=patDebt(p);var owes=d.USD>0.004||d.IQD>0.4;
   return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+' '+gBadge(p.g)+'</b><div class="sub">'+esc(p.ph||'')+' · '+p.treats.length+' '+t('treatments')+'</div></div>'+(owes?'<div class="amt neg">'+fmt(d.USD,'USD')+'<small>'+fmt(d.IQD,'IQD')+'</small></div>':'<span class="badge ok">'+t('paidFull')+'</span>')+'</div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function vPatientDetail(){var p=patients().filter(function(x){return x.name===S.pat;})[0];if(!p)return vPatients();var d=patDebt(p);
- var h='<button class="btn sm" data-act="backPats">‹ '+t('patients')+'</button><div class="card" style="margin-top:10px"><h2>'+esc(p.name)+' '+gBadge(p.g)+'</h2>'+
+ var h=backBar()+'<div class="card" style="margin-top:10px"><h2>'+esc(p.name)+' '+gBadge(p.g)+'</h2>'+
  '<div class="kv"><span>'+t('phone')+'</span><b>'+esc(p.ph||'—')+'</b></div><div class="kv"><span>'+t('owes')+'</span><b class="'+(d.USD||d.IQD?'neg':'pos')+'">'+fmt(d.USD,'USD')+' · '+fmt(d.IQD,'IQD')+'</b></div>'+
  '<div class="acts">'+(p.ph?'<a class="btn" href="tel:'+esc(p.ph)+'">📞 '+t('call')+'</a><a class="btn" target="_blank" href="https://wa.me/'+esc(p.ph.replace(/[^0-9]/g,''))+'">💬 '+t('waRemind')+'</a>':'')+'<button class="btn pri" data-act="newTreatPat">'+t('newTreat')+'</button></div></div>';
  h+='<div class="card"><h2>'+t('treatments')+'</h2>'+(p.treats.length?p.treats.slice().sort(function(a,b){return a.d<b.d?1:-1;}).map(function(tr){var l=treatLeft(tr);
   return '<div class="row"><div class="main"><b>'+esc(tr.treat||'')+'</b><div class="sub">'+dshow(tr.d)+' · '+t('total')+' '+fmt(tr.total,tr.cur)+' · '+t('paidSoFar')+' '+fmt(treatPaid(tr),tr.cur)+(tr.note?' · '+esc(tr.note):'')+'</div></div>'+(l>0.004?'<div><div class="amt neg">'+fmt(l,tr.cur)+'</div><button class="btn sm sky" data-pay="'+tr.i+'">'+t('pay')+'</button><button class="btn sm" data-receipt="'+tr.i+'">🧾</button></div>':'<span class="badge ok">'+t('paidFull')+'</span><button class="btn sm" data-receipt="'+tr.i+'">🧾</button>')+'</div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  if(p.labs.length)h+='<div class="card"><h2>'+t('lab')+'</h2>'+p.labs.map(function(x){return '<div class="row"><div class="main"><b>'+esc(x.lab||'')+' · '+esc(x.mat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+(x.teeth||[]).join(', ')+'</div></div><div class="amt">'+fmt(x.cost,x.cur)+'</div></div>';}).join('')+'</div>';
  return h;}
+function backBar(){return '<button class="btn sm" data-act="goBack" style="margin-bottom:10px">‹ '+t('back')+'</button>';}
+function vLabDetail(){var n=S.lab;var b=labBal(n);var orders=DB.tx.filter(function(x){return x.t==='lab'&&x.lab===n&&!x.del;}).sort(function(a,b2){return a.d<b2.d?1:-1;});
+ var pays=DB.tx.filter(function(x){return x.t==='labpay'&&x.lab===n&&!x.del;}).sort(function(a,b2){return a.d<b2.d?1:-1;});
+ return backBar()+'<div class="card"><h2>🧪 '+esc(n)+'</h2><div class="kv"><span>'+t('balance')+'</span><b class="'+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+' · '+fmt(b.IQD,'IQD')+'</b></div><div class="acts"><button class="btn sky" data-labpay="'+esc(n)+'">'+t('payLab')+'</button></div></div>'+
+ '<div class="card"><h2>'+t('order')+'</h2>'+(orders.length?orders.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>'+
+ '<div class="card"><h2>'+t('payments')+'</h2>'+(pays.length?pays.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
+function vSupDetail(){var n=S.sup;var b=supBal(n);var buys=DB.tx.filter(function(x){return x.t==='sup'&&x.sup===n&&!x.del;}).sort(function(a,b2){return a.d<b2.d?1:-1;});
+ var pays=DB.tx.filter(function(x){return x.t==='suppay'&&x.sup===n&&!x.del;}).sort(function(a,b2){return a.d<b2.d?1:-1;});
+ return backBar()+'<div class="card"><h2>📦 '+esc(n)+'</h2><div class="kv"><span>'+t('balance')+'</span><b class="'+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+' · '+fmt(b.IQD,'IQD')+'</b></div><div class="acts"><button class="btn sky" data-suppay="'+esc(n)+'">'+t('paySup')+'</button></div></div>'+
+ '<div class="card"><h2>'+t('buy')+'</h2>'+(buys.length?buys.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>'+
+ '<div class="card"><h2>'+t('payments')+'</h2>'+(pays.length?pays.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function vLab(){var labs=names('lab');var orders=txs('lab').slice().sort(function(a,b){return a.d<b.d?1:-1;});
  var h='<div class="quick" style="grid-template-columns:1fr"><button class="btn sky" data-act="newLab"><span class="ic">🧪</span>'+t('newLab')+'</button></div>';
- h+='<div class="card" style="margin-top:12px"><h2>'+t('labDebt')+'</h2>'+(labs.length?labs.map(function(n){var b=labBal(n);return '<div class="row"><div class="main"><b>'+esc(n)+'</b><div class="sub">'+t('balance')+'</div></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-labpay="'+esc(n)+'">'+t('payLab')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ h+='<div class="card" style="margin-top:12px"><h2>'+t('labDebt')+'</h2>'+(labs.length?labs.map(function(n){var b=labBal(n);return '<div class="row" data-lab="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+esc(n)+'</b><div class="sub">'+t('balance')+'</div></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-labpay="'+esc(n)+'">'+t('payLab')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  h+='<div class="card"><h2>'+t('order')+'</h2>'+(orders.length?orders.slice(0,30).map(function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+' '+gBadge(x.g)+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.lab||'')+' · '+esc(x.mat||'')+' · '+(x.teeth||[]).join(', ')+'</div></div><div class="amt">'+fmt(x.cost,x.cur)+'</div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  return h;}
 function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
  var h='<div class="card"><h2>'+t('suppliers')+'</h2><button class="btn sky" data-act="newSup" style="margin-bottom:8px">📦 '+t('buy')+'</button>'+
- (sups.length?sups.map(function(n){var b=supBal(n);return '<div class="row"><div class="main"><b>'+esc(n)+'</b></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-suppay="'+esc(n)+'">'+t('paySup')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
+ (sups.length?sups.map(function(n){var b=supBal(n);return '<div class="row" data-sup="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+esc(n)+'</b></div><div class="amt '+(b.USD||b.IQD?'neg':'pos')+'">'+fmt(b.USD,'USD')+'<small>'+fmt(b.IQD,'IQD')+'</small></div><button class="btn sm sky" data-suppay="'+esc(n)+'">'+t('paySup')+'</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  h+='<div class="card"><h2>'+t('clinicExp')+'</h2><div class="hint">'+t('clinicExpNote')+'</div><button class="btn" data-act="newExp" style="margin:8px 0">🧾 '+t('newExp')+'</button>'+
  txs('exp',S.month).map(txRow).join('')+'<div class="kv"><span>'+t('total')+'</span><b>'+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</b></div></div>';
  h+='<div class="card"><h2>'+t('jointCosts')+'</h2><button class="btn" data-act="newJexp" style="margin-bottom:8px">🤝 '+t('newExp')+'</button>'+
@@ -296,8 +310,8 @@ function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
  '<div class="kv"><span>'+t('implantAmt')+'</span><b>'+fmt(DB.set.implant,'USD')+'</b></div>'+
  (DB.tx.some(function(x){return x.implant&&!x.del&&inMonth(x,S.month);})?'<span class="badge ok">'+t('markImplant')+' ✓</span>':'<button class="btn pri" data-act="payImplant">'+t('markImplant')+'</button>')+'</div>';
  return monthBar()+h;}
-function remRow(x){return '<div class="row"><div class="main"><b>'+esc(x.text||'')+'</b><div class="sub">'+dshow(x.d)+(x.time?' · '+esc(x.time):'')+'</div></div><button class="btn sm" data-remdone="'+x.i+'">✓ '+t('done')+'</button></div>';}
-function apptRow(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.time||'')+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="btn sm sky" data-appttreat="'+x.i+'">'+t('toTreat')+'</button><button class="btn sm danger" data-apptdel="'+x.i+'">✕</button></div>';}
+function remRow(x){return '<div class="row"><div class="main"><b>'+esc(x.text||'')+'</b><div class="sub">'+dshow(x.d)+(x.time?' · '+esc(x.time):'')+'</div></div><button class="btn sm" data-remdone="'+x.i+'">✓ '+t('done')+'</button><button class="mini" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
+function apptRow(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.time||'')+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="btn sm sky" data-appttreat="'+x.i+'">'+t('toTreat')+'</button><button class="mini" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
 function dayLabel(d){if(d===today())return t('today');var tm=new Date();tm.setDate(tm.getDate()+1);if(d===ym(tm)+'-'+String(tm.getDate()).padStart(2,'0'))return t('tomorrow');var dn={ku:['یەکشەمب','دووشەمب','سێشەمب','چارشەمب','پێنجشەمب','ئەینی','شەمبی'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};var dt=new Date(d+'T12:00:00');return (dn[DB.set.lang]||dn.en)[dt.getDay()]+' '+dshow(d);}
 function vJiyan(){var s=DB.set;var photo='<label style="display:block;cursor:pointer" title="'+t('empPhoto')+'"><img src="'+(s.empPhoto||'jiyan-photo.jpg')+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--sky);display:block;margin:0 auto"><span style="font-size:.72rem;color:var(--sky)">📷 '+t('uploadPhoto')+'</span><input type="file" id="empPhotoFile" accept="image/*" style="display:none"></label>';
  var appts=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d>=today();}).sort(function(a,b){return (a.d+a.time)<(b.d+b.time)?-1:1;});
@@ -322,17 +336,17 @@ function vHesabat(){var c=cashCalc();var money=function(i,u){var p=[];if(Math.ab
  var debtors=patients().map(function(p){var d=patDebt(p);return {name:p.name,IQD:d.IQD,USD:d.USD};}).filter(function(p){return p.IQD>0.4||p.USD>0.004;}).sort(function(a,b){return (b.IQD+b.USD*1500)-(a.IQD+a.USD*1500);});
  var totPI=debtors.reduce(function(s,p){return s+p.IQD;},0),totPU=debtors.reduce(function(s,p){return s+p.USD;},0);
  h+='<div class="card"><h2>🤝 '+t('whoOwes')+'</h2><div class="row"><b>👥 '+t('patientsOwe')+'</b><span style="color:var(--pos);font-weight:800">'+money(totPI,totPU)+'</span></div>';
- h+=debtors.length?debtors.map(function(p){return '<div class="row" data-act="patPage" data-p="'+esc(p.name)+'" style="cursor:pointer"><span>'+esc(p.name)+'</span><b style="color:var(--pos)">'+money(p.IQD,p.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
+ h+=debtors.length?debtors.map(function(p){return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><span>'+esc(p.name)+'</span><b style="color:var(--pos)">'+money(p.IQD,p.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
  var labNames=[...new Set(DB.tx.filter(function(x){return x.t==='lab'&&!x.del;}).map(function(x){return x.lab;}))];
  var labRows=labNames.map(function(n){return {n:n,b:labBal(n)};}).filter(function(r){return r.b.IQD>0||r.b.USD>0;});
  var totLI=labRows.reduce(function(s,r){return s+r.b.IQD;},0),totLU=labRows.reduce(function(s,r){return s+r.b.USD;},0);
  h+='<div class="row" style="margin-top:8px"><b>🧪 '+t('clinicOwesLab')+'</b><span style="color:var(--neg);font-weight:800">'+money(totLI,totLU)+'</span></div>';
- h+=labRows.length?labRows.map(function(r){return '<div class="row" data-act="labPage" data-l="'+esc(r.n)+'" style="cursor:pointer"><span>'+esc(r.n)+'</span><b style="color:var(--neg)">'+money(r.b.IQD,r.b.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
+ h+=labRows.length?labRows.map(function(r){return '<div class="row" data-lab="'+esc(r.n)+'" style="cursor:pointer"><span>'+esc(r.n)+'</span><b style="color:var(--neg)">'+money(r.b.IQD,r.b.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
  var supNames=[...new Set(DB.tx.filter(function(x){return x.t==='sup'&&!x.del;}).map(function(x){return x.sup;}))];
  var supRows=supNames.map(function(n){return {n:n,b:supBal(n)};}).filter(function(r){return r.b.IQD>0||r.b.USD>0;});
  var totSI=supRows.reduce(function(s,r){return s+r.b.IQD;},0),totSU=supRows.reduce(function(s,r){return s+r.b.USD;},0);
  h+='<div class="row" style="margin-top:8px"><b>🧾 '+t('clinicOwesSup')+'</b><span style="color:var(--neg);font-weight:800">'+money(totSI,totSU)+'</span></div>';
- h+=supRows.length?supRows.map(function(r){return '<div class="row" data-act="supPage" data-s="'+esc(r.n)+'" style="cursor:pointer"><span>'+esc(r.n)+'</span><b style="color:var(--neg)">'+money(r.b.IQD,r.b.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
+ h+=supRows.length?supRows.map(function(r){return '<div class="row" data-sup="'+esc(r.n)+'" style="cursor:pointer"><span>'+esc(r.n)+'</span><b style="color:var(--neg)">'+money(r.b.IQD,r.b.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
  h+='</div>';
  var mc=monthCalc(ym(new Date()));
  h+='<div class="card"><h2>📅 '+t('thisMonth')+' · '+ym(new Date())+'</h2>'+
@@ -383,6 +397,58 @@ function vSettings(){var s=DB.set;
 function patFields(pat){return '<div class="fld"><label>'+t('patientName')+'</label><input id="fPat" value="'+esc(pat||'')+'" autocomplete="off"><div id="fPat-sg"></div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('gender')+'</label><div class="seg" id="fG"><button type="button" data-v="f">♀ '+t('female')+'</button><button type="button" data-v="m">♂ '+t('male')+'</button></div></div>'+
  '<div class="fld"><label>'+t('phone')+'</label><input id="fPh" inputmode="tel" dir="ltr" style="text-align:end"></div></div>';}
+
+function findTx(i){return DB.tx.filter(function(x){return x.i===i;})[0];}
+function setSeg(id,val){document.querySelectorAll('#'+id+' button').forEach(function(b){b.classList.toggle('on',b.dataset.v===val);});}
+function amtCurFld(amt,cur){return '<div class="frow"><div class="fld"><label>'+t('amount')+'</label><input id="fAmt" inputmode="decimal" value="'+(amt!=null?amt:'')+'"></div><div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur',cur||'IQD')+'</div></div>';}
+function dateFld(d){return '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+(d||today())+'"></div>';}
+function noteFld(n){return '<div class="fld"><label>'+t('note')+'</label><textarea id="fNote">'+esc(n||'')+'</textarea></div>';}
+function editActs(x){return '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveEdit" data-i="'+x.i+'">'+t('save')+'</button></div>';}
+function prefillPat(x){var ph=document.getElementById('fPh');if(ph)ph.value=x.ph||'';if(x.g)setSeg('fG',x.g);wireSugg('fPat','pat');}
+function wireTeethEdit(){document.querySelectorAll('[data-tooth]').forEach(function(b){b.onclick=function(){b.classList.toggle('on');
+ var sel=[].map.call(document.querySelectorAll('[data-tooth].on'),function(y){return +y.getAttribute('data-tooth');}).sort(function(a,b){return a-b;});
+ var el=document.getElementById('teethSel');if(el)el.textContent=sel.length?('🦷 '+sel.join(' · ')):'';};});}
+function formEdit(x){if(!x)return;var head='<h2>✏️ '+t('edit')+'</h2>';
+ if(x.t==='treat'){var debt=(+x.paid||0)<(+x.total||0);
+  openModal(head+patFields(x.pat)+'<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" value="'+esc(x.treat||'')+'" autocomplete="off"><div id="fTreat-sg"></div></div>'+
+  '<div class="frow"><div class="fld"><label>'+t('total')+'</label><input id="fTotal" inputmode="decimal" value="'+x.total+'"></div><div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur',x.cur)+'</div></div>'+
+  '<div class="fld"><div class="seg" id="fDebt"><button type="button" data-v="full" class="'+(debt?'':'on')+'">✓ '+t('paidFull')+'</button><button type="button" data-v="debt" class="'+(debt?'on':'')+'">⚠️ '+t('debtRemains')+'</button></div></div>'+
+  '<div class="fld" id="paidWrap" style="display:'+(debt?'block':'none')+'"><label>'+t('paidNow')+'</label><input id="fPaid" inputmode="decimal" value="'+(x.paid||0)+'"><div class="sub" id="debtPrev" style="margin-top:5px;color:var(--neg);font-weight:700"></div></div>'+
+  dateFld(x.d)+noteFld(x.note)+editActs(x));
+  prefillPat(x);wireSugg('fTreat','treat');wireSegs();
+  var upd=function(){var d2=segVal('fDebt')==='debt';document.getElementById('paidWrap').style.display=d2?'block':'none';
+   if(d2)document.getElementById('debtPrev').textContent=t('remaining')+': '+fmt(Math.max(0,nOf(v('fTotal'))-nOf(v('fPaid'))),segVal('fCur')||'IQD');};
+  document.querySelectorAll('#fDebt button').forEach(function(b){b.addEventListener('click',upd);});
+  ['fTotal','fPaid'].forEach(function(id){document.getElementById(id).addEventListener('input',upd);});upd();}
+ else if(x.t==='lab'){var up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],lo=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+  openModal(head+patFields(x.pat)+'<div class="fld"><label>'+t('labName')+'</label><input id="fLab" value="'+esc(x.lab||'')+'" autocomplete="off"><div id="fLab-sg"></div></div>'+
+  '<div class="fld"><label>'+t('teeth')+'</label><div class="chart"><div class="jlab"><span>18–11</span><span>21–28</span></div>'+jawRow(up,true)+jawRow(lo,false)+'<div class="jlab"><span>48–41</span><span>31–38</span></div></div><div class="sub" id="teethSel" style="margin-top:6px;font-weight:700;color:var(--pri)"></div></div>'+
+  '<div class="fld"><label>'+t('material')+'</label><div class="seg" id="fMatSeg">'+DEF_MAT.map(function(m){return '<button type="button" data-v="'+esc(m)+'">'+esc(m)+'</button>';}).join('')+'</div><input id="fMat" value="'+esc(x.mat||'')+'" placeholder="'+t('otherText')+'" style="margin-top:8px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px"><div id="fMat-sg"></div></div>'+
+  '<div class="frow"><div class="fld"><label>'+t('labCost')+'</label><input id="fCost" inputmode="decimal" value="'+x.cost+'"></div><div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur',x.cur)+'</div></div>'+
+  dateFld(x.d)+noteFld(x.note)+editActs(x));
+  prefillPat(x);wireSugg('fLab','lab');wireSegs();wireTeethEdit();
+  (x.teeth||[]).forEach(function(n){var b=document.querySelector('[data-tooth="'+n+'"]');if(b)b.classList.add('on');});
+  var sel=(x.teeth||[]).slice().sort(function(a,b){return a-b;});document.getElementById('teethSel').textContent=sel.length?('🦷 '+sel.join(' · ')):'';
+  document.querySelectorAll('#fMatSeg button').forEach(function(b){b.onclick=function(){document.getElementById('fMat').value=b.dataset.v;};});}
+ else if(x.t==='sup'){openModal(head+'<div class="fld"><label>'+t('supplier')+'</label><input id="fSup" value="'+esc(x.sup||'')+'" autocomplete="off"><div id="fSup-sg"></div></div>'+
+  '<div class="fld"><label>'+t('item')+'</label><input id="fItem" value="'+esc(x.item||'')+'" autocomplete="off"><div id="fItem-sg"></div></div>'+amtCurFld(x.amt,x.cur)+dateFld(x.d)+noteFld(x.note)+editActs(x));
+  wireSugg('fSup','sup');wireSugg('fItem','item');wireSegs();}
+ else if(x.t==='exp'||x.t==='jexp'){openModal(head+'<div class="fld"><label>'+t('desc')+'</label><input id="fDesc" value="'+esc(x.desc||'')+'" autocomplete="off"><div id="fDesc-sg"></div></div>'+amtCurFld(x.amt,x.cur)+dateFld(x.d)+noteFld(x.note)+editActs(x));wireSugg('fDesc','desc');wireSegs();}
+ else if(x.t==='appt'){var slots=[];for(var h2=9;h2<=20;h2++){slots.push(String(h2).padStart(2,'0')+':00');slots.push(String(h2).padStart(2,'0')+':30');}
+  openModal(head+patFields(x.pat)+'<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" value="'+esc(x.treat||'')+'" autocomplete="off"><div id="fTreat-sg"></div></div>'+
+  '<div class="frow">'+dateFld(x.d)+'<div class="fld"><label>'+t('time')+'</label><select id="fTime" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px">'+slots.map(function(s){return '<option'+(s===x.time?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>'+noteFld(x.note)+editActs(x));
+  prefillPat(x);wireSugg('fTreat','treat');wireSegs();}
+ else if(x.t==='rem'){openModal(head+'<div class="fld"><label>'+t('remText')+'</label><input id="fText" value="'+esc(x.text||'')+'"></div><div class="frow">'+dateFld(x.d)+'<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time" value="'+esc(x.time||'')+'"></div></div>'+editActs(x));}
+ else{openModal(head+amtCurFld(x.amt,x.cur)+dateFld(x.d)+editActs(x));wireSegs();}}
+function saveEditTx(x){if(x.t==='treat'){x.pat=v('fPat')||x.pat;x.g=segVal('fG');x.ph=v('fPh');x.treat=v('fTreat');x.total=nOf(v('fTotal'));x.cur=segVal('fCur')||x.cur;x.paid=segVal('fDebt')==='debt'?nOf(v('fPaid')):x.total;x.d=v('fDate')||x.d;x.note=v('fNote');}
+ else if(x.t==='lab'){x.pat=v('fPat')||x.pat;x.g=segVal('fG');x.ph=v('fPh');x.lab=v('fLab')||x.lab;x.teeth=[].map.call(document.querySelectorAll('[data-tooth].on'),function(b){return +b.getAttribute('data-tooth');}).sort(function(a,b){return a-b;});x.mat=v('fMat');x.cost=nOf(v('fCost'));x.cur=segVal('fCur')||x.cur;x.d=v('fDate')||x.d;x.note=v('fNote');}
+ else if(x.t==='sup'){x.sup=v('fSup')||x.sup;x.item=v('fItem');x.amt=nOf(v('fAmt'));x.cur=segVal('fCur')||x.cur;x.d=v('fDate')||x.d;x.note=v('fNote');}
+ else if(x.t==='exp'||x.t==='jexp'){x.desc=v('fDesc');x.amt=nOf(v('fAmt'));x.cur=segVal('fCur')||x.cur;x.d=v('fDate')||x.d;x.note=v('fNote');}
+ else if(x.t==='appt'){x.pat=v('fPat')||x.pat;x.g=segVal('fG');x.ph=v('fPh');x.treat=v('fTreat');x.d=v('fDate')||x.d;x.time=v('fTime');x.note=v('fNote');}
+ else if(x.t==='rem'){x.text=v('fText')||x.text;x.d=v('fDate')||x.d;x.time=v('fTime');}
+ else{x.amt=nOf(v('fAmt'));x.cur=segVal('fCur')||x.cur;x.d=v('fDate')||x.d;}
+ x.u=Date.now();}
+
 function formTreat(pat){openModal('<h2>🦷 '+t('newTreat')+'</h2>'+patFields(pat)+
  '<div class="fld"><label>'+t('treatment')+'</label><input id="fTreat" autocomplete="off"><div id="fTreat-sg"></div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('total')+'</label><input id="fTotal" inputmode="decimal"></div>'+
@@ -502,18 +568,32 @@ function pdfAll(){var list=DB.tx.filter(function(x){return !x.del&&inMonth(x,S.m
  var rows=list.map(function(x){var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var rt=x.t==='pay'?DB.tx.filter(function(y){return y.i===x.ref;})[0]:null;var nm=x.t==='rem'?(x.text||''):x.t==='pay'?(rt?rt.pat:t('pay')):(x.pat||x.lab||x.sup||x.desc||x.t);return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(nm)+'</td><td>'+esc(x.treat||x.mat||x.item||'')+'</td><td class="n">'+fmt(amt,x.cur||(rt?rt.cur:'IQD'))+'</td><td>'+esc(x.note||'')+'</td></tr>';}).join('');
  pdfDoc(t('allTx')+' — '+S.month,'<table><tr><th>'+t('date')+'</th><th>'+t('patientName')+'</th><th>'+t('treatment')+'</th><th class="n">'+t('amount')+'</th><th>'+t('note')+'</th></tr>'+rows+'</table>');}
 /* ===== render & actions ===== */
+var NAVST=[{view:'home',pat:null,lab:null,sup:null}],NAVREST=false;
+function navSig(){return [S.view,S.pat||'',S.lab||'',S.sup||''].join('|');}
+function navTrack(){if(NAVREST)return;var st={view:S.view,pat:S.pat,lab:S.lab,sup:S.sup};var last=NAVST[NAVST.length-1];
+ if(last&&last.view===st.view&&last.pat===st.pat&&last.lab===st.lab&&last.sup===st.sup)return;
+ NAVST.push(st);try{history.pushState({ni:NAVST.length-1},'');}catch(e){}}
+function goBack(){if(NAVST.length>1){try{history.back();return;}catch(e){}}S.pat=null;S.lab=null;S.sup=null;render();}
+window.addEventListener('popstate',function(ev){var m=document.getElementById('modal');
+ if(m&&m.innerHTML){closeModal();try{history.pushState({ni:NAVST.length-1},'');}catch(e){}return;}
+ var idx=ev.state&&typeof ev.state.ni==='number'?ev.state.ni:NAVST.length-2;if(idx<0)idx=0;
+ NAVST=NAVST.slice(0,idx+1);var st=NAVST[idx];if(!st)return;
+ NAVREST=true;S.view=st.view;S.pat=st.pat;S.lab=st.lab;S.sup=st.sup;render();NAVREST=false;});
 function render(){var tabs=[['home','🏠',t('home')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['hesabat','💰',t('hesabat')],['jiyan','📅',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['settings','⚙️',t('settings')]];
  document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span></button>';}).join('');
  document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
  document.getElementById('langBtn').textContent=DB.set.lang==='ku'?'English':'کوردی';
+ navTrack();
  var el=document.getElementById('view');
- el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?vLab():S.view==='accounts'?vAccounts():S.view==='hesabat'?vHesabat():S.view==='jiyan'?vJiyan():S.view==='report'?vReport():vSettings();
+ el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?(S.lab?vLabDetail():vLab()):S.view==='accounts'?(S.sup?vSupDetail():vAccounts()):S.view==='hesabat'?vHesabat():S.view==='jiyan'?vJiyan():S.view==='report'?vReport():vSettings();
  var q=document.getElementById('q');if(q){q.addEventListener('input',function(){S.q=q.value;var pos=q.selectionStart;render();var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});}
  var epf=document.getElementById('empPhotoFile');if(epf)epf.addEventListener('change',function(){var f=epf.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=256;c.height=256;var g=c.getContext('2d');var s2=Math.min(img.width,img.height);g.drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,256,256);DB.set.empPhoto=c.toDataURL('image/jpeg',0.85);save();toast(t('saved'));render();};img.src=URL.createObjectURL(f);});
  var imp=document.getElementById('impFile');if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.tx){DB=d;save();render();toast(t('saved'));}}catch(e){toast('Error');}};r.readAsText(f);});}
-document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-pay],[data-labpay],[data-suppay],[data-sugg],[data-remdone],[data-apptdel],[data-appttreat],[data-notedel],[data-receipt]');if(!el)return;
- if(el.dataset.view){S.view=el.dataset.view;S.pat=null;render();return;}
+document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-lab],[data-sup],[data-pay],[data-labpay],[data-suppay],[data-sugg],[data-remdone],[data-apptdel],[data-appttreat],[data-notedel],[data-receipt]');if(!el)return;
+ if(el.dataset.view){S.view=el.dataset.view;S.pat=null;S.lab=null;S.sup=null;render();return;}
  if(el.dataset.pat){S.pat=el.dataset.pat;S.view='patients';closeModal();render();return;}
+ if(el.dataset.lab){S.lab=el.dataset.lab;S.view='lab';closeModal();render();return;}
+ if(el.dataset.sup){S.sup=el.dataset.sup;S.view='accounts';closeModal();render();return;}
  if(el.dataset.receipt){pdfReceipt(el.dataset.receipt);return;}
  if(el.dataset.notedel){saveNotes(loadNotes().filter(function(n){return n.i!==el.dataset.notedel;}));toast(t('deleted'));render();return;}
  if(el.dataset.remdone){var rx=DB.tx.filter(function(x){return x.i===el.dataset.remdone;})[0];if(rx){rx.done=1;rx.u=Date.now();save();toast(t('done'));render();}return;}
@@ -525,6 +605,12 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  if(el.dataset.suppay){var sb=supBal(el.dataset.suppay);formPay(t('paySup')+' — '+el.dataset.suppay,null,sb.IQD!==0?'IQD':'USD','saveSupPay','data-name="'+esc(el.dataset.suppay)+'"');return;}
  var a=el.dataset.act;
  if(a==='closeM')closeModal();
+ else if(a==='editTx')formEdit(findTx(el.dataset.i));
+ else if(a==='delTx'){var dx=findTx(el.dataset.i);if(dx)openModal('<h2>🗑 '+t('del')+'</h2><div class="sub">'+esc(dx.pat||dx.lab||dx.sup||dx.text||dx.desc||'')+' · '+dshow(dx.d)+'</div><div style="margin:12px 0">'+t('confirmDel')+'</div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn danger" data-act="confirmDel" data-i="'+dx.i+'">'+t('del')+'</button></div>');}
+ else if(a==='confirmDel'){var cx=findTx(el.dataset.i);if(cx){cx.del=1;cx.u=Date.now();save();closeModal();render();toast(t('deletedMsg'),cx.i);}}
+ else if(a==='undoDel'){var ux=findTx(el.dataset.i);if(ux){delete ux.del;ux.u=Date.now();save();render();toast(t('savedMsg'));}}
+ else if(a==='saveEdit'){var sx=findTx(el.dataset.i);if(sx){saveEditTx(sx);save();closeModal();render();toast(t('savedMsg'));}}
+ else if(a==='goBack'){goBack();}
  else if(a==='mPrev'||a==='mNext'){var p=S.month.split('-');var d=new Date(+p[0],+p[1]-1+(a==='mNext'?1:-1),1);S.month=ym(d);render();}
  else if(a==='newTreat')formTreat('');
  else if(a==='newTreatPat')formTreat(S.pat||'');
