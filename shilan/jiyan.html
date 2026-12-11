@@ -19,7 +19,7 @@ header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;pa
 .hrow h1{font-size:1.02rem;margin:0;letter-spacing:.04em}
 .hrow p{margin:1px 0 0;font-size:.78rem;color:#bcd9ef}
 .lang{margin-inline-start:auto;background:#ffffff22;color:#fff;border:1px solid #ffffff55;border-radius:20px;padding:6px 12px;font-weight:700}
-nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:10px}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin-top:10px}
 .tab{background:none;border:0;color:#cfe6f5;padding:7px 0 8px;font-weight:700;font-size:.66rem;line-height:1.25;border-bottom:3px solid transparent;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
 .tab.on{color:#fff;border-bottom-color:var(--sky)}
 main{padding:12px 12px 4px;max-width:560px;margin:0 auto}
@@ -76,8 +76,8 @@ input[type=date],input[type=time]{min-width:0}
 'use strict';
 var LS='shilan_dental_v1';
 var STR={
-ku:{appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',patients:'نەخۆش',settings:'رێکخستن',employee:'کارمەند',today:'ئەڤرۆ',tomorrow:'سبە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',noData:'هێشتا چ نینە',patientName:'ناڤێ نەخۆشی',gender:'رەگەز',female:'کچ',male:'کوڕ',phone:'ژمارا تەلەفونێ',treatment:'چارەسەری چییە؟',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',note:'تێبینی (ئارەزوومەندانە)',save:'پاشەکەفت بکە',cancel:'هەڵوەشینە',date:'بەروار',time:'دەمژمێر',remText:'بیرئینان چییە؟',done:'هاتە کرن',saved:'هاتە پاشەکەفت کرن',deleted:'هاتە ژێبرن',search:'لێگەڕیان…',language:'زمان',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',empPhoto:'وێنێ من',uploadPhoto:'وێنە هەلبژێرە',call:'پەیوەندی',dueRem:'بیرئینانێن دەمێ وان هاتی'},
-en:{appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',patients:'Patients',settings:'Settings',employee:'Employee',today:'Today',tomorrow:'Tomorrow',weekAppts:'This week appointments',noAppt:'No appointments',noData:'Nothing yet',patientName:'Patient name',gender:'Gender',female:'Female',male:'Male',phone:'Phone number',treatment:'Treatment',pickDay:'Pick a day',pickTime:'Pick a time',note:'Note (optional)',save:'Save',cancel:'Cancel',date:'Date',time:'Time',remText:'Reminder text',done:'Done',saved:'Saved',deleted:'Deleted',search:'Search…',language:'Language',syncKey:'Sync key (from Kawar)',empPhoto:'My photo',uploadPhoto:'Choose photo',call:'Call',dueRem:'Due reminders'}};
+ku:{appt:'وادە',newAppt:'وادەیا نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',patients:'نەخۆش',settings:'رێکخستن',employee:'کارمەند',today:'ئەڤرۆ',tomorrow:'سبە',weekAppts:'وادەیێن ئەڤ هەفتەیێ',noAppt:'وادە نینن',noData:'هێشتا چ نینە',patientName:'ناڤێ نەخۆشی',gender:'رەگەز',female:'کچ',male:'کوڕ',phone:'ژمارا تەلەفونێ',treatment:'چارەسەری چییە؟',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',note:'تێبینی (ئارەزوومەندانە)',save:'پاشەکەفت بکە',cancel:'هەڵوەشینە',date:'بەروار',time:'دەمژمێر',remText:'بیرئینان چییە؟',done:'هاتە کرن',saved:'هاتە پاشەکەفت کرن',deleted:'هاتە ژێبرن',search:'لێگەڕیان…',language:'زمان',syncKey:'کلیلا سینکرۆنێ (ژ کاواری وەربگرە)',empPhoto:'وێنێ من',uploadPhoto:'وێنە هەلبژێرە',call:'پەیوەندی',dueRem:'بیرئینانێن دەمێ وان هاتی',kur:'بهایێ دولارێ',iqd:'دینار',myNotes:'تێبینیێن من',newNote:'تێبینییا نوو',noteText:'تێبینی بنڤێسە…'},
+en:{appt:'Appointments',newAppt:'New appointment',reminders:'Reminders',newRem:'New reminder',patients:'Patients',settings:'Settings',employee:'Employee',today:'Today',tomorrow:'Tomorrow',weekAppts:'This week appointments',noAppt:'No appointments',noData:'Nothing yet',patientName:'Patient name',gender:'Gender',female:'Female',male:'Male',phone:'Phone number',treatment:'Treatment',pickDay:'Pick a day',pickTime:'Pick a time',note:'Note (optional)',save:'Save',cancel:'Cancel',date:'Date',time:'Time',remText:'Reminder text',done:'Done',saved:'Saved',deleted:'Deleted',search:'Search…',language:'Language',syncKey:'Sync key (from Kawar)',empPhoto:'My photo',uploadPhoto:'Choose photo',call:'Call',dueRem:'Due reminders',kur:'Exchange rate',iqd:'Dinar',myNotes:'My notes',newNote:'New note',noteText:'Write a note…'}};
 var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 function defDB(){return {tx:[],set:{lang:'ku',partner:'',salary:400000,salaryCur:'IQD',diploma:300,implant:100,rate:1480,emp:'Jiyan Fareeq'}};}
 var DB=defDB();
@@ -127,7 +127,7 @@ function vAppt(){var s=DB.set;var photo='<label style="display:block;cursor:poin
  var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=today();});
  var h='<div class="card" style="text-align:center">'+photo+'<h2 style="margin-top:8px">'+esc(s.emp)+'</h2><div class="sub">'+t('employee')+'</div></div>';
  if(dueR.length)h+='<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>';
- h+='<div class="quick"><button class="btn pri" data-act="newAppt"><span class="ic">📅</span>'+t('newAppt')+'</button><button class="btn" data-act="newRem"><span class="ic">⏰</span>'+t('newRem')+'</button></div>';
+ h+='<div class="quick" style="grid-template-columns:1fr 1fr 1fr"><button class="btn pri" data-act="newAppt"><span class="ic">📅</span>'+t('newAppt')+'</button><button class="btn" data-act="newRem"><span class="ic">⏰</span>'+t('newRem')+'</button><button class="btn" data-act="kurOpen" style="color:var(--pos)"><span class="ic">$</span>'+t('kur')+'</button></div>';
  h+='<div class="card" style="margin-top:12px"><h2>'+t('weekAppts')+'</h2>'+(appts.length?Object.keys(byDay).sort().map(function(d){return '<div style="font-weight:800;color:var(--navy);margin:10px 0 2px">'+dayLabel(d)+'</div>'+byDay[d].map(apptRow).join('');}).join(''):'<div class="empty">'+t('noAppt')+'</div>')+'</div>';
  return h;}
 function vRem(){var rems=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done;}).sort(function(a,b){return a.d<b.d?-1:1;});
@@ -135,6 +135,18 @@ function vRem(){var rems=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x
 function vPatients(){var map={};DB.tx.forEach(function(x){if((x.t==='treat'||x.t==='appt'||x.t==='lab')&&x.pat&&!x.del){var p=map[x.pat]||(map[x.pat]={name:x.pat,ph:'',g:''});if(x.ph)p.ph=x.ph;if(x.g)p.g=x.g;}});
  var list=Object.keys(map).map(function(k){return map[k];}).filter(function(p){return !S.q||p.name.toLowerCase().indexOf(S.q.toLowerCase())>-1;}).sort(function(a,b){return a.name<b.name?-1:1;});
  return '<div class="fld"><input id="pq" placeholder="'+t('search')+'" value="'+esc(S.q)+'"></div><div class="card"><h2>'+t('patients')+'</h2>'+(list.length?list.map(function(p){return '<div class="row"><div class="main"><b>'+esc(p.name)+'</b><div class="sub">'+(p.g==='f'?'♀':p.g==='m'?'♂':'')+(p.ph?' '+esc(p.ph):'')+'</div></div>'+(p.ph?'<a class="btn sm" href="tel:'+esc(p.ph)+'">📞 '+t('call')+'</a>':'')+'<button class="btn sm pri" data-act="newAppt" data-pat="'+esc(p.name)+'">📅</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
+var NOTES_LS='jiyan_notes_v1';
+function loadNotes(){try{return JSON.parse(localStorage.getItem(NOTES_LS)||'[]');}catch(e){return [];}}
+function saveNotes(n){try{localStorage.setItem(NOTES_LS,JSON.stringify(n));}catch(e){}}
+function vNotes(){var ns=loadNotes();return '<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newNote"><span class="ic">📝</span>'+t('newNote')+'</button></div><div class="card" style="margin-top:12px"><h2>'+t('myNotes')+'</h2>'+(ns.length?ns.map(function(n){return '<div class="row"><div class="main"><b>'+esc(n.text)+'</b><div class="sub">'+dshow(n.d)+'</div></div><button class="btn sm danger" data-notedel="'+n.i+'">✕</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
+function formKur(){openModal('<h2>$ '+t('kur')+'</h2>'+
+ '<div class="fld"><label>1$ = ? '+t('iqd')+'</label><input id="kRate" inputmode="numeric" value="'+DB.set.rate+'"></div>'+
+ '<div class="frow"><div class="fld"><label>USD</label><input id="kUsd" inputmode="decimal"></div>'+
+ '<div class="fld"><label>IQD</label><input id="kIqd" inputmode="numeric"></div></div>'+
+ '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveKur">'+t('save')+'</button></div>');
+ var conv=function(from){var r=parseFloat(document.getElementById('kRate').value)||DB.set.rate;if(from==='u')document.getElementById('kIqd').value=Math.round((parseFloat(document.getElementById('kUsd').value)||0)*r);else document.getElementById('kUsd').value=Math.round((parseFloat(document.getElementById('kIqd').value)||0)/r*100)/100;};
+ document.getElementById('kUsd').addEventListener('input',function(){conv('u');});
+ document.getElementById('kIqd').addEventListener('input',function(){conv('i');});}
 function vSettings(){var s=DB.set;return '<div class="card"><h2>'+t('settings')+'</h2>'+
  '<div class="fld"><label>'+t('language')+'</label><div class="seg" id="setLang"><button type="button" data-v="ku" class="'+(s.lang==='ku'?'on':'')+'">کوردی</button><button type="button" data-v="en" class="'+(s.lang==='en'?'on':'')+'">English</button></div></div>'+
  '<div class="fld"><label>'+t('syncKey')+'</label><input id="setSyncKey" value="'+esc(s.syncKey||'')+'" placeholder="••••••"></div>'+
@@ -160,16 +172,17 @@ function formRem(){openModal('<h2>⏰ '+t('newRem')+'</h2>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveRem">'+t('save')+'</button></div>');}
 function render(){document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
  document.getElementById('langBtn').textContent=DB.set.lang==='ku'?'English':'کوردی';
- var tabs=[['appt','📅',t('appt')],['rem','⏰',t('reminders')],['patients','👥',t('patients')],['settings','⚙️',t('settings')]];
+ var tabs=[['appt','📅',t('appt')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['patients','👥',t('patients')],['settings','⚙️',t('settings')]];
  document.getElementById('tabs').innerHTML=tabs.map(function(x){return '<button class="tab'+(S.view===x[0]?' on':'')+'" data-view="'+x[0]+'"><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span></button>';}).join('');
  var el=document.getElementById('view');
- el.innerHTML=S.view==='appt'?vAppt():S.view==='rem'?vRem():S.view==='patients'?vPatients():vSettings();
+ el.innerHTML=S.view==='appt'?vAppt():S.view==='rem'?vRem():S.view==='notes'?vNotes():S.view==='patients'?vPatients():vSettings();
  var pq=document.getElementById('pq');if(pq)pq.addEventListener('input',function(){S.q=pq.value;var pos=pq.selectionStart;render();var n=document.getElementById('pq');n.focus();n.setSelectionRange(pos,pos);});
  var epf=document.getElementById('empPhotoFile');if(epf)epf.addEventListener('change',function(){var f=epf.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=256;c.height=256;var g=c.getContext('2d');var s2=Math.min(img.width,img.height);g.drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,256,256);DB.set.empPhoto=c.toDataURL('image/jpeg',0.85);DB.set.su=Date.now();save();toast(t('saved'));render();};img.src=URL.createObjectURL(f);});
  wireSegs();}
-document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-sugg],[data-remdone],[data-apptdel]');if(!el)return;
+document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-sugg],[data-remdone],[data-apptdel],[data-notedel]');if(!el)return;
  if(el.dataset.view){S.view=el.dataset.view;render();return;}
  if(el.dataset.sugg){var inp=document.getElementById(el.dataset.for);if(inp){inp.value=el.dataset.sugg;inp.dispatchEvent(new Event('input',{bubbles:true}));}return;}
+ if(el.dataset.notedel){saveNotes(loadNotes().filter(function(n){return n.i!==el.dataset.notedel;}));toast(t('deleted'));render();return;}
  if(el.dataset.remdone){var rx=DB.tx.filter(function(x){return x.i===el.dataset.remdone;})[0];if(rx){rx.done=1;rx.u=Date.now();save();toast(t('done'));render();}return;}
  if(el.dataset.apptdel){var ax=DB.tx.filter(function(x){return x.i===el.dataset.apptdel;})[0];if(ax){ax.del=1;ax.u=Date.now();save();toast(t('deleted'));render();}return;}
  var a=el.dataset.act;
@@ -178,6 +191,10 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='newRem')formRem();
  else if(a==='saveAppt'){if(!v('fPat'))return toast(t('patientName'));addTx({t:'appt',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),d:segVal('fDay')||today(),time:segVal('fTime'),note:v('fNote')});closeModal();toast(t('saved'));S.view='appt';render();}
  else if(a==='saveRem'){if(!v('fText'))return toast(t('remText'));addTx({t:'rem',text:v('fText'),d:v('fDate')||today(),time:v('fTime')});closeModal();toast(t('saved'));render();}
+ else if(a==='kurOpen')formKur();
+ else if(a==='saveKur'){DB.set.rate=parseFloat(v('kRate'))||DB.set.rate;DB.set.su=Date.now();save();closeModal();toast(t('saved'));render();}
+ else if(a==='newNote'){openModal('<h2>📝 '+t('newNote')+'</h2><div class="fld"><textarea id="fNoteText" placeholder="'+t('noteText')+'"></textarea></div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveNote">'+t('save')+'</button></div>');}
+ else if(a==='saveNote'){if(!v('fNoteText'))return;var ns=loadNotes();ns.unshift({i:uid(),text:v('fNoteText'),d:today()});saveNotes(ns);closeModal();toast(t('saved'));render();}
  else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.syncKey=v('setSyncKey');DB.set.su=Date.now();save();toast(t('saved'));render();syncNow();}
 });
 document.getElementById('langBtn').addEventListener('click',function(){DB.set.lang=DB.set.lang==='ku'?'en':'ku';save();render();});
