@@ -23,9 +23,9 @@ header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;pa
 .htitle b{display:block;font-size:1.05rem;letter-spacing:.02em}
 .htitle span{font-size:.82rem;opacity:.85}
 .langbtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-weight:700}
-nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:10px}
 nav.tabs::-webkit-scrollbar{display:none}
-.tab{background:none;border:0;color:#cfe6f5;padding:9px 12px;font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
+.tab{background:none;border:0;color:#cfe6f5;padding:7px 1px 8px;font-weight:700;font-size:.72rem;line-height:1.25;border-bottom:3px solid transparent;text-align:center}
 .tab.on{color:#fff;border-bottom-color:#7cc4f2}
 main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(11,59,94,.06)}
@@ -46,10 +46,13 @@ main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:760px;
 .quick .ic{font-size:1.3rem}
 .fld{margin-bottom:12px}
 .fld label{display:block;font-weight:700;font-size:.88rem;margin-bottom:5px;color:var(--navy)}
-.fld input,.fld select,.fld textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.fld input,.fld select,.fld textarea{width:100%;max-width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+input[type=date]{min-width:0}
+.frow>*{min-width:0}
 .fld textarea{resize:vertical;min-height:56px}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
+#fG{flex-wrap:nowrap}#fG button{flex:1;padding:7px 4px}
 .seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700}
 .seg button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
 .hint{font-size:.8rem;color:var(--muted)}
@@ -153,7 +156,7 @@ treatList:'Common treatments',addTreat:'Add treatment',noteBelow:'Note is below'
 waRemind:'WhatsApp reminder',call:'Call',openPatient:'Open',newPatient:'New patient',
 sharedNote:'This month: income minus shared costs = profit, split 50/50.',
 clinicExpNote:'Clinic expenses are paid by Shilan herself and stay separate from the shared account.'}};
-var DEF_TREAT=['Dolgu','Kanal tedavisi','Diş çekimi','Temizlik','Beyazlatma','Kron','Köprü','İmplant','Protez','Ortodonti','Çocuk tedavisi','Kontrol'];
+var DEF_TREAT={ku:['پڕکرن','چارەسەریا رەھێ','کێشانا ددانى','پاقژکرن','سپی کرن','تاج','پرد','ئیمپلانت','پروتێز','تقویم','چارەسەریا زاروکان','پشکنین'],en:['Filling','Root canal','Extraction','Cleaning','Whitening','Crown','Bridge','Implant','Denture','Orthodontics','Kids treatment','Check-up']};
 var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
 var LS='shilan_dental_v1';
@@ -199,7 +202,7 @@ function monthBar(){var p=S.month.split('-'),d=new Date(+p[0],+p[1]-1,1);
  return '<div class="monthbar"><button class="btn sm" data-act="mPrev">‹</button><b>'+esc(lab)+'</b><button class="btn sm" data-act="mNext">›</button></div>';}
 function gBadge(g){return g==='f'?'<span class="badge f">♀ '+t('female')+'</span>':g==='m'?'<span class="badge m">♂ '+t('male')+'</span>':'';}
 function amtPair(o){var h='';if(Math.abs(o.USD)>0.004)h+='<div class="amt">'+fmt(o.USD,'USD')+'</div>';if(Math.abs(o.IQD)>0.4)h+='<div class="amt">'+fmt(o.IQD,'IQD')+'</div>';return h||'<div class="amt">'+fmt(0,'USD')+'</div>';}
-function sugg(field,cur){var list=names(field);if(field==='treat')list=DEF_TREAT.concat(list.filter(function(x){return DEF_TREAT.indexOf(x)<0;}));if(field==='mat')list=DEF_MAT.concat(list.filter(function(x){return DEF_MAT.indexOf(x)<0;}));
+function sugg(field,cur){var list=names(field);if(field==='treat'){var dt=DEF_TREAT[DB.set.lang]||DEF_TREAT.en;list=dt.concat(list.filter(function(x){return dt.indexOf(x)<0;}));}if(field==='mat')list=list.filter(function(x){return DEF_MAT.indexOf(x)<0;});
  var q=String(cur||'').toLowerCase();var hits=list.filter(function(x){return x.toLowerCase()!==q&&(!q||x.toLowerCase().indexOf(q)>=0);}).slice(0,6);
  return hits.length?'<div class="sugg">'+hits.map(function(x){return '<button type="button" data-sugg="'+field+'" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+'</div>':'';}
 function fldSugg(id,field){var el=document.getElementById(id);if(!el)return;var host=document.getElementById(id+'-sg');if(host)host.innerHTML=sugg(field,el.value);}
@@ -307,7 +310,7 @@ function formLab(){var up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],lo=[
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveLab">'+t('save')+'</button></div>');
  wireSugg('fPat','pat');wireSugg('fLab','lab');wireSugg('fMat','mat');wireSegs();
  document.querySelectorAll('[data-tooth]').forEach(function(b){b.onclick=function(){b.classList.toggle('on');};});
- document.querySelectorAll('#fMatSeg button').forEach(function(b){b.onclick=function(){document.getElementById('fMat').value=b.dataset.v;};});}
+ document.querySelectorAll('#fMatSeg button').forEach(function(b){b.onclick=function(){document.getElementById('fMat').value=b.dataset.v;document.querySelectorAll('#fMatSeg button').forEach(function(x){x.classList.toggle('on',x===b);});};});}
 function formExp(kind){openModal('<h2>'+(kind==='jexp'?'🤝 '+t('jointExp'):'🧾 '+t('clinicExp'))+'</h2>'+
  '<div class="fld"><label>'+t('desc')+'</label><input id="fDesc" autocomplete="off"><div id="fDesc-sg"></div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('amount')+'</label><input id="fAmt" inputmode="decimal"></div>'+
