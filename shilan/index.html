@@ -1826,7 +1826,7 @@ vJiyan=window.vJiyan;
 
 <script>
 /* v77: appointment row only edit; menu: edit / receipt WhatsApp / delete */
-window.apptRow=function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="mini" data-sx3="apptmenu" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button></div>';};
+window.apptRow=function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="mini" data-sx3="apptwa" data-i="'+x.i+'" title="🧾">🧾</button><button class="mini" data-sx3="apptmenu" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button></div>';};
 apptRow=window.apptRow;
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-sx3="apptmenu"],[data-sx3="apptwa"]');if(!el)return;var x=findTx(el.dataset.i);if(!x)return;
  if(el.dataset.sx3==='apptwa'){var n=String(x.ph||'').replace(/[^0-9]/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);
