@@ -1845,5 +1845,10 @@ var st13=document.createElement('style');st13.textContent='.frow{display:flex;ga
 document.head.appendChild(st13);
 </script>
 
+
+<script>
+window.findTx=function(i){return DB.tx.filter(function(x){return String(x.i)===String(i);})[0];};findTx=window.findTx;
+</script>
+
 </body>
 </html>
