@@ -803,7 +803,7 @@ function render(){var tabs=[['home','🏠',t('home')],['jiyan','📅',t('appt')]
  document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
  navTrack();setTimeout(renderSyncStatus,0);
  var el=document.getElementById('view');
- el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?(S.lab?vLabDetail():vLab()):S.view==='accounts'?(S.sup?vSupDetail():vAccounts()):S.view==='daily'?vDaily():S.view==='jiyan'?vJiyan():S.view==='rem'?vRemindersPage():S.view==='notes'?vNotesPage():S.view==='records'?vRecords():S.view==='report'?vReport():S.view==='log'?vLog():S.view==='debts'?vDebts():S.view==='ops'?vOps():S.view==='profit'?vProfit():S.view==='sups'?vSups():S.view==='exps'?vExps():vSettings();
+ el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?(S.lab?vLabDetail():vLab()):S.view==='accounts'?(S.sup?vSupDetail():vAccounts()):S.view==='daily'?vDaily():S.view==='jiyan'?vJiyan():S.view==='rem'?vRemindersPage():S.view==='notes'?vNotesPage():S.view==='records'?vRecords():S.view==='report'?vReport():S.view==='log'?vLog():S.view==='debts'?vDebts():S.view==='ops'?vOps():S.view==='profit'?vProfit():S.view==='sups'?vSups():S.view==='exps'?vExps():S.view==='comps'?vComps():vSettings();
  document.querySelectorAll('[data-day]').forEach(function(b){b.addEventListener('click',function(){S.day=shiftDay(S.day,+b.getAttribute('data-day'));render();});});
  var dp=document.getElementById('dayPick');if(dp)dp.addEventListener('change',function(){if(dp.value){S.day=dp.value;render();}});
  var rf=document.getElementById('rgFrom'),rt=document.getElementById('rgTo');
@@ -1238,7 +1238,7 @@ function rTxt(r){return r.p==='all'?L('هەمی دەم','All time','Tüm zamanla
 var OPS_T=['treat','pay','lab','labpay','sup','suppay','exp','jexp','salary','diploma'];
 function opInfo(x){var r=x.t==='pay'?findTx(x.ref):null;
  var nm=x.t==='pay'?(r?r.pat:''):(x.pat||x.lab||x.sup||x.desc||'');
- var what={treat:(x.treat||t('treatment'))+(x.teeth&&x.teeth.length?' · 🦷 '+x.teeth.join(','):''),pay:'💵 '+t('pay')+(r&&r.treat?' · '+r.treat:''),lab:'🧪 '+(x.lab||'')+(x.mat?' · '+x.mat:'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(','):''),labpay:'🧪 '+L('پارە دا مختەبەری','Paid lab','Laboratuvara ödendi'),sup:'📦 '+(x.item||''),suppay:'📦 '+L('پارە دا مەکتەبێ','Paid supplier','Tedarikçiye ödendi'),exp:'🧾 '+t('clinicExp').split('(')[0],jexp:'🤝 '+t('jointExp'),salary:'💼 '+t('salary'),diploma:'🎓 '+L('دیپلۆمە','Diploma','Diploma')}[x.t]||x.t;
+ var what={treat:(x.treat||t('treatment'))+(x.teeth&&x.teeth.length?' · 🦷 '+x.teeth.join(','):'')+(x.color?' · 🎨 '+x.color:''),pay:'💵 '+t('pay')+(r&&r.treat?' · '+r.treat:''),lab:'🧪 '+(x.lab||'')+(x.mat?' · '+x.mat:'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(','):''),labpay:'🧪 '+L('پارە دا مختەبەری','Paid lab','Laboratuvara ödendi'),sup:'📦 '+(x.item||''),suppay:'📦 '+L('پارە دا مەکتەبێ','Paid supplier','Tedarikçiye ödendi'),exp:'🧾 '+t('clinicExp').split('(')[0],jexp:'🤝 '+t('jointExp'),salary:'💼 '+t('salary'),diploma:'🎓 '+L('دیپلۆمە','Diploma','Diploma')}[x.t]||x.t;
  var cur=x.cur||(r?r.cur:'IQD');var amt=x.t==='treat'?+x.total:(x.amt!=null?+x.amt:+x.cost);
  var paid=x.t==='treat'?treatPaid(x):(x.t==='pay'?+x.amt:null);var left=x.t==='treat'?treatLeft(x):null;
  return {nm:nm,what:what,cur:cur,amt:amt||0,paid:paid,left:left,r:r};}
@@ -1604,6 +1604,34 @@ var _saveEdit5=window.saveEditTx;window.saveEditTx=function(x){if(!x||PAYT.index
  x.amt=nOf(v('fAmt'));if(x.t!=='pay')x.cur=segVal('fCur')||x.cur||'IQD';x.d=v('fDate')||x.d;x.u=Date.now();x.pv=before;x.act='edit';};
 saveEditTx=window.saveEditTx;
 
+/* 8) Kompaniler (Radex vb.) raporda ayrı; laboratuvar listesinde görünmez */
+function isComp(n){return regList('company').indexOf(n)>=0;}
+function withNames(filt,fn){var on=window.names;window.names=function(f,ty){var r=on(f,ty);return f==='lab'?r.filter(filt):r;};names=window.names;try{return fn();}finally{window.names=on;names=on;}}
+window.vLab=function(){return withNames(function(n){return !isComp(n);},function(){return partyList('lab');});};vLab=window.vLab;
+window.vComps=function(){var h=withNames(isComp,function(){return partyList('lab');});
+ return h.replace(head('🧪',t('lab')),head('🏢',t('companies'))).replace(t('labDebt'),L('قەرزێ کۆمپانیان','Companies balance','Kompanilerin borcu')).replace(t('newLab'),L('داخوازیا نوو ژ کۆمپانیێ','New company order','Kompaniye yeni sipariş'));};
+var _vLD5=window.vLabDetail;window.vLabDetail=function(){var h=_vLD5();return isComp(S.lab)?h.replace('🧪','🏢'):h;};vLabDetail=window.vLabDetail;
+var _vRep5=window.vReport;window.vReport=function(){return _vRep5().replace(/(<button type="button" class="rh" data-go="lab">[\s\S]*?<\/button>)/,'$1<button type="button" class="rh" data-go="comps"><span>🏢</span>'+t('companies')+'</button>');};vReport=window.vReport;
+
+/* 9) Yeni tedavide renk (doktor elle yazar) */
+function colorFld(val){return '<div class="fld"><label>🎨 '+L('ڕەنگێ ددانی','Tooth shade / color','Renk (diş rengi)')+'</label><input id="fColor" autocomplete="off" placeholder="A2, B1, BL3…" value="'+esc(val||'')+'"></div>';}
+function putColor(val){var e=document.getElementById('fTreat');if(!e||document.getElementById('fColor'))return;var f=e.closest('.fld');if(f)f.insertAdjacentHTML('afterend',colorFld(val));}
+var _ft5=window.formTreat;window.formTreat=function(p){var r=_ft5.apply(this,arguments);putColor('');return r;};formTreat=window.formTreat;
+var _fe6=window.formEdit;window.formEdit=function(x){var r=_fe6(x);if(x&&x.t==='treat')putColor(x.color);return r;};formEdit=window.formEdit;
+var _addTx6=window.addTx;window.addTx=function(x){if(x&&x.t==='treat'){var c=document.getElementById('fColor');if(c&&c.value.trim())x.color=c.value.trim();}var r=_addTx6(x);LASTID={i:x.i,at:Date.now()};return r;};addTx=window.addTx;
+var _se6=window.saveEditTx;window.saveEditTx=function(x){var c=document.getElementById('fColor');var r=_se6(x);if(x)LASTID={i:x.i,at:Date.now()};if(x&&x.t==='treat'&&c){if(c.value.trim())x.color=c.value.trim();else delete x.color;}return r;};saveEditTx=window.saveEditTx;
+var _rd6=window.receiptData;window.receiptData=function(x){var R=_rd6(x);if(x&&x.t==='treat'&&x.color){var k=-1;R.rows.forEach(function(r,i){if(r[0]==='Treatment')k=i;});R.rows.splice(k>=0?k+1:R.rows.length,0,['Shade / Color',esc(x.color)]);}return R;};receiptData=window.receiptData;
+
+/* 10) her işlemden hemen sonra açılan pencerede de "Geri al" */
+var LASTID=null,PENDU=null;
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#modal [data-act="closeM"],#modal [data-sx2="rcgo"]');if(!b||!PENDU)return;var id=PENDU;PENDU=null;if(b.dataset.act==='closeM')setTimeout(function(){toastU(t('savedMsg'),id);},50);},true);
+new MutationObserver(function(){var m=document.getElementById('modal');if(!m)return;var go=m.querySelector('[data-sx2="rcgo"]');if(!go||m.querySelector('[data-sx4="uask"]')||!LASTID||Date.now()-LASTID.at>8000)return;
+ var q=go.parentNode;if(!q)return;var b=document.createElement('button');b.className='btn';b.setAttribute('data-sx4','uask');b.setAttribute('data-n',LASTID.i);b.style.cssText='width:100%;margin:0 0 8px;border-color:#efc4c0;color:var(--neg);font-weight:800';b.textContent='↩ '+L('ڤەگەڕینە (ئەڤ کارە ژێببە)','Undo (remove this entry)','Geri al (bu kaydı kaldır)');q.parentNode.insertBefore(b,q);var tt=document.getElementById('toast');if(tt)tt.innerHTML='';PENDU=LASTID.i;}).observe(document.getElementById('modal')||document.body,{childList:true,subtree:true});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-sx4="uask"]');if(!b)return;ev.preventDefault();ev.stopPropagation();PENDU=null;closeModal();undo(b.dataset.n);LASTID=null;var e=document.getElementById('toast');if(e)e.innerHTML='';},true);
+
+/* 11) menü tek satır */
+var st6=document.createElement('style');st6.textContent='#tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}#tabs .tab{flex:1 1 0!important;min-width:0!important;padding-left:1px!important;padding-right:1px!important;white-space:nowrap}#tabs .tab{white-space:normal!important}#tabs .tab span:last-child{font-size:.62rem;line-height:1.05;text-align:center;max-width:100%;overflow-wrap:anywhere}';document.head.appendChild(st6);
+
 render();
 })();
 </script>
@@ -1690,6 +1718,10 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 function kurInput(ev){var e=ev.target,D=e&&e.dataset;if(!D||!D.kf)return;KF[D.kf]=e.value;var r=document.getElementById('kurRes');if(r)r.innerHTML=kurRes();}
 document.addEventListener('input',kurInput);document.addEventListener('change',kurInput);
 })();
+
+/* ===== randevular: her gece 12'de geçmiş günün randevuları kendiliğinden silinir ===== */
+(function(){var last='';function purge(){var td=today();if(td===last)return;last=td;var n=0;DB.tx.forEach(function(x){if(x.t==='appt'&&!x.del&&x.d&&x.d<td){x.del=1;x.act='auto';x.u=Date.now();n++;}});if(n){save();try{render();}catch(e){}}}
+ purge();setInterval(purge,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)purge();});})();
 </script>
 </body>
 </html>
