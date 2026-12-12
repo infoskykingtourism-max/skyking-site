@@ -1889,5 +1889,11 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
  pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:'بەڕێز '+x.pat+'، ژڤانێ هەوە: '+dshow(x.d)+' · '+fmtTime(x.time)+'\nDear '+x.pat+', your appointment: '+dshow(x.d)+' · '+fmtTime(x.time)});},true);
 </script>
 
+
+<script>
+window.apptRow=function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="mini" data-act="apptMenu" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button></div>';};
+apptRow=window.apptRow;
+</script>
+
 </body>
 </html>
