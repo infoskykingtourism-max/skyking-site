@@ -1823,5 +1823,21 @@ window.vJiyan=function(){var appts=DB.tx.filter(function(x){return x.t==='appt'&
 vJiyan=window.vJiyan;
 </script>
 
+
+<script>
+/* v77: appointment row only edit; menu: edit / receipt WhatsApp / delete */
+window.apptRow=function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="mini" data-sx3="apptmenu" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button></div>';};
+apptRow=window.apptRow;
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-sx3="apptmenu"],[data-sx3="apptwa"]');if(!el)return;var x=findTx(el.dataset.i);if(!x)return;
+ if(el.dataset.sx3==='apptwa'){var n=String(x.ph||'').replace(/[^0-9]/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);
+  var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق:\n📅 '+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?'\n🦷 '+x.treat:'')+'\n0750 912 1101';
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');return;}
+ openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
+ +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
+ +(x.ph?'<button class="btn" data-sx3="apptwa" data-i="'+x.i+'">🧾 '+L('مەقبووزێ ب WhatsAppێ بهنێرە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
+ +'<button class="btn" data-apptdel="'+x.i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
+ +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
+</script>
+
 </body>
 </html>
