@@ -703,6 +703,11 @@ window.hdrTools=function(){var r=document.querySelector('header .hrow');if(!r)re
  w.innerHTML=(S.view!=='home'?'<button class="hpill" data-act="goBack">‹ '+t('back')+'</button>':'')+'<button class="hpill'+(S.view==='settings'||S.view==='records'?' on':'')+'" data-view="settings" title="'+t('settings')+'">⚙️ '+t('settings')+'</button>';};
 hdrTools=window.hdrTools;
 </script>
+
+<script>
+var st8=document.createElement('style');st8.textContent='.amt,.hkv,.kv b,.otr b,.ot td.n,table.rep td.n,.pfbox b,.pfr b{direction:ltr;unicode-bidi:isolate}';
+document.head.appendChild(st8);
+</script>
 </body></html>');w.document.close();}
 function receiptData(x){
  var no=String(x.i).slice(-6).toUpperCase(), cur=x.cur||'IQD';
@@ -1065,7 +1070,7 @@ function partyStatement(kind,name){var isLab=kind==='lab';
 
 /* ---------- 4) borç hatırlatma ---------- */
 function clean(x){return String(x).replace(/\*/g,'').replace(/[\u{1F300}-\u{1FAFF}\u200E]/gu,'');}
-function remKu(name,R){return 'بەڕێز '+name+'، سلاڤ و ڕێز.\nل دویڤ حسابێن کلینیکێ، بڕێ مای ل سەر هەوە: *\u2066'+pairTxt(R)+'\u2069*\nتکایە دەمەکێ گونجای سەرەدانا کلینیکێ بکەن یان پەیوەندیێ ب مە بکەن.\nسوپاس بۆ تێگەهشتنا هەوە 🦷\n‎'+CLINIC_PH.replace(/ /g,'')+'‎';}
+function remKu(name,R){return 'بەڕێز '+name+'، سلاڤ و ڕێز.\nل دویڤ حسابێن کلینیکێ، بڕێ مای ل سەر هەوە:\n*\u2066'+pairTxt(R)+'\u2069*\nتکایە دەمەکێ گونجای سەرەدانا کلینیکێ بکەن یان پەیوەندیێ ب مە بکەن.\nسوپاس بۆ تێگەهشتنا هەوە 🦷\n‎'+CLINIC_PH.replace(/ /g,'')+'‎';}
 function remEn(name,R){return 'Dear '+name+',\nAccording to our records, your remaining balance is *'+pairTxt(R)+'*.\nPlease visit the clinic or contact us at your convenience.\nThank you for your understanding.\nDr. Shilan Fareeq Clinic · '+CLINIC_PH;}
 function remText(name,R){return '(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)\n'+remKu(name,R)+'\n———\n(This is an automated message from Dr. Shilan Fareeq Clinic)\n'+remEn(name,R);}
 function wkStart(){var d=new Date();d.setDate(d.getDate()-d.getDay());return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
@@ -1080,7 +1085,7 @@ function debtCard(full){var ds=debtors();if(!ds.length)return full?'<div class="
  if(!full)return due?'<div class="card" data-sx2="debts" style="cursor:pointer;background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00;margin:0">💬 '+L('بیرئینانا دەینێ','Debt reminders','Borç hatırlatma')+' <span class="sxdot"></span> '+due+'</h2><div class="sub">'+L('ئەڤ هەفتە بیرئینان بۆ وان نەهاتیە هنارتن ›','Not reminded this week ›','Bu hafta hatırlatma gönderilmedi ›')+'</div></div>':'';
  return '<div class="card"><h2>💬 '+L('نەخۆشێن دەیندار','Patients with debt','Borçlu hastalar')+' ('+ds.length+')</h2><div class="hint">'+L('خالا سۆر: ئەڤ هەفتە بیرئینان نەهاتیە هنارتن. هەر یەکشەمبی دووبارە دیار دبیت.','Red dot: not reminded this week. It comes back every Sunday.','Kırmızı nokta: bu hafta hatırlatılmadı. Her pazar yeniden çıkar.')+'</div>'
   +ds.map(function(x){var n=daysAgo(x.o);return '<div class="row"><div class="main"><b data-pat="'+esc(x.p.name)+'" style="cursor:pointer">'+(needRem(x.p.name)?'<span class="sxdot"></span> ':'')+esc(x.p.name)+'</b><div class="sub">'+(x.p.ph?esc(x.p.ph)+' · ':'<span style="color:var(--neg)">'+L('ژمارا تەلەفۆنێ نینە','No phone','Telefon yok')+'</span> · ')+'<span style="'+(n>30?'color:var(--neg);font-weight:700':'')+'">'+dshow(x.o)+' ('+n+' '+L('ڕۆژ','days','gün')+')</span>'+(remMap()[x.p.name]?' · ✓ '+dshow(remMap()[x.p.name]):'')+'</div></div><div class="amt neg">'+fmtPair(x.d.USD,x.d.IQD)+'</div>'
-   +'<button class="mini" data-sx2="remtxt" data-n="'+esc(x.p.name)+'" title="WhatsApp">💬</button><button class="mini" data-sx2="rempdf" data-n="'+esc(x.p.name)+'" title="PDF">📄</button></div>';}).join('')+'</div>';}
+   +'<button class="mini" data-act="editPatReg" data-p="'+esc(x.p.name)+'" title="✏️">✏️</button><button class="mini" data-sx2="rempdf" data-n="'+esc(x.p.name)+'" title="PDF">📄</button></div>';}).join('')+'</div>';}
 function remTxtModal(name){var p=patients().filter(function(q){return q.name===name;})[0];if(!p)return;var R=patDebt(p);
  openModal('<h2>💬 '+esc(name)+'</h2><div class="fld"><label>'+t('phone')+'</label><input id="sxPh" inputmode="tel" value="'+esc(p.ph||'')+'"></div><div class="fld"><label>'+L('نامە','Message','Mesaj')+'</label><textarea id="sxTxt2" rows="12" dir="auto">'+esc(remText(name,R))+'</textarea></div>'
   +'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-sx2="remgo" data-n="'+esc(name)+'">💬 WhatsApp</button></div>');}
@@ -1173,7 +1178,7 @@ function unpaidCard(){var list=unpaidTreats().sort(function(a,b){return (b.u||0)
   +(order.length?order.map(function(n){var g=groups[n];var gt={USD:0,IQD:0};g.forEach(function(x){gt[x.cur||'IQD']+=treatLeft(x);});
    return (g.length>1?'<div class="ugrp" data-pat="'+esc(n)+'">'+esc(n)+' · '+g.length+' · <span class="neg">'+pairTxt(gt)+'</span></div>':'')
     +g.map(function(x){var age=daysAgo(x.d);return '<div class="row"><div class="main"><b data-pat="'+esc(x.pat)+'" style="cursor:pointer">'+(needRem(x.pat)?'<span class="sxdot"></span> ':'')+esc(x.pat)+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.treat||'')+' · '+L('هەمی','total','toplam')+' '+fmt(x.total,x.cur)+(age>30?' · <span class="neg">'+age+' '+L('ڕۆژ','days','gün')+'</span>':'')+'</div></div><div class="amt neg">'+fmt(treatLeft(x),x.cur)+'</div>'
-     +'<button class="mini pay" data-pay="'+x.i+'" title="'+t('pay')+'">💵</button><button class="mini" data-sx2="remtxt" data-n="'+esc(x.pat)+'" title="WhatsApp">💬</button><button class="mini" data-act="receiptTx" data-i="'+x.i+'" title="'+t('receipt')+'">🧾</button></div>';}).join('');}).join(''):'<div class="empty">'+L('هەمی هاتینە دان ✓','All paid ✓','Hepsi ödendi ✓')+'</div>')+'</div>';}
+     +'<button class="mini pay" data-pay="'+x.i+'" title="'+t('pay')+'">💵</button><button class="mini" data-act="editPatReg" data-p="'+esc(x.pat)+'" title="✏️">✏️</button><button class="mini" data-act="receiptTx" data-i="'+x.i+'" title="'+t('receipt')+'">🧾</button></div>';}).join('');}).join(''):'<div class="empty">'+L('هەمی هاتینە دان ✓','All paid ✓','Hepsi ödendi ✓')+'</div>')+'</div>';}
 window.vHome=function(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0,IQD:0};patients().forEach(function(p){var d=patDebt(p);pd.USD+=d.USD;pd.IQD+=d.IQD;});
  var ld={USD:0,IQD:0};names('lab').forEach(function(n){var b=labBal(n);ld.USD+=b.USD;ld.IQD+=b.IQD;});
  var sd={USD:0,IQD:0};names('sup').forEach(function(n){var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});
@@ -1428,7 +1433,7 @@ window.vPatientDetail=function(){var p=patients().filter(function(x){return x.na
  return head('👤',esc(p.name)+' '+gBadge(p.g))
   +'<div class="card pcard"><div class="pcg"><div><span>'+t('phone')+'</span><b>'+esc(p.ph||'—')+'</b></div><div><span>'+t('treatments')+'</span><b>'+p.treats.length+'</b></div><div><span>'+t('total')+'</span><b>'+pairTxt(T)+'</b></div><div><span>'+L('هاتیە دان','Paid','Ödenen')+'</span><b class="pos">'+pairTxt(P)+'</b></div><div class="w"><span>'+t('remaining')+'</span><b class="'+(owe?'neg':'pos')+'">'+(owe?fmtPair(d.USD,d.IQD):'✓ '+t('paidFull'))+'</b></div></div>'
   +'<div class="quick" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="btn pri" data-act="newTreatPat">🦷 '+t('newTreat')+'</button><button class="btn" data-sx2="pstat" data-n="'+esc(p.name)+'">📄 '+L('کەشفا حسابی','Statement','Hesap dökümü')+'</button>'
-  +(owe?'<button class="btn" data-sx2="remtxt" data-n="'+esc(p.name)+'">💬 '+L('بیرئینانا دەینێ','Debt reminder','Borç hatırlatma')+'</button><button class="btn" data-sx2="rempdf" data-n="'+esc(p.name)+'">📄 '+L('بیرئینان PDF','Reminder PDF','Hatırlatma PDF')+'</button>':'')
+  +(owe?'<button class="btn" data-act="editPatReg" data-p="'+esc(p.name)+'">✏️ '+t('edit')+'</button><button class="btn" data-sx2="rempdf" data-n="'+esc(p.name)+'">📄 '+L('بیرئینان PDF','Reminder PDF','Hatırlatma PDF')+'</button>':'')
   +(p.ph?'<a class="btn" href="tel:'+esc(p.ph)+'">📞 '+t('call')+'</a>':'')+'<button class="btn" data-act="editPatReg" data-p="'+esc(p.name)+'">✏️ '+t('patReg')+'</button></div></div>'
   +'<div class="card"><h2>🦷 '+L('ددانێن هاتینە چارەسەرکرن','Treated teeth','Tedavi edilen dişler')+(tl.length?' — '+tl.join(', '):'')+'</h2>'+chartView(tl)+(tl.length?'':'<div class="hint">'+L('هێشتا چ ددان نەهاتینە دیارکرن','No teeth recorded yet','Henüz diş işaretlenmedi')+'</div>')+'</div>'
   +'<div class="card"><h2>🧾 '+L('مێژوویا نەخۆشی','Patient history','Hasta geçmişi')+' <span class="cnt">'+hist.length+'</span></h2>'+opsTable(hist)+'</div>';};
