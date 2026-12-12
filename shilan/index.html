@@ -1752,5 +1752,31 @@ var st10=document.createElement('style');st10.textContent='@media(max-width:640p
 document.head.appendChild(st10);
 </script>
 
+
+<script>
+/* v66: tx row order: date, name, treatment; total beside; debt red below */
+window.txRow=function(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'💼',diploma:'🎓',appt:'📅',rem:'⏰',pat:'👤',note:'📝'}[x.t]||'•';
+ var refTr=x.t==='pay'?DB.tx.filter(function(y){return y.i===x.ref;})[0]:null;
+ var title=x.t==='note'?(x.text||t('myNotes')):x.t==='rem'?(x.text||t('reminders')):x.t==='pay'?(refTr?refTr.pat+' · '+t('pay'):t('pay')):(x.pat||x.lab||x.sup||x.desc||x.t);
+ var what=(x.treat?esc(x.treat):'')+(x.mat?(x.treat?' · ':'')+esc(x.mat)+(x.teeth&&x.teeth.length?' '+x.teeth.slice().sort(function(a,b){return a-b;}).join(','):''):'')+(x.item?esc(x.item):'')+(x.t==='appt'&&x.time?fmtTime(x.time):'')+(x.shade?' · 🎨 '+esc(x.shade):'');
+ var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var cur=x.cur||(refTr?refTr.cur:'IQD');
+ var extra='';if(x.t==='treat'){var l=treatLeft(x);extra=l>0.004?'<div style="margin-top:6px"><span class="badge due" style="white-space:nowrap">'+t('remaining')+' '+fmt(l,cur)+'</span></div>':'<div style="margin-top:6px"><span class="badge ok">'+t('paidFull')+'</span></div>';}
+ return '<div class="row" style="align-items:flex-start"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><div class="sub">'+dshow(x.d)+'</div><b>'+esc(title)+'</b>'+(what?'<div class="sub">'+what+'</div>':'')+extra+'</div><div class="amt" style="white-space:nowrap">'+(amt!=null?fmt(amt,cur):'')+'</div>'
+ +'<button class="mini" data-sx3="txmenu" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button></div>';};
+txRow=window.txRow;
+</script>
+
+
+<script>
+/* v67: edit button opens menu: edit / receipt / delete */
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-sx3="txmenu"]');if(!el)return;var i=el.dataset.i;var x=findTx(i);if(!x)return;
+ var canRec=['treat','pay','lab','labpay','sup','suppay','exp','jexp','salary','diploma'].indexOf(x.t)>=0;
+ openModal('<h2>✏️ '+esc(x.pat||x.lab||x.sup||x.desc||'')+'</h2><div class="acts" style="flex-direction:column;align-items:stretch">'
+ +'<button class="btn pri" data-act="editTx" data-i="'+i+'">✏️ '+t('edit')+'</button>'
+ +(canRec?'<button class="btn" data-act="receiptTx" data-i="'+i+'">🧾 '+L('مەقبووزێ بهنێرە','Send receipt','Makbuz gönder')+'</button>':'')
+ +'<button class="btn" data-act="delTx" data-i="'+i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
+ +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
+</script>
+
 </body>
 </html>
