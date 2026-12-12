@@ -201,7 +201,7 @@ function loadNotes(){try{return JSON.parse(localStorage.getItem(NOTES_LS)||'[]')
 function saveNotes(n){try{localStorage.setItem(NOTES_LS,JSON.stringify(n));}catch(e){}}
 
 function sharedNotes(){return DB.tx.filter(function(x){return x.t==='note'&&!x.del;}).sort(function(a,b){return (b.u||0)-(a.u||0);});}
-function noteRow(x){var who=x.who==='jiyan'?esc(DB.set.emp||'Jiyan'):'Dr. Shilan';return '<div class="row"><div class="main"><b>'+esc(x.text)+'</b><div class="sub">'+who+' · '+dshow(x.d)+'</div></div><button class="btn sm" data-act="editTx" data-id="'+x.i+'">✏️</button><button class="btn sm danger" data-act="delTx" data-id="'+x.i+'">🗑</button></div>';}
+function noteRow(x){var who=x.who==='jiyan'?esc(DB.set.emp||'Jiyan'):'Dr. Shilan';return '<div class="row"><div class="main"><b>'+esc(x.text)+'</b><div class="sub">'+who+' · '+dshow(x.d)+'</div></div><button class="btn sm" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="btn sm danger" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
 function migrateNotes(){try{if(localStorage.getItem(NOTES_LS+'_mig'))return;var ns=loadNotes();ns.forEach(function(n){addTx({t:'note',text:n.text,who:'jiyan',d:n.d||today()});});localStorage.setItem(NOTES_LS+'_mig','1');saveNotes([]);}catch(e){}}
 function vNotes(){var ns=sharedNotes();return '<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newNote"><span class="ic">📝</span>'+t('newNote')+'</button></div><div class="card" style="margin-top:12px"><h2>'+t('myNotes')+'</h2>'+(ns.length?ns.map(noteRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function formKur(){openModal('<h2>$ '+t('kur')+'</h2>'+
@@ -320,6 +320,90 @@ document.getElementById('langBtn').addEventListener('click',function(){DB.set.la
 document.getElementById('modal').addEventListener('click',function(ev){if(ev.target.id==='modalBg')closeModal();});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 migrateNotes();render();setTimeout(syncNow,800);
+</script>
+<script>
+/* ===== DÖVİZ KURLARI (12.12.2026): Skyking programındaki $ penceresinin aynısı ===== */
+/* Kurlar aynı kaynaklardan gelir (Telegram @iraqborsa, @dollariraqi, Shafaq News, Media Mubasher; euro/TL dünya kurundan).
+   Tarayıcı bu siteleri doğrudan okuyamadığı için klinik sunucusu (Apps Script, action=kur) Skyking'in kur servisini aktarır.
+   Hesapta Skyking'deki gizli ekleme aynen var: Alıyorum = sonuca eklenir, Veriyorum = sonuçtan düşülür. Hiçbir kayıt değişmez. */
+(function(){
+var KUR=null,KUR_LOAD=false,KUR_ERR='',KF={mode:'r',amt:'',from:'usd',to:'iqd'};
+var KUR_EK={iqd:1000,usd:1,eur:1,tl:50};
+function T(ku,en,tr){var l=DB.set.lang;return l==='en'?en:(l==='tr'?tr:ku);}
+function AD(c){return {iqd:T('دینار','Dinar','Dinar'),usd:T('دۆلار','Dollar','Dolar'),eur:T('یۆرۆ','Euro','Euro'),tl:T('لیرەیا تورکی','Turkish lira','TL')}[c];}
+var KUR_SY={iqd:'dinar',usd:'$',eur:'€',tl:'TL'};
+try{KUR=JSON.parse(localStorage.getItem('sk_kur')||'null');}catch(e){KUR=null;}
+function kurGun(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function kurEl(){try{var m=JSON.parse(localStorage.getItem('sk_kur_el')||'null');return m&&m.d===kurGun()&&m.s>0?m:null;}catch(e){return null;}}
+function kurRates(){var el=kurEl(),w=KUR&&KUR.world,u=el?{buy:el.b,sell:el.s}:(KUR&&KUR.usd);
+ if(!u)return null;var R={usd:{b:u.buy,s:u.sell}};
+ if(w&&w.EUR&&w.TRY){R.eur={b:Math.round(u.buy/w.EUR),s:Math.round(u.sell/w.EUR)};R.tl={b:Math.round(u.buy/w.TRY),s:Math.round(u.sell/w.TRY)};}
+ else{if(KUR&&KUR.eur)R.eur={b:KUR.eur.buy,s:KUR.eur.sell};if(KUR&&KUR.tl)R.tl={b:KUR.tl.buy,s:KUR.tl.sell};}
+ return R;}
+function key(){return (DB.set&&DB.set.syncKey)||localStorage.getItem('shilan_key')||'';}
+function open(){return document.getElementById('kurBox')!=null;}
+function kurLoad(force){
+ if(KUR_LOAD)return;if(!force&&KUR&&KUR._t&&Date.now()-KUR._t<10*60e3)return;
+ if(!key()){KUR_ERR=T('بۆ کورسێ، کلیلا گەهاندنێ پێدڤیە.','A sync key is needed for live rates.','Canlı kur için erişim anahtarı gerekir.');return;}
+ KUR_LOAD=true;KUR_ERR='';
+ fetch(SYNC_URL+'?key='+encodeURIComponent(key())+'&action=kur',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+  if(j&&j.usd){j._t=Date.now();KUR=j;try{localStorage.setItem('sk_kur',JSON.stringify(j));}catch(e){}}
+  else KUR_ERR=T('کورس ژ ژێدەران نەهاتە خواندن. دشێی ب دەست بنڤیسی.','Rates could not be read from the sources. You can enter them by hand.','Kaynaklardan kur okunamadı. Elle girebilirsiniz.');
+ }).catch(function(){KUR_ERR=T('نەگەهشتە خزمەتگوزاریا کورسێ (ئینتەرنێت؟). دوماهیک کورس دهێتە نیشاندان.','Could not reach the rate service (internet?). Showing the last known rate.','Kur servisine ulaşılamadı (internet?). Son bilinen kur gösteriliyor.');})
+ .then(function(){KUR_LOAD=false;if(open())draw();});}
+function kurN(v,c){return c==='iqd'?Math.round(v).toLocaleString('en-US'):(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function kurSaat(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d))return '';var g=kurGun()===d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+ return (g?'':('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+' ')+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function kurRes(){
+ var R=kurRates(),a=parseFloat(String(KF.amt).replace(/,/g,'')),f=KF.from,t=KF.to;
+ if(!R)return '<div class="hint">'+T('کورس نینە.','No rate.','Kur yok.')+'</div>';
+ if(!(a>0))return '<div class="hint">'+T('بڕێ پارەی بنڤیسە.','Type the amount.','Tutarı yazın.')+'</div>';
+ if(f===t)return '<div class="hint" style="color:var(--neg)">'+T('دوو دراڤێن جودا هەلبژێرە.','Choose two different currencies.','İki farklı para birimi seçin.')+'</div>';
+ if((f!=='iqd'&&!R[f])||(t!=='iqd'&&!R[t]))return '<div class="hint" style="color:var(--neg)">'+T('کورسا ڤێ دراڤی نوکە نینە.','No rate for this currency right now.','Bu para biriminin kuru şu an yok.')+'</div>';
+ var B=function(c){return c==='iqd'?1:R[c].b/100;},Sx=function(c){return c==='iqd'?1:R[c].s/100;};
+ var al=KF.mode==='r',r=al?a*Sx(f)/B(t)+KUR_EK[t]:a*B(f)/Sx(t)-KUR_EK[t];if(r<0)r=0;
+ var col=al?'#137333':'#0b5cad',bg=al?'#e6f4ea':'#e8f0fb';
+ return '<div style="background:'+bg+';border-radius:12px;padding:12px 14px"><div style="color:'+col+';font-weight:700;font-size:.85rem">'+(al?T('ژ کڕیاری وەرگرە','Take from customer','Müşteriden al'):T('بدە کڕیاری','Give to customer','Müşteriye ver'))+'</div>'
+  +'<div style="font-size:1.7rem;font-weight:800;color:'+col+'" dir="ltr">'+kurN(r,t)+' '+KUR_SY[t]+'</div>'
+  +'<div class="hint" dir="ltr">'+kurN(a,f)+' '+KUR_SY[f]+' '+T('بەرامبەر','equivalent','karşılığı')+'</div></div>';}
+function kurOpt(v){return ['usd','iqd','eur','tl'].map(function(c){return '<option value="'+c+'"'+(c===v?' selected':'')+'>'+AD(c)+'</option>';}).join('');}
+function mKur(){
+ var R=kurRates(),el=kurEl(),h='<div id="kurBox"><h2>$ '+T('کورسێن دراڤی','Exchange rates','Döviz kurları')+'</h2>';
+ if(R){
+  h+='<table style="width:100%;border-collapse:collapse;margin:4px 0 2px"><thead><tr><th style="text-align:start;padding:6px 4px"></th><th style="text-align:right;padding:6px 4px">'+T('کڕین','Buy','Alış')+'</th><th style="text-align:right;padding:6px 4px">'+T('فرۆتن','Sell','Satış')+'</th></tr></thead><tbody>'
+   +[['usd','100 $'],['eur','100 €'],['tl','100 TL']].map(function(x){var v=R[x[0]];return '<tr style="border-top:1px solid var(--line)"><td style="padding:7px 4px" dir="ltr"><b>'+x[1]+'</b></td><td style="text-align:right;padding:7px 4px" dir="ltr">'+(v?kurN(v.b,'iqd'):'—')+'</td><td style="text-align:right;padding:7px 4px" dir="ltr">'+(v?kurN(v.s,'iqd'):'—')+'</td></tr>';}).join('')+'</tbody></table>';
+  h+='<div class="hint" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span>'+(el?'✎ '+T('ئەڤرۆ ب دەست هاتە نڤیسین','Entered by hand today','Bugün elle girildi'):T('بۆرسا هەولێر/دهۆک','Erbil/Duhok exchange','Erbil/Duhok borsası')+' · '+((KUR&&KUR.sources||[]).filter(function(s){return s.used;}).length)+' '+T('ژێدەر','sources','kaynak')+' · '+kurSaat(KUR&&KUR.at))+'</span>'
+   +'<button type="button" class="btn sm" data-kx="reload">'+(KUR_LOAD?T('بارکرن…','Loading…','Yükleniyor…'):'↻ '+T('نویکرن','Refresh','Yenile'))+'</button></div>';
+ }else h+='<div class="hint" style="margin:6px 0">'+(KUR_LOAD?T('کورس دهێنە بارکرن…','Loading rates…','Kurlar yükleniyor…'):T('هێشتا کورس نەهاتینە وەرگرتن.','Rates not received yet.','Kur henüz alınamadı.'))+'</div>';
+ if(KUR_ERR)h+='<div class="hint" style="color:var(--neg);margin-top:4px">'+esc(KUR_ERR)+'</div>';
+ h+='<div style="margin-top:12px"><div class="fld"><div class="seg"><button type="button" class="'+(KF.mode==='r'?'on':'')+'" data-kx="mode" data-v="r">'+T('وەردگرم','I receive','Alıyorum')+'</button><button type="button" class="'+(KF.mode==='g'?'on':'')+'" data-kx="mode" data-v="g">'+T('ددەم','I give','Veriyorum')+'</button></div></div>'
+  +'<div class="fld"><label>'+T('بڕ','Amount','Tutar')+'</label><input inputmode="decimal" data-kf="amt" value="'+esc(KF.amt)+'" placeholder="150" autocomplete="off" dir="ltr"></div>'
+  +'<div class="fld"><label>'+T('دراڤ','Currency','Para birimi')+'</label><div style="display:flex;gap:6px;align-items:center" dir="ltr"><select data-kf="from" style="flex:1">'+kurOpt(KF.from)+'</select><span>→</span><select data-kf="to" style="flex:1">'+kurOpt(KF.to)+'</select></div></div>'
+  +'<div class="fld" id="kurRes">'+kurRes()+'</div></div>';
+ var src=(KUR&&KUR.sources)||[];
+ h+='<details style="margin-top:12px"><summary class="hint" style="cursor:pointer">'+T('ژێدەر و راستکرنا ب دەست','Sources and manual correction','Kaynaklar ve elle düzeltme')+'</summary><div class="hint" style="margin-top:6px;line-height:1.7" dir="ltr">'
+  +src.map(function(s){return '<div>'+(s.ok?(s.used?'✓':'·'):'✗')+' '+esc(s.name)+(s.ok?': '+kurN(s.sell,'iqd')+(s.buy?' / '+kurN(s.buy,'iqd'):'')+' '+esc(s.city||'')+' · '+kurSaat(s.at)+(s.stale?' (old)':(s.used?'':' (outlier)')):' —')+'</div>';}).join('')
+  +(KUR&&KUR.world?'<div>Euro/TL: '+esc(KUR.world.src||'')+' (1$ = '+(+KUR.world.EUR).toFixed(4)+' € · '+(+KUR.world.TRY).toFixed(2)+' TL)</div>':'')+'</div>'
+  +'<div class="frow" style="margin-top:8px"><div class="fld"><label>100$ '+T('کڕین (ئەڤرۆ)','buy (today)','alış (bugün)')+'</label><input inputmode="numeric" data-kurel="b" value="'+(el?el.b:(R?R.usd.b:''))+'" autocomplete="off" dir="ltr"></div>'
+  +'<div class="fld"><label>100$ '+T('فرۆتن (ئەڤرۆ)','sell (today)','satış (bugün)')+'</label><input inputmode="numeric" data-kurel="s" value="'+(el?el.s:(R?R.usd.s:''))+'" autocomplete="off" dir="ltr"></div></div>'
+  +'<div class="hint" id="kurElErr" style="color:var(--neg)"></div><div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm pri" data-kx="elsave">'+T('پاشەکەفتا ب دەست','Save manually','Elle kaydet')+'</button>'+(el?'<button type="button" class="btn sm" data-kx="elclear">'+T('ڤەگەڕە کورسا ئۆتۆماتیک','Back to automatic rate','Otomatik kura dön')+'</button>':'')+'</div></details>'
+  +'<div class="acts"><button class="btn" data-act="closeM">'+T('داخستن','Close','Kapat')+'</button></div></div>';
+ return h;}
+function draw(){var f=document.activeElement,fk=f&&f.dataset&&f.dataset.kf;openModal(mKur());if(fk){var e=document.querySelector('[data-kf="'+fk+'"]');if(e){e.focus();try{var n=e.value.length;e.setSelectionRange(n,n);}catch(_){}}}}
+window.formKur=function(){draw();kurLoad(false);};
+try{formKur=window.formKur;}catch(e){}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-kx]');if(!b)return;ev.preventDefault();ev.stopPropagation();var a=b.dataset.kx;
+ if(a==='reload'){kurLoad(true);draw();}
+ else if(a==='mode'){KF.mode=b.dataset.v==='g'?'g':'r';draw();}
+ else if(a==='elsave'){var g=function(k){var e=document.querySelector('[data-kurel="'+k+'"]');return e?Math.round(parseFloat(String(e.value).replace(/,/g,''))):0;};
+  var B=g('b'),S2=g('s'),er=document.getElementById('kurElErr');
+  if(!(B>=50000&&S2>=50000)){if(er)er.textContent=T('بۆ 100$ کڕین و فرۆتنێ بنڤیسە (نموونە 168750).','Enter buy and sell for 100$ (e.g. 168750).','100$ için alış ve satışı yazın (örn. 168750).');return;}
+  if(B>S2){var x=B;B=S2;S2=x;}
+  try{localStorage.setItem('sk_kur_el',JSON.stringify({d:kurGun(),b:B,s:S2}));}catch(e){}toast(T('کورسا ئەڤرۆ ب دەست هاتە پاشەکەفتکرن','Today’s rate saved manually','Bugünkü kur elle kaydedildi'));draw();}
+ else if(a==='elclear'){try{localStorage.removeItem('sk_kur_el');}catch(e){}draw();}},true);
+function kurInput(ev){var e=ev.target,D=e&&e.dataset;if(!D||!D.kf)return;KF[D.kf]=e.value;var r=document.getElementById('kurRes');if(r)r.innerHTML=kurRes();}
+document.addEventListener('input',kurInput);document.addEventListener('change',kurInput);
+})();
 </script>
 </body>
 </html>
