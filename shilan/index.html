@@ -1879,7 +1879,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
 /* v85: appointment receipt as international-style PDF */
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act="apptWa"]');if(!el)return;ev.stopImmediatePropagation();var x=findTx(el.dataset.i);if(!x)return;
  var body='<div class="auto">(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)<br>(This is an automated message from Dr. Shilan Fareeq Clinic)</div>'
- +'<div class="msg rtl">بەڕێز '+esc(x.pat||'')+'، ژڤانێ هەوە هاتیە پشتڕاستکرن.</div>'
+ +'<div class="msg rtl">بەڕێز '+esc(x.pat||'')+'، سباهی دەمژمێر '+fmtTime(x.time)+' ژڤانێ تەیە ل کلینیکا د. شیلان فەریق.</div>'
  +'<div class="msg">Dear '+esc(x.pat||'')+', your appointment is confirmed.</div>'
  +'<div class="info"><div class="r"><span class="k">Patient</span><span class="v">'+esc(x.pat||'')+'</span></div>'
  +(x.ph?'<div class="r"><span class="k">Phone</span><span class="v">'+esc(x.ph)+'</span></div>':'')
@@ -1888,7 +1888,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
  +(x.treat?'<div class="r"><span class="k">Treatment</span><span class="v">'+esc(x.treat)+'</span></div>':'')
  +'<div class="r"><span class="k">Clinic</span><span class="v">Duhok - Malta</span></div></div>'
  +'<div class="msg rtl">سوپاس بۆ هەلبژارتنا هەوە.</div><div class="msg">Thank you for choosing us.</div>';
- pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:'بەڕێز '+x.pat+'، ژڤانێ هەوە: '+dshow(x.d)+' · '+fmtTime(x.time)+'\nDear '+x.pat+', your appointment: '+dshow(x.d)+' · '+fmtTime(x.time)});},true);
+ pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:'بەڕێز '+x.pat+'، سباهی دەمژمێر '+fmtTime(x.time)+' ژڤانێ تەیە ل کلینیکا د. شیلان فەریق.\nDear '+x.pat+', your appointment is tomorrow at '+fmtTime(x.time)+' at Dr. Shilan Fareeq Clinic.'});},true);
 </script>
 
 
