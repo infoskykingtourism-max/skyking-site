@@ -1279,7 +1279,7 @@ window.vHome=function(){var td=today(),m=td.slice(0,7),mc=monthCalc(m);var pd={U
  var r=rgGet('home','today');var list=DB.tx.filter(function(x){return !x.del&&OPS_T.indexOf(x.t)>=0&&inR(x,r)&&qMatch(x,S.sq_home);}).sort(sortNew);
  return h+rgBar('home','today')+searchBox('sq_home',S.sq_home)+'<div class="card"><h2>🧾 '+rTxt(r)+' <span class="cnt">'+list.length+'</span></h2>'+opsTable(list)+'</div>';};
 vHome=window.vHome;
-function monthName(m){var p=String(m).split('-');return p[1]+'/'+p[0];}catch(e){return m;}}
+function monthName(m){var p=String(m).split('-');return p[1]+'/'+p[0];}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-go],[data-sx3]');if(!b)return;ev.stopPropagation();
  if(b.dataset.sx3==='kpi'){S.kpiOn=!S.kpiOn;render();return;}
  if(b.dataset.sx3==='pm'){var p=(S.pMonth||today().slice(0,7)).split('-'),d=new Date(+p[0],+p[1]-1+(+b.dataset.n),1);S.pMonth=ym(d);render();return;}
