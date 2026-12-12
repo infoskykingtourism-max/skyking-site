@@ -1731,7 +1731,7 @@ var _vJiyan8=window.vJiyan;window.vJiyan=function(){var h=_vJiyan8();
   return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b>'+(x.del?' <span class="badge due">'+L('ژێبراوە','Deleted','Silinmiş')+'</span>':(past?' <span class="badge">'+L('دەربازبوو','Past','Geçmiş')+'</span>':''))+'<div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div></div>';}).join('');
  return h+'<div class="card"><h2>🗂️ '+L('مێژوویا ژڤانان','Appointment history','Randevu geçmişi')+'</h2>'
   +'<div class="frow"><div class="fld"><label>'+L('ژ','From','Başlangıç')+'</label><input type="date" id="apptFrom" value="'+f+'"></div><div class="fld"><label>'+L('هەتا','To','Bitiş')+'</label><input type="date" id="apptTo" value="'+tt+'"></div></div>'
-  +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤ بگەڕێ…','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
+  +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤی بنڤێسە و لێ بگەرهە','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
   +(rows||'<div class="empty">'+t('noAppt')+'</div>')+'</div>';};
 vJiyan=window.vJiyan;
 document.addEventListener('change',function(ev){var e=ev.target;if(!e)return;
@@ -1818,7 +1818,7 @@ window.vJiyan=function(){var appts=DB.tx.filter(function(x){return x.t==='appt'&
  +'<div class="card" style="margin-top:12px"><h2>'+t('weekAppts')+'</h2>'+(appts.length?Object.keys(byDay).sort().map(function(d){return '<div style="font-weight:800;color:var(--navy);margin:10px 0 2px">'+dayLabel(d)+'</div>'+byDay[d].map(apptRow).join('');}).join(''):'<div class="empty">'+t('noAppt')+'</div>')+'</div>'
  +'<div class="card"><h2>🗂️ '+L('مێژوویا ژڤانان','Appointment history','Randevu geçmişi')+'</h2>'
  +'<div class="frow"><div class="fld"><label>'+L('ژ','From','Başlangıç')+'</label><input type="date" id="apptFrom" value="'+f+'"></div><div class="fld"><label>'+L('هەتا','To','Bitiş')+'</label><input type="date" id="apptTo" value="'+tt+'"></div></div>'
- +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤ بگەڕێ…','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
+ +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤی بنڤێسە و لێ بگەرهە','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
  +(rows||'<div class="empty">'+t('noAppt')+'</div>')+'</div>';};
 vJiyan=window.vJiyan;
 </script>
