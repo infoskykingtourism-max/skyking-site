@@ -622,7 +622,26 @@ function wireSegs(){document.querySelectorAll('.seg').forEach(function(sg){sg.qu
 function addTx(x){x.i=uid();x.u=Date.now();DB.tx.push(x);save();}
 /* ===== PDF ===== */
 function pdfDoc(title,bodyHtml){var w=window.open('','_blank');var dir=DB.set.lang==='ku'?'rtl':'ltr';
- w.document.write('<!DOCTYPE html><html dir="'+dir+'"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#12212e}h1{color:#0b3b5e;font-size:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #d7e3ec;padding:7px;text-align:start}td.n,th.n{text-align:end}tr.tot td{background:#e8f3fb;font-weight:bold}.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0d4f7c;padding-bottom:10px;margin-bottom:14px}.hd img{width:54px}</style></head><body><div class="hd"><img src="'+new URL('icon-192.png',location.href).href+'"><div><h1 style="margin:0">Dr. Shilan Fareeq Clinic</h1><div>0750 912 1101</div></div></div><h2>'+esc(title)+'</h2>'+bodyHtml+'<script>setTimeout(function(){window.print();},400);<\/script></body></html>');w.document.close();}
+ var css='*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#12212e;background:#fff}'
+ +'.page{max-width:800px;margin:0 auto;padding:0 28px 24px}'
+ +'.hd{background:linear-gradient(135deg,#0a2e4f,#0d4f7c);color:#fff;margin:0 -28px;padding:20px 28px 16px;display:flex;align-items:center;gap:16px;border-bottom:4px solid #c9a227}'
+ +'.hd .lg{background:#fff;border-radius:14px;padding:6px;line-height:0}.hd img{width:58px;height:58px;object-fit:contain}'
+ +'.hd h1{margin:0;font-size:24px;letter-spacing:.3px}.hd .sub{color:#bcd7ea;font-size:13px;margin-top:2px}'
+ +'.hd .ph{margin-inline-start:auto;text-align:end;font-size:15px;font-weight:bold;color:#f3d97b}.hd .ph small{display:block;color:#bcd7ea;font-weight:normal;font-size:11px;letter-spacing:1px}'
+ +'.tt{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 14px}.tt h2{margin:0;color:#0a2e4f;font-size:19px;letter-spacing:.4px}.tt .dt{color:#6b8296;font-size:13px}'
+ +'table{width:100%;border-collapse:collapse;margin:8px 0 14px}th{background:#0a2e4f;color:#fff;padding:9px 10px;text-align:start;font-size:13px;letter-spacing:.4px}td{border-bottom:1px solid #d7e3ec;padding:9px 10px;font-size:14px}td.n,th.n{text-align:end}tbody tr:nth-child(even) td{background:#f2f7fb}tr.tot td{background:#e8f3fb;font-weight:bold;color:#0a2e4f;border-top:2px solid #0d4f7c}'
+ +'.info{background:#f2f7fb;border:1px solid #d7e3ec;border-radius:12px;padding:14px 16px;margin-bottom:14px}.info .r{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:14px}.info .k{color:#6b8296}.info .v{font-weight:bold;color:#0a2e4f;text-align:end}'
+ +'.sum{margin-inline-start:auto;width:300px;max-width:100%}.sum .r{display:flex;justify-content:space-between;padding:6px 2px;font-size:15px}.sum .r.grand{border-top:2px solid #0a2e4f;margin-top:4px;padding-top:10px;font-size:17px;font-weight:bold;color:#0a2e4f}'
+ +'.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:bold;letter-spacing:.6px}.badge.ok{background:#e2f5e6;color:#137333;border:1px solid #137333}.badge.due{background:#fdecec;color:#b3261e;border:1px solid #b3261e}'
+ +'h3{color:#0a2e4f;margin:16px 0 4px;font-size:15px}'
+ +'.ft{margin:26px -28px 0;background:#0a2e4f;color:#dbe9f4;text-align:center;padding:14px 28px;font-size:13px;border-top:4px solid #c9a227}.ft b{color:#fff}'
+ +'@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{max-width:none}}';
+ w.document.write('<!DOCTYPE html><html dir="'+dir+'"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body><div class="page">'
+ +'<div class="hd"><div class="lg"><img src="'+new URL('icon-192.png',location.href).href+'"></div><div><h1>Dr. Shilan Fareeq Clinic</h1><div class="sub">Dental Clinic · Duhok</div></div><div class="ph"><small>PHONE</small>0750 912 1101</div></div>'
+ +'<div class="tt"><h2>'+esc(title)+'</h2><div class="dt">'+dshow(today())+'</div></div>'
+ +bodyHtml
+ +'<div class="ft"><b>Dr. Shilan Fareeq Clinic</b> · Duhok · 0750 912 1101<br>Thank you for your visit</div>'
+ +'</div><script>setTimeout(function(){window.print();},400);<\/script></body></html>');w.document.close();}
 function formReceipt(x){var paid=treatPaid(x),left=treatLeft(x);
  var txt='🦷 Dr. Shilan Fareeq Clinic\n'+t('patientName')+': '+x.pat+'\n'+t('treatment')+': '+(x.treat||'')+'\n'+t('date')+': '+dshow(x.d)+'\n'+t('total')+': '+fmt(x.total,x.cur)+'\n'+t('paidTotal')+': '+fmt(paid,x.cur)+'\n'+t('remaining')+': '+fmt(left,x.cur)+'\n'+t('thanks');
  var ph=String(x.ph||'').replace(/[^0-9]/g,'');if(ph&&ph.charAt(0)==='0')ph='964'+ph.slice(1);
@@ -631,15 +650,21 @@ function formReceipt(x){var paid=treatPaid(x),left=treatLeft(x);
 function pdfReceipt(id){var x=DB.tx.filter(function(q){return q.i===id;})[0];if(!x)return;
  var pays=DB.tx.filter(function(q){return q.t==='pay'&&q.ref===id&&!q.del;});
  var paid=treatPaid(x),left=treatLeft(x);
- var rows='<tr><td>'+t('patientName')+'</td><td><b>'+esc(x.pat)+'</b>'+(x.ph?' · '+esc(x.ph):'')+'</td></tr>'+
- '<tr><td>'+t('treatment')+'</td><td>'+esc(x.treat||'')+'</td></tr>'+
- '<tr><td>'+t('date')+'</td><td>'+dshow(x.d)+'</td></tr>'+
- '<tr><td>'+t('total')+'</td><td>'+fmt(x.total,x.cur)+'</td></tr>'+
- '<tr><td>'+t('paidTotal')+'</td><td>'+fmt(paid,x.cur)+'</td></tr>'+
- '<tr><td><b>'+t('remaining')+'</b></td><td><b>'+fmt(left,x.cur)+'</b></td></tr>';
  var allPays=(+x.paid>0?[{d:x.d,amt:+x.paid}]:[]).concat(pays);
- var payRows=allPays.length?'<h3>'+t('payments')+'</h3><table><tr><th>'+t('date')+'</th><th>'+t('amount')+'</th></tr>'+allPays.map(function(p){return '<tr><td>'+dshow(p.d)+'</td><td>'+fmt(p.amt,x.cur)+'</td></tr>';}).join('')+'</table>':'';
- pdfDoc(t('receipt')+' · '+t('receiptNo')+': '+String(x.i).slice(-6).toUpperCase(),'<table>'+rows+'</table>'+payRows+'<p style="text-align:center;color:#6b8296;margin-top:16px">'+t('thanks')+'</p>');}
+ var no=String(x.i).slice(-6).toUpperCase();
+ var info='<div class="info">'
+  +'<div class="r"><span class="k">Receipt No</span><span class="v">'+no+'</span></div>'
+  +'<div class="r"><span class="k">Patient</span><span class="v">'+esc(x.pat)+(x.ph?' · '+esc(x.ph):'')+'</span></div>'
+  +'<div class="r"><span class="k">Treatment</span><span class="v">'+esc(x.treat||'')+'</span></div>'
+  +'<div class="r"><span class="k">Treatment date</span><span class="v">'+dshow(x.d)+'</span></div></div>';
+ var payRows=allPays.length?'<h3>Payments</h3><table><thead><tr><th>Date</th><th class="n">Amount</th></tr></thead><tbody>'+allPays.map(function(p){return '<tr><td>'+dshow(p.d)+'</td><td class="n">'+fmt(p.amt,x.cur)+'</td></tr>';}).join('')+'</tbody></table>':'';
+ var badge=left>0.004?'<span class="badge due">BALANCE DUE</span>':'<span class="badge ok">PAID IN FULL</span>';
+ var sum='<div class="sum">'
+  +'<div class="r"><span>Total</span><b>'+fmt(x.total,x.cur)+'</b></div>'
+  +'<div class="r"><span>Paid</span><b>'+fmt(paid,x.cur)+'</b></div>'
+  +'<div class="r grand"><span>Remaining</span><span>'+fmt(left,x.cur)+'</span></div>'
+  +'<div class="r"><span></span>'+badge+'</div></div>';
+ pdfDoc('RECEIPT',info+payRows+sum);}
 function pdfReport(){var mc=monthCalc(S.month);var hs={USD:Math.round(mc.net.USD/2*100)/100,IQD:Math.round(mc.net.IQD/2)};
  var r=function(l,o,c){return '<tr class="'+(c||'')+'"><td>'+l+'</td><td class="n">'+fmt(o.USD,'USD')+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td></tr>';};
  pdfDoc(t('monthEnd')+' — '+S.month,'<table><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)+r(t('netShared'),mc.net,'tot')+r(t('shilanShare'),hs,'tot')+r(DB.set.partner?esc(DB.set.partner)+' — '+t('partnerShare'):t('partnerShare'),hs,'tot')+'</table><p>🎓 '+t('diploma')+': '+fmt(DB.set.diploma,'USD')+'</p><p>'+t('clinicExp')+': '+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</p>');}
