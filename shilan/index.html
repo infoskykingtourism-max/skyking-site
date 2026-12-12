@@ -682,7 +682,7 @@ function pdfDoc(title,bodyHtml){var w=window.open('','_blank');var dir=DB.set.la
  +'.ft{margin:26px -28px 0;background:#0a2e4f;color:#dbe9f4;text-align:center;padding:14px 28px;font-size:13px;border-top:4px solid #c9a227}.ft b{color:#fff}'
  +'@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{max-width:none}}';
  w.document.write('<!DOCTYPE html><html dir="'+dir+'"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body><div class="page">'
- +'<div class="hd"><div class="lg"><img src="'+new URL('icon-192.png',location.href).href+'"></div><div><h1>Dr. Shilan Fareeq Clinic</h1><div class="sub">Dental Clinic · Duhok</div></div><div class="ph"><small>PHONE</small>0750 912 1101</div></div>'
+ +'<div class="hd"><div class="lg"><img src="'+LOGO+'"></div><div><h1>Dr. Shilan Fareeq Clinic</h1><div class="sub">Dental Clinic · Duhok</div></div><div class="ph"><small>PHONE</small>0750 912 1101</div></div>'
  +'<div class="tt"><h2>'+esc(title)+'</h2><div class="dt">'+dshow(today())+'</div></div>'
  +bodyHtml
  +'<div class="ft"><b>Dr. Shilan Fareeq Clinic</b> · Duhok · 0750 912 1101<br>Thank you for your visit</div>'
@@ -749,7 +749,7 @@ function formReceipt(x){var R=receiptData(x);
  openModal('<h2>🧾 '+t('receipt')+' · '+R.no+'</h2>'
  +R.rows.slice(1).map(function(r){return '<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join('')
  +R.sum.map(function(r){return '<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join('')
- +'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn" data-act="receiptPdf" data-i="'+x.i+'">📄 PDF</button>'+(ph?'<a class="btn pri" style="text-decoration:none;text-align:center" target="_blank" href="https://wa.me/'+ph+'?text='+encodeURIComponent(txt)+'">💬 '+t('sendReceipt')+'</a>':'')+'</div>');}
+ +'<div class="acts">'+(ph?'<a class="btn pri" style="text-decoration:none;text-align:center" target="_blank" href="https://wa.me/'+ph+'?text='+encodeURIComponent(txt)+'">💬 WhatsApp</a>':'')+'<button class="btn" data-act="receiptPdf" data-i="'+x.i+'">⬇ '+L('داگرتن','Download','İndir')+'</button></div>');}
 function pdfReceipt(id){var x=DB.tx.filter(function(q){return q.i===id;})[0];if(!x)return;
  if(x.t==='pay'){var tr=DB.tx.filter(function(q){return q.i===x.ref;})[0];if(tr)x=tr;}
  var R=receiptData(x);
@@ -938,7 +938,8 @@ function fnSafe(s){return String(s||'').replace(/[^\w؀-ۿ -]+/g,'').trim().repl
 var LIBS=null;
 function loadJs(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 function libs(){if(!LIBS)LIBS=Promise.all([loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(function(e){LIBS=null;throw e;});return LIBS;}
-var PDF_CSS='.skp{width:794px;background:#fff;color:#12212e;font-family:Tahoma,Arial,"Noto Naskh Arabic",sans-serif;letter-spacing:0;padding:0 34px 26px;box-sizing:border-box}.skp *{box-sizing:border-box;letter-spacing:0!important}'
+var var LOGO='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#0b3b5e"/><circle cx="60" cy="60" r="52" fill="none" stroke="#c9a227" stroke-width="2"/><path d="M60 34c-5-5-14-7-21-3C29 36 30 49 34 60c3 8 4 17 6 26 1 7 4 12 8 12 5 0 6-10 7-18 1-6 2-9 5-9s4 3 5 9c1 8 2 18 7 18 4 0 7-5 8-12 2-9 3-18 6-26 4-11 5-24-5-29-7-4-16-2-21 3z" fill="#ffffff"/><path d="M44 42c3-3 8-4 12-1" fill="none" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/></svg>');
+PDF_CSS='.skp{width:794px;background:#fff;color:#12212e;font-family:Tahoma,Arial,"Noto Naskh Arabic",sans-serif;letter-spacing:0;padding:0 34px 26px;box-sizing:border-box}.skp *{box-sizing:border-box;letter-spacing:0!important}'
  +'.skp .hd{background:#0b3b5e;color:#fff;margin:0 -34px;padding:20px 34px 16px;display:flex;align-items:center;gap:16px;border-bottom:4px solid #c9a227}'
  +'.skp .lg{background:#fff;border-radius:14px;padding:6px;line-height:0}.skp .lg img{width:58px;height:58px;object-fit:contain}'
  +'.skp h1{margin:0;font-size:24px}.skp .sub{color:#bcd7ea;font-size:13px;margin-top:2px}'
@@ -1570,7 +1571,7 @@ PDF_CSS='.skp{width:794px;background:#fff;color:#1d2b36;font-family:"Segoe UI",T
  +'.skp .gl{height:6px;margin:0 -40px;background:linear-gradient(90deg,#b8901f,#f1d77a,#c9a227,#f1d77a,#b8901f)}'
  +'.skp .hd{position:relative;overflow:hidden;background:linear-gradient(135deg,#071f33 0%,#0b3b5e 55%,#11608a 100%);color:#fff;margin:0 -40px;padding:26px 40px 24px;display:flex;align-items:center;gap:18px}'
  +'.skp .o1{position:absolute;right:-60px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.06)}.skp .o2{position:absolute;right:120px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:rgba(201,162,39,.12)}'
- +'.skp .lg{position:relative;background:#fff;border-radius:50%;width:86px;height:86px;display:flex;align-items:center;justify-content:center;border:3px solid #d4af37;box-shadow:0 4px 14px rgba(0,0,0,.25);flex:none}.skp .lg img{width:64px;height:64px;object-fit:contain}'
+ +'.skp .lg{position:relative;background:#fff;border-radius:50%;width:86px;height:86px;display:flex;align-items:center;justify-content:center;border:3px solid #d4af37;box-shadow:0 4px 14px rgba(0,0,0,.25);flex:none}.skp .lg img{width:82px;height:82px;object-fit:contain;border-radius:50%}'
  +'.skp .nm{position:relative}.skp .k1{font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:bold;line-height:1.1}.skp .k2{font-family:Georgia,serif;font-style:italic;color:#f1d77a;font-size:17px;margin-top:3px}.skp .k3{color:#b9d3e6;font-size:12.5px;margin-top:6px}'
  +'.skp .db{position:relative;margin-left:auto;text-align:right;border:1.5px solid rgba(241,215,122,.85);border-radius:12px;padding:10px 16px;background:rgba(255,255,255,.06)}.skp .dt1{color:#f1d77a;font-weight:bold;font-size:19px}.skp .dt2{color:#dbe9f4;font-size:12.5px;margin-top:3px}'
  +'.skp .gl2{height:3px;margin:0 -40px 22px;background:linear-gradient(90deg,#c9a227,#f1d77a,#c9a227)}'
@@ -1590,12 +1591,12 @@ PDF_CSS='.skp{width:794px;background:#fff;color:#1d2b36;font-family:"Segoe UI",T
 function pageHtml(title,body){var sig=/RECEIPT|STATEMENT|REMINDER|VOUCHER/i.test(title);
  return '<img class="wm" src="'+WM+'" alt="">'
   +'<div class="gl"></div><div class="hd"><div class="o1"></div><div class="o2"></div><div class="lg"><img src="'+new URL('icon-192.png',location.href).href+'"></div>'
-  +'<div class="nm"><div class="k1">Dr. Shilan Fareeq</div><div class="k2">Dental Clinic</div><div class="k3">Duhok · Kurdistan Region · '+CLINIC_PH+'</div></div>'
+  +'<div class="nm"><div class="k1">Dr. Shilan Fareeq</div><div class="k2">Dental Clinic</div><div class="k3">Duhok · Kurdistan Region · <span dir="ltr" style="unicode-bidi:isolate">'+CLINIC_PH+'</span></div></div>'
   +'<div class="db"><div class="dt1">'+esc(title)+'</div><div class="dt2">'+dshow(today())+' · '+nowHM()+'</div></div></div><div class="gl2"></div>'
   +'<div class="bd">'+body+'</div>'
-  +(sig?'<div class="sg"><div class="sl"><div class="ln"></div>Patient / Receiver signature</div><div class="seal"><div>★ ★ ★</div><b>DR. SHILAN<br>FAREEQ</b><div>DENTAL CLINIC</div><div>DUHOK</div></div><div class="sl"><div class="ln"></div>Dr. Shilan Fareeq · Dentist</div></div>':'')
+  +(sig?'<div class="sg" style="justify-content:center"><div class="seal"><div>★ ★ ★ ★ ★</div><b>DR. SHILAN<br>FAREEQ</b><div>DENTAL CLINIC</div><div>DUHOK</div></div></div>':'')
   +'<div class="ty">Thank you for trusting us with your smile.</div>'
-  +'<div class="ft"><span>📍 Duhok, Kurdistan Region, Iraq</span><span>📞 '+CLINIC_PH+'</span><span>🦷 Your smile, our priority</span></div>';}
+  +'<div class="ft"><span>📍 Duhok, Kurdistan Region, Iraq</span><span>📞 <span dir="ltr" style="unicode-bidi:isolate">'+CLINIC_PH+'</span></span><span>🦷 Your smile, our priority</span></div>';}
 
 var st5=document.createElement('style');st5.textContent=''
  +'.htools{margin-inline-start:auto;display:flex;gap:6px}.hpill.on{background:#fff;color:var(--navy)}'
