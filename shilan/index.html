@@ -296,16 +296,16 @@ function vHome(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0
  var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=today();});
  return (DB.set.syncKey?'':'<div class="card" style="background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00">🔴 '+t('syncOff')+'</h2><div class="acts"><button class="btn pri" data-view="settings">'+t('settings')+'</button></div></div>')+(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')+
  '<div class="card"><div class="grid2">'+
- '<div class="stat"><div class="l">'+t('collected')+'</div><div class="v">'+fmtPair(mc.inc.USD,mc.inc.IQD)+'</div></div>'+
- '<div class="stat"><div class="l">'+t('netShared')+'</div><div class="v">'+fmtPair(mc.net.USD,mc.net.IQD)+'</div></div>'+
- '<div class="stat"><div class="l">'+t('patientDebt')+'</div><div class="v '+(pd.USD||pd.IQD?'neg':'')+'">'+fmtPair(pd.USD,pd.IQD)+'</div></div>'+
- '<div class="stat"><div class="l">'+t('labDebt')+'</div><div class="v '+(ld.USD||ld.IQD?'neg':'')+'">'+fmtPair(ld.USD,ld.IQD)+'</div></div>'+
- '<div class="stat"><div class="l">'+t('supDebt')+'</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmtPair(sd.USD,sd.IQD)+'</div></div>'+
- '<div class="stat"><div class="l">'+t('expenses')+'</div><div class="v">'+fmtPair(mc.cexp.USD+mc.jexp.USD,mc.cexp.IQD+mc.jexp.IQD)+'</div></div>'+
+ '<div class="stat" data-act="statOpen" data-cat="inc" style="cursor:pointer"><div class="l">'+t('collected')+' ›</div><div class="v">'+fmtPair(mc.inc.USD,mc.inc.IQD)+'</div></div>'+
+ '<div class="stat" data-act="statOpen" data-cat="net" style="cursor:pointer"><div class="l">'+t('netShared')+' ›</div><div class="v">'+fmtPair(mc.net.USD,mc.net.IQD)+'</div></div>'+
+ '<div class="stat" data-act="statOpen" data-cat="pat" style="cursor:pointer"><div class="l">'+t('patientDebt')+' ›</div><div class="v '+(pd.USD||pd.IQD?'neg':'')+'">'+fmtPair(pd.USD,pd.IQD)+'</div></div>'+
+ '<div class="stat" data-act="statOpen" data-cat="lab" style="cursor:pointer"><div class="l">'+t('labDebt')+' ›</div><div class="v '+(ld.USD||ld.IQD?'neg':'')+'">'+fmtPair(ld.USD,ld.IQD)+'</div></div>'+
+ '<div class="stat" data-act="statOpen" data-cat="sup" style="cursor:pointer"><div class="l">'+t('supDebt')+' ›</div><div class="v '+(sd.USD||sd.IQD?'neg':'')+'">'+fmtPair(sd.USD,sd.IQD)+'</div></div>'+
+ '<div class="stat" data-act="statOpen" data-cat="exp" style="cursor:pointer"><div class="l">'+t('expenses')+' ›</div><div class="v">'+fmtPair(mc.cexp.USD+mc.jexp.USD,mc.cexp.IQD+mc.jexp.IQD)+'</div></div>'+
  '</div></div>'+
  '<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newTreat"><span class="ic">🦷</span>'+t('newTreat')+'</button></div>'+dateBar()+
 
- dailyTxCard(rg[0],rg[1])+'}';}
+ dailyTxCard(rg[0],rg[1]);}
 function dailyTxCard(from,to){var list=DB.tx.filter(function(x){return !x.del&&x.d>=from&&x.d<=to;}).sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:((b.u||0)-(a.u||0)));}).slice(0,80);
  var byDay={};list.forEach(function(x){(byDay[x.d]=byDay[x.d]||[]).push(x);});
  return '<div class="card" style="margin-top:12px"><h2>🧾 '+t('dailyTx')+'</h2>'+(list.length?Object.keys(byDay).sort().reverse().map(function(d){return '<div style="font-weight:800;color:var(--navy);margin:10px 0 2px">'+dayLabel(d)+'</div>'+byDay[d].map(txRow).join('');}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
@@ -702,6 +702,49 @@ function pdfReport(){var mc=monthCalc(S.month);var hs={USD:Math.round(mc.net.USD
 function pdfAll(){var list=DB.tx.filter(function(x){return !x.del&&inMonth(x,S.month);}).sort(function(a,b){return a.d<b.d?-1:1;});
  var rows=list.map(function(x){var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var rt=x.t==='pay'?DB.tx.filter(function(y){return y.i===x.ref;})[0]:null;var nm=x.t==='rem'?(x.text||''):x.t==='pay'?(rt?rt.pat:t('pay')):(x.pat||x.lab||x.sup||x.desc||x.t);return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(nm)+'</td><td>'+esc(x.treat||x.mat||x.item||'')+'</td><td class="n">'+fmt(amt,x.cur||(rt?rt.cur:'IQD'))+'</td><td>'+esc(x.note||'')+'</td></tr>';}).join('');
  pdfDoc(t('allTx')+' — '+S.month,'<table><tr><th>'+t('date')+'</th><th>'+t('patientName')+'</th><th>'+t('treatment')+'</th><th class="n">'+t('amount')+'</th><th>'+t('note')+'</th></tr>'+rows+'</table>');}
+function statRow(ic,title,sub,amtHtml,id){return '<div class="row"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><b>'+title+'</b><div class="sub">'+sub+'</div></div><div class="amt">'+amtHtml+'</div>'+(id?'<button class="mini" data-act="receiptTx" data-i="'+id+'" title="'+t('receipt')+'">🧾</button>':'')+'</div>';}
+function statBody(cat,from,to){
+ var inR=function(x){return !x.del&&x.d>=from&&x.d<=to;};
+ var byDate=function(a,b){return a.d<b.d?1:(a.d>b.d?-1:((b.u||0)-(a.u||0)));};
+ if(cat==='inc'){var ents=[];
+  DB.tx.filter(inR).forEach(function(x){
+   if(x.t==='treat'&&+x.paid>0)ents.push({d:x.d,u:x.u,ic:'🦷',title:esc(x.pat),sub:dshow(x.d)+' · '+esc(x.treat||''),amt:+x.paid,cur:x.cur,id:x.i});
+   if(x.t==='pay'){var tr=findTx(x.ref);ents.push({d:x.d,u:x.u,ic:'💵',title:esc(tr?tr.pat:t('pay')),sub:dshow(x.d)+' · '+t('pay'),amt:+x.amt,cur:tr?tr.cur:'IQD',id:x.i});}});
+  ents.sort(byDate);
+  var tot={USD:0,IQD:0};ents.forEach(function(e){tot[e.cur]+=e.amt;});
+  return '<div class="kv"><span>'+t('collected')+'</span><b>'+fmtPair(tot.USD,tot.IQD)+'</b></div>'
+   +(ents.length?ents.map(function(e){return statRow(e.ic,e.title,e.sub,fmt(e.amt,e.cur),e.id);}).join(''):'<div class="empty">'+t('noData')+'</div>');}
+ if(cat==='net'){var mc=rangeCalc(from,to);var hs={USD:Math.round(mc.net.USD/2*100)/100,IQD:Math.round(mc.net.IQD/2)};
+  var r=function(l,o){return '<div class="kv"><span>'+l+'</span><b>'+fmtPair(o.USD,o.IQD)+'</b></div>';};
+  return r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)
+   +'<div class="kv" style="border-top:2px solid var(--navy)"><span><b>'+t('netShared')+'</b></span><b>'+fmtPair(mc.net.USD,mc.net.IQD)+'</b></div>'
+   +r(t('shilanShare'),hs)+r(DB.set.partner?esc(DB.set.partner)+' — '+t('partnerShare'):t('partnerShare'),hs);}
+ if(cat==='pat'){var ps=patients().map(function(p){return {p:p,d:patDebt(p)};}).filter(function(o){return o.d.USD>0.004||o.d.IQD>0.4;})
+   .sort(function(a,b){return (b.d.IQD+b.d.USD*1480)-(a.d.IQD+a.d.USD*1480);});
+  var txs=DB.tx.filter(function(x){return inR(x)&&x.t==='treat'&&treatLeft(x)>0.004;}).sort(byDate);
+  return (ps.length?ps.map(function(o){return '<div class="row" data-pat="'+esc(o.p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(o.p.name)+'</b><div class="sub">'+esc(o.p.ph||'')+'</div></div><div class="amt neg">'+fmtPair(o.d.USD,o.d.IQD)+'</div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')
+   +(txs.length?'<h3 style="color:var(--navy)">'+t('treatments')+'</h3>'+txs.map(txRow).join(''):'');}
+ if(cat==='lab'||cat==='sup'){var isLab=cat==='lab';
+  var names2=names(isLab?'lab':'sup').map(function(n){return {n:n,b:isLab?labBal(n):supBal(n)};})
+   .filter(function(o){return Math.abs(o.b.USD)>0.004||Math.abs(o.b.IQD)>0.4;});
+  var txs2=DB.tx.filter(function(x){return inR(x)&&(isLab?(x.t==='lab'||x.t==='labpay'):(x.t==='sup'||x.t==='suppay'));}).sort(byDate);
+  return (names2.length?names2.map(function(o){return '<div class="row" '+(isLab?'data-lab':'data-sup')+'="'+esc(o.n)+'" style="cursor:pointer"><div class="main"><b>'+esc(o.n)+'</b></div><div class="amt neg">'+fmtPair(o.b.USD,o.b.IQD)+'</div></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')
+   +(txs2.length?'<h3 style="color:var(--navy)">'+t('dailyTx')+'</h3>'+txs2.map(txRow).join(''):'');}
+ if(cat==='exp'){var txs3=DB.tx.filter(function(x){return inR(x)&&(x.t==='exp'||x.t==='jexp');}).sort(byDate);
+  var tot3={USD:0,IQD:0};txs3.forEach(function(x){tot3[x.cur||'IQD']+=+x.amt||0;});
+  return '<div class="kv"><span>'+t('expenses')+'</span><b>'+fmtPair(tot3.USD,tot3.IQD)+'</b></div>'
+   +(txs3.length?txs3.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>');}
+ return '';}
+function formStat(cat){var rg=rangeDates();
+ var titles={inc:t('collected'),net:t('netShared'),pat:t('patientDebt'),lab:t('labDebt'),sup:t('supDebt'),exp:t('expenses')};
+ openModal('<h2>'+titles[cat]+'</h2>'
+  +'<div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><input id="stFrom" type="date" value="'+rg[0]+'" style="flex:1;min-width:0"><span style="color:var(--muted)">→</span><input id="stTo" type="date" value="'+rg[1]+'" style="flex:1;min-width:0"></div>'
+  +'<div id="statBody">'+statBody(cat,rg[0],rg[1])+'</div>'
+  +'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');
+ var upd=function(){var f=document.getElementById('stFrom'),tt=document.getElementById('stTo'),b=document.getElementById('statBody');
+  if(f&&tt&&b&&f.value&&tt.value)b.innerHTML=statBody(cat,f.value,tt.value);};
+ var sf=document.getElementById('stFrom'),st=document.getElementById('stTo');
+ if(sf)sf.addEventListener('change',upd);if(st)st.addEventListener('change',upd);}
 /* ===== render & actions ===== */
 var NAVST=[{view:'home',pat:null,lab:null,sup:null}],NAVREST=false;
 function navSig(){return [S.view,S.pat||'',S.lab||'',S.sup||''].join('|');}
@@ -760,6 +803,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
   if(oldN&&oldN!==newN){DB.tx.forEach(function(x){if(x.pat===oldN){x.pat=newN;x.u=Date.now();}});if(S.pat===oldN)S.pat=newN;}
   save();closeModal();render();toast(t('savedMsg'));}
  else if(a==='receiptTx'){var rx=findTx(el.dataset.i);if(rx&&rx.t==='pay')rx=findTx(rx.ref);if(rx)formReceipt(rx);}
+ else if(a==='statOpen'){formStat(el.dataset.cat);}
  else if(a==='receiptPdf'){pdfReceipt(el.dataset.i);}
  else if(a==='mPrev'||a==='mNext'){var p=S.month.split('-');var d=new Date(+p[0],+p[1]-1+(a==='mNext'?1:-1),1);S.month=ym(d);render();}
  else if(a==='newTreat')formTreat('');
