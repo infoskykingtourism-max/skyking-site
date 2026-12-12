@@ -1720,5 +1720,25 @@ var st8=document.createElement('style');st8.textContent='.amt,.hkv,.kv b,.otr b,
 document.head.appendChild(st8);
 </script>
 
+
+<script>
+/* v63: appointment history by date range + name (past/deleted visible there) */
+var _vJiyan8=window.vJiyan;window.vJiyan=function(){var h=_vJiyan8();
+ var f=S.apptFrom||'',tt=S.apptTo||'',q=(S.apptQ||'').toLowerCase();
+ var list=DB.tx.filter(function(x){return x.t==='appt'&&(!f||x.d>=f)&&(!tt||x.d<=tt)&&(!q||(x.pat||'').toLowerCase().indexOf(q)>=0);})
+  .sort(function(a,b){return (b.d+b.time)<(a.d+a.time)?-1:1;});
+ var rows=list.map(function(x){var past=x.d<today();
+  return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b>'+(x.del?' <span class="badge due">'+L('ژێبراوە','Deleted','Silinmiş')+'</span>':(past?' <span class="badge">'+L('دەربازبوو','Past','Geçmiş')+'</span>':''))+'<div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div></div>';}).join('');
+ return h+'<div class="card"><h2>🗂️ '+L('مێژوویا ژڤانان','Appointment history','Randevu geçmişi')+'</h2>'
+  +'<div class="frow"><div class="fld"><label>'+L('ژ','From','Başlangıç')+'</label><input type="date" id="apptFrom" value="'+f+'"></div><div class="fld"><label>'+L('هەتا','To','Bitiş')+'</label><input type="date" id="apptTo" value="'+tt+'"></div></div>'
+  +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤ بگەڕێ…','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
+  +(rows||'<div class="empty">'+t('noAppt')+'</div>')+'</div>';};
+vJiyan=window.vJiyan;
+document.addEventListener('change',function(ev){var e=ev.target;if(!e)return;
+ if(e.id==='apptFrom'){S.apptFrom=e.value;render();}
+ if(e.id==='apptTo'){S.apptTo=e.value;render();}});
+document.addEventListener('input',function(ev){var e=ev.target;if(!e||e.id!=='apptQ')return;S.apptQ=e.value;var pos=e.selectionStart;render();var n=document.getElementById('apptQ');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(_){}}});
+</script>
+
 </body>
 </html>
