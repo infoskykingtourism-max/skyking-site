@@ -196,12 +196,12 @@ function keyGate(msg){var g=document.getElementById('keyGate');if(!g){g=document
   '<div style="font-weight:800;color:#0b3b5e;font-size:1.1rem;margin:10px 0 2px">Dr. Shilan Fareeq Clinic</div>'+
   '<div style="font-weight:800;font-size:1.05rem;margin:14px 0 6px">🔑 '+L3('کلیلا چوونەژوورێ','Access key','Erişim anahtarı')+'</div>'+
   '<div style="color:#5b6b78;font-size:.9rem;margin-bottom:14px">'+L3('بۆ جارا ئێکێ ل سەر ڤی ئامێری کلیلێ بنڤیسە. پشتی هنگێ پێدڤی نابیت.','Enter the key once on this device. You will not be asked again.','Bu cihazda bir kez anahtarı girin. Sonra bir daha sorulmaz.')+'</div>'+
-  '<input id="keyIn" type="password" autocomplete="off" dir="ltr" style="width:100%;padding:12px;border:1px solid #d7e3ec;border-radius:11px;font-size:16px;text-align:center">'+
+  '<input id="keyIn" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="width:100%;padding:12px;border:1px solid #d7e3ec;border-radius:11px;font-size:16px;text-align:center">'+
   '<div id="keyMsg" style="color:#c0392b;font-weight:700;min-height:1.4em;margin:8px 0;font-size:.9rem">'+esc(msg||'')+'</div>'+
   '<button id="keyBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:11px;background:#0d4f7c;color:#fff;font-weight:800;font-size:1rem;cursor:pointer">'+L3('چوونەژوور','Enter','Gir')+'</button></div>';
  var inp=document.getElementById('keyIn');document.getElementById('keyBtn').onclick=keyTry;
  inp.onkeydown=function(e){if(e.key==='Enter')keyTry();};setTimeout(function(){inp.focus();},50);}
-function keyTry(){var inp=document.getElementById('keyIn'),m=document.getElementById('keyMsg'),b=document.getElementById('keyBtn');var k=(inp.value||'').trim();if(!k)return;
+function keyTry(){var inp=document.getElementById('keyIn'),m=document.getElementById('keyMsg'),b=document.getElementById('keyBtn');var k=(inp.value||'').replace(/[\s\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,'');if(/^shilan-/i.test(k))k='shilan-'+k.slice(7).toUpperCase();if(!k)return;
  b.disabled=true;m.style.color='#5b6b78';m.textContent=L3('دهێتە پشکنین…','Checking…','Kontrol ediliyor…');
  fetch(SYNC_URL+'?key='+encodeURIComponent(k)).then(function(r){return r.json();}).then(function(j){
   if(!j||!Array.isArray(j.tx)){b.disabled=false;m.style.color='#c0392b';m.textContent=L3('کلیل خەلەتە','Wrong key','Anahtar yanlış');return;}
@@ -806,13 +806,13 @@ window.addEventListener('popstate',function(ev){var m=document.getElementById('m
  var idx=ev.state&&typeof ev.state.ni==='number'?ev.state.ni:NAVST.length-2;if(idx<0)idx=0;
  NAVST=NAVST.slice(0,idx+1);var st=NAVST[idx];if(!st)return;
  NAVREST=true;S.view=st.view;S.pat=st.pat;S.lab=st.lab;S.sup=st.sup;render();NAVREST=false;});
-function render(){var tabs=[['home','🏠',t('home')],['jiyan','<img src="'+(DB.set.empPhoto||'jiyan-photo.jpg')+'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle">',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['daily','🗓️',t('dailyWork')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['records','📇',t('records')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['act:payChoice','💰',t('payments')],['act:kurOpen','$',t('kur')],['act:langCycle','🌐',(DB.set.lang==='ku'?'English':DB.set.lang==='en'?'Türkçe':'کوردی')],['act:refreshNow','🔄',t('refresh')],['settings','⚙️',t('settings')]];
+function render(){var tabs=[['home','🏠',t('home')],['jiyan','<img src="'+(DB.set.empPhoto||'jiyan-photo.jpg')+'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle">',esc(DB.set.emp.split(' ')[0]||'Jiyan')],['report','📊',t('report')],['daily','🗓️',t('dailyWork')],['log','🕘',(DB.set.lang==='en'?'Activity':DB.set.lang==='tr'?'İşlemler':'مێژوو')],['patients','👥',t('patients')],['lab','🧪',t('lab')],['accounts','🧾',t('suppliers')],['records','📇',t('records')],['rem','⏰',t('reminders')],['notes','📝',t('myNotes')],['act:payChoice','💰',t('payments')],['act:kurOpen','$',t('kur')],['act:langCycle','🌐',(DB.set.lang==='ku'?'English':DB.set.lang==='en'?'Türkçe':'کوردی')],['act:refreshNow','🔄',t('refresh')],['settings','⚙️',t('settings')]];
  var apptToday=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d>=today();}).length;
  document.getElementById('tabs').innerHTML=tabs.map(function(x){var isAct=x[0].indexOf('act:')===0;return '<button class="tab'+(S.view===x[0]?' on':'')+'" '+(isAct?'data-act="'+x[0].slice(4)+'"':'data-view="'+x[0]+'"')+'><span style="font-size:1.05rem">'+x[1]+'</span><span>'+x[2]+'</span>'+(x[0]==='jiyan'&&apptToday?'<span class="bdg">'+apptToday+'</span>':'')+'</button>';}).join('');
  document.documentElement.lang=DB.set.lang;document.documentElement.dir=DB.set.lang==='ku'?'rtl':'ltr';
  navTrack();setTimeout(renderSyncStatus,0);
  var el=document.getElementById('view');
- el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?(S.lab?vLabDetail():vLab()):S.view==='accounts'?(S.sup?vSupDetail():vAccounts()):S.view==='daily'?vDaily():S.view==='jiyan'?vJiyan():S.view==='rem'?vRemindersPage():S.view==='notes'?vNotesPage():S.view==='records'?vRecords():S.view==='report'?vReport():vSettings();
+ el.innerHTML=S.view==='home'?vHome():S.view==='patients'?(S.pat?vPatientDetail():vPatients()):S.view==='lab'?(S.lab?vLabDetail():vLab()):S.view==='accounts'?(S.sup?vSupDetail():vAccounts()):S.view==='daily'?vDaily():S.view==='jiyan'?vJiyan():S.view==='rem'?vRemindersPage():S.view==='notes'?vNotesPage():S.view==='records'?vRecords():S.view==='report'?vReport():S.view==='log'?vLog():S.view==='debts'?vDebts():vSettings();
  document.querySelectorAll('[data-day]').forEach(function(b){b.addEventListener('click',function(){S.day=shiftDay(S.day,+b.getAttribute('data-day'));render();});});
  var dp=document.getElementById('dayPick');if(dp)dp.addEventListener('change',function(){if(dp.value){S.day=dp.value;render();}});
  var rf=document.getElementById('rgFrom'),rt=document.getElementById('rgTo');
@@ -908,6 +908,300 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 function applyHash(){var h=String(location.hash||'');var m=h.match(/^#alarm(?:\/(.+))?$/);if(m){S.view='rem';S.hlRem=m[1]?decodeURIComponent(m[1]):null;render();setTimeout(function(){var el=S.hlRem&&document.getElementById('rem-'+S.hlRem);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});},350);}}
 window.addEventListener('hashchange',applyHash);
 migrateNotes();render();applyHash();setTimeout(syncNow,800);
+</script>
+<script>
+/* ===== Shilan extras v1+v2 (12.12.2026): gerçek PDF + WhatsApp, borç hatırlatma, işlem geçmişi + geri al, hesap dökümü, tekrar/hata uyarısı ===== */
+(function(){
+var CLINIC_PH='0750 912 1101';
+function L(ku,en,tr){var l=DB.set.lang;return l==='en'?en:(l==='tr'?tr:ku);}
+function waNum(ph){var n=String(ph||'').replace(/[^0-9]/g,'');if(!n)return '';if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);else if(n.length===10&&n.charAt(0)==='7')n='964'+n;return n;}
+function isMob(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));}
+function nowHM(u){var d=new Date(u||Date.now());return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function dOf(u){var d=new Date(u);return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
+function pairTxt(o){var p=[];if(Math.abs(o.IQD)>0.4)p.push(fmt(o.IQD,'IQD'));if(Math.abs(o.USD)>0.004)p.push(fmt(o.USD,'USD'));return p.length?p.join(' + '):fmt(0,'IQD');}
+function fnSafe(s){return String(s||'').replace(/[^\w؀-ۿ -]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'file';}
+
+/* ---------- 1) gerçek PDF dosyası (html2canvas + jsPDF) ---------- */
+var LIBS=null;
+function loadJs(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+function libs(){if(!LIBS)LIBS=Promise.all([loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(function(e){LIBS=null;throw e;});return LIBS;}
+var PDF_CSS='.skp{width:794px;background:#fff;color:#12212e;font-family:Tahoma,Arial,"Noto Naskh Arabic",sans-serif;letter-spacing:0;padding:0 34px 26px;box-sizing:border-box}.skp *{box-sizing:border-box;letter-spacing:0!important}'
+ +'.skp .hd{background:#0b3b5e;color:#fff;margin:0 -34px;padding:20px 34px 16px;display:flex;align-items:center;gap:16px;border-bottom:4px solid #c9a227}'
+ +'.skp .lg{background:#fff;border-radius:14px;padding:6px;line-height:0}.skp .lg img{width:58px;height:58px;object-fit:contain}'
+ +'.skp h1{margin:0;font-size:24px}.skp .sub{color:#bcd7ea;font-size:13px;margin-top:2px}'
+ +'.skp .ph{margin-left:auto;text-align:right;font-size:15px;font-weight:bold;color:#f3d97b}.skp .ph small{display:block;color:#bcd7ea;font-weight:normal;font-size:11px}'
+ +'.skp .tt{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 14px}.skp .tt h2{margin:0;color:#0b3b5e;font-size:20px}.skp .tt .dt{color:#6b8296;font-size:13px}'
+ +'.skp table{width:100%;border-collapse:collapse;margin:8px 0 14px}.skp th{background:#0b3b5e;color:#fff;padding:9px 10px;text-align:left;font-size:13px}.skp td{border-bottom:1px solid #d7e3ec;padding:9px 10px;font-size:14px}.skp td.n,.skp th.n{text-align:right}.skp tbody tr:nth-child(even) td{background:#f2f7fb}.skp tr.tot td{background:#e8f3fb;font-weight:bold;color:#0b3b5e;border-top:2px solid #0d4f7c}'
+ +'.skp .info{background:#f2f7fb;border:1px solid #d7e3ec;border-radius:12px;padding:14px 16px;margin-bottom:14px}.skp .info .r{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:14px}.skp .info .k{color:#6b8296}.skp .info .v{font-weight:bold;color:#0b3b5e;text-align:right}'
+ +'.skp .sum{margin-left:auto;width:320px}.skp .sum .r{display:flex;justify-content:space-between;padding:6px 2px;font-size:15px}.skp .sum .r.grand{border-top:2px solid #0b3b5e;margin-top:4px;padding-top:10px;font-size:17px;font-weight:bold;color:#0b3b5e}'
+ +'.skp .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:bold}.skp .badge.ok{background:#e2f5e6;color:#137333;border:1px solid #137333}.skp .badge.due{background:#fdecec;color:#b3261e;border:1px solid #b3261e}'
+ +'.skp h3{color:#0b3b5e;margin:16px 0 4px;font-size:15px}.skp p{font-size:14px}'
+ +'.skp .msg{border:1px solid #d7e3ec;border-radius:12px;padding:14px 16px;margin:10px 0;font-size:15px;line-height:1.75;white-space:pre-wrap}.skp .msg.rtl{direction:rtl;text-align:right;font-family:Tahoma,"Noto Naskh Arabic",sans-serif}'
+ +'.skp .auto{color:#c62828;font-weight:bold;text-align:center;font-size:14px;margin:8px 0}'
+ +'.skp .ft{margin:26px -34px 0;background:#0b3b5e;color:#dbe9f4;text-align:center;padding:14px 34px;font-size:13px;border-top:4px solid #c9a227}.skp .ft b{color:#fff}';
+function pageHtml(title,body){return '<div class="hd"><div class="lg"><img src="'+new URL('icon-192.png',location.href).href+'"></div><div><h1>Dr. Shilan Fareeq Clinic</h1><div class="sub">Dental Clinic · Duhok</div></div><div class="ph"><small>PHONE</small>'+CLINIC_PH+'</div></div>'
+ +'<div class="tt"><h2>'+esc(title)+'</h2><div class="dt">'+dshow(today())+'</div></div>'+body
+ +'<div class="ft"><b>Dr. Shilan Fareeq Clinic</b> · Duhok · '+CLINIC_PH+'<br>Thank you for your visit</div>';}
+function makePdf(title,body){return libs().then(function(){
+ var st=document.getElementById('skpCss');if(!st){st=document.createElement('style');st.id='skpCss';st.textContent=PDF_CSS;document.head.appendChild(st);}
+ var host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;z-index:-1';host.setAttribute('dir','ltr');
+ host.innerHTML='<div class="skp">'+pageHtml(title,body)+'</div>';document.body.appendChild(host);
+ var el=host.firstChild;var imgs=[].slice.call(el.querySelectorAll('img'));
+ return Promise.all(imgs.map(function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r;});})).then(function(){
+  return window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+ }).then(function(cv){host.remove();
+  var J=window.jspdf.jsPDF;var pdf=new J({unit:'mm',format:'a4',compress:true});var W=210,H=297;
+  var pxPerMm=cv.width/W,pageH=Math.floor(H*pxPerMm),y=0,n=0;
+  while(y<cv.height-2){var h=Math.min(pageH,cv.height-y);var c=document.createElement('canvas');c.width=cv.width;c.height=h;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+   if(n)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,h/pxPerMm);y+=h;n++;}
+  return pdf.output('blob');
+ },function(e){host.remove();throw e;});});}
+var CUR=null;
+function pdfFlow(title,body,ctx){ctx=ctx||{};
+ openModal('<h2>📄 PDF</h2><div class="empty">'+L('PDF دهێتە ئامادەکرن…','Preparing PDF…','PDF hazırlanıyor…')+'</div>');
+ makePdf(title,body).then(function(blob){
+  var fname=(ctx.fname||fnSafe(title))+'.pdf';CUR={blob:blob,file:new File([blob],fname,{type:'application/pdf'}),fname:fname,ph:waNum(ctx.ph),text:ctx.text||'',title:title,body:body,onSent:ctx.onSent};
+  var canShare=false;try{canShare=!!(navigator.canShare&&navigator.canShare({files:[CUR.file]}));}catch(e){}
+  openModal('<h2>📄 '+esc(title)+'</h2><div class="hint" style="margin-bottom:10px">'+L('PDF ئامادەیە.','The PDF is ready.','PDF hazır.')+(CUR.ph?' 📞 '+esc(ctx.ph):'')+'</div>'
+   +(ctx.text?'<div class="fld"><label>'+L('نامە (دشێی بگوهۆڕی)','Message (you can edit it)','Mesaj (düzenleyebilirsiniz)')+'</label><textarea id="sxTxt" rows="7" dir="auto">'+esc(ctx.text)+'</textarea></div>':'')
+   +'<div class="quick" style="grid-template-columns:1fr">'
+   +(canShare?'<button class="btn pri" data-sx="share">📤 '+L('هنارتن ب WhatsApp (PDF)','Send PDF via WhatsApp','PDF’i WhatsApp’a gönder')+'</button>':'')
+   +(CUR.ph?'<button class="btn'+(canShare?'':' pri')+'" data-sx="chat">💬 '+L('چاتا WhatsApp ڤەکە','Open WhatsApp chat','WhatsApp sohbetini aç')+(canShare?'':' + PDF ⬇')+'</button>':'')
+   +'<button class="btn" data-sx="dl">⬇ '+L('داگرتنا PDF','Download PDF','PDF indir')+'</button>'
+   +'<button class="btn" data-sx="print">🖨 '+L('چاپ','Print','Yazdır')+'</button></div>'
+   +(!canShare&&CUR.ph?'<div class="hint" style="margin-top:8px">'+L('PDF دێ هێتە داگرتن و چاتا نەخۆشی دێ ڤەبیت؛ PDF ب کێشانێ بخە د چاتێ دا.','The PDF is downloaded and the patient’s chat opens; drag the PDF into the chat.','PDF indirilir ve hastanın sohbeti açılır; PDF’i sohbete sürükleyin.')+'</div>':'')
+   +'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');
+ }).catch(function(e){try{console.error('PDF',e&&e.message||e);}catch(_){}openModal('<h2>📄 PDF</h2><div class="empty">'+L('PDF نەهاتە ئامادەکرن (ئینتەرنێت؟). چاپ بکە:','Could not make the PDF (internet?). Print instead:','PDF yapılamadı (internet?). Yazdırın:')+'</div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-sx="print">🖨 '+L('چاپ','Print','Yazdır')+'</button></div>');CUR={title:title,body:body};});}
+function curText(){var e=document.getElementById('sxTxt');return e?e.value:(CUR&&CUR.text)||'';}
+function dl(){var a=document.createElement('a');a.href=URL.createObjectURL(CUR.blob);a.download=CUR.fname;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}
+function waOpen(num,text){var u=isMob()?'https://wa.me/'+num+(text?'?text='+encodeURIComponent(text):''):'https://web.whatsapp.com/send?phone='+num+(text?'&text='+encodeURIComponent(text):'');window.open(u,'_blank');}
+var PRINT_OLD=window.pdfDoc;
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-sx]');if(!b||!CUR)return;var k=b.dataset.sx;
+ if(k==='share'){var tx=curText();navigator.share({files:[CUR.file],text:tx}).then(function(){if(CUR.onSent)CUR.onSent();}).catch(function(){});}
+ else if(k==='chat'){if(CUR.blob)dl();waOpen(CUR.ph,curText());if(CUR.onSent)CUR.onSent();}
+ else if(k==='dl'){dl();}
+ else if(k==='print'){PRINT_OLD(CUR.title,CUR.body);}});
+/* tüm eski PDF'ler (rapor, tüm işlemler, makbuz) artık gerçek PDF dosyası */
+window.pdfDoc=function(title,body){var c=window.PDF_CTX||{};window.PDF_CTX=null;pdfFlow(title,body,c);};
+pdfDoc=window.pdfDoc;
+
+/* ---------- 2) makbuz: hasta numarası + mesaj ---------- */
+function rcText(tr){var left=treatLeft(tr),paid=treatPaid(tr),cur=tr.cur||'IQD',no=String(tr.i).slice(-6).toUpperCase();
+ var ku='(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)\nبەڕێز '+tr.pat+'، سوپاس بۆ سەرەدانا هەوە 🦷\nچارەسەری: '+(tr.treat||'')+'\nهاتیە دان: *'+fmt(paid,cur)+'*\n'+(left>0.004?'یێ مای: *'+fmt(left,cur)+'*':'✓ ب تەمامی هاتیە دان')+'\nژمارا وەسلێ: '+no+'\n‎'+CLINIC_PH.replace(/ /g,'')+'‎';
+ var en='Dear '+tr.pat+', thank you for your visit.\nTreatment: '+(tr.treat||'')+'\nPaid: *'+fmt(paid,cur)+'*\n'+(left>0.004?'Remaining: *'+fmt(left,cur)+'*':'✓ Paid in full')+'\nReceipt no: '+no+'\nDr. Shilan Fareeq Clinic · '+CLINIC_PH;
+ return ku+'\n———\n'+en;}
+var _pdfReceipt=window.pdfReceipt;
+window.pdfReceipt=function(id){var x=findTx(id);if(x&&x.t==='pay')x=findTx(x.ref)||x;
+ if(x&&x.t==='treat'){window.PDF_CTX={ph:x.ph||patPhone(x.pat),text:rcText(x),fname:'Receipt-'+fnSafe(x.pat)+'-'+today()};}
+ else window.PDF_CTX={fname:'Receipt-'+String(id).slice(-6).toUpperCase()};
+ _pdfReceipt(id);};
+pdfReceipt=window.pdfReceipt;
+function patPhone(name){var p=patients().filter(function(q){return q.name===name;})[0];return p?p.ph:'';}
+
+/* ---------- 3) hesap dökümü PDF (hasta / laboratuvar / şirket) ---------- */
+function curTot(){return {USD:0,IQD:0};}
+function patStatement(name,onlyDue){var p=patients().filter(function(q){return q.name===name;})[0];if(!p)return;
+ var trs=p.treats.slice().sort(function(a,b){return a.d<b.d?-1:1;});if(onlyDue)trs=trs.filter(function(tr){return treatLeft(tr)>0.004;});
+ var T=curTot(),P=curTot(),R=curTot();
+ var rows=trs.map(function(tr){var c=tr.cur||'IQD',pd=treatPaid(tr),lf=treatLeft(tr);T[c]+= +tr.total||0;P[c]+=pd;R[c]+=lf;
+  return '<tr><td>'+dshow(tr.d)+'</td><td>'+esc(tr.treat||'')+'</td><td class="n">'+fmt(tr.total,c)+'</td><td class="n">'+fmt(pd,c)+'</td><td class="n">'+(lf>0.004?'<b style="color:#b3261e">'+fmt(lf,c)+'</b>':'✓')+'</td></tr>';}).join('');
+ var pays=[];trs.forEach(function(tr){if(+tr.paid>0)pays.push({d:tr.d,tr:tr,amt:+tr.paid});DB.tx.forEach(function(q){if(q.t==='pay'&&q.ref===tr.i&&!q.del)pays.push({d:q.d,tr:tr,amt:+q.amt||0});});});
+ pays.sort(function(a,b){return a.d<b.d?-1:1;});
+ var info='<div class="info"><div class="r"><span class="k">Patient</span><span class="v">'+esc(p.name)+'</span></div>'+(p.ph?'<div class="r"><span class="k">Phone</span><span class="v">'+esc(p.ph)+'</span></div>':'')+'<div class="r"><span class="k">Treatments</span><span class="v">'+trs.length+'</span></div></div>';
+ var body=info+'<table><thead><tr><th>Date</th><th>Treatment</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Remaining</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">—</td></tr>')+'</tbody></table>'
+  +(!onlyDue&&pays.length?'<h3>Payments</h3><table><thead><tr><th>Date</th><th>Treatment</th><th class="n">Amount</th></tr></thead><tbody>'+pays.map(function(x){return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(x.tr.treat||'')+'</td><td class="n">'+fmt(x.amt,x.tr.cur||'IQD')+'</td></tr>';}).join('')+'</tbody></table>':'')
+  +'<div class="sum">'+(onlyDue?'':'<div class="r"><span>Total</span><span>'+pairTxt(T)+'</span></div><div class="r"><span>Paid</span><span>'+pairTxt(P)+'</span></div>')+'<div class="r grand"><span>Remaining</span><span>'+pairTxt(R)+'</span></div>'
+  +'<div class="r"><span></span>'+(R.USD>0.004||R.IQD>0.4?'<span class="badge due">BALANCE DUE</span>':'<span class="badge ok">PAID IN FULL</span>')+'</div></div>';
+ if(onlyDue)body='<div class="auto">(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)<br>(This is an automated message from Dr. Shilan Fareeq Clinic)</div><div class="msg rtl">'+esc(clean(remKu(p.name,R)))+'</div><div class="msg">'+esc(clean(remEn(p.name,R)))+'</div>'+body;
+ pdfFlow(onlyDue?'PAYMENT REMINDER':'STATEMENT OF ACCOUNT',body,{ph:p.ph,fname:(onlyDue?'Reminder-':'Statement-')+fnSafe(p.name)+'-'+today(),text:onlyDue?remText(p.name,R):'',onSent:onlyDue?function(){markRem(p.name);render();}:null});}
+function partyStatement(kind,name){var isLab=kind==='lab';
+ var buys=DB.tx.filter(function(x){return !x.del&&(isLab?(x.t==='lab'&&x.lab===name):(x.t==='sup'&&x.sup===name));}).sort(function(a,b){return a.d<b.d?-1:1;});
+ var pays=DB.tx.filter(function(x){return !x.del&&(isLab?(x.t==='labpay'&&x.lab===name):(x.t==='suppay'&&x.sup===name));}).sort(function(a,b){return a.d<b.d?-1:1;});
+ var B=curTot(),P=curTot();
+ var br=buys.map(function(x){var c=x.cur||'IQD',a=isLab?+x.cost||0:+x.amt||0;B[c]+=a;return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(isLab?((x.pat||'')+(x.mat?' · '+x.mat:'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(','):'')):(x.item||''))+'</td><td class="n">'+fmt(a,c)+'</td></tr>';}).join('');
+ var pr=pays.map(function(x){var c=x.cur||'IQD';P[c]+= +x.amt||0;return '<tr><td>'+dshow(x.d)+'</td><td class="n">'+fmt(x.amt,c)+'</td></tr>';}).join('');
+ var bal=isLab?labBal(name):supBal(name);
+ var body='<div class="info"><div class="r"><span class="k">'+(isLab?'Laboratory':'Supplier')+'</span><span class="v">'+esc(name)+'</span></div></div>'
+  +'<h3>'+(isLab?'Orders':'Purchases')+'</h3><table><thead><tr><th>Date</th><th>'+(isLab?'Patient / material / teeth':'Item')+'</th><th class="n">Amount</th></tr></thead><tbody>'+(br||'<tr><td colspan="3">—</td></tr>')+'<tr class="tot"><td colspan="2">Total</td><td class="n">'+pairTxt(B)+'</td></tr></tbody></table>'
+  +'<h3>Payments</h3><table><thead><tr><th>Date</th><th class="n">Amount</th></tr></thead><tbody>'+(pr||'<tr><td colspan="2">—</td></tr>')+'<tr class="tot"><td>Total</td><td class="n">'+pairTxt(P)+'</td></tr></tbody></table>'
+  +'<div class="sum"><div class="r grand"><span>Clinic owes</span><span>'+pairTxt(bal)+'</span></div></div>';
+ pdfFlow('STATEMENT OF ACCOUNT',body,{fname:'Statement-'+fnSafe(name)+'-'+today()});}
+
+/* ---------- 4) borç hatırlatma ---------- */
+function clean(x){return String(x).replace(/\*/g,'').replace(/[\u{1F300}-\u{1FAFF}\u200E]/gu,'');}
+function remKu(name,R){return 'بەڕێز '+name+'، سلاڤ و ڕێز.\nل دویڤ حسابێن کلینیکێ، بڕێ مای ل سەر هەوە: *'+pairTxt(R)+'*\nتکایە دەمەکێ گونجای سەرەدانا کلینیکێ بکەن یان پەیوەندیێ ب مە بکەن.\nسوپاس بۆ تێگەهشتنا هەوە 🦷\n‎'+CLINIC_PH.replace(/ /g,'')+'‎';}
+function remEn(name,R){return 'Dear '+name+',\nAccording to our records, your remaining balance is *'+pairTxt(R)+'*.\nPlease visit the clinic or contact us at your convenience.\nThank you for your understanding.\nDr. Shilan Fareeq Clinic · '+CLINIC_PH;}
+function remText(name,R){return '(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)\n'+remKu(name,R)+'\n———\n(This is an automated message from Dr. Shilan Fareeq Clinic)\n'+remEn(name,R);}
+function wkStart(){var d=new Date();d.setDate(d.getDate()-d.getDay());return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
+function remMap(){return DB.set.wa||{};}
+function needRem(name){var s=remMap()[name];return !s||s<wkStart();}
+function markRem(name){DB.set.wa=Object.assign({},remMap());DB.set.wa[name]=today();DB.set.su=Date.now();save();}
+function oldest(p){var o=null;p.treats.forEach(function(tr){if(treatLeft(tr)>0.004&&(!o||tr.d<o))o=tr.d;});return o;}
+function debtors(){return patients().map(function(p){var d=patDebt(p);return {p:p,d:d,o:oldest(p)};}).filter(function(x){return x.d.USD>0.004||x.d.IQD>0.4;}).sort(function(a,b){return (a.o||'')<(b.o||'')?-1:1;});}
+function daysAgo(ds){if(!ds)return 0;return Math.max(0,Math.round((new Date(today()+'T12:00:00')-new Date(ds+'T12:00:00'))/864e5));}
+function debtCard(full){var ds=debtors();if(!ds.length)return full?'<div class="card"><h2>💬 '+L('بیرئینانا قەرزێ','Debt reminders','Borç hatırlatma')+'</h2><div class="empty">'+L('چ قەرز نینن ✓','No debts ✓','Borç yok ✓')+'</div></div>':'';
+ var due=ds.filter(function(x){return needRem(x.p.name);}).length;
+ if(!full)return due?'<div class="card" data-sx2="debts" style="cursor:pointer;background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00;margin:0">💬 '+L('بیرئینانا قەرزێ','Debt reminders','Borç hatırlatma')+' <span class="sxdot"></span> '+due+'</h2><div class="sub">'+L('ئەڤ هەفتە بیرئینان بۆ وان نەهاتیە هنارتن ›','Not reminded this week ›','Bu hafta hatırlatma gönderilmedi ›')+'</div></div>':'';
+ return '<div class="card"><h2>💬 '+L('نەخۆشێن قەرزدار','Patients with debt','Borçlu hastalar')+' ('+ds.length+')</h2><div class="hint">'+L('خالا سۆر: ئەڤ هەفتە بیرئینان نەهاتیە هنارتن. هەر یەکشەمب دووبارە دەردکەڤیت.','Red dot: not reminded this week. It comes back every Sunday.','Kırmızı nokta: bu hafta hatırlatılmadı. Her pazar yeniden çıkar.')+'</div>'
+  +ds.map(function(x){var n=daysAgo(x.o);return '<div class="row"><div class="main"><b data-pat="'+esc(x.p.name)+'" style="cursor:pointer">'+(needRem(x.p.name)?'<span class="sxdot"></span> ':'')+esc(x.p.name)+'</b><div class="sub">'+(x.p.ph?esc(x.p.ph)+' · ':'<span style="color:var(--neg)">'+L('ژمارا تەلەفونێ نینە','No phone','Telefon yok')+'</span> · ')+'<span style="'+(n>30?'color:var(--neg);font-weight:700':'')+'">'+dshow(x.o)+' ('+n+' '+L('ڕۆژ','days','gün')+')</span>'+(remMap()[x.p.name]?' · ✓ '+dshow(remMap()[x.p.name]):'')+'</div></div><div class="amt neg">'+fmtPair(x.d.USD,x.d.IQD)+'</div>'
+   +'<button class="mini" data-sx2="remtxt" data-n="'+esc(x.p.name)+'" title="WhatsApp">💬</button><button class="mini" data-sx2="rempdf" data-n="'+esc(x.p.name)+'" title="PDF">📄</button></div>';}).join('')+'</div>';}
+function remTxtModal(name){var p=patients().filter(function(q){return q.name===name;})[0];if(!p)return;var R=patDebt(p);
+ openModal('<h2>💬 '+esc(name)+'</h2><div class="fld"><label>'+t('phone')+'</label><input id="sxPh" inputmode="tel" value="'+esc(p.ph||'')+'"></div><div class="fld"><label>'+L('نامە','Message','Mesaj')+'</label><textarea id="sxTxt2" rows="12" dir="auto">'+esc(remText(name,R))+'</textarea></div>'
+  +'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-sx2="remgo" data-n="'+esc(name)+'">💬 WhatsApp</button></div>');}
+
+/* ---------- 5) işlem geçmişi + geri al ---------- */
+function snap(x){var c=JSON.parse(JSON.stringify(x));delete c.pv;return c;}
+var _addTx=window.addTx;window.addTx=function(x){x.act='add';delete x.pv;return _addTx(x);};addTx=window.addTx;
+var _saveEditTx=window.saveEditTx;window.saveEditTx=function(x){var before=snap(x);_saveEditTx(x);x.pv=before;x.act='edit';};saveEditTx=window.saveEditTx;
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act="confirmDel"],[data-apptdel],[data-act="undoDel"]');if(!el)return;var x=findTx(el.dataset.i||el.dataset.apptdel);if(!x)return;if(el.dataset.act==='undoDel'){x.act='restore';delete x.pv;}else{x.pv=snap(x);x.act='del';}},true);
+var ACT={add:['➕','زێدەکرن','Added','Eklendi'],edit:['✏️','گوهۆڕین','Edited','Düzenlendi'],del:['🗑','ژێبرن','Deleted','Silindi'],undo:['↩','ڤەگەڕاندن','Undone','Geri alındı'],restore:['↩','ڤەگەڕاندن','Restored','Geri getirildi']};
+function actOf(x){if(x.del)return 'del';return x.act||(x.pv?'edit':'add');}
+function txTitle(x){var r=x.t==='pay'?findTx(x.ref):null;return x.t==='note'?(x.text||''):x.t==='rem'?(x.text||''):x.t==='pay'?((r?r.pat:'')+' · '+t('pay')):x.t==='reg'?(x.name||''):(x.pat||x.lab||x.sup||x.desc||x.t);}
+function txAmt(x){var r=x.t==='pay'?findTx(x.ref):null;var a=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);return a!=null&&a!==''?fmt(a,x.cur||(r?r.cur:'IQD')):'';}
+var ICO={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'💼',diploma:'🎓',appt:'📅',rem:'⏰',pat:'👤',note:'📝',reg:'📇'};
+window.vLog=function(){if(!S.logDay)S.logDay=today();var d=S.logDay;
+ var list=DB.tx.filter(function(x){return x.u&&dOf(x.u)===d;}).sort(function(a,b){return b.u-a.u;});
+ return '<div class="card"><h2>🕘 '+L('مێژوویا کاران','Activity log','İşlem geçmişi')+'</h2><div class="hint">'+L('هەمی تۆمار، گوهۆڕین و ژێبرنێن ڤێ ڕۆژێ. ب "↩" دشێی دووماهیک کارێ هەر تۆمارەکێ ڤەگەڕینی.','Every add, edit and delete of this day. "↩" undoes the last action on that record.','Bu günün tüm ekleme, düzenleme ve silmeleri. "↩" o kaydın son işlemini geri alır.')+'</div>'
+  +'<div style="display:flex;align-items:center;gap:8px;margin:10px 0"><button class="btn" data-sx2="lday" data-n="-1">‹</button><input id="sxLogDay" type="date" value="'+d+'" style="flex:1;min-width:0"><button class="btn" data-sx2="lday" data-n="1">›</button></div>'
+  +(list.length?list.map(function(x){var a=ACT[actOf(x)]||ACT.add;var can=!(actOf(x)==='add'&&x.del);
+   return '<div class="row"><div style="font-size:1.1rem">'+(ICO[x.t]||'•')+'</div><div class="main"><b>'+esc(txTitle(x))+'</b><div class="sub">'+nowHM(x.u)+' · '+a[0]+' '+L(a[1],a[2],a[3])+(x.d?' · '+dshow(x.d):'')+'</div></div><div class="amt">'+txAmt(x)+'</div>'
+    +(can&&actOf(x)!=='undo'&&actOf(x)!=='restore'?'<button class="btn sm" data-sx2="undo" data-n="'+x.i+'">↩ '+L('ڤەگەڕاندن','Undo','Geri al')+'</button>':'')+'</div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';};
+vLog=window.vLog;
+function undo(id){var x=findTx(id);if(!x)return;var a=actOf(x);
+ if(a==='add'){x.del=1;x.act='undo';}
+ else if(a==='del'){delete x.del;x.act='restore';}
+ else if(a==='edit'&&x.pv){var pv=x.pv;Object.keys(x).forEach(function(k){delete x[k];});Object.assign(x,pv);x.act='undo';}
+ delete x.pv;x.u=Date.now();save();render();toast(L('هاتە ڤەگەڕاندن','Undone','Geri alındı'));}
+
+/* ---------- 6) tekrar / hata uyarısı ---------- */
+function sameDay(pred){var d=v('fDate')||today();return DB.tx.filter(function(x){return !x.del&&x.d===d&&pred(x);})[0];}
+function sizeWarn(a,c){if(c==='IQD'&&a>0&&a<1000)return L('بڕێ دینارێ گەلەک کێمە (','The dinar amount looks very small (','Dinar tutarı çok küçük (')+fmt(a,c)+L('). بڵا دۆلار نەبیت؟',' ). Did you mean dollars?','). Dolar mı olacaktı?');
+ if(c==='USD'&&a>20000)return L('بڕێ دۆلاری گەلەک مەزنە (','The dollar amount looks very large (','Dolar tutarı çok büyük (')+fmt(a,c)+L('). بڵا دینار نەبیت؟',' ). Did you mean dinars?','). Dinar mı olacaktı?');return '';}
+var DUP=L('⚠️ ئەڤ تۆمارە ئەڤرۆ بەری نوکە هاتیە تۆمارکرن (هەمان ناڤ و هەمان بڕ).','⚠️ This looks already entered on this day (same name and amount).','⚠️ Bu kayıt bu gün zaten girilmiş görünüyor (aynı ad ve tutar).');
+function checks(act,el){var w=[],a,c;DUP=L('⚠️ ئەڤ تۆمارە ئەڤرۆ بەری نوکە هاتیە تۆمارکرن (هەمان ناڤ و هەمان بڕ).','⚠️ This looks already entered on this day (same name and amount).','⚠️ Bu kayıt bu gün zaten girilmiş görünüyor (aynı ad ve tutar).');
+ if(act==='saveTreat'){a=nOf(v('fTotal'));c=segVal('fCur')||'IQD';var pat=v('fPat');if(a>0&&sameDay(function(x){return x.t==='treat'&&x.pat===pat&&+x.total===a&&x.cur===c;}))w.push(DUP);}
+ else if(act==='savePay'){a=nOf(v('fAmt'));var tr=findTx(el.dataset.ref);c=tr?tr.cur:'IQD';if(a>0&&sameDay(function(x){return x.t==='pay'&&x.ref===el.dataset.ref&&+x.amt===a;}))w.push(DUP);}
+ else if(act==='saveLab'){a=nOf(v('fCost'));c=segVal('fCur')||'IQD';var lab=v('fLab'),lp=v('fPat');if(a>0&&sameDay(function(x){return x.t==='lab'&&x.lab===lab&&x.pat===lp&&+x.cost===a;}))w.push(DUP);}
+ else if(act==='saveSup'){a=nOf(v('fAmt'));c=segVal('fCur')||'IQD';var sp=v('fSup');if(a>0&&sameDay(function(x){return x.t==='sup'&&x.sup===sp&&+x.amt===a;}))w.push(DUP);}
+ else if(act==='saveLabPay'||act==='saveSupPay'){a=nOf(v('fAmt'));c=segVal('fCur')||'IQD';var nm=el.dataset.name,tt=act==='saveLabPay'?'labpay':'suppay',fld=act==='saveLabPay'?'lab':'sup';if(a>0&&sameDay(function(x){return x.t===tt&&x[fld]===nm&&+x.amt===a;}))w.push(DUP);}
+ else if(act==='saveExp'||act==='saveJexp'){a=nOf(v('fAmt'));c=segVal('fCur')||'IQD';var ds=v('fDesc'),te=act==='saveExp'?'exp':'jexp';if(a>0&&sameDay(function(x){return x.t===te&&x.desc===ds&&+x.amt===a;}))w.push(DUP);}
+ else return '';
+ if(a>0){var s=sizeWarn(a,c);if(s)w.push(s);}
+ return w.join('\n\n');}
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act]');if(!el)return;var msg=checks(el.dataset.act,el);
+ if(msg&&!confirm(msg+'\n\n'+L('دیسا تۆمار بکەم؟','Save anyway?','Yine de kaydedilsin mi?'))){ev.stopImmediatePropagation();ev.preventDefault();toast(L('نەهاتە تۆمارکرن','Not saved','Kaydedilmedi'));}},true);
+
+/* ---------- görünümlere ekler ---------- */
+var _vHome=window.vHome;window.vHome=function(){return debtCard(false)+_vHome();};vHome=window.vHome;
+var _vPatients=window.vPatients;window.vPatients=function(){var n=debtors().filter(function(x){return needRem(x.p.name);}).length;return _vPatients()+'<div class="acts" style="margin-top:4px"><button class="btn" data-sx2="debts">💬 '+L('بیرئینانا قەرزێ','Debt reminders','Borç hatırlatma')+(n?' <span class="sxdot"></span> '+n:'')+'</button></div>';};vPatients=window.vPatients;
+var _vPD=window.vPatientDetail;window.vPatientDetail=function(){var h=_vPD();var p=patients().filter(function(q){return q.name===S.pat;})[0];if(!p)return h;var d=patDebt(p);
+ return h+'<div class="card"><h2>📄 '+L('کەشفا حسابی','Statement','Hesap dökümü')+'</h2><div class="acts"><button class="btn" data-sx2="pstat" data-n="'+esc(p.name)+'">📄 '+L('کەشفا حسابی (PDF)','Statement (PDF)','Hesap dökümü (PDF)')+'</button>'
+  +(d.USD>0.004||d.IQD>0.4?'<button class="btn" data-sx2="remtxt" data-n="'+esc(p.name)+'">💬 '+L('بیرئینانا قەرزێ','Debt reminder','Borç hatırlatma')+(needRem(p.name)?' <span class="sxdot"></span>':'')+'</button><button class="btn" data-sx2="rempdf" data-n="'+esc(p.name)+'">📄 '+L('بیرئینان PDF','Reminder PDF','Hatırlatma PDF')+'</button>':'')+'</div></div>';};vPatientDetail=window.vPatientDetail;
+var _vLD=window.vLabDetail;window.vLabDetail=function(){return _vLD()+'<div class="acts"><button class="btn" data-sx2="lstat" data-n="'+esc(S.lab)+'">📄 '+L('کەشفا حسابی (PDF)','Statement (PDF)','Hesap dökümü (PDF)')+'</button></div>';};vLabDetail=window.vLabDetail;
+var _vSD=window.vSupDetail;window.vSupDetail=function(){return _vSD()+'<div class="acts"><button class="btn" data-sx2="sstat" data-n="'+esc(S.sup)+'">📄 '+L('کەشفا حسابی (PDF)','Statement (PDF)','Hesap dökümü (PDF)')+'</button></div>';};vSupDetail=window.vSupDetail;
+window.vDebts=function(){return '<div class="monthbar"><button class="btn sm" data-view="patients">‹</button><b>💬 '+L('بیرئینانا قەرزێ','Debt reminders','Borç hatırlatma')+'</b><span></span></div>'+debtCard(true);};
+
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-sx2]');if(!b)return;ev.stopPropagation();var k=b.dataset.sx2,n=b.dataset.n;
+ if(k==='debts'){S.view='debts';S.pat=null;closeModal();render();window.scrollTo(0,0);}
+ else if(k==='remtxt')remTxtModal(n);
+ else if(k==='remgo'){var num=waNum(v('sxPh'));if(!num)return errT?errT(L('ژمارا تەلەفونێ بنڤیسە','Enter a phone number','Telefon numarası yazın')):toast('—');var e=document.getElementById('sxTxt2');waOpen(num,e?e.value:'');markRem(n);closeModal();render();}
+ else if(k==='rempdf')patStatement(n,true);
+ else if(k==='pstat')patStatement(n,false);
+ else if(k==='lstat')partyStatement('lab',n);
+ else if(k==='sstat')partyStatement('sup',n);
+ else if(k==='undo')undo(n);
+ else if(k==='lday'){var p=S.logDay.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]+(+n));S.logDay=ym(dt)+'-'+String(dt.getDate()).padStart(2,'0');render();}
+},true);
+document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='sxLogDay'&&ev.target.value){S.logDay=ev.target.value;render();}});
+var st=document.createElement('style');st.textContent='.sxdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 0 rgba(229,72,77,.6);animation:sxp 1.4s infinite;vertical-align:middle}@keyframes sxp{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}@media (prefers-reduced-motion:reduce){.sxdot{animation:none}}';document.head.appendChild(st);
+
+/* ---------- v2: yeni ana sayfa, ödenmeyenler, kutularda düzenle/sil, makbuz sorusu, tedavide bugünün tarihi ---------- */
+function unpaidTreats(){return DB.tx.filter(function(x){return x.t==='treat'&&!x.del&&treatLeft(x)>0.004;});}
+function homeHint(k){return {inc:L('پارا ژ نەخۆشان هاتیە وەرگرتن','Money received from patients','Hastalardan alınan para'),
+ net:L('وەرگرتی − مەسرەف، نیڤ ب نیڤ','Collected − costs, split 50/50','Tahsilat − giderler, yarı yarıya'),
+ pat:L('هەمی · نەخۆش قەرزدارێن کلینیکێ','All time · patients owe the clinic','Tümü · hastaların kliniğe borcu'),
+ lab:L('هەمی · کلینیک قەرزدارا مختبەری','All time · clinic owes labs','Tümü · kliniğin laboratuvara borcu'),
+ sup:L('هەمی · کلینیک قەرزدارا کۆمپانیان','All time · clinic owes suppliers','Tümü · kliniğin şirketlere borcu'),
+ exp:L('مەسرەفێن کلینیکێ و هەڤپشک','Clinic + joint expenses','Klinik + ortak giderler')}[k];}
+function kpi(cat,ic,label,val,cls){return '<button type="button" class="hk '+cls+'" data-act="statOpen" data-cat="'+cat+'"><span class="hki">'+ic+'</span><span class="hkl">'+label+' ›</span><span class="hkv">'+val+'</span><span class="hkh">'+homeHint(cat)+'</span></button>';}
+function apptCard(){var td=today();var ap=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d===td;}).sort(function(a,b){return (a.time||'')<(b.time||'')?-1:1;});
+ return '<div class="card hcard"><div class="hhead"><h2>📅 '+t('todayAppts')+' <span class="cnt">'+ap.length+'</span></h2><button class="btn sm" data-act="newAppt">+ '+t('newAppt')+'</button></div>'
+  +(ap.length?ap.map(function(x){return '<div class="row"><div class="htime">'+fmtTime(x.time)+'</div><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+esc(x.treat||'')+(x.ph?' · '+esc(x.ph):'')+'</div></div><button class="btn sm sky" data-appttreat="'+x.i+'">'+t('toTreat')+'</button></div>';}).join(''):'<div class="empty">'+t('noAppt')+'</div>')+'</div>';}
+function unpaidCard(){var list=unpaidTreats().sort(function(a,b){return (b.u||0)-(a.u||0);});var q=(S.uq||'').toLowerCase();
+ if(q)list=list.filter(function(x){return (x.pat||'').toLowerCase().indexOf(q)>=0||(x.ph||'').indexOf(q)>=0||(x.treat||'').toLowerCase().indexOf(q)>=0;});
+ var tot={USD:0,IQD:0};list.forEach(function(x){tot[x.cur||'IQD']+=treatLeft(x);});
+ var groups={},order=[];list.forEach(function(x){if(!groups[x.pat]){groups[x.pat]=[];order.push(x.pat);}groups[x.pat].push(x);});
+ return '<div class="card hcard"><div class="hhead"><h2>🔴 '+L('یێن نەهاتینە دان','Unpaid','Ödenmeyenler')+' <span class="cnt">'+list.length+'</span></h2></div>'
+  +'<div class="utot">'+L('کۆیا مای ل سەر نەخۆشان','Total patients owe','Hastaların toplam borcu')+': <b>'+pairTxt(tot)+'</b></div>'
+  +'<input class="search" id="sxUq" placeholder="'+L('ل ناڤ، تەلەفۆن یان چارەسەریێ بگەڕێ…','Search name, phone or treatment…','Ad, telefon veya tedavi ara…')+'" value="'+esc(S.uq||'')+'" style="margin:8px 0">'
+  +(order.length?order.map(function(n){var g=groups[n];var gt={USD:0,IQD:0};g.forEach(function(x){gt[x.cur||'IQD']+=treatLeft(x);});
+   return (g.length>1?'<div class="ugrp" data-pat="'+esc(n)+'">'+esc(n)+' · '+g.length+' · <span class="neg">'+pairTxt(gt)+'</span></div>':'')
+    +g.map(function(x){var age=daysAgo(x.d);return '<div class="row"><div class="main"><b data-pat="'+esc(x.pat)+'" style="cursor:pointer">'+(needRem(x.pat)?'<span class="sxdot"></span> ':'')+esc(x.pat)+'</b><div class="sub">'+dshow(x.d)+' · '+esc(x.treat||'')+' · '+L('هەمی','total','toplam')+' '+fmt(x.total,x.cur)+(age>30?' · <span class="neg">'+age+' '+L('ڕۆژ','days','gün')+'</span>':'')+'</div></div><div class="amt neg">'+fmt(treatLeft(x),x.cur)+'</div>'
+     +'<button class="mini pay" data-pay="'+x.i+'" title="'+t('pay')+'">💵</button><button class="mini" data-sx2="remtxt" data-n="'+esc(x.pat)+'" title="WhatsApp">💬</button><button class="mini" data-act="receiptTx" data-i="'+x.i+'" title="'+t('receipt')+'">🧾</button></div>';}).join('');}).join(''):'<div class="empty">'+L('هەمی هاتینە دان ✓','All paid ✓','Hepsi ödendi ✓')+'</div>')+'</div>';}
+window.vHome=function(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0,IQD:0};patients().forEach(function(p){var d=patDebt(p);pd.USD+=d.USD;pd.IQD+=d.IQD;});
+ var ld={USD:0,IQD:0};names('lab').forEach(function(n){var b=labBal(n);ld.USD+=b.USD;ld.IQD+=b.IQD;});
+ var sd={USD:0,IQD:0};names('sup').forEach(function(n){var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});
+ var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=today();});var nUnp=unpaidTreats().length;
+ var h=(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')+debtCard(false)
+  +'<div class="hrange">'+L('ژمارێن','Figures for','Rakamlar')+': <b>'+rangeLabel()+'</b></div>'
+  +'<div class="hkgrid">'+kpi('inc','💰',t('collected'),fmtPair(mc.inc.USD,mc.inc.IQD),'g')+kpi('net','🤝',t('netShared'),fmtPair(mc.net.USD,mc.net.IQD),'b')
+  +kpi('exp','🧾',t('expenses'),fmtPair(mc.cexp.USD+mc.jexp.USD,mc.cexp.IQD+mc.jexp.IQD),'o')+kpi('pat','👥',t('patientDebt'),fmtPair(pd.USD,pd.IQD),'r')
+  +kpi('lab','🧪',t('labDebt'),fmtPair(ld.USD,ld.IQD),'p')+kpi('sup','📦',t('supDebt'),fmtPair(sd.USD,sd.IQD),'p')+'</div>'
+  +'<button class="hbig" data-act="newTreat"><span>🦷</span>'+t('newTreat')+'</button>'
+  +'<div class="hq"><button class="btn" data-act="payIn">↙ '+t('payIn')+'</button><button class="btn" data-act="payOut">↗ '+t('payOut')+'</button><button class="btn" data-act="newAppt">📅 '+t('newAppt')+'</button></div>'
+  +'<div class="htabs"><button class="'+(S.hUnp?'':'on')+'" data-sx2="htab" data-n="day">🧾 '+L('کارێن ڕۆژێ','Day’s work','Günün işleri')+'</button><button class="'+(S.hUnp?'on':'')+'" data-sx2="htab" data-n="unp">🔴 '+L('یێن نەهاتینە دان','Unpaid','Ödenmeyenler')+(nUnp?' <span class="cnt r">'+nUnp+'</span>':'')+'</button></div>';
+ if(S.hUnp)h+=unpaidCard();else h+=dateBar()+dailyTxCard(rg[0],rg[1])+apptCard();
+ return h;};
+vHome=window.vHome;
+document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='sxUq'){S.uq=ev.target.value;var pos=ev.target.selectionStart;render();var n=document.getElementById('sxUq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}}});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-sx2="htab"]');if(!b)return;S.hUnp=b.dataset.n==='unp';render();},true);
+
+/* kutulardaki listeler: düzenle / sil / makbuz; işlemden sonra kutu aynı tarih aralığıyla yeniden açılır */
+window.statRow=function(ic,title,sub,amtHtml,id){return '<div class="row"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><b>'+title+'</b><div class="sub">'+sub+'</div></div><div class="amt">'+amtHtml+'</div>'+(id?'<button class="mini" data-act="receiptTx" data-i="'+id+'" title="'+t('receipt')+'">🧾</button><button class="mini" data-act="editTx" data-i="'+id+'" title="'+t('edit')+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+id+'" title="'+t('del')+'">🗑</button>':'')+'</div>';};
+statRow=window.statRow;
+var STATCAT=null;
+var _formStat=window.formStat;window.formStat=function(cat,from,to){STATCAT=cat;_formStat(cat);if(from&&to){var f=document.getElementById('stFrom'),tt=document.getElementById('stTo');if(f&&tt){f.value=from;tt.value=to;tt.dispatchEvent(new Event('change'));}}};formStat=window.formStat;
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('#statBody [data-act],#statBody [data-pay]');if(!el)return;var f=document.getElementById('stFrom'),tt=document.getElementById('stTo');S.statRet={cat:STATCAT,from:f&&f.value,to:tt&&tt.value};},true);
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('#modal [data-act="closeM"]');if(!el)return;if(!S.statRet&&!document.getElementById('statBody'))return;if(document.getElementById('statBody'))S.statRet=null;},true);
+function reopenStat(){if(!S.statRet)return false;var r=S.statRet;S.statRet=null;setTimeout(function(){if(!document.getElementById('modal').innerHTML)formStat(r.cat,r.from,r.to);},30);return true;}
+var _closeModal=window.closeModal;window.closeModal=function(){_closeModal();if(!PEND_RC)reopenStat();};closeModal=window.closeModal;
+
+/* yeni tedavi / ödeme sonrası: makbuz gönderilsin mi? */
+var PEND_RC=null;
+var _addTx2=window.addTx;window.addTx=function(x){var r=_addTx2(x);if(x.t==='treat'||x.t==='pay')PEND_RC=x.i;return r;};addTx=window.addTx;
+var _render=window.render;window.render=function(){_render();if(PEND_RC&&!document.getElementById('modal').innerHTML){var id=PEND_RC;PEND_RC=null;rcAsk(id);}};render=window.render;
+function rcAsk(id){var x=findTx(id);if(!x)return;var tr=x.t==='pay'?findTx(x.ref):x;if(!tr)return;var left=treatLeft(tr),ph=tr.ph||patPhone(tr.pat);
+ openModal('<h2>✓ '+L('هاتە تۆمارکرن','Saved','Kaydedildi')+'</h2><div class="kv"><span>'+t('patientName')+'</span><b>'+esc(tr.pat)+'</b></div><div class="kv"><span>'+t('treatment')+'</span><b>'+esc(tr.treat||'')+'</b></div>'
+  +(x.t==='pay'?'<div class="kv"><span>'+t('pay')+'</span><b class="pos">'+fmt(x.amt,tr.cur)+'</b></div>':'')
+  +'<div class="kv"><span>'+L('هاتیە دان','Paid','Ödenen')+'</span><b>'+fmt(treatPaid(tr),tr.cur)+'</b></div><div class="kv"><span>'+t('remaining')+'</span><b class="'+(left>0.004?'neg':'pos')+'">'+(left>0.004?fmt(left,tr.cur):'✓ '+t('paidFull'))+'</b></div>'
+  +'<div style="margin:14px 0 6px;font-weight:800">🧾 '+L('وەسلێ بۆ نەخۆشی بهنێرم؟','Send the receipt to the patient?','Hastaya makbuz gönderilsin mi?')+'</div>'
+  +(ph?'':'<div class="hint neg">'+L('ژمارا تەلەفۆنا نەخۆشی نینە؛ PDF دێ هێتە داگرتن.','No patient phone; the PDF will be downloaded.','Hastanın telefonu yok; PDF indirilir.')+'</div>')
+  +'<div class="quick" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="closeM">'+L('نەخێر','No','Hayır')+'</button><button class="btn pri" data-sx2="rcgo" data-n="'+tr.i+'">📄 '+L('بەلێ، PDF + WhatsApp','Yes, PDF + WhatsApp','Evet, PDF + WhatsApp')+'</button></div>');}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-sx2="rcgo"]');if(!b)return;ev.stopPropagation();pdfReceipt(b.dataset.n);},true);
+
+/* yeni tedavide tarih: her zaman bugün (seçilmez) */
+var _formTreat=window.formTreat;window.formTreat=function(pat){_formTreat(pat);var de=document.getElementById('fDate');if(de){de.value=today();var w=de.closest('.fld');de.type='hidden';if(w){var s=document.createElement('div');s.className='tday';s.textContent='📅 '+t('date')+': '+dshow(today())+' ('+t('today')+')';w.appendChild(s);var lb=w.querySelector('label');if(lb)lb.style.display='none';}}};formTreat=window.formTreat;
+
+var st2=document.createElement('style');st2.textContent=''
+ +'.hrange{font-size:.82rem;color:var(--muted);margin:2px 2px 8px}'
+ +'.hkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}@media(min-width:620px){.hkgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}'
+ +'.hk{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;cursor:pointer;box-shadow:0 1px 3px rgba(11,59,94,.06);border-inline-start:5px solid var(--sky);font:inherit;color:var(--ink);min-width:0}'
+ +'.hk:active{transform:scale(.98)}.hk.g{border-inline-start-color:#12805c}.hk.b{border-inline-start-color:#0d4f7c}.hk.o{border-inline-start-color:#d98a00}.hk.r{border-inline-start-color:#c0392b}.hk.p{border-inline-start-color:#7a4fb3}'
+ +'.hki{font-size:1.15rem}.hkl{font-size:.8rem;font-weight:800;color:var(--muted)}.hkv{font-size:1.12rem;font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}.hk.r .hkv{color:var(--neg)}.hk.g .hkv{color:#12805c}.hkh{font-size:.7rem;color:var(--muted);line-height:1.3}'
+ +'.hbig{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#0b3b5e,#0d4f7c);color:#fff;border:0;border-radius:16px;padding:16px;font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(11,59,94,.25)}.hbig span{font-size:1.5rem}'
+ +'.hq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.hq .btn{padding:10px 4px;font-size:.84rem}'
+ +'.htabs{display:grid;grid-template-columns:1fr 1fr;background:#e3edf5;border-radius:12px;padding:4px;gap:4px;margin:6px 0 2px}.htabs button{border:0;background:none;border-radius:9px;padding:10px 4px;font:inherit;font-weight:800;color:var(--muted);cursor:pointer}.htabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}'
+ +'.cnt{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:#e3edf5;color:var(--navy);font-size:.78rem;text-align:center}.cnt.r{background:#c0392b;color:#fff}'
+ +'.hcard{margin-top:12px}.hhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.hhead h2{margin:0}'
+ +'.htime{font-weight:800;color:var(--navy);min-width:62px;font-size:.88rem}'
+ +'.utot{background:#fdecea;color:var(--neg);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:.9rem}.ugrp{background:#f2f7fb;border-radius:8px;padding:6px 10px;margin-top:10px;font-weight:800;color:var(--navy);font-size:.85rem;cursor:pointer}'
+ +'.neg{color:var(--neg)}.pos{color:var(--pos)}.mini.pay{background:#e2f5e6;border-color:#9fd3ad}'
+ +'.tday{background:#e8f3fb;border-radius:10px;padding:10px 12px;font-weight:800;color:var(--navy)}';
+document.head.appendChild(st2);
+
+render();
+})();
+
 </script>
 </body>
 </html>

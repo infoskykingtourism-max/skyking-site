@@ -114,12 +114,12 @@ function keyGate(msg){var g=document.getElementById('keyGate');if(!g){g=document
   '<div style="font-weight:800;color:#0b3b5e;font-size:1.1rem;margin:10px 0 2px">Dr. Shilan Fareeq Clinic</div>'+
   '<div style="font-weight:800;font-size:1.05rem;margin:14px 0 6px">🔑 '+L3('کلیلا چوونەژوورێ','Access key','Erişim anahtarı')+'</div>'+
   '<div style="color:#5b6b78;font-size:.9rem;margin-bottom:14px">'+L3('بۆ جارا ئێکێ ل سەر ڤی ئامێری کلیلێ بنڤیسە. پشتی هنگێ پێدڤی نابیت.','Enter the key once on this device. You will not be asked again.','Bu cihazda bir kez anahtarı girin. Sonra bir daha sorulmaz.')+'</div>'+
-  '<input id="keyIn" type="password" autocomplete="off" dir="ltr" style="width:100%;padding:12px;border:1px solid #d7e3ec;border-radius:11px;font-size:16px;text-align:center">'+
+  '<input id="keyIn" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="width:100%;padding:12px;border:1px solid #d7e3ec;border-radius:11px;font-size:16px;text-align:center">'+
   '<div id="keyMsg" style="color:#c0392b;font-weight:700;min-height:1.4em;margin:8px 0;font-size:.9rem">'+esc(msg||'')+'</div>'+
   '<button id="keyBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:11px;background:#0d4f7c;color:#fff;font-weight:800;font-size:1rem;cursor:pointer">'+L3('چوونەژوور','Enter','Gir')+'</button></div>';
  var inp=document.getElementById('keyIn');document.getElementById('keyBtn').onclick=keyTry;
  inp.onkeydown=function(e){if(e.key==='Enter')keyTry();};setTimeout(function(){inp.focus();},50);}
-function keyTry(){var inp=document.getElementById('keyIn'),m=document.getElementById('keyMsg'),b=document.getElementById('keyBtn');var k=(inp.value||'').trim();if(!k)return;
+function keyTry(){var inp=document.getElementById('keyIn'),m=document.getElementById('keyMsg'),b=document.getElementById('keyBtn');var k=(inp.value||'').replace(/[\s\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,'');if(/^shilan-/i.test(k))k='shilan-'+k.slice(7).toUpperCase();if(!k)return;
  b.disabled=true;m.style.color='#5b6b78';m.textContent=L3('دهێتە پشکنین…','Checking…','Kontrol ediliyor…');
  fetch(SYNC_URL+'?key='+encodeURIComponent(k)).then(function(r){return r.json();}).then(function(j){
   if(!j||!Array.isArray(j.tx)){b.disabled=false;m.style.color='#c0392b';m.textContent=L3('کلیل خەلەتە','Wrong key','Anahtar yanlış');return;}
