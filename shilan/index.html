@@ -1869,7 +1869,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
- +(x.ph?'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
+ +'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send appointment by WhatsApp','Randevuyu WhatsApp ile gönder')+'</button>'
  +'<button class="btn" data-apptdel="'+x.i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
  +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
 </script>
