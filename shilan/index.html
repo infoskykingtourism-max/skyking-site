@@ -1801,5 +1801,24 @@ var _vJiyan9=window.vJiyan;window.vJiyan=function(){return '<div class="phead"><
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('nav.tabs [data-view]');if(!el)return;ev.preventDefault();S.view=el.dataset.view;S.pat=null;S.lab=null;S.sup=null;closeModal();render();window.scrollTo(0,0);},true);
 </script>
 
+
+<script>
+/* v74: appointments only in Shilan app, no Jiyan section */
+window.vJiyan=function(){var appts=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d>=today();}).sort(function(a,b){return (a.d+(a.time||''))<(b.d+(b.time||''))?-1:1;});
+ var byDay={};appts.forEach(function(x){(byDay[x.d]=byDay[x.d]||[]).push(x);});
+ var f=S.apptFrom||'',tt=S.apptTo||'',q=(S.apptQ||'').toLowerCase();
+ var list=DB.tx.filter(function(x){return x.t==='appt'&&(!f||x.d>=f)&&(!tt||x.d<=tt)&&(!q||(x.pat||'').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return (b.d+(b.time||''))<(a.d+(a.time||''))?-1:1;});
+ var rows=list.map(function(x){var past=x.d<today();
+  return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b>'+(x.del?' <span class="badge due">'+L('ژێبراوە','Deleted','Silinmiş')+'</span>':(past?' <span class="badge">'+L('دەربازبوو','Past','Geçmiş')+'</span>':''))+'<div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div></div>';}).join('');
+ return '<div class="phead"><h1>📅 '+t('appt')+'</h1></div>'
+ +'<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="newAppt"><span class="ic">📅</span>'+t('newAppt')+'</button></div>'
+ +'<div class="card" style="margin-top:12px"><h2>'+t('weekAppts')+'</h2>'+(appts.length?Object.keys(byDay).sort().map(function(d){return '<div style="font-weight:800;color:var(--navy);margin:10px 0 2px">'+dayLabel(d)+'</div>'+byDay[d].map(apptRow).join('');}).join(''):'<div class="empty">'+t('noAppt')+'</div>')+'</div>'
+ +'<div class="card"><h2>🗂️ '+L('مێژوویا ژڤانان','Appointment history','Randevu geçmişi')+'</h2>'
+ +'<div class="frow"><div class="fld"><label>'+L('ژ','From','Başlangıç')+'</label><input type="date" id="apptFrom" value="'+f+'"></div><div class="fld"><label>'+L('هەتا','To','Bitiş')+'</label><input type="date" id="apptTo" value="'+tt+'"></div></div>'
+ +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤ بگەڕێ…','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
+ +(rows||'<div class="empty">'+t('noAppt')+'</div>')+'</div>';};
+vJiyan=window.vJiyan;
+</script>
+
 </body>
 </html>
