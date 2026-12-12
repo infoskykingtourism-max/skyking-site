@@ -915,6 +915,7 @@ function isMob(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(
 function nowHM(u){var d=new Date(u||Date.now());return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function dOf(u){var d=new Date(u);return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
 function pairTxt(o){var p=[];if(Math.abs(o.IQD)>0.4)p.push(fmt(o.IQD,'IQD'));if(Math.abs(o.USD)>0.004)p.push(fmt(o.USD,'USD'));return p.length?p.join(' + '):fmt(0,'IQD');}
+window.fnSafe=function(s){return fnSafe(s);};
 function fnSafe(s){return String(s||'').replace(/[^\w؀-ۿ -]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'file';}
 
 /* ---------- 1) gerçek PDF dosyası (html2canvas + jsPDF) ---------- */
@@ -976,6 +977,7 @@ function makePdf(title,body){return libs().then(function(){
   return pdf.output('blob');
  },function(e){host.remove();throw e;});});}
 var CUR=null;
+window.pdfFlow=function(t,b,c){return pdfFlow(t,b,c);};
 function pdfFlow(title,body,ctx){ctx=ctx||{};
  openModal('<h2>📄 PDF</h2><div class="empty">'+L('PDF دهێتە ئامادەکرن…','Preparing PDF…','PDF hazırlanıyor…')+'</div>');
  makePdf(title,body).then(function(blob){
@@ -1834,7 +1836,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
- +(x.ph?'<button class="btn" data-sx3="apptwa" data-i="'+x.i+'">🧾 '+L('مەقبووزێ ب WhatsAppێ بهنێرە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
+ +(x.ph?'<button class="btn" data-sx3="apptwa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
  +'<button class="btn" data-apptdel="'+x.i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
  +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
 </script>
@@ -1867,7 +1869,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
- +(x.ph?'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('مەقبووزێ ب WhatsAppێ بهنێرە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
+ +(x.ph?'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
  +'<button class="btn" data-apptdel="'+x.i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
  +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
 </script>
