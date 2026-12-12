@@ -308,7 +308,7 @@ function dateBar(){var td=today();
 /* ===== shared UI ===== */
 function monthBar(){var p=S.month.split('-'),d=new Date(+p[0],+p[1]-1,1);
  var names={ku:['کانوونا دووێ','شوبات','ئادار','نیسان','گولان','حوزەیران','تیرمەه','تەباخ','ئیلوون','چریا ئێکێ','چریا دووێ','کانوونا ئێکێ'],en:['January','February','March','April','May','June','July','August','September','October','November','December'],tr:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']};
- var lab=(names[DB.set.lang]||names.en)[+p[1]-1]+' '+p[0];
+ var lab=p[1]+'/'+p[0];
  return '<div class="monthbar"><button class="btn sm" data-act="mPrev">‹</button><b>'+esc(lab)+'</b><button class="btn sm" data-act="mNext">›</button></div>';}
 function gBadge(g){return g==='f'?'<span class="badge f">♀ '+t('female')+'</span>':g==='m'?'<span class="badge m">♂ '+t('male')+'</span>':'';}
 function amtPair(o){var h='';if(Math.abs(o.USD)>0.004)h+='<div class="amt">'+fmt(o.USD,'USD')+'</div>';if(Math.abs(o.IQD)>0.4)h+='<div class="amt">'+fmt(o.IQD,'IQD')+'</div>';return h||'<div class="amt">'+fmt(0,'USD')+'</div>';}
@@ -1279,7 +1279,7 @@ window.vHome=function(){var td=today(),m=td.slice(0,7),mc=monthCalc(m);var pd={U
  var r=rgGet('home','today');var list=DB.tx.filter(function(x){return !x.del&&OPS_T.indexOf(x.t)>=0&&inR(x,r)&&qMatch(x,S.sq_home);}).sort(sortNew);
  return h+rgBar('home','today')+searchBox('sq_home',S.sq_home)+'<div class="card"><h2>🧾 '+rTxt(r)+' <span class="cnt">'+list.length+'</span></h2>'+opsTable(list)+'</div>';};
 vHome=window.vHome;
-function monthName(m){var p=m.split('-');try{return new Date(+p[0],+p[1]-1,1).toLocaleDateString(DB.set.lang==='en'?'en-GB':DB.set.lang==='tr'?'tr-TR':'ckb-IQ',{month:'long',year:'numeric'});}catch(e){return m;}}
+function monthName(m){var p=String(m).split('-');return p[1]+'/'+p[0];}catch(e){return m;}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-go],[data-sx3]');if(!b)return;ev.stopPropagation();
  if(b.dataset.sx3==='kpi'){S.kpiOn=!S.kpiOn;render();return;}
  if(b.dataset.sx3==='pm'){var p=(S.pMonth||today().slice(0,7)).split('-'),d=new Date(+p[0],+p[1]-1+(+b.dataset.n),1);S.pMonth=ym(d);render();return;}
