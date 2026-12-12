@@ -1668,7 +1668,7 @@ function mKur(){
    +'<button type="button" class="btn sm" data-kx="reload">'+(KUR_LOAD?T('بارکرن…','Loading…','Yükleniyor…'):'↻ '+T('نویکرن','Refresh','Yenile'))+'</button></div>';
  }else h+='<div class="hint" style="margin:6px 0">'+(KUR_LOAD?T('کورس دهێنە بارکرن…','Loading rates…','Kurlar yükleniyor…'):T('هێشتا کورس نەهاتینە وەرگرتن.','Rates not received yet.','Kur henüz alınamadı.'))+'</div>';
  if(KUR_ERR)h+='<div class="hint" style="color:var(--neg);margin-top:4px">'+esc(KUR_ERR)+'</div>';
- h+='<div style="margin-top:12px"><div class="fld"><div class="seg"><button type="button" class="'+(KF.mode==='r'?'on':'')+'" data-kx="mode" data-v="r">'+T('وەردگرم','I receive','Alıyorum')+'</button><button type="button" class="'+(KF.mode==='g'?'on':'')+'" data-kx="mode" data-v="g">'+T('ددەم','I give','Veriyorum')+'</button></div></div>'
+ h+='<div style="margin-top:12px"><div class="fld"><div class="seg"><button type="button" class="'+(KF.mode==='r'?'on':'')+'" data-kx="mode" data-v="r">'+T('دێ دولاری وەرگرم','I will receive dollars','Dolar alacağım')+'</button><button type="button" class="'+(KF.mode==='g'?'on':'')+'" data-kx="mode" data-v="g">'+T('دێ دولاری دەم','I will give dollars','Dolar vereceğim')+'</button></div></div>'
   +'<div class="fld"><label>'+T('بڕ','Amount','Tutar')+'</label><input inputmode="decimal" data-kf="amt" value="'+esc(KF.amt)+'" placeholder="150" autocomplete="off" dir="ltr"></div>'
   +'<div class="fld"><label>'+T('دراڤ','Currency','Para birimi')+'</label><div style="display:flex;gap:6px;align-items:center" dir="ltr"><select data-kf="from" style="flex:1">'+kurOpt(KF.from)+'</select><span>→</span><select data-kf="to" style="flex:1">'+kurOpt(KF.to)+'</select></div></div>'
   +'<div class="fld" id="kurRes">'+kurRes()+'</div></div>';
@@ -1793,6 +1793,12 @@ document.head.appendChild(st12);
 
 <script>
 var _vJiyan9=window.vJiyan;window.vJiyan=function(){return '<div class="phead"><h1>📅 '+t('appt')+'</h1></div>'+_vJiyan9();};vJiyan=window.vJiyan;
+</script>
+
+
+<script>
+/* v72: tab taps always switch view */
+document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('nav.tabs [data-view]');if(!el)return;ev.preventDefault();S.view=el.dataset.view;S.pat=null;S.lab=null;S.sup=null;closeModal();render();window.scrollTo(0,0);},true);
 </script>
 
 </body>
