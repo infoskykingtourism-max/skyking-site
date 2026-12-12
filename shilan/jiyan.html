@@ -401,10 +401,6 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 function kurInput(ev){var e=ev.target,D=e&&e.dataset;if(!D||!D.kf)return;KF[D.kf]=e.value;var r=document.getElementById('kurRes');if(r)r.innerHTML=kurRes();}
 document.addEventListener('input',kurInput);document.addEventListener('change',kurInput);
 })();
-
-/* ===== randevular: her gece 12'de geçmiş günün randevuları kendiliğinden silinir ===== */
-(function(){var last='';function purge(){var td=today();if(td===last)return;last=td;var n=0;DB.tx.forEach(function(x){if(x.t==='appt'&&!x.del&&x.d&&x.d<td){x.del=1;x.act='auto';x.u=Date.now();n++;}});if(n){save();try{render();}catch(e){}}}
- purge();setInterval(purge,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)purge();});})();
 </script>
 </body>
 </html>
