@@ -976,6 +976,7 @@ function makePdf(title,body){return libs().then(function(){
   return pdf.output('blob');
  },function(e){host.remove();throw e;});});}
 var CUR=null;
+window.pdfFlow=pdfFlow;window.fnSafe=fnSafe;
 function pdfFlow(title,body,ctx){ctx=ctx||{};
  openModal('<h2>📄 PDF</h2><div class="empty">'+L('PDF دهێتە ئامادەکرن…','Preparing PDF…','PDF hazırlanıyor…')+'</div>');
  makePdf(title,body).then(function(blob){
