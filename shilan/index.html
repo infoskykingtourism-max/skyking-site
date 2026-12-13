@@ -250,12 +250,12 @@ function ym(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
 function today(){var d=new Date();return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
 function uid(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*9999);}
 function t(k){return (STR[DB.set.lang]||STR.ku)[k]||STR.en[k]||k;}
-window.esc=function(){return esc.apply(null,arguments);};
+window.esc=esc;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function nOf(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?0:n;}
 function fmt(v,c){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:c==='IQD'?0:2});return (v<0?'-':'')+(c==='IQD'?s+' IQD':'$'+s);}
 function fmtPair(u,i){var p=[];if(Math.abs(i)>0.4)p.push(fmt(i,'IQD'));if(Math.abs(u)>0.004)p.push(fmt(u,'USD'));if(!p.length)return fmt(0,'IQD');return p.length===2?p[0]+'<br><small>'+p[1]+'</small>':p[0];}
-window.dshow=function(){return dshow.apply(null,arguments);};
+window.dshow=dshow;
 function dshow(d){if(!d)return'';var p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
 function inMonth(tx,m){return (tx.d||'').slice(0,7)===m;}
 function txs(type,m){return DB.tx.filter(function(x){return x.t===type&&!x.del&&(!m||inMonth(x,m));});}
@@ -326,9 +326,9 @@ function sugg(field,cur){var list=names(field);var q0=String(cur||'').toLowerCas
 function fldSugg(id,field){var el=document.getElementById(id);if(!el)return;var host=document.getElementById(id+'-sg');if(host)host.innerHTML=sugg(field,el.value);}
 function curSeg(id,cur){return '<div class="seg" id="'+id+'"><button type="button" data-v="USD" class="'+(cur==='USD'?'on':'')+'">$ '+t('usd')+'</button><button type="button" data-v="IQD" class="'+(cur==='IQD'?'on':'')+'">'+t('iqd')+'</button></div>';}
 function segVal(id){var b=document.querySelector('#'+id+' button.on');return b?b.dataset.v:'';}
-window.openModal=function(){return openModal.apply(null,arguments);};
+window.openModal=openModal;
 function openModal(html){document.getElementById('modal').innerHTML='<div class="modal" id="modalBg"><div class="sheet">'+html+'</div></div>';}
-window.closeModal=function(){return closeModal.apply(null,arguments);};
+window.closeModal=closeModal;
 function closeModal(){document.getElementById('modal').innerHTML='';}
 function v(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 /* ===== views ===== */
@@ -632,7 +632,7 @@ function formPay(title,max,cur,act,data){openModal('<h2>'+esc(title)+'</h2>'+
  (max==null?'<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur',cur)+'</div>':'')+
  '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="'+act+'" '+data+'>'+t('save')+'</button></div>');wireSegs();}
-window.fmtTime=function(){return fmtTime.apply(null,arguments);};
+window.fmtTime=fmtTime;
 function fmtTime(tm){if(!tm)return '';var p=String(tm).split(':');var h=+p[0],m=p[1]||'00';var ap=h>=12?'PM':'AM';var h12=h%12;if(h12===0)h12=12;return h12+':'+m+' '+ap;}
 function isFriday(ds){return new Date(ds+'T12:00:00').getDay()===5;}
 function nextDay(ds){var d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+1);return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
@@ -920,7 +920,7 @@ function isMob(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(
 function nowHM(u){var d=new Date(u||Date.now());return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function dOf(u){var d=new Date(u);return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
 function pairTxt(o){var p=[];if(Math.abs(o.IQD)>0.4)p.push(fmt(o.IQD,'IQD'));if(Math.abs(o.USD)>0.004)p.push(fmt(o.USD,'USD'));return p.length?p.join(' + '):fmt(0,'IQD');}
-window.fnSafe=function(s){return fnSafe(s);};
+window.fnSafe=fnSafe;
 function fnSafe(s){return String(s||'').replace(/[^\w؀-ۿ -]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'file';}
 
 /* ---------- 1) gerçek PDF dosyası (html2canvas + jsPDF) ---------- */
@@ -982,7 +982,7 @@ function makePdf(title,body){return libs().then(function(){
   return pdf.output('blob');
  },function(e){host.remove();throw e;});});}
 var CUR=null;
-window.pdfFlow=function(t,b,c){return pdfFlow(t,b,c);};
+window.pdfFlow=pdfFlow;
 function pdfFlow(title,body,ctx){ctx=ctx||{};
  openModal('<h2>📄 PDF</h2><div class="empty">'+L('PDF دهێتە ئامادەکرن…','Preparing PDF…','PDF hazırlanıyor…')+'</div>');
  makePdf(title,body).then(function(blob){
