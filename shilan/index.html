@@ -1028,7 +1028,7 @@ function patStatement(name,onlyDue){var p=patients().filter(function(q){return q
   return '<tr><td>'+dshow(tr.d)+'</td><td>'+esc(tr.treat||'')+'</td><td class="n">'+fmt(tr.total,c)+'</td><td class="n">'+fmt(pd,c)+'</td><td class="n">'+(lf>0.004?'<b style="color:#b3261e">'+fmt(lf,c)+'</b>':'✓')+'</td></tr>';}).join('');
  var pays=[];trs.forEach(function(tr){if(+tr.paid>0)pays.push({d:tr.d,tr:tr,amt:+tr.paid});DB.tx.forEach(function(q){if(q.t==='pay'&&q.ref===tr.i&&!q.del)pays.push({d:q.d,tr:tr,amt:+q.amt||0});});});
  pays.sort(function(a,b){return a.d<b.d?-1:1;});
- var info='<div class="info"><div class="r"><span class="k">Patient</span><span class="v">'+esc(p.name)+'</span></div>'+(p.ph?'<div class="r"><span class="k">Phone</span><span class="v">'+esc(p.ph)+'</span></div>':'')+'<div class="r"><span class="k">Treatments</span><span class="v">'+trs.length+'</span></div></div>';
+ var info='<div class="info"><div class="r"><span class="k">نەخۆش</span><span class="v">'+esc(p.name)+'</span></div>'+(p.ph?'<div class="r"><span class="k">تەلەفۆن</span><span class="v">'+esc(p.ph)+'</span></div>':'')+'<div class="r"><span class="k">Treatments</span><span class="v">'+trs.length+'</span></div></div>';
  var body=info+'<table><thead><tr><th>Date</th><th>Treatment</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Remaining</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">—</td></tr>')+'</tbody></table>'
   +(!onlyDue&&pays.length?'<h3>Payments</h3><table><thead><tr><th>Date</th><th>Treatment</th><th class="n">Amount</th></tr></thead><tbody>'+pays.map(function(x){return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(x.tr.treat||'')+'</td><td class="n">'+fmt(x.amt,x.tr.cur||'IQD')+'</td></tr>';}).join('')+'</tbody></table>':'')
   +'<div class="sum">'+(onlyDue?'':'<div class="r"><span>Total</span><span>'+pairTxt(T)+'</span></div><div class="r"><span>Paid</span><span>'+pairTxt(P)+'</span></div>')+'<div class="r grand"><span>Remaining</span><span>'+pairTxt(R)+'</span></div>'
@@ -1526,7 +1526,7 @@ function patPaySave(name){var p=patByName(name);if(!p)return;var a=nOf(v('fAmt')
 function grpPdf(g){var ps=DB.tx.filter(function(x){return x.grp===g&&!x.del;});if(!ps.length)return;var tr0=findTx(ps[0].ref);if(!tr0)return;var name=tr0.pat,p=patByName(name),c=tr0.cur||'IQD',sum=0;
  var rows=ps.map(function(x){var tr=findTx(x.ref)||{};sum+= +x.amt||0;return '<tr><td>'+dshow(tr.d)+'</td><td>'+esc(tr.treat||'')+'</td><td class="n">'+fmt(tr.total,tr.cur||c)+'</td><td class="n"><b>'+fmt(x.amt,tr.cur||c)+'</b></td><td class="n">'+(treatLeft(tr)>0.004?'<b style="color:#b3261e">'+fmt(treatLeft(tr),tr.cur||c)+'</b>':'✓')+'</td></tr>';}).join('');
  var dd=p?patDebt(p):{USD:0,IQD:0},no=g.slice(-6).toUpperCase(),due=dd.USD>0.004||dd.IQD>0.4;
- var body='<div class="info"><div class="r"><span class="k">Receipt No</span><span class="v">'+no+'</span></div><div class="r"><span class="k">Patient</span><span class="v">'+esc(name)+'</span></div>'+(p&&p.ph?'<div class="r"><span class="k">Phone</span><span class="v">'+esc(p.ph)+'</span></div>':'')+'<div class="r"><span class="k">Payment date</span><span class="v">'+dshow(ps[0].d)+'</span></div></div>'
+ var body='<div class="info"><div class="r"><span class="k">Receipt No</span><span class="v">'+no+'</span></div><div class="r"><span class="k">نەخۆش</span><span class="v">'+esc(name)+'</span></div>'+(p&&p.ph?'<div class="r"><span class="k">تەلەفۆن</span><span class="v">'+esc(p.ph)+'</span></div>':'')+'<div class="r"><span class="k">Payment date</span><span class="v">'+dshow(ps[0].d)+'</span></div></div>'
   +'<table><thead><tr><th>Treatment date</th><th>Treatment</th><th class="n">Price</th><th class="n">Paid now</th><th class="n">Remaining</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +'<div class="sum"><div class="r"><span>Amount received</span><span>'+fmt(sum,c)+'</span></div><div class="r grand"><span>Remaining balance</span><span>'+pairTxt(dd)+'</span></div><div class="r"><span></span>'+(due?'<span class="badge due">BALANCE DUE</span>':'<span class="badge ok">PAID IN FULL</span>')+'</div></div>';
  var ku='(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)\nبەڕێز '+name+'، سوپاس بۆ باوەریا هەوە 🦷\nهاتە وەرگرتن: *⁦'+fmt(sum,c)+'⁩*\n'+(due?'یێ مای: *⁦'+pairTxt(dd)+'⁩*':'✓ حسابا هەوە ب تەمامی هاتیە دان')+'\nژمارا وەسلێ: '+no;
@@ -1865,7 +1865,7 @@ window.apptRow=function(x){return '<div class="row"><div class="main"><b>'+esc(x
 apptRow=window.apptRow;
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act="apptMenu"],[data-act="apptWa"]');if(!el)return;var x=findTx(el.dataset.i);if(!x)return;
  if(el.dataset.act==='apptWa'){var n=String(x.ph||'').replace(/[^0-9]/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);
-  var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق هاتیە پشتڕاستکرن:\n📅 ڕۆژ: '+dshow(x.d)+'\n⏰ دەم: '+fmtTime(x.time)+(x.treat?'\n🦷 چارەسەری: '+x.treat:'')+'\n📍 دهۆک - مالطا\n📞 0750 912 1101\nسوپاس بۆ هەلبژارتنا هەوە.\n———\nDear '+x.pat+',\nYour appointment at Dr. Shilan Fareeq Clinic is confirmed:\n📅 Date: '+dshow(x.d)+'\n⏰ Time: '+fmtTime(x.time)+(x.treat?'\n🦷 Treatment: '+x.treat:'')+'\n📍 Duhok - Malta\n📞 0750 912 1101\nThank you for choosing us.';
+  var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق هاتیە پشتڕاستکرن:\n📅 ڕۆژ: '+dshow(x.d)+'\n⏰ دەم: '+fmtTime(x.time)+(x.treat?'\n🦷 چارەسەری: '+x.treat:'')+'\n📍 دهۆک - مالطا\n📞 0750 912 1101\nسوپاس بۆ هەلبژارتنا هەوە.\n———\nDear '+x.pat+',\nYour appointment at Dr. Shilan Fareeq Clinic is confirmed:\n📅 Date: '+dshow(x.d)+'\n⏰ Time: '+fmtTime(x.time)+(x.treat?'\n🦷 Treatment: '+x.treat:'')+'\n📍 دهۆک - مالطا\n📞 0750 912 1101\nThank you for choosing us.';
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
@@ -1878,15 +1878,14 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
 <script>
 /* v85: appointment receipt as international-style PDF */
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act="apptWa"]');if(!el)return;ev.stopImmediatePropagation();var x=findTx(el.dataset.i);if(!x)return;
- var body='<div class="auto">(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)<br>(This is an automated message from Dr. Shilan Fareeq Clinic)</div>'
+ var body='<div class="auto">(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)<br></div>'
  +'<div class="msg rtl">بەڕێز '+esc(x.pat||'')+'، سباهی دەمژمێر '+fmtTime(x.time)+' ژڤانێ تەیە ل کلینیکا د. شیلان فەریق.</div>'
- +'<div class="msg">Dear '+esc(x.pat||'')+', your appointment is confirmed.</div>'
- +'<div class="info"><div class="r"><span class="k">Patient</span><span class="v">'+esc(x.pat||'')+'</span></div>'
- +(x.ph?'<div class="r"><span class="k">Phone</span><span class="v">'+esc(x.ph)+'</span></div>':'')
- +'<div class="r"><span class="k">Date</span><span class="v">'+dshow(x.d)+'</span></div>'
- +'<div class="r"><span class="k">Time</span><span class="v">'+fmtTime(x.time)+'</span></div>'
- +(x.treat?'<div class="r"><span class="k">Treatment</span><span class="v">'+esc(x.treat)+'</span></div>':'')
- +'<div class="r"><span class="k">Clinic</span><span class="v">Duhok - Malta</span></div></div>'
+ +'<div class="info"><div class="r"><span class="k">نەخۆش</span><span class="v">'+esc(x.pat||'')+'</span></div>'
+ +(x.ph?'<div class="r"><span class="k">تەلەفۆن</span><span class="v">'+esc(x.ph)+'</span></div>':'')
+ +'<div class="r"><span class="k">ڕۆژ</span><span class="v">'+dshow(x.d)+'</span></div>'
+ +'<div class="r"><span class="k">دەم</span><span class="v">'+fmtTime(x.time)+'</span></div>'
+ +(x.treat?'<div class="r"><span class="k">چارەسەری</span><span class="v">'+esc(x.treat)+'</span></div>':'')
+ +'<div class="r"><span class="k">کلینیک</span><span class="v">دهۆک - مالطا</span></div></div>'
  +'<div class="msg rtl">سوپاس بۆ هەلبژارتنا هەوە.</div><div class="msg">Thank you for choosing us.</div>';
  pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:'بەڕێز '+x.pat+'، سباهی دەمژمێر '+fmtTime(x.time)+' ژڤانێ تەیە ل کلینیکا د. شیلان فەریق.});},true);
 </script>
