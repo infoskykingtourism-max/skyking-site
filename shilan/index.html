@@ -118,7 +118,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
     <div class="htitle"><b>Dr. Shilan Fareeq Clinic</b></div>
     
   </div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><img src="kiz.webp" style="width:64px;height:64px;object-fit:contain"><img src="barish.webp" style="width:64px;height:64px;object-fit:contain"></div><nav class="tabs" id="tabs"></nav>
+  <nav class="tabs" id="tabs"></nav>
 </header>
 <main id="view"></main>
 <div id="modal"></div>
@@ -1274,7 +1274,7 @@ window.vHome=function(){var td=today(),m=td.slice(0,7),mc=monthCalc(m);var pd={U
   +'<div class="hkgrid">'+kpi2('inc','💰',L('کارێن هاتینە کرن','Treatments done','Yapılan işlemler'),fmtPair(mc.inc.USD,mc.inc.IQD),'g','ops')+kpi2('net','📈',L('زانیاریێن قازانجێ','Profit info','Kâr bilgisi'),fmtPair(mc.net.USD,mc.net.IQD),'b','profit')
   +kpi2('pat','👥',t('patientDebt'),fmtPair(pd.USD,pd.IQD),'r','debts')+kpi2('lab','🧪',t('labDebt'),fmtPair(ld.USD,ld.IQD),'p','lab')
   +kpi2('sup','📦',t('supDebt'),fmtPair(sd.USD,sd.IQD),'p','sups')+kpi2('exp','🧾',t('expenses'),fmtPair(mc.cexp.USD+mc.jexp.USD,mc.cexp.IQD+mc.jexp.IQD),'o','exps')+'</div>'
-  +'<div class="hbrow"><button class="hbig" data-act="newTreat"><span>🦷</span>'+t('newTreat')+'</button><button class="hrf" data-act="refreshNow" title="'+t('refresh')+'">↻</button></div>';
+  +'<div class="hbrow"><button class="hbig" data-act="newTreat" style="position:relative;overflow:hidden"><img src="kiz.webp" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);height:44px;width:44px;object-fit:contain"><span>🦷</span>'+t('newTreat')+'<img src="barish.webp" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);height:44px;width:44px;object-fit:contain"></button><button class="hrf" data-act="refreshNow" title="'+t('refresh')+'">↻</button></div>';
  var nUnp=unpaidTreats().length;
  h+='<div class="htabs"><button class="'+(S.hUnp?'':'on')+'" data-sx2="htab" data-n="day">🧾 '+L('کارێن ڕۆژێ','Day’s work','Günün işleri')+'</button><button class="'+(S.hUnp?'on':'')+'" data-sx2="htab" data-n="unp">🔴 '+L('یێن نەهاتینە دان','Unpaid','Ödenmeyenler')+(nUnp?' <span class="cnt r">'+nUnp+'</span>':'')+'</button></div>';
  if(S.hUnp)return h+unpaidCard();
