@@ -1833,7 +1833,7 @@ apptRow=window.apptRow;
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-sx3="apptmenu"],[data-sx3="apptwa"]');if(!el)return;var x=findTx(el.dataset.i);if(!x)return;
  if(el.dataset.sx3==='apptwa'){var n=String(x.ph||'').replace(/[^0-9]/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);
   var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق:\n📅 '+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?'\n🦷 '+x.treat:'')+'\n0750 912 1101';
-  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');return;}
+  return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
  +(x.ph?'<button class="btn" data-sx3="apptwa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
@@ -1866,7 +1866,7 @@ apptRow=window.apptRow;
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act="apptMenu"],[data-act="apptWa"]');if(!el)return;var x=findTx(el.dataset.i);if(!x)return;
  if(el.dataset.act==='apptWa'){var n=String(x.ph||'').replace(/[^0-9]/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);
   var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق هاتیە پشتڕاستکرن:\n📅 ڕۆژ: '+dshow(x.d)+'\n⏰ دەم: '+fmtTime(x.time)+(x.treat?'\n🦷 چارەسەری: '+x.treat:'')+'\n📍 دهۆک - مالطا\n📞 0750 912 1101\nسوپاس بۆ هەلبژارتنا هەوە.\n———\nDear '+x.pat+',\nYour appointment at Dr. Shilan Fareeq Clinic is confirmed:\n📅 Date: '+dshow(x.d)+'\n⏰ Time: '+fmtTime(x.time)+(x.treat?'\n🦷 Treatment: '+x.treat:'')+'\n📍 دهۆک - مالطا\n📞 0750 912 1101\nThank you for choosing us.';
-  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');return;}
+  return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
  +'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send appointment by WhatsApp','Randevuyu WhatsApp ile gönder')+'</button>'
@@ -1886,7 +1886,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
  +'<div class="r"><span class="k">دەم</span><span class="v">'+fmtTime(x.time)+'</span></div>'
  +(x.treat?'<div class="r"><span class="k">چارەسەری</span><span class="v">'+esc(x.treat)+'</span></div>':'')
  +'<div class="r"><span class="k">کلینیک</span><span class="v">دهۆک - مالطا</span></div></div>'
- +'<div class="msg rtl">سوپاس بۆ هەلبژارتنا هەوە.</div><div class="msg">Thank you for choosing us.</div>';
+ +'<div class="msg rtl">سوپاس بۆ هەلبژارتنا هەوە.</div>';
  pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:'بەڕێز '+x.pat+'، سباهی دەمژمێر '+fmtTime(x.time)+' ژڤانێ تەیە ل کلینیکا د. شیلان فەریق.});},true);
 </script>
 
