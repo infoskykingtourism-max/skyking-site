@@ -118,7 +118,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
     <div class="htitle"><b>Dr. Shilan Fareeq Clinic</b></div>
     
   </div>
-  <nav class="tabs" id="tabs"></nav>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><img src="kiz.webp" style="width:64px;height:64px;object-fit:contain"><img src="barish.webp" style="width:64px;height:64px;object-fit:contain"></div><nav class="tabs" id="tabs"></nav>
 </header>
 <main id="view"></main>
 <div id="modal"></div>
@@ -490,7 +490,7 @@ function vReport(){var mc=monthCalc(S.month);var half=function(o){return {USD:Ma
  h+='<div class="card"><h2>'+t('allTx')+' — '+list.length+'</h2>'+(list.length?list.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  return h;}
 function vSettings(){var s=DB.set;
- return '<div class="card"><h2>'+t('settings')+'</h2><div style="display:flex;gap:12px;justify-content:center;margin:8px 0"><img src="kiz.webp" style="width:130px;height:130px;object-fit:contain"><img src="barish.webp" style="width:130px;height:130px;object-fit:contain"></div>'+
+ return '<div class="card"><h2>'+t('settings')+'</h2>'+
  '<div class="fld"><label>'+t('language')+'</label><div class="seg" id="setLang"><button type="button" data-v="ku" class="'+(s.lang==='ku'?'on':'')+'">کوردی</button><button type="button" data-v="en" class="'+(s.lang==='en'?'on':'')+'">English</button><button type="button" data-v="tr" class="'+(s.lang==='tr'?'on':'')+'">Türkçe</button></div></div>'+
  '<div class="fld"><label>'+t('partnerName')+'</label><input id="setPartner" value="'+esc(s.partner||'')+'"></div>'+
  '<div class="fld"><label>'+t('employee')+'</label><input id="setEmp" value="'+esc(s.emp||'')+'"></div>'+
