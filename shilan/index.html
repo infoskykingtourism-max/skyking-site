@@ -649,7 +649,7 @@ function kmTail(due){return '\n\n'+(due?KM_DUE+'\n\n'+KM_RESP+'\n':'')+KM_THX+'\
 function kuMsgTreat(x){var cur=x.cur||'IQD',paid=treatPaid(x),left=treatLeft(x),no=String(x.i).slice(-6).toUpperCase(),L2=[KM_AUTO];
  L2.push('مێژوو: '+kmI(dshow(x.d)));L2.push('بەڕێز '+(x.pat||'')+'،');
  if(String(x.treat||'').trim())L2.push('چارەسەری: '+x.treat);
- var tl=[];if(x.teeth&&x.teeth.length)tl.push('ددان: '+kmI(x.teeth.join(', ')));if(x.shade)tl.push('ڕەنگ: '+kmI(x.shade));if(tl.length)L2.push(tl.join(' · '));
+ 
  L2.push('بهایێ گشتی: *'+kmI(fmt(x.total,cur))+'*');L2.push('هاتیە دان: *'+kmI(fmt(paid,cur))+'*');
  L2.push(left>0.004?'یێ مای: *'+kmI(fmt(left,cur))+'*':'✓ ب تەمامی هاتیە دان');
  L2.push('ژمارا وەسلێ: '+kmI(no));return L2.join('\n')+kmTail(left>0.004);}
@@ -732,7 +732,7 @@ function kuPlain(v){var d=document.createElement('div');d.innerHTML=String(v==nu
 function kuWaText(x,R){if(x.t==='treat')return kuMsgTreat(x);var L2=[KM_AUTO];
  if(x.t==='treat'){var cur=x.cur||'IQD',paid=treatPaid(x),left=treatLeft(x);
   L2.push('بەڕێز '+(x.pat||'')+'، سوپاس بۆ سەرەدانا هەوە 🦷');
-  if(String(x.treat||'').trim())L2.push('چارەسەری: '+x.treat);if(x.teeth&&x.teeth.length)L2.push('ددان: '+kuIso(x.teeth.join(', ')));if(x.shade)L2.push('ڕەنگ: '+kuIso(x.shade));
+  if(String(x.treat||'').trim())L2.push('چارەسەری: '+x.treat);
   L2.push('بەروار: '+kuIso(dshow(x.d)));
   L2.push('بهایێ گشتی: *'+kuIso(fmt(x.total,cur))+'*');
   L2.push('هاتیە دان: *'+kuIso(fmt(paid,cur))+'*');
