@@ -680,6 +680,25 @@ var KU_DOC={'RECEIPT':'وەسل','PAYMENT RECEIPT':'وەسلا وەرگرتنا 
 'Orders':'داواکاری','Purchases':'کڕین','Patient / material / teeth':'نەخۆش / ماددە / ددان','Clinic owes':'دەینێ ل سەر کلینیکێ','Records':'تۆمار',
 'All time':'هەمی دەم','Name':'ناڤ','Price':'بها','Paid now':'نوکە هاتە دان','Amount received':'بڕێ هاتیە وەرگرتن','Remaining balance':'دەینێ مای',
 'Payment date':'بەروارێ پارەدانێ','Phone':'تەلەفۆن','Shade':'ڕەنگ','Time':'دەم','Day':'ڕۆژ'};
+
+/* v113: Şilan'ın metinleri (Badini) */
+var KM_AUTO='(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق) 🦷';
+var KM_DUE='وەک پێگری ب شێوازێ کارکرنا مە، هیڤییە مایەیێ پارەی د ماوێ ٣ تا ٦ ڕۆژاندا بهێتە دان.';
+var KM_RESP='ئەم ب ڕاستی ڕێزێ ل هەڤکاری و تێگەهشتنا هەوە دگرین.';
+var KM_THX='سوپاس بۆ هەلبژارتنا کلینیکا مە، داخوازا سلامەتیێ بۆ هەوە یێن بەڕێز دخوازین.';
+var KM_TEN='هیڤیە ١٠ خولەکان بەری دەمێ ژڤانی ل کلینیکێ بن.';
+var KM_SIGN='ئۆفیسا کلینیکا د. شیلان فەریق · \u20660750 912 1101\u2069';
+function kmI(v){v=String(v);return v.charAt(0)==='\u2066'?v:'\u2066'+v+'\u2069';}
+function kmTail(due){return '\n\n'+(due?KM_DUE+'\n\n'+KM_RESP+'\n':'')+KM_THX+'\n\n'+KM_SIGN;}
+function kuMsgTreat(x){var cur=x.cur||'IQD',paid=treatPaid(x),left=treatLeft(x),no=String(x.i).slice(-6).toUpperCase(),L2=[KM_AUTO];
+ L2.push('مێژوو: '+kmI(dshow(x.d)));L2.push('بەڕێز '+(x.pat||'')+'،');
+ if(String(x.treat||'').trim())L2.push('چارەسەری: '+x.treat);
+ var tl=[];if(x.teeth&&x.teeth.length)tl.push('ددان: '+kmI(x.teeth.join(', ')));if(x.shade)tl.push('ڕەنگ: '+kmI(x.shade));if(tl.length)L2.push(tl.join(' · '));
+ L2.push('بهایێ گشتی: *'+kmI(fmt(x.total,cur))+'*');L2.push('هاتیە دان: *'+kmI(fmt(paid,cur))+'*');
+ L2.push(left>0.004?'یێ مای: *'+kmI(fmt(left,cur))+'*':'✓ ب تەمامی هاتیە دان');
+ L2.push('ژمارا وەسلێ: '+kmI(no));return L2.join('\n')+kmTail(left>0.004);}
+function kuMsgPay(name,amtTxt,leftTxt,no,d,due){var L2=[KM_AUTO,'مێژوو: '+kmI(dshow(d||today())),'بەڕێز '+name+'،','هاتە وەرگرتن: *'+kmI(amtTxt)+'*',
+ due?'یێ مای: *'+kmI(leftTxt)+'*':'✓ حسابا هەوە ب تەمامی هاتیە دان','ژمارا وەسلێ: '+kmI(no)];return L2.join('\n')+kmTail(due);}
 function kuT(tm){if(!tm)return '';var p=String(tm).split(':');var h=+p[0],m=p[1]||'00';var h12=h%12;if(h12===0)h12=12;return h12+':'+m+' '+(h<12?'سپێدێ':(h<17?'پشتی نیڤرۆ':'ئێڤاری'));}
 function kuW(s){var k=String(s==null?'':s).trim();return KU_DOC.hasOwnProperty(k)?KU_DOC[k]:s;}
 function kuOnly(txt){var s=String(txt||'');var i=s.indexOf('\n———\n');return i>=0?s.slice(0,i):s;}
@@ -754,7 +773,7 @@ function receiptData(x){
 /* v107: WhatsApp makbuz mesajı — temiz Badini, rakam/telefon ters dönmez */
 function kuIso(v){v=String(v);return v.charAt(0)==='\u2066'?v:'\u2066'+v+'\u2069';}
 function kuPlain(v){var d=document.createElement('div');d.innerHTML=String(v==null?'':v);return (d.textContent||'').trim();}
-function kuWaText(x,R){var L2=['(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)'];
+function kuWaText(x,R){if(x.t==='treat')return kuMsgTreat(x);var L2=[KM_AUTO];
  if(x.t==='treat'){var cur=x.cur||'IQD',paid=treatPaid(x),left=treatLeft(x);
   L2.push('بەڕێز '+(x.pat||'')+'، سوپاس بۆ سەرەدانا هەوە 🦷');
   if(String(x.treat||'').trim())L2.push('چارەسەری: '+x.treat);if(x.teeth&&x.teeth.length)L2.push('ددان: '+kuIso(x.teeth.join(', ')));if(x.shade)L2.push('ڕەنگ: '+kuIso(x.shade));
@@ -765,8 +784,7 @@ function kuWaText(x,R){var L2=['(ئەڤە نامەیەکا ئۆتۆماتیکی 
  else{R.rows.forEach(function(r){if(r[0]===KU_DOC['Receipt No']||r[0]===KU_DOC['Type'])return;var v=kuPlain(r[1]);if(v)L2.push(r[0]+': '+(/[؀-ۿ]/.test(v)?v:kuIso(v)));});
   R.sum.forEach(function(r){L2.push(r[0]+': *'+kuIso(kuPlain(r[1]))+'*');});}
  L2.push('ژمارا وەسلێ: '+kuIso(R.no));
- L2.push('کلینیکا د. شیلان فەریق · '+kuIso('0750 912 1101'));
- return L2.join('\n');}
+ return L2.join('\n')+kmTail(false);}
 function formReceipt(x){var R=receiptData(x);
  var txt=kuWaText(x,R);
  var ph=String(x.ph||'').replace(/[^0-9]/g,'');if(ph&&ph.charAt(0)==='0')ph='964'+ph.slice(1);
@@ -1051,10 +1069,7 @@ window.pdfDoc=function(title,body){var c=window.PDF_CTX||{};window.PDF_CTX=null;
 pdfDoc=window.pdfDoc;
 
 /* ---------- 2) makbuz: hasta numarası + mesaj ---------- */
-function rcText(tr){var left=treatLeft(tr),paid=treatPaid(tr),cur=tr.cur||'IQD',no=String(tr.i).slice(-6).toUpperCase();
- var ku='(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)\nبەڕێز '+tr.pat+'، سوپاس بۆ سەرەدانا هەوە 🦷\nچارەسەری: '+(tr.treat||'')+'\nهاتیە دان: *\u2066'+fmt(paid,cur)+'\u2069*\n'+(left>0.004?'یێ مای: *\u2066'+fmt(left,cur)+'\u2069*':'✓ ب تەمامی هاتیە دان')+'\nژمارا وەسلێ: '+no+'\n‎'+CLINIC_PH.replace(/ /g,'')+'‎';
- var en='Dear '+tr.pat+', thank you for your visit.\nTreatment: '+(tr.treat||'')+'\nPaid: *'+fmt(paid,cur)+'*\n'+(left>0.004?'Remaining: *'+fmt(left,cur)+'*':'✓ Paid in full')+'\nReceipt no: '+no+'\nDr. Shilan Fareeq Clinic · '+CLINIC_PH;
- return ku+'\n———\n'+en;}
+function rcText(tr){return kuMsgTreat(tr);}
 var _pdfReceipt=window.pdfReceipt;
 window.pdfReceipt=function(id){var x=findTx(id);if(x&&x.t==='pay')x=findTx(x.ref)||x;
  if(x&&x.t==='treat'){window.PDF_CTX={ph:x.ph||patPhone(x.pat),text:rcText(x),fname:'Receipt-'+fnSafe(x.pat)+'-'+today()};}
@@ -1094,9 +1109,9 @@ function partyStatement(kind,name){var isLab=kind==='lab';
 
 /* ---------- 4) borç hatırlatma ---------- */
 function clean(x){return String(x).replace(/\*/g,'').replace(/[\u{1F300}-\u{1FAFF}\u200E]/gu,'');}
-function remKu(name,R){return 'بەڕێز '+name+'، سلاڤ و ڕێز.\nل دویڤ حسابێن کلینیکێ، بڕێ مای ل سەر هەوە:\n*\u2066'+pairTxt(R)+'\u2069*\nهیڤیە دەمەکێ گونجای سەرەدانا کلینیکێ بکەن یان پەیوەندیێ ب مە بکەن.\nسوپاس بۆ تێگەهشتنا هەوە 🦷\n‎'+CLINIC_PH.replace(/ /g,'')+'‎';}
+function remKu(name,R){return 'بەڕێز '+name+'، سلاڤ و ڕێز.\nل دویڤ حسابێن کلینیکێ، بڕێ مای ل سەر هەوە: *'+kmI(pairTxt(R))+'*\nهیڤیە دەمەکێ گونجای سەرەدانا کلینیکێ بکەن یان پەیوەندیێ ب مە بکەن.\n'+KM_DUE+'\n'+KM_RESP+'\n'+KM_THX+'\n\n'+KM_SIGN;}
 function remEn(name,R){return 'Dear '+name+',\nAccording to our records, your remaining balance is *'+pairTxt(R)+'*.\nPlease visit the clinic or contact us at your convenience.\nThank you for your understanding.\nDr. Shilan Fareeq Clinic · '+CLINIC_PH;}
-function remText(name,R){return '(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)\n'+remKu(name,R)+'\n———\n(This is an automated message from Dr. Shilan Fareeq Clinic)\n'+remEn(name,R);}
+function remText(name,R){return KM_AUTO+'\n'+remKu(name,R);}
 function wkStart(){var d=new Date();d.setDate(d.getDate()-d.getDay());return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
 function remMap(){return DB.set.wa||{};}
 function needRem(name){var s=remMap()[name];return !s||s<wkStart();}
@@ -1573,9 +1588,8 @@ function grpPdf(g){var ps=DB.tx.filter(function(x){return x.grp===g&&!x.del;});i
  var body='<div class="info"><div class="r"><span class="k">Receipt No</span><span class="v">'+no+'</span></div><div class="r"><span class="k">نەخۆش</span><span class="v">'+esc(name)+'</span></div>'+(p&&p.ph?'<div class="r"><span class="k">تەلەفۆن</span><span class="v">'+esc(p.ph)+'</span></div>':'')+'<div class="r"><span class="k">Payment date</span><span class="v">'+dshow(ps[0].d)+'</span></div></div>'
   +'<table><thead><tr><th>Treatment date</th><th>Treatment</th><th class="n">Price</th><th class="n">Paid now</th><th class="n">Remaining</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +'<div class="sum"><div class="r"><span>Amount received</span><span>'+fmt(sum,c)+'</span></div><div class="r grand"><span>Remaining balance</span><span>'+pairTxt(dd)+'</span></div><div class="r"><span></span>'+(due?'<span class="badge due">BALANCE DUE</span>':'<span class="badge ok">PAID IN FULL</span>')+'</div></div>';
- var ku='(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)\nبەڕێز '+name+'، سوپاس بۆ باوەریا هەوە 🦷\nهاتە وەرگرتن: *⁦'+fmt(sum,c)+'⁩*\n'+(due?'یێ مای: *⁦'+pairTxt(dd)+'⁩*':'✓ حسابا هەوە ب تەمامی هاتیە دان')+'\nژمارا وەسلێ: '+no;
- var en='Dear '+name+', thank you for your payment.\nReceived: *'+fmt(sum,c)+'*\n'+(due?'Remaining balance: *'+pairTxt(dd)+'*':'✓ Your account is fully paid')+'\nReceipt no: '+no+'\nDr. Shilan Fareeq Clinic · '+CLINIC_PH;
- pdfFlow('PAYMENT RECEIPT',body,{ph:p&&p.ph,text:ku+'\n———\n'+en,fname:'Receipt-'+fnSafe(name)+'-'+today()});}
+ var kmsg=kuMsgPay(name,fmt(sum,c),pairTxt(dd),no,ps[0].d,due);
+ pdfFlow('PAYMENT RECEIPT',body,{ph:p&&p.ph,text:kmsg,fname:'Receipt-'+fnSafe(name)+'-'+today()});}
 window.formPayIn=function(){var ps=patients().filter(function(p){var d=patDebt(p);return d.USD>0.004||d.IQD>0.4;});
  openModal('<h2>↙ '+t('payIn')+'</h2><div class="hint" style="margin-bottom:8px">'+L('نەخۆشەکی هەلبژێرە؛ دشێی پارچە پارچە پارەی وەرگری.','Choose a patient; payments can be partial.','Hasta seçin; ödeme parça parça alınabilir.')+'</div>'+(ps.length?ps.map(function(p){var d=patDebt(p);return '<div class="row" data-sx4="ppay" data-n="'+esc(p.name)+'" style="cursor:pointer"><div class="main"><b>'+esc(p.name)+'</b><div class="sub">'+(p.ph?esc(p.ph):'')+'</div></div><div class="amt neg">'+fmtPair(d.USD,d.IQD)+'</div></div>';}).join(''):'<div class="empty">'+L('هەمی هاتینە دان ✓','All paid ✓','Hepsi ödendi ✓')+'</div>')+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');};
@@ -1623,8 +1637,9 @@ function pageHtml(title,body){var sig=/RECEIPT|STATEMENT|REMINDER|VOUCHER|APPOIN
   +'<div class="nm"><div class="k1">د. شیلان فەریق</div><div class="k2">کلینیکا ددانان · مالتا، دهۆک</div><div class="k3">Dr. Shilan Fareeq Dental Clinic</div></div>'
   +'<div class="db"><div class="dt1">'+esc(kt)+'</div>'+(en?'<div class="dt0" data-nok="1">'+esc(en)+'</div>':'')+'<div class="dt2">'+dshow(today())+' · '+nowHM()+'</div></div></div><div class="gl2"></div>'
   +'<div class="bd">'+body+'</div>'
+  +(/badge due/.test(body)&&body.indexOf(KM_DUE)<0?'<div class="msg rtl" style="border-right:5px solid #c5221f">'+KM_DUE+'\n'+KM_RESP+'</div>':'')
   +(sig?'<div class="sg"><div class="sl"><div class="ln"></div>واژۆیا د. شیلان فەریق</div><div class="seal"><div>★ ★ ★ ★ ★</div><b>د. شیلان فەریق</b><div>کلینیکا ددانان</div><div>دهۆک</div></div><div class="sl"><div class="ln"></div>بەروار: ⁦'+dshow(today())+'⁩</div></div>':'')
-  +'<div class="ty">سوپاس بۆ باوەریا هەوە ب کلینیکا مە</div>'
+  +'<div class="ty">'+KM_THX+'</div>'
   +'<div class="ft"><span>مالتا، دهۆک، هەرێما کوردستانێ</span><span class="lt">'+CLINIC_PH+'</span><span class="lt">@dr.shilanfareeq</span></div>';}
 
 var st5=document.createElement('style');st5.textContent=''
@@ -1932,8 +1947,8 @@ document.addEventListener('click',function(ev){var esc=function(v){return String
  +'<div class="r"><span class="k">دەم</span><span class="v">'+kuT(x.time)+'</span></div>'
  +(x.treat?'<div class="r"><span class="k">چارەسەری</span><span class="v">'+esc(x.treat)+'</span></div>':'')
  +'<div class="r"><span class="k">جهـ</span><span class="v">مالتا، دهۆک</span></div></div>'
- +'<div class="msg rtl">هیڤیە ١٠ خولەکان بەری دەمێ ژڤانی ل کلینیکێ بن. ئەگەر نەشێن بهێن، هیڤیە ب مە بێژن.\nسوپاس بۆ هەلبژارتنا هەوە.</div>';
- pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:line+'\nهیڤیە ١٠ خولەکان بەری دەمێ ژڤانی ل کلینیکێ بن.\n‎07509121101‎'});},true);
+ +'<div class="msg rtl">'+KM_TEN+' ئەگەر نەشێن بهێن، هیڤیە ب مە بێژن.\n'+KM_RESP+'</div>';
+ pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:KM_AUTO+'\n'+line+'\n'+KM_TEN+'\n\n'+KM_RESP+'\n'+KM_THX+'\n\n'+KM_SIGN});},true);
 </script>
 
 
