@@ -458,7 +458,9 @@ function vSettings(){var s=DB.set;
  '<div class="fld"><label>'+t('implantAmt')+' ($)</label><input id="setImplant" inputmode="decimal" value="'+s.implant+'"></div></div>'+
  '<div class="fld"><label>'+t('rate')+'</label><input id="setRate" inputmode="numeric" value="'+s.rate+'"></div>'+
  '<button class="btn pri" data-act="saveSettings" style="width:100%">'+t('save')+'</button></div>'+
- '<div class="card"><h2>'+t('backup')+'</h2><div class="acts"><button class="btn" data-act="exportB">⬇ '+t('exportB')+'</button><label class="btn" style="text-align:center">⬆ '+t('importB')+'<input type="file" id="impFile" accept=".json" style="display:none"></label></div></div>';}
+ '<div class="card"><h2>'+t('backup')+'</h2><div class="acts"><button class="btn" data-act="exportB">⬇ '+t('exportB')+'</button><label class="btn" style="text-align:center">⬆ '+t('importB')+'<input type="file" id="impFile" accept=".json" style="display:none"></label></div>'+
+ '<div class="hint" style="margin-top:12px">'+L3('هەمی تۆمارێن حسابان (نەخۆش، چارەسەری، پارە، تاقیگە، مەکتەب، خەرجی، مووچە، ژڤان) دێ هێنە ژێبرن دا تو ژ سفرێ دەست پێ بکەی. تێبینی و بیرئینان دمینن. بەری ژێبرنێ پاشەکەفتەک ب خۆ دهێتە داگرتن.','All account records (patients, treatments, payments, lab, office, expenses, salary, appointments) are deleted so you can start from zero. Notes and reminders stay. A backup is downloaded first automatically.','Tüm hesap kayıtları (hasta, tedavi, ödeme, laboratuvar, ofis, gider, maaş, randevu) silinir, sıfırdan başlarsınız. Notlar ve hatırlatmalar kalır. Silmeden önce otomatik yedek indirilir.')+'</div>'+
+ '<button type="button" class="btn" data-act="resetAll" style="width:100%;margin-top:8px;color:#c0392b;border-color:#e8b4ae">🗑 '+L3('سفرکرنا هەمی حسابان','Reset all accounts to zero','Tüm hesapları sıfırla')+'</button></div>';}
 /* ===== forms ===== */
 function patFields(pat){return '<div class="fld"><label>'+t('patientName')+'</label><input id="fPat" value="'+esc(pat||'')+'" autocomplete="off"><div id="fPat-sg"></div></div>'+
  '<div class="frow"><div class="fld"><label>'+t('gender')+'</label><div class="seg" id="fG"><button type="button" data-v="f">♀ '+t('female')+'</button><button type="button" data-v="m">♂ '+t('male')+'</button></div></div>'+
@@ -838,7 +840,7 @@ function render(){var tabs=[['home','🏠',t('home')],['jiyan','📅',t('appt')]
  if(rt)rt.addEventListener('change',function(){S.to=rt.value;render();});
  var q=document.getElementById('q');if(q){q.addEventListener('input',function(){S.q=q.value;var pos=q.selectionStart;render();var n=document.getElementById('q');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}});}
  var epf=document.getElementById('empPhotoFile');if(epf)epf.addEventListener('change',function(){var f=epf.files[0];if(!f)return;var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=256;c.height=256;var g=c.getContext('2d');var s2=Math.min(img.width,img.height);g.drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,256,256);DB.set.empPhoto=c.toDataURL('image/jpeg',0.85);save();toast(t('saved'));render();};img.src=URL.createObjectURL(f);});
- var imp=document.getElementById('impFile');if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.tx){DB=d;save();render();toast(t('saved'));}}catch(e){toast('Error');}};r.readAsText(f);});}
+ var imp=document.getElementById('impFile');if(imp)imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.tx){var nu=Date.now();d.tx.forEach(function(x){x.u=nu;delete x.rst;});d.set=d.set||{};d.set.syncKey=SYNC_KEY;DB=d;save();render();toast(t('saved'));}}catch(e){toast('Error');}};r.readAsText(f);});}
 document.addEventListener('click',function(ev){var el=ev.target.closest('[data-view],[data-act],[data-pat],[data-lab],[data-sup],[data-pay],[data-labpay],[data-suppay],[data-sugg],[data-remdone],[data-apptdel],[data-appttreat],[data-notedel],[data-receipt]');if(!el)return;
  if(el.dataset.view){S.view=el.dataset.view;S.pat=null;S.lab=null;S.sup=null;render();return;}
  if(el.dataset.pat){S.pat=el.dataset.pat;S.view='patients';closeModal();render();return;}
@@ -893,6 +895,13 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='payDiploma'){addTx({t:'diploma',desc:'Diploma',amt:DB.set.diploma,cur:'USD',d:S.month+'-01'});toast(t('saved'));render();}
  else if(a==='payImplant'){addTx({t:'jexp',desc:'Implant',amt:DB.set.implant,cur:'USD',d:S.month+'-01',implant:1});toast(t('saved'));render();}
  else if(a==='saveSettings'){DB.set.lang=segVal('setLang')||DB.set.lang;DB.set.partner=v('setPartner');DB.set.emp=v('setEmp')||DB.set.emp;DB.set.syncKey=SYNC_KEY;DB.set.su=Date.now();DB.set.salary=nOf(v('setSalary'));DB.set.salaryCur=segVal('setSalaryCur')||'IQD';DB.set.diploma=nOf(v('setDiploma'));DB.set.implant=nOf(v('setImplant'));DB.set.rate=nOf(v('setRate'));save();toast(t('saved'));render();}
+ else if(a==='resetAll'){
+  if(!confirm(L3('هەمی تۆمارێن حسابان ل سەر هەمی ئامێران دێ هێنە ژێبرن (تێبینی و بیرئینان دمینن). پێشتر پاشەکەفتەک دێ هێتە داگرتن. بەردەوام بم؟','All account records will be deleted on every device (notes and reminders stay). A backup will be downloaded first. Continue?','Tüm hesap kayıtları bütün cihazlarda silinecek (notlar ve hatırlatmalar kalır). Önce yedek indirilecek. Devam edilsin mi?')))return;
+  if(!confirm(L3('پشتڕاستی؟ پشتی ڤێ، تەنێ ب ڤەگەڕاندنا پاشەکەفتێ دزڤڕیت.','Are you sure? After this, data can only come back by importing the backup.','Emin misiniz? Bundan sonra veriler ancak yedek geri yüklenerek döner.')))return;
+  var bj=JSON.stringify(DB,null,1);try{localStorage.setItem('shilan_reset_backup',bj);}catch(e){}
+  try{var bb=new Blob([bj],{type:'application/json'});var ba=document.createElement('a');ba.href=URL.createObjectURL(bb);ba.download='shilan-dental-backup-'+today()+'-before-reset.json';document.body.appendChild(ba);ba.click();setTimeout(function(){ba.remove();},4000);}catch(e){}
+  var rt=Date.now(),rc=0;DB.tx.forEach(function(x){if(x.del||x.t==='note'||x.t==='rem')return;x.del=1;x.rst=rt;x.u=rt;rc++;});
+  save();syncNow();S.view='home';render();toast(L3('هەمی حساب هاتنە سفرکرن','All accounts reset','Tüm hesaplar sıfırlandı')+' ('+rc+')');}
  else if(a==='exportB'){var blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='shilan-dental-backup-'+today()+'.json';a2.click();}
  else if(a==='newAppt')formAppt();
  else if(a==='newRem')formRem();
@@ -1100,7 +1109,7 @@ function txTitle(x){var r=x.t==='pay'?findTx(x.ref):null;return x.t==='note'?(x.
 function txAmt(x){var r=x.t==='pay'?findTx(x.ref):null;var a=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);return a!=null&&a!==''?fmt(a,x.cur||(r?r.cur:'IQD')):'';}
 var ICO={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'💼',diploma:'🎓',appt:'📅',rem:'⏰',pat:'👤',note:'📝',reg:'📇'};
 window.vLog=function(){if(!S.logDay)S.logDay=today();var d=S.logDay;
- var list=DB.tx.filter(function(x){return x.u&&dOf(x.u)===d;}).sort(function(a,b){return b.u-a.u;});
+ var list=DB.tx.filter(function(x){return x.u&&!x.rst&&dOf(x.u)===d;}).sort(function(a,b){return b.u-a.u;});
  return '<div class="card"><h2>🕘 '+L('مێژوویا کاران','Activity log','İşlem geçmişi')+'</h2><div class="hint">'+L('هەمی تۆمار، گوهۆڕین و ژێبرنێن ڤێ ڕۆژێ. ب "↩" دشێی دووماهیک کارێ هەر تۆمارەکێ ڤەگەڕینی.','Every add, edit and delete of this day. "↩" undoes the last action on that record.','Bu günün tüm ekleme, düzenleme ve silmeleri. "↩" o kaydın son işlemini geri alır.')+'</div>'
   +'<div style="display:flex;align-items:center;gap:8px;margin:10px 0"><button class="btn" data-sx2="lday" data-n="-1">‹</button><input id="sxLogDay" type="date" value="'+d+'" style="flex:1;min-width:0"><button class="btn" data-sx2="lday" data-n="1">›</button></div>'
   +(list.length?list.map(function(x){var a=ACT[actOf(x)]||ACT.add;var can=!(actOf(x)==='add'&&x.del);
@@ -1743,7 +1752,7 @@ document.head.appendChild(st8);
 /* v63: appointment history by date range + name (past/deleted visible there) */
 var _vJiyan8=window.vJiyan;window.vJiyan=function(){var h=_vJiyan8();
  var f=S.apptFrom||'',tt=S.apptTo||'',q=(S.apptQ||'').toLowerCase();
- var list=DB.tx.filter(function(x){return x.t==='appt'&&(!f||x.d>=f)&&(!tt||x.d<=tt)&&(!q||(x.pat||'').toLowerCase().indexOf(q)>=0);})
+ var list=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&(!f||x.d>=f)&&(!tt||x.d<=tt)&&(!q||(x.pat||'').toLowerCase().indexOf(q)>=0);})
   .sort(function(a,b){return (b.d+b.time)<(a.d+a.time)?-1:1;});
  var rows=list.map(function(x){var past=x.d<today();
   return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b>'+(x.del?' <span class="badge due">'+L('هاتیە ژێبرن','Deleted','Silinmiş')+'</span>':(past?' <span class="badge">'+L('دەربازبوو','Past','Geçmiş')+'</span>':''))+'<div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div></div>';}).join('');
@@ -1828,7 +1837,7 @@ window.L=function(ku,en,tr){var l=DB.set.lang;return l==='en'?en:(l==='tr'?tr:ku
 window.vJiyan=function(){var appts=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d>=today();}).sort(function(a,b){return (a.d+(a.time||''))<(b.d+(b.time||''))?-1:1;});
  var byDay={};appts.forEach(function(x){(byDay[x.d]=byDay[x.d]||[]).push(x);});
  var f=S.apptFrom||'',tt=S.apptTo||'',q=(S.apptQ||'').toLowerCase();
- var list=DB.tx.filter(function(x){return x.t==='appt'&&(!f||x.d>=f)&&(!tt||x.d<=tt)&&(!q||(x.pat||'').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return (b.d+(b.time||''))<(a.d+(a.time||''))?-1:1;});
+ var list=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&(!f||x.d>=f)&&(!tt||x.d<=tt)&&(!q||(x.pat||'').toLowerCase().indexOf(q)>=0);}).sort(function(a,b){return (b.d+(b.time||''))<(a.d+(a.time||''))?-1:1;});
  var rows=list.map(function(x){var past=x.d<today();
   return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b>'+(x.del?' <span class="badge due">'+L('هاتیە ژێبرن','Deleted','Silinmiş')+'</span>':(past?' <span class="badge">'+L('دەربازبوو','Past','Geçmiş')+'</span>':''))+'<div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div></div>';}).join('');
  return '<div class="phead"><h1>📅 '+t('appt')+'</h1></div>'
