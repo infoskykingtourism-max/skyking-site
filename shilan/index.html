@@ -645,6 +645,9 @@ var KM_DUE='وەک پێگری ب شێوازێ کارکرنا مە، هیڤییە
 var KM_RESP='ئەم ب ڕاستی ڕێزێ ل هەڤکاری و تێگەهشتنا هەوە دگرین.';
 var KM_THX='سوپاس بۆ هەلبژارتنا کلینیکا مە، داخوازا سلامەتیێ بۆ هەوە یێن بەڕێز دخوازین.';
 var KM_TEN='هیڤیە ١٠ خولەکان بەری دەمێ ژڤانی ل کلینیکێ بن.';
+/* v121: سایتێ کلینیکێ — د نامەیا ژڤانی و هەمی PDFان دا */
+var KM_SITE_URL='https://tinyurl.com/dr-shilan-dental';
+var KM_SITE_TXT='بۆ پتر زانیاریان ل سەر کارێ مە، سەرەدانا سایتێ مە بکەن';
 var KM_SIGN='ئۆفیسا کلینیکا د. شیلان فەریق · \u20660750 912 1101\u2069';
 function kmI(v){v=String(v);return v.charAt(0)==='\u2066'?v:'\u2066'+v+'\u2069';}
 function kmTail(due){return '\n\n'+(due?KM_DUE+'\n\n'+KM_RESP+'\n':'')+KM_THX+'\n\n'+KM_SIGN;}
@@ -687,7 +690,7 @@ function pdfDoc(title,bodyHtml){var w=window.open('','_blank');var dir=DB.set.la
  +'<div class="hd"><div class="lg"><img src="'+LOGO+'"></div><div><h1>Dr. Shilan Fareeq Clinic</h1><div class="sub">Dental Clinic · Duhok</div></div><div class="ph"><small>PHONE</small>0750 912 1101</div></div>'
  +'<div class="tt"><h2>'+esc(title)+'</h2><div class="dt">'+dshow(today())+'</div></div>'
  +bodyHtml
- +'<div class="ft"><b>Dr. Shilan Fareeq Clinic</b> · Duhok · 0750 912 1101<br>Thank you for your visit</div>'
+ +'<div class="ft"><b>Dr. Shilan Fareeq Clinic</b> · Duhok · 0750 912 1101<br>Thank you for your visit<br>'+KM_SITE_URL.replace(/^https?:\/\//,'')+'</div>'
  +'</div><script>setTimeout(function(){window.print();},400);<\/script>\n</body></html>');w.document.close();}
 function receiptData(x){
  var no=String(x.i).slice(-6).toUpperCase(), cur=x.cur||'IQD';
@@ -1000,12 +1003,14 @@ function makePdf(title,body){return libs().then(function(){
  return Promise.all(imgs.map(function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r;});})).then(function(){
   try{kuDoc(el);}catch(_){}
   try{arabToImg(el);}catch(_){}
+  try{var su=el.querySelector('.site .su');if(su){var r0=el.getBoundingClientRect(),r1=su.getBoundingClientRect();host._lnk={x:r1.left-r0.left,y:r1.top-r0.top,w:r1.width,h:r1.height,ew:r0.width};}}catch(_){}
   return window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
  }).then(function(cv){host.remove();
   var J=window.jspdf.jsPDF;var pdf=new J({unit:'mm',format:'a4',compress:true});var W=210,H=297;
   var pxPerMm=cv.width/W,pageH=Math.floor(H*pxPerMm),y=0,n=0;
   while(y<cv.height-2){var h=Math.min(pageH,cv.height-y);var c=document.createElement('canvas');c.width=cv.width;c.height=h;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
    if(n)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,h/pxPerMm);y+=h;n++;}
+  try{var lk=host._lnk;if(lk){var mm=W/lk.ew,ly=lk.y*mm,pg=Math.floor(ly/(pageH/pxPerMm));pdf.setPage(pg+1);pdf.link(lk.x*mm,ly-pg*(pageH/pxPerMm),lk.w*mm,lk.h*mm,{url:KM_SITE_URL});}}catch(_){}
   return pdf.output('blob');
  },function(e){host.remove();throw e;});});}
 var CUR=null;
@@ -1596,7 +1601,8 @@ PDF_CSS='.skp{width:794px;background:#fff;color:#1d2b36;font-family:Tahoma,"Noto
  +'.skp .sg{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:30px 0 6px;page-break-inside:avoid}.skp .sl{width:210px;text-align:center;color:#6b8296;font-size:12px}.skp .sl .ln{border-top:1.5px solid #9fb3c3;margin-bottom:6px}'
  +'.skp .seal{width:118px;height:118px;border-radius:50%;border:3px double #0b3b5e;color:#0b3b5e;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.45;transform:rotate(-10deg);opacity:.85}.skp .seal b{font-size:12px}.skp .seal div{text-align:center}.skp .seal div:first-child{color:#c9a227;font-size:10px}'
  +'.skp .ty{position:relative;z-index:1;text-align:center;color:#0b3b5e;font-size:15px;font-weight:bold;margin:22px 0 14px}'
- +'.skp .ft{margin:0 -40px;background:linear-gradient(225deg,#071f33,#0b3b5e);color:#dbe9f4;padding:14px 40px;font-size:12.5px;border-top:4px solid #c9a227;display:flex;justify-content:space-between;align-items:center;gap:10px}.skp .ft .lt{direction:ltr}';
+ +'.skp .ft{margin:0 -40px;background:linear-gradient(225deg,#071f33,#0b3b5e);color:#dbe9f4;padding:14px 40px;font-size:12.5px;border-top:4px solid #c9a227;display:flex;justify-content:space-between;align-items:center;gap:10px}.skp .ft .lt{direction:ltr}'
+ +'.skp .site{position:relative;z-index:1;margin:0 0 16px;text-align:center;direction:rtl}.skp .site .st{display:block;color:#0b3b5e;font-size:13.5px;margin-bottom:6px}.skp .site .su{display:inline-block;direction:ltr;background:#0b3b5e;color:#f1d77a;font-weight:bold;font-size:14px;padding:7px 18px;border-radius:999px;border:1.5px solid #c9a227;font-family:Arial,sans-serif}';
 function pageHtml(title,body){var sig=/RECEIPT|STATEMENT|REMINDER|VOUCHER|APPOINTMENT|PRESCRIPTION/i.test(title);var kt=kuW(title),en=(kt!==title)?String(title):'';
  return '<img class="wm" src="'+WM+'" alt="">'
   +'<div class="gl"></div><div class="hd"><div class="o1"></div><div class="o2"></div><div class="lg"><img src="'+new URL('icon-192.png',location.href).href+'"></div>'
@@ -1606,6 +1612,7 @@ function pageHtml(title,body){var sig=/RECEIPT|STATEMENT|REMINDER|VOUCHER|APPOIN
   +(/badge due/.test(body)&&body.indexOf(KM_DUE)<0?'<div class="msg rtl" style="border-right:5px solid #c5221f">'+KM_DUE+'\n'+KM_RESP+'</div>':'')
   +(sig?'<div class="sg"><div class="sl"><div class="ln"></div>واژۆیا د. شیلان فەریق</div><div class="seal"><div>★ ★ ★ ★ ★</div><b>د. شیلان فەریق</b><div>کلینیکا ددانان</div><div>دهۆک</div></div><div class="sl"><div class="ln"></div>بەروار: ⁦'+dshow(today())+'⁩</div></div>':'')
   +'<div class="ty">'+KM_THX+'</div>'
+  +'<div class="site"><span class="st">'+KM_SITE_TXT+'</span><span class="su">'+KM_SITE_URL.replace(/^https?:\/\//,'')+'</span></div>'
   +'<div class="ft"><span>مالتا، دهۆک، هەرێما کوردستانێ</span><span class="lt">'+CLINIC_PH+'</span><span class="lt">@dr.shilanfareeq</span></div>';}
 
 var st5=document.createElement('style');st5.textContent=''
@@ -1911,7 +1918,7 @@ document.addEventListener('click',function(ev){var esc=function(v){return String
  +'<div class="r"><span class="k">دەم</span><span class="v">'+kuT(x.time)+'</span></div>'
  +(x.treat?'<div class="r"><span class="k">چارەسەری</span><span class="v">'+esc(x.treat)+'</span></div>':'')
  +'<div class="r"><span class="k">جهـ</span><span class="v">مالتا، دهۆک</span></div></div>';
- pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:KM_AUTO+'\n'+line+'\n'+KM_TEN+' ئەگەر نەشێن بهێن، هیڤیە ب مە بێژن.\n'+KM_RESP+'\n'+KM_THX+'\n\n'+KM_SIGN+'\n\nبو پتر زانیاریان ل سەر کارێ مە سەرەدانا سایتێ مە بکە👇\nhttps://tinyurl.com/dr-shilan-dental'});},true);
+ pdfFlow('APPOINTMENT CONFIRMATION',body,{ph:x.ph,fname:'Appointment-'+fnSafe(x.pat||'')+'-'+x.d,text:KM_AUTO+'\n'+line+'\n'+KM_TEN+' ئەگەر نەشێن بهێن، هیڤیە ب مە بێژن.\n'+KM_RESP+'\n'+KM_THX+'\n\n'+KM_SIGN+'\n\n'+KM_SITE_TXT+' 👇\n'+KM_SITE_URL});},true);
 </script>
 
 
