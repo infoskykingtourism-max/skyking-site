@@ -159,6 +159,29 @@ h2{font-size:clamp(30px,4.4vw,48px);font-weight:900;color:var(--navy);line-heigh
 .ggrid figure:hover figcaption{opacity:1}
 .note{margin-top:20px;color:var(--mut);font-size:14px;text-align:center}
 
+
+/* before-after slider + filters + trust */
+.ba{max-width:860px;margin:0 auto 26px}
+.ba-box{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--sh);aspect-ratio:4/3;background:#03162b;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.ba-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba-after{clip-path:inset(0 0 0 var(--pos,50%))}
+.ba-line{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 18px rgba(0,0,0,.45);pointer-events:none}
+.ba-knob{position:absolute;top:50%;left:var(--pos,50%);transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 14px 34px rgba(0,0,0,.35);pointer-events:none}
+.ba-tag{position:absolute;top:16px;padding:7px 16px;border-radius:999px;background:rgba(3,22,43,.72);color:#fff;font-weight:800;font-size:13px;backdrop-filter:blur(6px);pointer-events:none}
+.ba-tag.b{left:16px}.ba-tag.a{right:16px;background:linear-gradient(135deg,var(--blue),var(--sky))}
+.ba-hint{text-align:center;color:var(--mut);font-weight:700;margin-top:14px;font-size:14.5px}
+.ba-cases{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.ba-cases button,.fchip{font-family:inherit;font-weight:800;font-size:14.5px;padding:10px 22px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.25s}
+.ba-cases button.on,.fchip.on{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(11,111,184,.35)}
+.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.ggrid figure.hide{display:none}
+.trustband{margin-top:34px;background:linear-gradient(135deg,#03162b,#06305a 60%,#0a5d99);border-radius:28px;color:#fff;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;box-shadow:var(--sh)}
+.trustband .items{display:flex;gap:34px;flex-wrap:wrap}
+.trustband .big{font-size:26px;font-weight:900}
+.trustband small{display:block;opacity:.85;font-weight:700}
+.trustband .stars{color:var(--gold);letter-spacing:2px}
+@media(max-width:640px){.ba-box{aspect-ratio:1/1}.trustband{justify-content:center;text-align:center}.trustband .items{justify-content:center;gap:22px}}
+
 /* videos */
 .vid-sec{background:radial-gradient(800px 420px at 10% 0%,rgba(84,210,242,.3),transparent 60%),linear-gradient(135deg,#03162b,#06305a 60%,#0a5d99);color:#fff}
 .vid-sec h2{color:#fff}.vid-sec .lead{color:#c9e2f2}.vid-sec .kicker{color:var(--cyan)}
@@ -412,8 +435,37 @@ footer .brand .t1{color:#fff}
   <h2>ئەنجامێن ڕاستەقینە یێن نەخۆشێن مە</h2>
   <p class="lead">هەر وێنەیەک چیرۆکا گرنژینەکێ یە. بۆ دیتنا پتر، سەرەدانا ئینستاگرامێ مە بکە.</p>
  </div>
+
+ <div class="ba rv">
+  <div class="ba-box" id="baBox" dir="ltr" style="--pos:50%">
+   <img id="baBefore" src="img/ba1-before.jpg" alt="Before treatment">
+   <img id="baAfter" class="ba-after" src="img/ba1-after.jpg" alt="After treatment">
+   <span class="ba-tag b">بەری · BEFORE</span><span class="ba-tag a">پشتی · AFTER</span>
+   <div class="ba-line"></div><div class="ba-knob">⇄</div>
+  </div>
+  <p class="ba-hint">👆 ب تبلا خوە بکێشە — گرنژینێ ببینە چەوا دگوهۆڕیت · <span class="en">Drag to see the smile change</span></p>
+  <div class="ba-cases">
+   <button type="button" class="on" data-ba="1">حالەت ١ · Case 1</button>
+   <button type="button" data-ba="2">حالەت ٢ · Case 2</button>
+  </div>
+ </div>
+ <div class="filters" id="filters">
+  <button type="button" class="fchip on" data-f="all">هەمی · All</button>
+  <button type="button" class="fchip" data-f="smile">جوانکاریا گرنژینێ · Smile</button>
+  <button type="button" class="fchip" data-f="zircon">زێرکۆن · Zircon</button>
+  <button type="button" class="fchip" data-f="white">سپیکرن · Whitening</button>
+ </div>
  <div class="ggrid" id="ggrid"></div>
  <p class="note">ئەنجام ژ نەخۆشەکی بۆ ئێکێ دی جودا دبن · <span class="en">Individual results may vary.</span></p>
+
+ <div class="trustband rv">
+  <div class="items">
+   <div><div class="big en">10.9K+</div><small>شۆپێنەر ل ئینستاگرامێ · Instagram</small></div>
+   <div><div class="big en">9</div><small>خزمەتێن تایبەت · Services</small></div>
+   <div><div class="big stars">★★★★★</div><small>نەخۆشێن مە · Patient voices</small></div>
+  </div>
+  <a class="btn wa" href="https://wa.me/9647509121101" target="_blank" rel="noopener">💬 واتسئاپ · WhatsApp</a>
+ </div>
 </div></section>
 
 <section class="vid-sec" id="videos"><div class="wrap">
@@ -423,10 +475,10 @@ footer .brand .t1{color:#fff}
   <p class="lead">ڤیدیۆیان ل ڤێرێ ببینە، یان سەرەدانا تیکتۆک، ئینستاگرام و فەیسبووکێ مە بکە. <span class="en">Watch the videos here, or visit us on TikTok, Instagram and Facebook.</span></p>
  </div>
  <div class="vid-files">
-  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-1.jpg"><source src="vid/dis-1.mp4" type="video/mp4"></video><div class="cap"><b>بەری و پشتی</b><small class="en">Before &amp; After</small></div></div>
-  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-2.jpg"><source src="vid/dis-2.mp4" type="video/mp4"></video><div class="cap"><b>سپیکرن و هۆلیوود سمایل</b><small class="en">Whitening &amp; Hollywood Smile</small></div></div>
-  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-3.jpg"><source src="vid/dis-3.mp4" type="video/mp4"></video><div class="cap"><b>گرتنا ڤالاهیا ددانان</b><small class="en">Closing the Gap</small></div></div>
-  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-4.jpg"><source src="vid/dis-4.mp4" type="video/mp4"></video><div class="cap"><b>زنجیرکرنا ددانان</b><small class="en">Braces · Orthodontics</small></div></div>
+  <div class="vid-file rv"><video controls muted autoplay loop playsinline preload="metadata" poster="vid/dis-1.jpg"><source src="vid/dis-1.mp4" type="video/mp4"></video><div class="cap"><b>بەری و پشتی</b><small class="en">Before &amp; After</small></div></div>
+  <div class="vid-file rv"><video controls muted autoplay loop playsinline preload="metadata" poster="vid/dis-2.jpg"><source src="vid/dis-2.mp4" type="video/mp4"></video><div class="cap"><b>سپیکرن و هۆلیوود سمایل</b><small class="en">Whitening &amp; Hollywood Smile</small></div></div>
+  <div class="vid-file rv"><video controls muted autoplay loop playsinline preload="metadata" poster="vid/dis-3.jpg"><source src="vid/dis-3.mp4" type="video/mp4"></video><div class="cap"><b>گرتنا ڤالاهیا ددانان</b><small class="en">Closing the Gap</small></div></div>
+  <div class="vid-file rv"><video controls muted autoplay loop playsinline preload="metadata" poster="vid/dis-4.jpg"><source src="vid/dis-4.mp4" type="video/mp4"></video><div class="cap"><b>زنجیرکرنا ددانان</b><small class="en">Braces · Orthodontics</small></div></div>
  </div>
  <div class="vid-grid">
   <a class="vid-card rv" href="https://vt.tiktok.com/ZSGDWotFW/" target="_blank" rel="noopener">
@@ -569,8 +621,9 @@ footer .brand .t1{color:#fff}
 <script>
 // gallery
 const caps=["جوانکاریا گرنژینێ","زێرکۆن و سیرامیک","بەری و پشتی","گرنژینا نوو","تاج و پر","هۆلیوود سمایل","سپیکرن و جوانکاری","چارەسەریا تەمام","ئەنجامێ سروشتی","باوەریا گرنژینێ"];
+const cats=["smile","zircon","smile","smile","zircon","smile","white","zircon","white","smile"];
 document.getElementById('ggrid').innerHTML =
- caps.map((c,i)=>`<figure class="rv"><img loading="lazy" src="img/${i}.jpg" alt="${c} — before and after"><figcaption>${c} · Before &amp; After</figcaption></figure>`).join('');
+ caps.map((c,i)=>`<figure class="rv" data-cat="${cats[i]}"><img loading="lazy" src="img/${i}.jpg" alt="${c} — before and after"><figcaption>${c} · Before &amp; After</figcaption></figure>`).join('');
 
 // lightbox
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg'),lbCount=document.getElementById('lbCount');
@@ -591,6 +644,54 @@ let tx=null;
 lb.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 lb.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;
  if(Math.abs(d)>50)show(cur+(d<0?1:-1));tx=null},{passive:true});
+
+
+// before-after slider (auto-plays until touched)
+(function(){
+ const box=document.getElementById('baBox');if(!box)return;
+ const before=document.getElementById('baBefore'),after=document.getElementById('baAfter');
+ let touched=false,anim=null;
+ function setPos(clientX){const r=box.getBoundingClientRect();
+  const p=Math.min(96,Math.max(4,(clientX-r.left)/r.width*100));
+  box.style.setProperty('--pos',p+'%');}
+ function stopAuto(){touched=true;if(anim)cancelAnimationFrame(anim);}
+ box.addEventListener('pointerdown',e=>{stopAuto();box.setPointerCapture(e.pointerId);setPos(e.clientX);
+  const mv=ev=>setPos(ev.clientX);
+  box.addEventListener('pointermove',mv);
+  box.addEventListener('pointerup',()=>box.removeEventListener('pointermove',mv),{once:true});});
+ const io2=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting||touched)return;io2.unobserve(box);
+  const t0=performance.now();
+  (function tick(t){if(touched)return;const p=(t-t0)/2600;
+   if(p>=1){box.style.setProperty('--pos','50%');return;}
+   const v=50+38*Math.sin(p*Math.PI*2-Math.PI/2)*-1;
+   box.style.setProperty('--pos',v.toFixed(1)+'%');anim=requestAnimationFrame(tick);})(t0);
+ }),{threshold:.4});
+ io2.observe(box);
+ document.querySelectorAll('[data-ba]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-ba]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  before.src='img/ba'+b.dataset.ba+'-before.jpg';after.src='img/ba'+b.dataset.ba+'-after.jpg';
+  box.style.setProperty('--pos','50%');});
+})();
+
+// gallery filters
+document.querySelectorAll('#filters .fchip').forEach(ch=>ch.onclick=()=>{
+ document.querySelectorAll('#filters .fchip').forEach(x=>x.classList.remove('on'));ch.classList.add('on');
+ const f=ch.dataset.f;
+ document.querySelectorAll('#ggrid figure').forEach(fig=>{
+  const show=f==='all'||fig.dataset.cat===f;
+  fig.classList.toggle('hide',!show);if(show)fig.classList.add('in');});
+});
+
+// videos: silent autoplay when visible, pause when not
+(function(){
+ const vids=[...document.querySelectorAll('.vid-file video')];
+ vids.forEach(v=>{v.muted=true;v.volume=0;});
+ const vio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.play().catch(()=>{});}else{e.target.pause();}
+ }),{threshold:.35});
+ vids.forEach(v=>vio.observe(v));
+})();
 
 // menu
 const menu=document.getElementById('menu');
