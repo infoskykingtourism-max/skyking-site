@@ -118,6 +118,18 @@ h2{font-size:clamp(30px,4.4vw,48px);font-weight:900;color:var(--navy);line-heigh
 .sig b{color:var(--navy);font-size:18px}
 .sig small{color:var(--mut);display:block}
 
+/* social photos */
+.social-sec{background:radial-gradient(760px 420px at 8% 0%,rgba(84,210,242,.28),transparent 60%),linear-gradient(180deg,#fff,#eaf5fc)}
+.social-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+.social-card{display:block;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--sh2);transition:.35s}
+.social-card:hover{transform:translateY(-7px);box-shadow:var(--sh)}
+.social-card img{width:100%;height:auto;display:block}
+.social-cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;color:var(--navy);font-weight:900}
+.social-cap small{display:block;color:var(--mut);font-weight:700;margin-top:2px}
+.social-cap .ig{flex:0 0 auto;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;border-radius:999px;padding:8px 13px;font-size:13px}
+.social-note{margin-top:22px;text-align:center;color:var(--mut);font-weight:700}
+.social-note a{color:var(--blue);font-weight:900}
+
 /* services */
 .services{background:linear-gradient(180deg,#fff, var(--bg))}
 .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
@@ -274,6 +286,7 @@ footer .brand .t1{color:#fff}
 
 @media(max-width:1020px){
  .sgrid,.wgrid,.pgrid{grid-template-columns:repeat(2,1fr)}
+ .social-grid{grid-template-columns:repeat(2,1fr)}
  .ggrid{grid-template-columns:repeat(3,1fr)}
  .fgrid{grid-template-columns:1fr 1fr}
  .hero-grid,.about-grid,.appt{grid-template-columns:1fr}
@@ -286,6 +299,9 @@ footer .brand .t1{color:#fff}
  section{padding:64px 0}
  .stats .box{grid-template-columns:repeat(2,1fr);gap:26px 0}
  .sgrid,.wgrid,.pgrid,.vgrid,.cgrid,.vid-grid{grid-template-columns:1fr}
+ .social-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+ .social-cap{padding:12px;font-size:14px}
+ .social-cap .ig{display:none}
  .ggrid{grid-template-columns:repeat(2,1fr)}
  .appt{padding:34px 24px}
  .hero{padding-top:52px}
@@ -316,6 +332,7 @@ footer .brand .t1{color:#fff}
  </a>
  <nav class="menu" id="menu">
   <a href="#about">دەربارەی مە</a>
+  <a href="#social-photos">وێنە</a>
   <a href="#services">خزمەت</a>
   <a href="#results">بەری و پشتی</a>
   <a href="#videos">ڤیدیۆ</a>
@@ -381,6 +398,41 @@ footer .brand .t1{color:#fff}
    <div><b>د. شيلان فريق صادق</b><small class="en">Dr. Shilan Fareeq Sadeq — Dental Clinic, Duhok</small></div>
   </div>
  </div>
+</div></section>
+
+<section class="social-sec" id="social-photos"><div class="wrap">
+ <div class="head center rv">
+  <div class="kicker">ژ ئینستاگرامێ مە · FROM OUR INSTAGRAM</div>
+  <h2>کلینیک و گرنژینێن نەخۆشێن مە</h2>
+  <p class="lead">وێنەیێن ڕاستەقینە ژ سۆشیال میدیایێ کلینیکێ — بۆ دیتنا پۆستێ ڕەسەن، ل سەر وێنەی بکە. <span class="en">Real photos from the clinic’s social media. Tap a photo to open the original post.</span></p>
+ </div>
+ <div class="social-grid">
+  <a class="social-card rv" href="https://www.instagram.com/p/DSfRehZinHS/" target="_blank" rel="noopener">
+   <img loading="lazy" src="img/social-clinic.jpg" alt="Dr. Shilan Fareeq Dental Clinic and a before-and-after smile case">
+   <span class="social-cap"><span>کلینیکا مە<small class="en">Our clinic</small></span><span class="ig en">Instagram ↗</span></span>
+  </a>
+  <a class="social-card rv" href="https://www.instagram.com/p/DUBY3MIip3K/" target="_blank" rel="noopener">
+   <img loading="lazy" src="img/social-kids.jpg" alt="Kids dentistry at Dr. Shilan Fareeq Dental Clinic">
+   <span class="social-cap"><span>ددانێن زارۆکان<small class="en">Kids dentistry</small></span><span class="ig en">Instagram ↗</span></span>
+  </a>
+  <a class="social-card rv" href="https://www.instagram.com/p/DYKTRMzjLLN/" target="_blank" rel="noopener">
+   <img loading="lazy" src="img/social-patient.jpg" alt="A patient checking a new smile in a dental mirror">
+   <span class="social-cap"><span>گرنژینا نەخۆشی<small class="en">Patient smile</small></span><span class="ig en">Instagram ↗</span></span>
+  </a>
+  <a class="social-card rv" href="https://www.instagram.com/p/DYKTKISDIrm/" target="_blank" rel="noopener">
+   <img loading="lazy" src="img/social-smile-1.jpg" alt="Before-and-after smile transformation at Dr. Shilan Fareeq Dental Clinic">
+   <span class="social-cap"><span>بەری و پشتی<small class="en">Before &amp; after</small></span><span class="ig en">Instagram ↗</span></span>
+  </a>
+  <a class="social-card rv" href="https://www.instagram.com/p/DULSzODimJ5/" target="_blank" rel="noopener">
+   <img loading="lazy" src="img/social-smile-2.jpg" alt="Smile transformation before and after treatment">
+   <span class="social-cap"><span>گوهۆڕینا گرنژینێ<small class="en">Smile transformation</small></span><span class="ig en">Instagram ↗</span></span>
+  </a>
+  <a class="social-card rv" href="https://www.instagram.com/p/DV9OV4uitZN/" target="_blank" rel="noopener">
+   <img loading="lazy" src="img/social-smile-3.jpg" alt="Dental treatment result before and after">
+   <span class="social-cap"><span>ئەنجامێ چارەسەریێ<small class="en">Treatment result</small></span><span class="ig en">Instagram ↗</span></span>
+  </a>
+ </div>
+ <p class="social-note">پتر وێنە و ڤیدیۆ ل ئینستاگرامێ: <a class="en" href="https://www.instagram.com/dr.shilanfareeq" target="_blank" rel="noopener">@dr.shilanfareeq</a></p>
 </div></section>
 
 <section class="services" id="services"><div class="wrap">
