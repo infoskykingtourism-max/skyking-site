@@ -172,6 +172,13 @@ h2{font-size:clamp(30px,4.4vw,48px);font-weight:900;color:var(--navy);line-heigh
 .vid-card .cap{position:absolute;inset-inline:0;bottom:0;padding:22px;color:#fff}
 .vid-card .cap b{font-size:19px;display:block}
 .vid-card .cap small{opacity:.85;font-weight:700}
+.vid-files{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:20px}
+.vid-file{border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);background:#03162b}
+.vid-file video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#000}
+.vid-file .cap{padding:14px 16px;color:#fff}
+.vid-file .cap b{font-size:16px;display:block}
+.vid-file .cap small{opacity:.85;font-weight:700}
+@media(max-width:1020px){.vid-files{grid-template-columns:repeat(2,1fr)}}
 /* voices */
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .vcard{background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:32px 28px;box-shadow:var(--sh2)}
@@ -413,7 +420,13 @@ footer .brand .t1{color:#fff}
  <div class="head center rv">
   <div class="kicker">ڤیدیۆ · VIDEOS</div>
   <h2>کلینیکێ ب ڤیدیۆ ببینە</h2>
-  <p class="lead">بۆ دیتنا ڤیدیۆیان کلیک ل سەر وێنەی بکە — دێ ل تیکتۆک، ئینستاگرام یان فەیسبووکێ ڤەبیت. <span class="en">Tap to watch on TikTok, Instagram or Facebook.</span></p>
+  <p class="lead">ڤیدیۆیان ل ڤێرێ ببینە، یان سەرەدانا تیکتۆک، ئینستاگرام و فەیسبووکێ مە بکە. <span class="en">Watch the videos here, or visit us on TikTok, Instagram and Facebook.</span></p>
+ </div>
+ <div class="vid-files">
+  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-1.jpg"><source src="vid/dis-1.mp4" type="video/mp4"></video><div class="cap"><b>بەری و پشتی</b><small class="en">Before &amp; After</small></div></div>
+  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-2.jpg"><source src="vid/dis-2.mp4" type="video/mp4"></video><div class="cap"><b>سپیکرن و هۆلیوود سمایل</b><small class="en">Whitening &amp; Hollywood Smile</small></div></div>
+  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-3.jpg"><source src="vid/dis-3.mp4" type="video/mp4"></video><div class="cap"><b>گرتنا ڤالاهیا ددانان</b><small class="en">Closing the Gap</small></div></div>
+  <div class="vid-file rv"><video controls preload="metadata" playsinline poster="vid/dis-4.jpg"><source src="vid/dis-4.mp4" type="video/mp4"></video><div class="cap"><b>زنجیرکرنا ددانان</b><small class="en">Braces · Orthodontics</small></div></div>
  </div>
  <div class="vid-grid">
   <a class="vid-card rv" href="https://vt.tiktok.com/ZSGDWotFW/" target="_blank" rel="noopener">
