@@ -232,9 +232,9 @@ function renderSyncStatus(){var el=document.getElementById('syncStatus');if(!el)
  el.textContent=DB.set.syncKey?('🟢 '+t('syncOn')+(ls?' · '+t('lastSync')+' \u2066'+new Date(ls).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'\u2069':'')):('🔴 '+t('syncOff'));}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow();});
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(sessionStorage.getItem('swR'))return;sessionStorage.setItem('swR','1');}catch(e){}var m=document.getElementById('modal');if(m&&m.innerHTML)return;location.reload();});}
-function refreshNow(){if(refreshing)return;refreshing=true;var b=document.getElementById('refreshBtn');if(b)b.innerHTML='<span class="spinning">🔄</span>';toast(t('refreshing'));
+function refreshNow(){if(refreshing)return;refreshing=true;var b=document.getElementById('refreshBtn');if(b)b.innerHTML='<span class="spinning">🔄</span>';
  try{syncNow();}catch(e){}
- var done=function(){refreshing=false;if(b)b.innerHTML='🔄';render();toast(DB.set.syncKey?t('refreshed'):t('syncOff'));};
+ var done=function(){refreshing=false;if(b)b.innerHTML='🔄';render();if(!DB.set.syncKey)toast(t('syncOff'));};
  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(function(reg){if(!reg){setTimeout(done,900);return;}
   var reloaded=false;var onCC=function(){if(reloaded)return;reloaded=true;var m=document.getElementById('modal');if(m&&m.innerHTML){done();return;}location.reload();};
   navigator.serviceWorker.addEventListener('controllerchange',onCC);
@@ -243,7 +243,7 @@ function refreshNow(){if(refreshing)return;refreshing=true;var b=document.getEle
 (function(){var b=document.getElementById('refreshBtn');if(b)b.addEventListener('click',refreshNow);
  var startY=0,pulling=false;
  document.addEventListener('touchstart',function(e){if(window.scrollY<=0){startY=e.touches[0].clientY;pulling=true;}},{passive:true});
- document.addEventListener('touchmove',function(e){if(pulling&&window.scrollY<=0&&e.touches[0].clientY-startY>80){pulling=false;refreshNow();}},{passive:true});
+ document.addEventListener('touchmove',function(e){if(pulling&&window.scrollY<=0&&e.touches[0].clientY-startY>150){pulling=false;refreshNow();}},{passive:true});
  document.addEventListener('touchend',function(){pulling=false;},{passive:true});})();
 setInterval(function(){if(DB.set.syncKey&&SYNC_URL.indexOf('http')===0&&!syncing)syncNow();},45000);
 var S={view:'home',month:ym(new Date()),q:'',pat:null,lab:null,sup:null,range:'month',from:'',to:'',day:today(),rgMode:'day'};
@@ -2097,5 +2097,12 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  if(!confirm(msg+' بۆ هەیڤا '+(S.month||'')+' دێ وەک «هاتە دان» هێتە تۆمارکرن.\nتو پشتڕاستی؟')){ev.stopImmediatePropagation();ev.preventDefault();}},true);
 })();
 </script>
+<style id="fix114">
+html,body{overflow-x:hidden!important;max-width:100%}
+main,header{max-width:100vw;overflow-x:clip}
+nav.tabs{width:100%;box-sizing:border-box;grid-template-columns:repeat(8,minmax(0,1fr))!important;overflow:hidden}
+.tab{min-width:0;overflow:hidden}.tab span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{max-width:100%;overflow-x:auto}
+</style>
 </body>
 </html>
