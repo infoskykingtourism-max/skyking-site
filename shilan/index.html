@@ -750,8 +750,24 @@ function receiptData(x){
   R.sum.push(['Amount',fmt(x.amt,cur)]);}
  else{R.rows.push(['Date',dshow(x.d||today())]);R.sum.push(['Amount',fmt(x.amt!=null?x.amt:(x.cost||x.total||0),cur)]);}
  return kuRcpt(R);}
+/* v107: WhatsApp makbuz mesajı — temiz Badini, rakam/telefon ters dönmez */
+function kuIso(v){return '⁦'+v+'⁩';}
+function kuPlain(v){var d=document.createElement('div');d.innerHTML=String(v==null?'':v);return (d.textContent||'').trim();}
+function kuWaText(x,R){var L2=['(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)'];
+ if(x.t==='treat'){var cur=x.cur||'IQD',paid=treatPaid(x),left=treatLeft(x);
+  L2.push('بەڕێز '+(x.pat||'')+'، سوپاس بۆ سەرەدانا هەوە 🦷');
+  if(String(x.treat||'').trim())L2.push('چارەسەری: '+x.treat);
+  L2.push('بەروار: '+kuIso(dshow(x.d)));
+  L2.push('بهایێ گشتی: *'+kuIso(fmt(x.total,cur))+'*');
+  L2.push('هاتیە دان: *'+kuIso(fmt(paid,cur))+'*');
+  L2.push(left>0.004?'یێ مای: *'+kuIso(fmt(left,cur))+'*':'✓ ب تەمامی هاتیە دان');}
+ else{R.rows.forEach(function(r){if(r[0]===KU_DOC['Receipt No']||r[0]===KU_DOC['Type'])return;var v=kuPlain(r[1]);if(v)L2.push(r[0]+': '+(/[؀-ۿ]/.test(v)?v:kuIso(v)));});
+  R.sum.forEach(function(r){L2.push(r[0]+': *'+kuIso(kuPlain(r[1]))+'*');});}
+ L2.push('ژمارا وەسلێ: '+kuIso(R.no));
+ L2.push('کلینیکا د. شیلان فەریق · '+kuIso('0750 912 1101'));
+ return L2.join('\n');}
 function formReceipt(x){var R=receiptData(x);
- var txt='🦷 کلینیکا د. شیلان فەریق — وەسل '+R.no+'\n'+R.rows.slice(1).map(function(r){return r[0]+': '+String(r[1]).replace(/<[^>]+>/g,'');}).join('\n')+'\n'+R.sum.map(function(r){return r[0]+': '+r[1];}).join('\n')+'\nسوپاس بۆ هاتنا هەوە · 0750 912 1101';
+ var txt=kuWaText(x,R);
  var ph=String(x.ph||'').replace(/[^0-9]/g,'');if(ph&&ph.charAt(0)==='0')ph='964'+ph.slice(1);
  openModal('<h2>🧾 '+t('receipt')+' · '+R.no+'</h2>'
  +R.rows.slice(1).map(function(r){return '<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join('')
