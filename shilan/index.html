@@ -179,7 +179,7 @@ var DEF_MAT=['Zircon','Zircon Powdered E.max','Ceramic'];
 /* ===== storage ===== */
 var LS='shilan_dental_v1';
 function load(){try{return JSON.parse(localStorage.getItem(LS))||null;}catch(e){return null;}}
-var SYNC_KEY=(function(){try{var k=localStorage.getItem('shilan_key');if(k)return k;var o=JSON.parse(localStorage.getItem('shilan_dental_v1')||'null');k=(o&&o.set&&o.set.syncKey)||'';if(k)localStorage.setItem('shilan_key',k);return k;}catch(e){return '';}})();var DB=load()||{tx:[],set:{lang:'ku',partner:'',salary:400000,salaryCur:'IQD',diploma:300,implant:100,rate:1480,emp:'Jiyan Fareeq'}};DB.set.syncKey=SYNC_KEY;
+var SYNC_KEY=(function(){try{var k=localStorage.getItem('shilan_key');if(k)return k;var o=JSON.parse(localStorage.getItem('shilan_dental_v1')||'null');k=(o&&o.set&&o.set.syncKey)||'';if(k)localStorage.setItem('shilan_key',k);return k;}catch(e){return '';}})();var DB=load()||{tx:[],set:{lang:'ku',partner:'',salary:0,salaryCur:'IQD',diploma:0,implant:0,rate:0,emp:''}};DB.set.syncKey=SYNC_KEY;
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}queueSync();}
 var SYNC_URL='https://script.google.com/macros/s/AKfycbwOT0DZ3MePKVAXWcdApiXfh4QOJoEbQCrbZcrhPb2jg85lNWljGmLNZ6g_cXX2ze8/exec';
 
@@ -312,7 +312,7 @@ function monthBar(){var p=S.month.split('-'),d=new Date(+p[0],+p[1]-1,1);
  var lab=p[1]+'/'+p[0];
  return '<div class="monthbar"><button class="btn sm" data-act="mPrev">‹</button><b>'+esc(lab)+'</b><button class="btn sm" data-act="mNext">›</button></div>';}
 function gBadge(g){return g==='f'?'<span class="badge f">♀ '+t('female')+'</span>':g==='m'?'<span class="badge m">♂ '+t('male')+'</span>':'';}
-function amtPair(o){var h='';if(Math.abs(o.USD)>0.004)h+='<div class="amt">'+fmt(o.USD,'USD')+'</div>';if(Math.abs(o.IQD)>0.4)h+='<div class="amt">'+fmt(o.IQD,'IQD')+'</div>';return h||'<div class="amt">'+fmt(0,'USD')+'</div>';}
+
 function sugg(field,cur){var list=names(field);var q0=String(cur||'').toLowerCase();
  if(field==='treat'){var ku=DEF_TREAT.ku,en=DEF_TREAT.en,trL=DEF_TREAT.tr,curL=DEF_TREAT[DB.set.lang]||en;
   var pairs=curL.filter(function(term,i){return !q0||term.toLowerCase().indexOf(q0)>=0||ku[i].toLowerCase().indexOf(q0)>=0||en[i].toLowerCase().indexOf(q0)>=0||trL[i].toLowerCase().indexOf(q0)>=0;});
@@ -336,9 +336,8 @@ function saveNotes(n){try{localStorage.setItem(NOTES_LS,JSON.stringify(n));}catc
 function sharedNotes(){return DB.tx.filter(function(x){return x.t==='note'&&!x.del;}).sort(function(a,b){return (b.u||0)-(a.u||0);});}
 function noteRow(x){var who='Dr. Shilan';return '<div class="row"><div class="main"><b>'+esc(x.text)+'</b><div class="sub">'+who+' · '+dshow(x.d)+'</div></div><button class="btn sm" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="btn sm danger" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
 function migrateNotes(){try{if(localStorage.getItem(NOTES_LS+'_mig'))return;var ns=loadNotes();ns.forEach(function(n){addTx({t:'note',text:n.text,who:'shilan',d:n.d||today()});});localStorage.setItem(NOTES_LS+'_mig','1');saveNotes([]);}catch(e){}}
-function notesCard(){var ns=sharedNotes();return '<div class="card"><h2>📝 '+t('myNotes')+'</h2>'+(ns.length?ns.map(noteRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'<div class="acts"><button class="btn" data-act="newNote">+ '+t('newNote')+'</button></div></div>';}
-function remCard(){var rs=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done;}).sort(function(a,b){return (a.d+(a.time||''))<(b.d+(b.time||''))?-1:1;}).slice(0,5);
- return '<div class="card" style="margin-top:12px"><h2>⏰ '+t('reminders')+'</h2>'+(rs.length?rs.map(remRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'<div class="acts"><button class="btn" data-act="newRem">+ '+t('newRem')+'</button></div></div>';}
+
+
 function vHome(){var rg=rangeDates();var mc=rangeCalc(rg[0],rg[1]);var pd={USD:0,IQD:0};patients().forEach(function(p){var d=patDebt(p);pd.USD+=d.USD;pd.IQD+=d.IQD;});
  var ld={USD:0,IQD:0};names('lab').forEach(function(n){var b=labBal(n);ld.USD+=b.USD;ld.IQD+=b.IQD;});
  var sd={USD:0,IQD:0};names('sup').forEach(function(n){var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});
@@ -430,51 +429,8 @@ function vJiyan(){var appts=DB.tx.filter(function(x){return x.t==='appt'&&!x.del
  h+='<div class="card"><h2>'+t('reminders')+'</h2>'+(rems.length?rems.map(remRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  return h;}
 
-function cashCalc(){var c={IQD:{inc:0,out:0},USD:{inc:0,out:0}};
- var curOf=function(x){if(x.cur==='USD'||x.cur==='IQD')return x.cur;if(x.t==='pay'){var tr=findTx(x.ref);if(tr&&(tr.cur==='USD'||tr.cur==='IQD'))return tr.cur;}return 'IQD';};
- DB.tx.forEach(function(x){if(x.del)return;var cur=curOf(x);
-  if(x.t==='treat')c[cur].inc+=x.paid||0;
-  else if(x.t==='pay')c[cur].inc+=x.amt||0;
-  else if(x.t==='labpay'||x.t==='suppay'||x.t==='exp'||x.t==='jexp'||x.t==='salary'||x.t==='diploma')c[cur].out+=x.amt||0;});
- return c;}
-function vHesabat(){var c=cashCalc();var money=function(i,u){var p=[];if(Math.abs(i)>0.4)p.push(fmt(i,'IQD'));if(Math.abs(u)>0.004)p.push(fmt(u,'USD'));return p.length?p.join(' · '):fmt(0,'IQD');};
- var cashBox=function(cur){var x=c[cur];return '<div class="card" style="flex:1;text-align:center"><div class="sub">'+t('cashBox')+' · '+(cur==='USD'?'$ '+t('usd'):t('iqd'))+'</div><div class="big" style="color:'+(x.inc-x.out<0?'var(--neg)':'var(--pos)')+'">'+fmt(x.inc-x.out,cur)+'</div><div class="sub">'+t('collected')+': '+fmt(x.inc,cur)+'<br>'+t('paidOut')+': '+fmt(x.out,cur)+'</div></div>';};
- var h='<div class="card"><h2>💰 '+t('hesabat')+'</h2><div style="display:flex;gap:10px">'+cashBox('IQD')+cashBox('USD')+'</div><div class="sub" style="margin-top:6px">'+t('cashNow')+' = '+t('collected')+' − '+t('paidOut')+'</div></div>';
- var debtors=patients().map(function(p){var d=patDebt(p);return {name:p.name,IQD:d.IQD,USD:d.USD};}).filter(function(p){return p.IQD>0.4||p.USD>0.004;}).sort(function(a,b){return (b.IQD+b.USD*1500)-(a.IQD+a.USD*1500);});
- var totPI=debtors.reduce(function(s,p){return s+p.IQD;},0),totPU=debtors.reduce(function(s,p){return s+p.USD;},0);
- h+='<div class="card"><h2>🤝 '+t('whoOwes')+'</h2><div class="row"><b>👥 '+t('patientsOwe')+'</b><span style="color:var(--pos);font-weight:800">'+money(totPI,totPU)+'</span></div>';
- h+=debtors.length?debtors.map(function(p){return '<div class="row" data-pat="'+esc(p.name)+'" style="cursor:pointer"><span>'+esc(p.name)+'</span><b style="color:var(--pos)">'+money(p.IQD,p.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
- var labNames=[...new Set(DB.tx.filter(function(x){return x.t==='lab'&&!x.del;}).map(function(x){return x.lab;}))];
- var labRows=labNames.map(function(n){return {n:n,b:labBal(n)};}).filter(function(r){return r.b.IQD>0||r.b.USD>0;});
- var totLI=labRows.reduce(function(s,r){return s+r.b.IQD;},0),totLU=labRows.reduce(function(s,r){return s+r.b.USD;},0);
- h+='<div class="row" style="margin-top:8px"><b>🧪 '+t('clinicOwesLab')+'</b><span style="color:var(--neg);font-weight:800">'+money(totLI,totLU)+'</span></div>';
- h+=labRows.length?labRows.map(function(r){return '<div class="row" data-lab="'+esc(r.n)+'" style="cursor:pointer"><span>'+esc(r.n)+'</span><b style="color:var(--neg)">'+money(r.b.IQD,r.b.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
- var supNames=[...new Set(DB.tx.filter(function(x){return x.t==='sup'&&!x.del;}).map(function(x){return x.sup;}))];
- var supRows=supNames.map(function(n){return {n:n,b:supBal(n)};}).filter(function(r){return r.b.IQD>0||r.b.USD>0;});
- var totSI=supRows.reduce(function(s,r){return s+r.b.IQD;},0),totSU=supRows.reduce(function(s,r){return s+r.b.USD;},0);
- h+='<div class="row" style="margin-top:8px"><b>🧾 '+t('clinicOwesSup')+'</b><span style="color:var(--neg);font-weight:800">'+money(totSI,totSU)+'</span></div>';
- h+=supRows.length?supRows.map(function(r){return '<div class="row" data-sup="'+esc(r.n)+'" style="cursor:pointer"><span>'+esc(r.n)+'</span><b style="color:var(--neg)">'+money(r.b.IQD,r.b.USD)+'</b></div>';}).join(''):'<div class="sub">'+t('noDebt')+'</div>';
- h+='</div>';
- var mc=monthCalc(ym(new Date()));
- h+='<div class="card"><h2>📅 '+t('thisMonth')+' · '+ym(new Date())+'</h2>'+
- '<div class="row"><span>'+t('collected')+'</span><b>'+money(mc.inc.IQD,mc.inc.USD)+'</b></div>'+
- '<div class="row"><span>'+t('labCosts')+'</span><b>'+money(mc.lab.IQD,mc.lab.USD)+'</b></div>'+
- '<div class="row"><span>'+t('supCosts')+'</span><b>'+money(mc.sup.IQD,mc.sup.USD)+'</b></div>'+
- '<div class="row"><span>'+t('jointExp')+'</span><b>'+money(mc.jexp.IQD,mc.jexp.USD)+'</b></div>'+
- '<div class="row"><span>'+t('salary')+' ('+esc(DB.set.emp)+')</span><b>'+money(mc.sal.IQD,mc.sal.USD)+'</b></div>'+
- '<div class="row"><span>'+t('clinicExp')+'</span><b>'+money(mc.cexp.IQD,mc.cexp.USD)+'</b></div>'+
- '<div class="row"><b>'+t('netShared')+'</b><b style="color:'+(mc.net.IQD+mc.net.USD<0?'var(--neg)':'var(--pos)')+'">'+money(mc.net.IQD,mc.net.USD)+'</b></div>'+
- '<div class="row"><span>👩‍⚕️ Dr. Shilan (50%)</span><b>'+money(mc.net.IQD/2,mc.net.USD/2)+'</b></div>'+
- '<div class="row"><span>🤝 '+esc(DB.set.partner||t('partnerShare'))+' (50%)</span><b>'+money(mc.net.IQD/2,mc.net.USD/2)+'</b></div></div>';
- var treats=DB.tx.filter(function(x){return x.t==='treat'&&!x.del;});
- var billedI=treats.filter(function(x){return x.cur==='IQD';}).reduce(function(s,x){return s+x.total;},0);
- var billedU=treats.filter(function(x){return x.cur==='USD';}).reduce(function(s,x){return s+x.total;},0);
- h+='<div class="card"><h2>📈 '+t('allTime')+'</h2>'+
- '<div class="row"><span>'+t('treatCount')+'</span><b>'+treats.length+'</b></div>'+
- '<div class="row"><span>'+t('billed')+'</span><b>'+money(billedI,billedU)+'</b></div>'+
- '<div class="row"><span>'+t('collected')+'</span><b>'+money(c.IQD.inc,c.USD.inc)+'</b></div>'+
- '<div class="row"><span>'+t('patientsOwe')+'</span><b style="color:var(--pos)">'+money(totPI,totPU)+'</b></div></div>';
- return h;}
+
+
 
 function vRecords(){var secs=[['lab','🧪 '+t('lab')],['sup','📦 '+t('suppliers')],['company','🏢 '+t('companies')]];
  return secs.map(function(sc){var list=regList(sc[0]);return '<div class="card"><h2>'+sc[1]+'</h2>'+(list.length?list.map(function(n){return '<div class="row"><div class="main"><b>'+esc(n)+'</b></div><button class="btn sm" data-act="regEdit" data-kind="'+sc[0]+'" data-name="'+esc(n)+'">✏️</button><button class="btn sm danger" data-act="regDel" data-kind="'+sc[0]+'" data-name="'+esc(n)+'">🗑</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'<div class="acts"><button class="btn pri" data-act="regAdd" data-kind="'+sc[0]+'">➕ '+t('addNew')+'</button></div></div>';}).join('');}
@@ -858,7 +814,7 @@ function formStat(cat){var rg=rangeDates();
  if(sf)sf.addEventListener('change',upd);if(st)st.addEventListener('change',upd);}
 /* ===== render & actions ===== */
 var NAVST=[{view:'home',pat:null,lab:null,sup:null}],NAVREST=false;
-function navSig(){return [S.view,S.pat||'',S.lab||'',S.sup||''].join('|');}
+
 function navTrack(){if(NAVREST)return;var st={view:S.view,pat:S.pat,lab:S.lab,sup:S.sup};var last=NAVST[NAVST.length-1];
  if(last&&last.view===st.view&&last.pat===st.pat&&last.lab===st.lab&&last.sup===st.sup)return;
  NAVST.push(st);try{history.pushState({ni:NAVST.length-1},'');}catch(e){}}
@@ -1002,9 +958,7 @@ PDF_CSS='.skp{width:794px;background:#fff;color:#12212e;font-family:Tahoma,Arial
  +'.skp .msg{border:1px solid #d7e3ec;border-radius:12px;padding:14px 16px;margin:10px 0;font-size:15px;line-height:1.75;white-space:pre-wrap}.skp .msg.rtl{direction:rtl;text-align:right;font-family:Tahoma,"Noto Naskh Arabic",sans-serif}'
  +'.skp .auto{color:#c62828;font-weight:bold;text-align:center;font-size:14px;margin:8px 0}'
  +'.skp .ft{margin:26px -34px 0;background:#0b3b5e;color:#dbe9f4;text-align:center;padding:14px 34px;font-size:13px;border-top:4px solid #c9a227}.skp .ft b{color:#fff}';
-function pageHtml(title,body){return '<div class="hd"><div class="lg"><img src="'+new URL('icon-192.png',location.href).href+'"></div><div><h1>Dr. Shilan Fareeq Clinic</h1><div class="sub">Dental Clinic · Duhok</div></div><div class="ph"><small>PHONE</small>'+CLINIC_PH+'</div></div>'
- +'<div class="tt"><h2>'+esc(title)+'</h2><div class="dt">'+dshow(today())+'</div></div>'+body
- +'<div class="ft"><b>Dr. Shilan Fareeq Clinic</b> · Duhok · '+CLINIC_PH+'<br>Thank you for your visit</div>';}
+
 
 /* Kürtçe/Arapça yazılar html2canvas'ta kopuk ve ters çıkıyor: PDF'ten önce bu yazılar tarayıcının kendi metin motoruyla (canvas) resme çevrilir */
 function arabToImg(root){var AR=/[؀-ۿ]/;
@@ -1099,7 +1053,7 @@ function patStatement(name,onlyDue){var p=patients().filter(function(q){return q
   +(!onlyDue&&pays.length?'<h3>Payments</h3><table><thead><tr><th>Date</th><th>Treatment</th><th class="n">Amount</th></tr></thead><tbody>'+pays.map(function(x){return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(x.tr.treat||'')+'</td><td class="n">'+fmt(x.amt,x.tr.cur||'IQD')+'</td></tr>';}).join('')+'</tbody></table>':'')
   +'<div class="sum">'+(onlyDue?'':'<div class="r"><span>Total</span><span>'+pairTxt(T)+'</span></div><div class="r"><span>Paid</span><span>'+pairTxt(P)+'</span></div>')+'<div class="r grand"><span>Remaining</span><span>'+pairTxt(R)+'</span></div>'
   +'<div class="r"><span></span>'+(R.USD>0.004||R.IQD>0.4?'<span class="badge due">BALANCE DUE</span>':'<span class="badge ok">PAID IN FULL</span>')+'</div></div>';
- if(onlyDue)body='<div class="auto">(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)<br>(This is an automated message from Dr. Shilan Fareeq Clinic)</div><div class="msg rtl">'+esc(clean(remKu(p.name,R)))+'</div><div class="msg">'+esc(clean(remEn(p.name,R)))+'</div>'+body;
+ if(onlyDue)body='<div class="auto">(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)<br>(This is an automated message from Dr. Shilan Fareeq Clinic)</div><div class="msg rtl">'+esc(clean(remKu(p.name,R)))+'</div>'+body;
  pdfFlow(onlyDue?'PAYMENT REMINDER':'STATEMENT OF ACCOUNT',body,{ph:p.ph,fname:(onlyDue?'Reminder-':'Statement-')+fnSafe(p.name)+'-'+today(),text:onlyDue?remText(p.name,R):'',onSent:onlyDue?function(){markRem(p.name);render();}:null});}
 function partyStatement(kind,name){var isLab=kind==='lab';
  var buys=DB.tx.filter(function(x){return !x.del&&(isLab?(x.t==='lab'&&x.lab===name):(x.t==='sup'&&x.sup===name));}).sort(function(a,b){return a.d<b.d?-1:1;});
@@ -1117,7 +1071,6 @@ function partyStatement(kind,name){var isLab=kind==='lab';
 /* ---------- 4) borç hatırlatma ---------- */
 function clean(x){return String(x).replace(/\*/g,'').replace(/[\u{1F300}-\u{1FAFF}\u200E]/gu,'');}
 function remKu(name,R){return 'بەڕێز '+name+'، سلاڤ و ڕێز.\nل دویڤ حسابێن کلینیکێ، بڕێ مای ل سەر هەوە: *'+kmI(pairTxt(R))+'*\nهیڤیە دەمەکێ گونجای سەرەدانا کلینیکێ بکەن یان پەیوەندیێ ب مە بکەن.\n'+KM_DUE+'\n'+KM_RESP+'\n'+KM_THX+'\n\n'+KM_SIGN;}
-function remEn(name,R){return 'Dear '+name+',\nAccording to our records, your remaining balance is *'+pairTxt(R)+'*.\nPlease visit the clinic or contact us at your convenience.\nThank you for your understanding.\nDr. Shilan Fareeq Clinic · '+CLINIC_PH;}
 function remText(name,R){return KM_AUTO+'\n'+remKu(name,R);}
 function wkStart(){var d=new Date();d.setDate(d.getDate()-d.getDay());return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
 function remMap(){return DB.set.wa||{};}
@@ -1294,10 +1247,7 @@ function addDays(ds,n){var p=ds.split('-');return ymd(new Date(+p[0],+p[1]-1,+p[
 /* tarih aralığı çubuğu (Skyking gibi): hazır aralıklar + iki tarih */
 if(!S.R)S.R={};
 function rgGet(id,def){if(!S.R[id]){var td=today();S.R[id]=def==='all'?{f:'2000-01-01',t:'2099-12-31',p:'all'}:def==='month'?{f:td.slice(0,8)+'01',t:td,p:'month'}:{f:td,t:td,p:'today'};}return S.R[id];}
-function rgBar(id,def){var r=rgGet(id,def),td=today();
- var P=[['today',L('ئەڤرۆ','Today','Bugün')],['yest',L('دوهی','Yesterday','Dün')],['week',L('٧ ڕۆژ','7 days','7 gün')],['month',L('ئەڤ هەیڤە','This month','Bu ay')],['last',L('هەیڤا بۆری','Last month','Geçen ay')],['year',L('ئەڤ سالە','This year','Bu yıl').replace('ڵ','ل')],['all',L('هەمی','All','Tümü')]];
- return '<div class="card rgb"><div class="rgp">'+P.map(function(x){return '<button type="button" class="'+(r.p===x[0]?'on':'')+'" data-rg="'+id+'|'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'
-  +(r.p==='all'?'':'<div class="rgi"><input type="date" id="rgF_'+id+'" value="'+r.f+'"><span>→</span><input type="date" id="rgT_'+id+'" value="'+r.t+'"></div>')+'</div>';}
+
 function rgSet(id,p){var td=today(),r=S.R[id]||{};var d=new Date();r.p=p;
  if(p==='today'){r.f=r.t=td;}else if(p==='yest'){r.f=r.t=addDays(td,-1);}else if(p==='week'){r.f=addDays(td,-6);r.t=td;}
  else if(p==='month'){r.f=td.slice(0,8)+'01';r.t=td;}else if(p==='last'){var lm=new Date(d.getFullYear(),d.getMonth()-1,1);r.f=ymd(lm);r.t=ymd(new Date(d.getFullYear(),d.getMonth(),0));}
@@ -1312,7 +1262,7 @@ function rTxt(r){return r.p==='all'?L('هەمی دەم','All time','Tüm zamanla
 var OPS_T=['treat','pay','lab','labpay','sup','suppay','exp','jexp','salary','diploma'];
 function opInfo(x){var r=x.t==='pay'?findTx(x.ref):null;
  var nm=x.t==='pay'?(r?r.pat:''):(x.pat||x.lab||x.sup||x.desc||'');
- var what={treat:(x.treat||t('treatment'))+(x.teeth&&x.teeth.length?' · 🦷 '+x.teeth.join(','):'')+(x.shade?' · '+x.shade:''),pay:'💵 '+t('payIn')+(r&&r.treat?' · '+r.treat:''),lab:'🧪 '+(x.lab||'')+(x.mat?' · '+x.mat:'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(','):'')+(x.shade?' · '+x.shade:''),labpay:'🧪 '+L('پارە دا مختەبەری','Paid lab','Laboratuvara ödendi'),sup:'📦 '+(x.item||''),suppay:'📦 '+L('پارە دا مەکتەبێ','Paid supplier','Tedarikçiye ödendi'),exp:'🧾 '+t('clinicExp').split('(')[0],jexp:'🤝 '+t('jointExp'),salary:'💼 '+t('salary'),diploma:'🎓 '+L('دیپلۆمە','Diploma','Diploma'),rx:'💊 '+L('ڕەچەتە','Prescription','Reçete')+' · '+((x.meds||[]).map(function(q){return q.n;}).join(', '))}[x.t]||x.t;
+ var what={treat:(x.treat||t('treatment'))+(x.teeth&&x.teeth.length?' · 🦷 '+x.teeth.join(','):'')+(x.shade?' · '+x.shade:''),pay:'💵 '+t('payIn')+(r&&r.treat?' · '+r.treat:''),lab:'🧪 '+(x.lab||'')+(x.mat?' · '+x.mat:'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(','):'')+(x.shade?' · '+x.shade:''),labpay:'🧪 '+L('پارە دا مختەبەری','Paid lab','Laboratuvara ödendi'),sup:'📦 '+(x.item||''),suppay:'📦 '+L('پارە دا مەکتەبێ','Paid supplier','Tedarikçiye ödendi'),exp:'🧾 '+t('clinicExp').split('(')[0],jexp:'🤝 '+t('jointExp'),salary:'💼 '+t('salary'),diploma:'🎓 '+L('دیپلۆمە','Diploma','Diploma'),rx:'💊 '+L('ڕەچەتە','Prescription','Reçete')+' · '+((x.meds||[]).map(function(q){return q.n;}).join(', ')),pmed:'⚕️ '+L('ئاگەهداریێن ساخلەمیێ','Health alerts','Sağlık uyarıları')}[x.t]||x.t;
  var cur=x.cur||(r?r.cur:'IQD');var amt=x.t==='treat'?+x.total:(x.amt!=null?+x.amt:+x.cost);
  var paid=x.t==='treat'?treatPaid(x):(x.t==='pay'?+x.amt:null);var left=x.t==='treat'?treatLeft(x):null;
  return {nm:nm,what:what,cur:cur,amt:amt||0,paid:paid,left:left,r:r};}
@@ -1449,8 +1399,7 @@ var _saveEditTx3=window.saveEditTx;window.saveEditTx=function(x){var hadChart=!!
 var _txRow3=window.txRow;window.txRow=function(x){var h=_txRow3(x);if(x.t==='treat'&&x.teeth&&x.teeth.length)h=h.replace('<div class="sub">','<div class="sub">🦷 '+x.teeth.join(',')+' · ');return h;};txRow=window.txRow;
 
 /* üst satır: dil (küçük) + yenile */
-function hdrTools(){var r=document.querySelector('header .hrow');if(!r)return;var w=document.getElementById('hTools');if(!w){w=document.createElement('div');w.id='hTools';w.className='htools';r.appendChild(w);}
- w.innerHTML='<button class="hpill" data-act="langCycle" title="Language">🌐 '+(DB.set.lang==='ku'?'KU':DB.set.lang==='en'?'EN':'TR')+'</button><button class="hpill" data-act="refreshNow" title="'+t('refresh')+'">↻</button>';}
+
 var _render3=window.render;window.render=function(){_render3();hdrTools();};render=window.render;
 
 var st3=document.createElement('style');st3.textContent=''
@@ -1931,9 +1880,7 @@ document.head.appendChild(st14);
 window.apptRow=function(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="mini" data-act="apptWa" data-i="'+x.i+'" title="🧾">🧾</button><button class="mini" data-apptdel="'+x.i+'" style="font-size:11px;padding:2px 6px">هات</button><button class="mini" data-act="apptMenu" data-i="'+x.i+'" title="'+t('edit')+'">✏️</button></div>';};
 apptRow=window.apptRow;
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act="apptMenu"],[data-act="apptWa"]');if(!el)return;var x=findTx(el.dataset.i);if(!x)return;
- if(el.dataset.act==='apptWa'){var n=String(x.ph||'').replace(/[^0-9]/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);
-  var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق هاتیە پشتڕاستکرن:\n📅 ڕۆژ: '+dshow(x.d)+'\n⏰ دەم: '+fmtTime(x.time)+(x.treat?'\n🦷 چارەسەری: '+x.treat:'')+'\n📍 مالتا، دهۆک\n📞 0750 912 1101\nسوپاس بۆ هەلبژارتنا هەوە.';
-  return;}
+ if(el.dataset.act==='apptWa')return;
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
  +'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب WhatsApp بهنێرە','Send appointment by WhatsApp','Randevuyu WhatsApp ile gönder')+'</button>'
@@ -2151,7 +2098,7 @@ function msCard(){var m=msPrev();if(msClosed(m))return '';
   +'<div class="msl">'
   +ck(monthPaid('salary',m),'مووچێ هاریکاری ('+esc(DB.set.emp||'')+') هاتیە تۆمارکرن','<button class="btn sm" data-act="paySalary" data-pm="'+m+'">تۆمار بکە</button>')
   +ck(msImplant(m),'ئیمپلانت هاتیە تۆمارکرن','<button class="btn sm" data-act="payImplant" data-pm="'+m+'">تۆمار بکە</button>')
-  +ck(monthPaid('diploma',m),'پارێ دیپلۆمێ ($'+(DB.set.diploma||300)+') ژ هەڤپشکی هاتە وەرگرتن (جودا)','<button class="btn sm" data-act="payDiploma" data-pm="'+m+'">هاتە وەرگرتن</button>')
+  +ck(monthPaid('diploma',m),'پارێ دیپلۆمێ ('+fmt(DB.set.diploma||0,'USD')+') ژ هەڤپشکی هاتە وەرگرتن (جودا)','<button class="btn sm" data-act="payDiploma" data-pm="'+m+'">هاتە وەرگرتن</button>')
   +ck(D.lab.USD<0.01&&D.lab.IQD<1,'دەینێ مختەبەری: '+(D.lab.USD<0.01&&D.lab.IQD<1?'نینە':fmt(D.lab.IQD,'IQD')+' · '+fmt(D.lab.USD,'USD')),'')
   +ck(D.sup.USD<0.01&&D.sup.IQD<1,'دەینێ مەکتەبێ: '+(D.sup.USD<0.01&&D.sup.IQD<1?'نینە':fmt(D.sup.IQD,'IQD')+' · '+fmt(D.sup.USD,'USD')),'')
   +'<div class="msk info"><span>i</span><b>دەینێن نەخۆشان یێن مای: '+fmt(D.pat.IQD,'IQD')+' · '+fmt(D.pat.USD,'USD')+' — دەمێ بهێنە دان، دچنە د حسابا وێ هەیڤێ دا.</b></div>'
@@ -2167,7 +2114,7 @@ function rxPats(){var s={};DB.tx.forEach(function(x){if(!x.del&&x.pat)s[x.pat]=1
 function rxPhone(n){var ph='';DB.tx.forEach(function(x){if(!x.del&&x.pat===n&&x.ph)ph=x.ph;});return ph;}
 function rxForm(pat){var Q=rxQuick();window._rxQ=Q;
  openModal('<h2>💊 ڕەچەتەیا نوو</h2><div class="fld"><label>ناڤێ نەخۆشی</label><input id="rxPat" list="rxPL" value="'+esc(pat||'')+'" autocomplete="off"><datalist id="rxPL">'+rxPats().map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist></div>'
-  +'<div class="frow"><div class="fld"><label>تەلەفۆن</label><input id="rxPh" inputmode="tel" value="'+esc(pat?rxPhone(pat):'')+'"></div><div class="fld"><label>بەروار</label><input id="rxD" type="date" value="'+today()+'"></div></div>'
+  +'<div id="rxAl"></div><div class="frow"><div class="fld"><label>تەلەفۆن</label><input id="rxPh" inputmode="tel" value="'+esc(pat?rxPhone(pat):'')+'"></div><div class="fld"><label>تەمەن (سال)</label><input id="rxAge" inputmode="numeric" value="'+(pat?pmAge(pat):'')+'"></div></div><div class="fld"><label>بەروار</label><input id="rxD" type="date" value="'+today()+'"></div>'
   +'<div class="fld"><label>دەرمانێن گەلەک دهێنە نڤیسین (دەستێ خۆ لێ بدە)</label><div class="rxq">'+Q.map(function(d,i){return '<button type="button" class="chip" data-rx="q" data-n="'+i+'">'+esc(d[0])+'</button>';}).join('')+'</div></div>'
   +'<div class="fld"><label>دەرمان</label><div id="rxRows">'+rxRow()+'</div><button type="button" class="btn sm" data-rx="add" style="margin-top:8px">➕ دەرمانەکێ دی</button></div>'
   +'<div class="fld"><label>تێبینیا دکتۆری</label><textarea id="rxNote" placeholder="نموونە: ٢٤ دەمژمێران ب ئالیێ چەپێ نەخۆن"></textarea></div>'
@@ -2176,7 +2123,7 @@ function rxText(x){var L2=[KM_AUTO,'مێژوو: '+kmI(dshow(x.d)),'بەڕێز '+
  (x.meds||[]).forEach(function(q,i){L2.push((i+1)+'. '+kmI(q.n+(q.dose?' '+q.dose:''))+(q.freq?' — '+q.freq:'')+(q.days?' · '+q.days:'')+(q.note?' · '+q.note:''));});
  if(x.note)L2.push('','تێبینی: '+x.note);return L2.join('\n')+'\n\n'+KM_THX+'\n\n'+KM_SIGN;}
 function rxPdf(x){var no=String(x.i).slice(-6).toUpperCase();
- var body='<div class="info"><div class="r"><span class="k">نەخۆش</span><span class="v">'+esc(x.pat)+'</span></div>'+(x.ph?'<div class="r"><span class="k">تەلەفۆن</span><span class="v">'+esc(x.ph)+'</span></div>':'')+'<div class="r"><span class="k">بەروار</span><span class="v">'+dshow(x.d)+'</span></div><div class="r"><span class="k">ژمارا ڕەچەتێ</span><span class="v">'+no+'</span></div></div>'
+ var body='<div class="info"><div class="r"><span class="k">نەخۆش</span><span class="v">'+esc(x.pat)+'</span></div>'+(x.ph?'<div class="r"><span class="k">تەلەفۆن</span><span class="v">'+esc(x.ph)+'</span></div>':'')+(x.age?'<div class="r"><span class="k">تەمەن</span><span class="v">'+esc(x.age)+' سال</span></div>':'')+(pmAllergyTxt(x.pat)?'<div class="r"><span class="k">حەساسیەت</span><span class="v" style="color:#c5221f">'+esc(pmAllergyTxt(x.pat))+'</span></div>':'')+'<div class="r"><span class="k">بەروار</span><span class="v">'+dshow(x.d)+'</span></div><div class="r"><span class="k">ژمارا ڕەچەتێ</span><span class="v">'+no+'</span></div></div>'
   +'<div style="font:bold 44px Georgia,serif;color:#0b3b5e;margin:4px 0 6px;direction:ltr;text-align:left">℞</div>'
   +'<table><tr><th>#</th><th>دەرمان</th><th>دۆز</th><th>چەند جار</th><th>چەند ڕۆژ</th><th>تێبینی</th></tr>'+(x.meds||[]).map(function(q,i){return '<tr><td>'+(i+1)+'</td><td style="direction:ltr;text-align:left;font-weight:bold">'+esc(q.n)+'</td><td style="direction:ltr;text-align:left">'+esc(q.dose||'')+'</td><td>'+esc(q.freq||'')+'</td><td>'+esc(q.days||'')+'</td><td>'+esc(q.note||'')+'</td></tr>';}).join('')+'</table>'
   +(x.note?'<div class="msg rtl">'+esc(x.note)+'</div>':'');
@@ -2194,7 +2141,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  if(a==='save'){var pat=(document.getElementById('rxPat').value||'').trim();if(!pat){toast('ناڤێ نەخۆشی بنڤیسە');return;}
   var meds=[].slice.call(document.querySelectorAll('.rxr')).map(function(r){var g=function(c){return (r.querySelector(c).value||'').trim();};return {n:g('.rxn'),dose:g('.rxd'),freq:g('.rxf'),days:g('.rxy'),note:g('.rxo')};}).filter(function(q){return q.n;});
   if(!meds.length){toast('ناڤێ دەرمانەکی بنڤیسە');return;}
-  var x={t:'rx',pat:pat,ph:(document.getElementById('rxPh').value||'').trim(),d:document.getElementById('rxD').value||today(),meds:meds,note:(document.getElementById('rxNote').value||'').trim()};
+  var x={t:'rx',pat:pat,ph:(document.getElementById('rxPh').value||'').trim(),age:(document.getElementById('rxAge').value||'').trim(),d:document.getElementById('rxD').value||today(),meds:meds,note:(document.getElementById('rxNote').value||'').trim()};pmSaveAge(pat,x.age);
   addTx(x);closeModal();render();setTimeout(function(){rxPdf(x);},250);return;}
 },true);
 document.addEventListener('input',function(ev){if(ev.target&&ev.target.id==='rxPat'){var ph=rxPhone(ev.target.value.trim());var f=document.getElementById('rxPh');if(ph&&f&&!f.value)f.value=ph;}});
@@ -2220,6 +2167,67 @@ window.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.
   var h2=document.querySelector('#modal h2');if(h2&&!document.getElementById('supHint')){h2.insertAdjacentHTML('afterend','<div class="hint" id="supHint">دەمێ دکڕی دبیتە دەین ل سەر کلینیکێ؛ دەمێ پارێ ددەی دبیتە واسل. مەکتەب یا شیلانێ ب تنێ یە.</div>');}}
 }
 new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true});run();})();
+</script>
+<style id="v116">
+.pmb{background:#fdecec;border:1px solid #f3b9b5;color:#a3221b;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:.86rem;line-height:1.6}
+.pmcard.warn{border:2px solid #e57373!important;background:#fff7f7!important}
+.pmtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pmtags span{background:#fdecec;color:#a3221b;border-radius:999px;padding:5px 10px;font-weight:700;font-size:.82rem}
+.pmc{display:grid;gap:6px;margin:6px 0 10px}.pmc label{display:flex;align-items:center;gap:8px;border:1px solid #e4eaf1;border-radius:12px;padding:9px 10px;background:#fbfcfe;font-weight:600}
+.pmc label.on{border-color:#e57373;background:#fdecec;color:#a3221b}.pmc input{width:18px;height:18px;accent-color:#c5221f}
+</style>
+<script>
+/* ===== v116: hasta sağlık uyarıları + yaş + reçete uyarıları ===== */
+var PM_AL=[['pen','حەساسیەت ل پەنسلینێ (Penicillin)'],['nsaid','حەساسیەت ل ئایبوپرۆفین / ئەسپرینێ (NSAID)'],['dm','شەکرە (دیابێت)'],['heart','نەخۆشیا دلی'],['bp','پەستانا خوینێ یا بلند'],['blood','دەرمانێن خوین تەنککرنێ (وارفارین، ئەسپرین…)'],['preg','دووگیانە'],['bf','شیر ددەتە زاروکی'],['asthma','ڕەبۆ (ئەستما)'],['kid','نەخۆشیا گورچیلکان یان جگەری'],['ulcer','برینا گەدەیێ']];
+function pmLbl(c){for(var i=0;i<PM_AL.length;i++)if(PM_AL[i][0]===c)return PM_AL[i][1];return c;}
+function pmGet(pat){var r=null;DB.tx.forEach(function(x){if(!x.del&&x.t==='pmed'&&x.pat===pat&&(!r||(x.u||0)>=(r.u||0)))r=x;});return r||{al:[],other:'',note:'',by:''};}
+function pmAge(pat){var m=pmGet(pat);if(!m.by)return '';return String(new Date().getFullYear()-(+m.by));}
+function pmList(pat){var m=pmGet(pat),L2=(m.al||[]).map(pmLbl);if(m.other)L2.push(m.other);return L2;}
+function pmAllergyTxt(pat){var m=pmGet(pat),L2=[];(m.al||[]).forEach(function(c){if(c==='pen')L2.push('Penicillin');if(c==='nsaid')L2.push('NSAID');});if(m.other)L2.push(m.other);return L2.join('، ');}
+function pmSaveAge(pat,age){age=parseInt(String(age).replace(/[^0-9]/g,''),10);if(!(age>=0&&age<120))return;var m=pmGet(pat),by=new Date().getFullYear()-age;if(String(m.by)===String(by))return;addTx({t:'pmed',pat:pat,al:(m.al||[]).slice(),other:m.other||'',note:m.note||'',by:by,d:today()});}
+function pmBanner(pat){var L2=pmList(pat);if(!pat||!L2.length)return '';return '<div class="pmb"><b>⚠️ ئاگەهداری بۆ '+esc(pat)+':</b> '+L2.map(esc).join(' · ')+'</div>';}
+/* ilaç ↔ durum eşleşmesi (hatırlatma amaçlı) */
+var RXW=[{k:['amoxi','augmentin','amoxiclav','ampicillin','penicillin','co-amox','flemoxin'],c:{pen:'نەخۆشی حەساسیەت ل پەنسلینێ هەیە — ئەڤ دەرمانە پەنسلینە!'}},
+ {k:['ibuprofen','brufen','diclofenac','voltaren','naproxen','aspirin','ketoprofen','mefenamic','ponstan','celecoxib','nimesulide'],c:{nsaid:'حەساسیەت ل NSAID هەیە!',blood:'دەرمانێن خوین تەنککرنێ ب کار دئینیت — مەترسیا خوینبەربوونێ.',preg:'دووگیانە — NSAID نەگونجایە (ب تایبەتی هەیڤێن دووماهیێ).',asthma:'ڕەبۆ هەیە — NSAID دبیت ڕەبۆیێ خرابتر بکەت.',kid:'نەخۆشیا گورچیلکان / جگەری هەیە.',ulcer:'برینا گەدەیێ هەیە.',bp:'پەستانا بلند — NSAID دبیت پەستانێ بلندتر بکەت.'}},
+ {k:['metronidazole','flagyl'],c:{blood:'وارفارین + Metronidazole: کارتێکرنا دەرمانان (خوینبەربوون).',preg:'دووگیانە — ل هەیڤێن ئێکێ ب هشیاری.'}},
+ {k:['doxycycline','tetracycline','minocycline'],c:{preg:'دووگیانە — Tetracycline نەگونجایە.',bf:'شیر ددەتە زاروکی — Tetracycline نەگونجایە.'}}];
+function rxWarn(pat,meds,age){var m=pmGet(pat),al=m.al||[],W=[];var a=parseInt(age,10);
+ meds.forEach(function(q){var n=String(q.n||'').toLowerCase();if(!n)return;
+  RXW.forEach(function(r){if(r.k.some(function(k){return n.indexOf(k)>=0;}))Object.keys(r.c).forEach(function(c){if(al.indexOf(c)>=0)W.push(q.n+': '+r.c[c]);});});
+  if(m.other){String(m.other).toLowerCase().split(/[^a-z؀-ۿ]+/).forEach(function(w){if(w.length>=4&&n.indexOf(w)>=0)W.push(q.n+': نەخۆشی حەساسیەت هەیە ('+m.other+')!');});}
+  if(/doxycycline|tetracycline|minocycline/.test(n)&&a>=0&&a<8)W.push(q.n+': بۆ زاروکێن کێمتر ژ ٨ سالان نەگونجایە.');});
+ if(a>=0&&a<12&&meds.length)W.push('نەخۆش زاروکە ('+a+' سال) — دۆزێ ل دویڤ کێشێ پشتڕاست بکە.');
+ return W.filter(function(w,i){return W.indexOf(w)===i;});}
+window.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rx="save"]');if(!b)return;
+ var pat=((document.getElementById('rxPat')||{}).value||'').trim();if(!pat)return;
+ var meds=[].slice.call(document.querySelectorAll('.rxr')).map(function(r){return {n:(r.querySelector('.rxn').value||'').trim()};}).filter(function(q){return q.n;});
+ var W=rxWarn(pat,meds,((document.getElementById('rxAge')||{}).value||'').trim());
+ if(W.length&&!confirm('⚠️ ئاگەهداری:\n\n'+W.join('\n')+'\n\nدیسا پاشەکەفت بکەم؟')){ev.stopImmediatePropagation();ev.preventDefault();}},true);
+/* sağlık formu */
+function pmForm(pat){var m=pmGet(pat);
+ openModal('<h2>⚕️ ئاگەهداریێن ساخلەمیێ</h2><div class="hint">'+esc(pat)+'</div>'
+  +'<div class="fld"><label>تەمەن (سال)</label><input id="pmAge" inputmode="numeric" value="'+pmAge(pat)+'"></div>'
+  +'<div class="pmc">'+PM_AL.map(function(a){var on=(m.al||[]).indexOf(a[0])>=0;return '<label class="'+(on?'on':'')+'"><input type="checkbox" value="'+a[0]+'"'+(on?' checked':'')+'> '+a[1]+'</label>';}).join('')+'</div>'
+  +'<div class="fld"><label>حەساسیەتا دی / نەخۆشیا دی</label><input id="pmOther" value="'+esc(m.other||'')+'" placeholder="نموونە: Lidocaine، Clindamycin…"></div>'
+  +'<div class="fld"><label>تێبینی</label><textarea id="pmNote">'+esc(m.note||'')+'</textarea></div>'
+  +'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-pm="save" data-p="'+esc(pat)+'">پاشەکەفت</button></div>');}
+document.addEventListener('change',function(ev){var c=ev.target;if(c&&c.closest&&c.closest('.pmc')&&c.type==='checkbox')c.parentNode.classList.toggle('on',c.checked);});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pm]');if(!b)return;ev.stopPropagation();
+ if(b.dataset.pm==='edit'){pmForm(b.dataset.p);return;}
+ if(b.dataset.pm==='save'){var pat=b.dataset.p,al=[].slice.call(document.querySelectorAll('.pmc input:checked')).map(function(i){return i.value;});
+  var age=parseInt(((document.getElementById('pmAge')||{}).value||'').replace(/[^0-9]/g,''),10);
+  addTx({t:'pmed',pat:pat,al:al,other:(document.getElementById('pmOther').value||'').trim(),note:(document.getElementById('pmNote').value||'').trim(),by:(age>=0&&age<120)?new Date().getFullYear()-age:'',d:today()});
+  closeModal();toast('هاتە پاشەکەفتکرن ✓');render();}},true);
+function pmCard(pat){var L2=pmList(pat),m=pmGet(pat),age=pmAge(pat);
+ return '<div class="card pmcard '+(L2.length?'warn':'')+'"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1;margin:0">⚕️ ساخلەمی'+(age?' · '+age+' سال':'')+'</h2><button class="btn sm" data-pm="edit" data-p="'+esc(pat)+'">✏️ گوهۆڕین</button></div>'
+  +(L2.length?'<div class="pmtags">'+L2.map(function(x){return '<span>⚠️ '+esc(x)+'</span>';}).join('')+'</div>':'<div class="hint" style="margin-top:6px">چ ئاگەهداری نینن. حەساسیەت و نەخۆشیان ل ڤێرە زێدە بکە.</div>')
+  +(m.note?'<div class="hint" style="margin-top:6px">'+esc(m.note)+'</div>':'')+'</div>';}
+(function(){var q=false;function run(){q=false;if(typeof S==='undefined')return;var v=document.getElementById('view');
+ if(v&&S.pat&&!v.querySelector('.pmcard')){var c=v.querySelector('.card');if(c){var d=document.createElement('div');d.innerHTML=pmCard(S.pat);c.before(d.firstChild);}}
+ ['fPat','rxPat'].forEach(function(id){var f=document.getElementById(id);if(!f)return;var box=document.getElementById(id+'_pm');if(!box){box=document.createElement('div');box.id=id+'_pm';(id==='rxPat'?document.getElementById('rxAl')||f.closest('.fld'):f.closest('.fld')).appendChild(box);}
+  var h=pmBanner((f.value||'').trim());if(box.innerHTML!==h)box.innerHTML=h;});}
+new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('input',function(ev){if(ev.target&&(ev.target.id==='fPat'||ev.target.id==='rxPat')){run();if(ev.target.id==='rxPat'){var a=document.getElementById('rxAge');var g=pmAge(ev.target.value.trim());if(a&&g&&!a.value)a.value=g;}}});
+run();})();
 </script>
 </body>
 </html>
