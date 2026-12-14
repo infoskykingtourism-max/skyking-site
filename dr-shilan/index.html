@@ -23,12 +23,14 @@
  --r:26px;--sh:0 24px 60px rgba(4,30,56,.14);--sh2:0 10px 30px rgba(4,30,56,.10);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:"Noto Kufi Arabic",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden}
+html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
+body{font-family:"Noto Kufi Arabic",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;max-width:100%;position:relative}
 .en{font-family:Inter,system-ui,sans-serif}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
-.wrap{max-width:1220px;margin:auto;padding:0 22px}
+.wrap{max-width:1220px;margin:auto;padding:0 22px;min-width:0}
+.hero-grid>*,.about-grid>*,.appt>*,.fgrid>*,form>*{min-width:0}
+img,svg,video{max-width:100%}
 ::selection{background:var(--sky);color:#fff}
 
 /* topbar */
@@ -258,6 +260,9 @@ footer .brand .t1{color:#fff}
  .appt{padding:34px 24px}
  .hero{padding-top:52px}
  .hero-img .float{inset-inline-start:10px}
+ .about-imgs img.b{inset-inline-end:0}
+ .exp{inset-inline-start:0}
+ .wrap{padding:0 16px}
  .topbar .hide{display:none}
  .mobile-bar{display:grid;grid-template-columns:1fr 1fr;position:fixed;bottom:0;inset-inline:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:12px}
  .mobile-bar a{text-align:center;padding:14px;border-radius:14px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--blue),var(--sky))}
@@ -480,7 +485,7 @@ footer .brand .t1{color:#fff}
     <label>دەمژمێر<select required id="fTime"></select></label>
    </div>
    <label>تێبینی (ئارەزوومەندانە)<textarea id="fNote" rows="3" placeholder="ئێشان، پرسیار، دەمێ گونجای..."></textarea></label>
-   <input id="fWeb" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
+   <input id="fWeb" tabindex="-1" autocomplete="off" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden" aria-hidden="true">
    <div id="apptStatus" role="status" style="display:none;border-radius:14px;padding:13px 16px;font-weight:700;line-height:1.9"></div>
    <button class="btn gold" id="apptSubmit" type="submit" style="justify-content:center">📅 ژڤانێ بهنێرە</button>
    <button class="btn wa" id="apptWa" type="button" style="justify-content:center">💬 ب واتسئاپێ بهنێرە</button>
