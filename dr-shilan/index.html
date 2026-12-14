@@ -629,7 +629,13 @@ var APPT_URL='https://script.google.com/macros/s/AKfycbwOT0DZ3MePKVAXWcdApiXfh4Q
     document.getElementById('apptForm').reset();dEl.value=iso(new Date());}
    else throw new Error('not-ok');
   })
-  .catch(function(){status('ژڤان نەگەهشت. تکایە ب واتسئاپێ بهنێرە دا ژڤانێ تە نەچیت.','err');})
+  .catch(function(){var a=payload();
+   var msg='سلاڤ، ئەز '+a.pat+' مە.\nژمارا من: '+a.ph+'\nخزمەت: '+v('fService')+
+    '\nڕۆژ: '+a.d+' · دەمژمێر: '+a.time+(v('fNote')?'\nتێبینی: '+v('fNote'):'')+'\nدڤێت ژڤانەکێ وەربگرم.';
+   var el=document.getElementById('apptStatus');el.style.display='block';
+   el.style.background='rgba(245,176,1,.25)';
+   el.innerHTML='ژڤانێ تە ئامادەیە — بۆ تمامکرنێ ل ڤێرێ بکە: <a href="https://wa.me/9647509121101?text='+
+    encodeURIComponent(msg)+'" target="_blank" rel="noopener" style="color:#075e54;text-decoration:underline">💬 ب واتسئاپێ بهنێرە</a>';})
   .finally(function(){btn.disabled=false;btn.textContent='📅 ژڤانێ بهنێرە';});
  };
 })();
