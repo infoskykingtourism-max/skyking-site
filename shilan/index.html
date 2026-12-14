@@ -128,14 +128,14 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
 'use strict';
 /* ===== i18n ===== */
 var STR={
-ku:{home:'سەرەکی',patients:'نەخۆش',lab:'مختەبەر',accounts:'حساب',report:'ڕاپۆرت',settings:'ڕێکخستن',
+ku:{language:'زمان',home:'سەرەکی',patients:'نەخۆش',lab:'مختەبەر',accounts:'حساب',report:'ڕاپۆرت',settings:'ڕێکخستن',
 thisMonth:'ئەڤ هەیڤە',income:'داهات',collected:'کارێن هاتینە کرن',patientDebt:'دەینێن نەخۆشان',labDebt:'دەینێ مختەبەری',supDebt:'دەینێ مەکتەبان',expenses:'مەسرەف',
 newTreat:'چارەسەریا نوو',newLab:'داواکاریا مختەبەری',newExp:'مەسرەفێ نوو',recent:'دووماهیک کار',
 patientName:'ناڤێ نەخۆشی',phone:'ژمارا تەلەفۆنێ',treatment:'چارەسەری',total:'بهایێ گشتی',paidNow:'نوکە هاتە دان',remaining:'مای',date:'بەروار',note:'تێبینی (ئارەزوومەندانە)',
 gender:'رەگەز',female:'ژن',male:'زەلام',save:'پاشەکەفت بکە',cancel:'بەتالکرن',didYouMean:'مەبەستا تە ئەڤە بوو؟',
 search:'لێگەڕیان…',noData:'هێشتا چ نینە',pay:'پارە وەرگرە',payLab:'پارێ مختەبەری بدە',paySup:'پارێ مەکتەبێ بدە',history:'مێژوو',
 paidFull:'ب تەمامی هاتە دان',owes:'دەینە',amount:'بڕ',currency:'دراڤ',usd:'دۆلار',iqd:'دینار',
-labName:'ناڤێ مختەبەری',teeth:'ددان (ژمارە هەلبژێرە)',material:'ماددە',otherText:'یان بنڤیسە',labCost:'بهایێ مختبرێ',order:'داواکاری',
+labName:'ناڤێ مختەبەری',teeth:'ددان (ژمارە هەلبژێرە)',material:'ماددە',otherText:'یان بنڤیسە',labCost:'بهایێ مختەبەری',order:'داواکاری',
 supplier:'مەکتەب',item:'کەرەستە',suppliers:'مەکتەب',buy:'کڕینا نوو',balance:'بالانس',
 clinicExp:'مەسرەفێن کلینیکێ (شیلان بخو ددەت)',jointExp:'مەسرەفێن هەڤپشک',desc:'بۆ چ هاتە مەسرەفکرن؟',
 salary:'مووچە',employee:'هاریکار',diploma:'پارێ دیپلۆمەیێ (شیلان)',monthEnd:'حسابا دووماهیا هەیڤێ',
@@ -151,7 +151,7 @@ waRemind:'بیرئینان ب واتساپێ',call:'تەلەفۆن بکە',openP
 sharedNote:'ئەڤ هەیڤە داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.',
 clinicExpNote:'مەسرەفێن کلینیکێ شیلان بخو ددەت و ژ حسابا هەڤپشک جودایە.',
 appt:'ژڤان',newAppt:'ژڤانێ نوو',reminders:'بیرئینان',newRem:'بیرئینانا نوو',remText:'بیرئینان چییە؟',time:'دەمژمێر',today:'ئەڤرۆ',tomorrow:'سوبە',done:'هاتە کرن',toTreat:'بکە ب چارەسەری',payIn:'پارە وەرگرت',payOut:'پارە دا',kur:'دولار',convert:'گوهۆڕین',empPhoto:'وێنێ کارمەندی',uploadPhoto:'وێنە هەلبژێرە',weekAppts:'ژڤانێن ئەڤ هەفتەیێ',noAppt:'ژڤان نینن',pickDay:'ڕۆژ هەلبژێرە',pickTime:'دەمژمێر هەلبژێرە',dueRem:'بیرئینانێن دەمێ وان هاتی',syncKey:'کلیلا گرێدانێ',myNotes:'تێبینی',newNote:'تێبینییا نوو',noteText:'تێبینیێ بنڤیسە…',receipt:'وەسل',receiptNo:'ژمارا وەسلێ',paidTotal:'کۆیێ هاتیە دان',thanks:'سوپاس بۆ هاتنا هەوە',payments:'پارەدان',debtRemains:'دەین ما',hesabat:'حسابات',cashBox:'قاسە',collected:'کارێن هاتینە کرن',paidOut:'هاتیە دان',cashNow:'نوکە د قاسێ دا',whoOwes:'دەین ل سەر کێیە؟',patientsOwe:'دەینێ کلینیکێ ل سەر نەخۆشان',clinicOwesLab:'دەینێ مختەبەران ل سەر کلینیکێ',clinicOwesSup:'دەینێ مەکتەبان ل سەر کلینیکێ',thisMonth:'ئەڤ هەیڤە',allTime:'هەمی دەم',billed:'هەمی بهایێ چارەسەریان',treatCount:'چارەسەری',noDebt:'چ دەین نینە',back:'ڤەگەڕێ',edit:'گوهۆڕین',del:'ژێبرن',undo:'ڤەگەڕینە',confirmDel:'ئەرێ تو پشتڕاستی دێ ژێبەی؟',deletedMsg:'هاتە ژێبرن',savedMsg:'هاتە پاشەکەفتکرن',newPat:'نەخۆشێ نوو',patReg:'تۆمارکرنا نەخۆشی',todayAppts:'ژڤانێن ئەڤرۆ',refresh:'نووکرن',refreshed:'هاتە نووکرن ✓',refreshing:'دهێتە نووکرن…',fridayClosed:'ئەینیێ کلینیک داخستییە — ژڤان بۆ شەمبیێ هاتە گوهاستن',hoursNote:'دەمژمێرێن کلینیکێ: 3:00 PM – 9:00 PM',syncOff:'گرێدان ڕاوەستیایە — کلیلێ بنڤیسە',syncOn:'گرێدان کار دکەت',lastSync:'دووماهیک گرێدان',dailyWork:'ڕۆژانە',dailyTx:'کارێن ڕۆژانە',week:'حەفتی',customRange:'دەمێ دیارکری',fromD:'ژ',toD:'هەتا',sendReceipt:'وەسلێ بهنێرە',allRange:'هەمی',records:'تۆمار',companies:'کۆمپانی',addNew:'زێدە بکە',regName:'ناڤ'},
-en:{home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
+en:{language:'Language',home:'Home',patients:'Patients',lab:'Lab',accounts:'Accounts',report:'Report',settings:'Settings',
 thisMonth:'This month',income:'Income',collected:'Treatments done',patientDebt:'Patient debts',labDebt:'Lab debt',supDebt:'Supplier debt',expenses:'Expenses',
 newTreat:'New treatment',newLab:'New lab order',newExp:'New expense',recent:'Recent activity',
 patientName:'Patient name',phone:'Phone number',treatment:'Treatment',total:'Total price',paidNow:'Paid now',remaining:'Remaining',date:'Date',note:'Note (optional)',
@@ -229,7 +229,7 @@ function syncNow(){if(syncing||!DB.set.syncKey||SYNC_URL.indexOf('http')!==0)ret
 
 var refreshing=false;
 function renderSyncStatus(){var el=document.getElementById('syncStatus');if(!el)return;var ls=+localStorage.getItem('shilan_last_sync')||0;
- el.textContent=DB.set.syncKey?('🟢 '+t('syncOn')+(ls?' · '+t('lastSync')+' '+new Date(ls).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')):('🔴 '+t('syncOff'));}
+ el.textContent=DB.set.syncKey?('🟢 '+t('syncOn')+(ls?' · '+t('lastSync')+' \u2066'+new Date(ls).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'\u2069':'')):('🔴 '+t('syncOff'));}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow();});
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('controllerchange',function(){try{if(sessionStorage.getItem('swR'))return;sessionStorage.setItem('swR','1');}catch(e){}var m=document.getElementById('modal');if(m&&m.innerHTML)return;location.reload();});}
 function refreshNow(){if(refreshing)return;refreshing=true;var b=document.getElementById('refreshBtn');if(b)b.innerHTML='<span class="spinning">🔄</span>';toast(t('refreshing'));
@@ -253,7 +253,7 @@ function uid(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*9999)
 function t(k){return (STR[DB.set.lang]||STR.ku)[k]||STR.en[k]||k;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function nOf(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?0:n;}
-function fmt(v,c){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:c==='IQD'?0:2});return (v<0?'-':'')+(c==='IQD'?s+' IQD':'$'+s);}
+function fmt(v,c){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:c==='IQD'?0:2});return '\u2066'+(v<0?'-':'')+(c==='IQD'?s+' IQD':'$'+s)+'\u2069';}
 function fmtPair(u,i){var p=[];if(Math.abs(i)>0.4)p.push(fmt(i,'IQD'));if(Math.abs(u)>0.004)p.push(fmt(u,'USD'));if(!p.length)return fmt(0,'IQD');return p.length===2?p[0]+'<br><small>'+p[1]+'</small>':p[0];}
 function dshow(d){if(!d)return'';var p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
 function inMonth(tx,m){return (tx.d||'').slice(0,7)===m;}
@@ -361,7 +361,7 @@ function dailyTxCard(from,to){var list=DB.tx.filter(function(x){return !x.del&&x
  return '<div class="card" style="margin-top:12px"><h2>🧾 '+t('dailyTx')+'</h2>'+(list.length?Object.keys(byDay).sort().reverse().map(function(d){return '<div style="font-weight:800;color:var(--navy);margin:10px 0 2px">'+dayLabel(d)+'</div>'+byDay[d].map(txRow).join('');}).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function txRow(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'💼',diploma:'🎓',appt:'📅',rem:'⏰',pat:'👤',note:'📝'}[x.t]||'•';
  var refTr=x.t==='pay'?DB.tx.filter(function(y){return y.i===x.ref;})[0]:null;
- var title=x.t==='note'?(x.text||t('myNotes')):x.t==='rem'?(x.text||t('reminders')):x.t==='pay'?(refTr?refTr.pat+' · '+t('pay'):t('pay')):(x.pat||x.lab||x.sup||x.desc||x.t);
+ var title=x.t==='note'?(x.text||t('myNotes')):x.t==='rem'?(x.text||t('reminders')):x.t==='pay'?(refTr?refTr.pat+' · '+t('payIn'):t('payIn')):(x.pat||x.lab||x.sup||x.desc||x.t);
  var sub=dshow(x.d)+(x.treat?' · '+esc(x.treat):'')+(x.mat?' · '+esc(x.mat)+(x.teeth&&x.teeth.length?' '+x.teeth.slice().sort(function(a,b){return a-b;}).join(','):''):'')+(x.item?' · '+esc(x.item):'')+(x.t==='appt'&&x.time?' · '+fmtTime(x.time):'');
  var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var cur=x.cur||(refTr?refTr.cur:'IQD');
  var extra='';if(x.t==='treat'){var l=treatLeft(x);extra=l>0.004?'<span class="badge due">'+t('remaining')+' '+fmt(l,cur)+'</span>':'<span class="badge ok">'+t('paidFull')+'</span>';}
@@ -409,7 +409,7 @@ function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
  return monthBar()+h;}
 function remRow(x){return '<div class="row" id="rem-'+x.i+'"'+(S.hlRem===x.i?' style="outline:2px solid #e5484d;border-radius:12px"':'')+'><div class="main"><b>'+esc(x.text||'')+'</b><div class="sub">'+dshow(x.d)+(x.time?' · '+esc(x.time):'')+'</div></div><button class="btn sm" data-remdone="'+x.i+'">✓ '+t('done')+'</button><button class="mini" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
 function apptRow(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="btn sm sky" data-appttreat="'+x.i+'">'+t('toTreat')+'</button><button class="mini" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
-function dayLabel(d){if(d===today())return t('today');var tm=new Date();tm.setDate(tm.getDate()+1);if(d===ym(tm)+'-'+String(tm.getDate()).padStart(2,'0'))return t('tomorrow');var dn={ku:['یەکشەمبی','دووشەمبی','سێشەمبی','چارشەمبی','پێنجشەمبی','ئەینی','شەمبی'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],tr:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi']};var dt=new Date(d+'T12:00:00');return (dn[DB.set.lang]||dn.en)[dt.getDay()]+' '+dshow(d);}
+function dayLabel(d){if(d===today())return t('today');var tm=new Date();tm.setDate(tm.getDate()+1);if(d===ym(tm)+'-'+String(tm.getDate()).padStart(2,'0'))return t('tomorrow');var dn={ku:['ئێکشەمبی','دووشەمبی','سێشەمبی','چارشەمبی','پێنجشەمبی','ئەینی','شەمبی'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],tr:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi']};var dt=new Date(d+'T12:00:00');return (dn[DB.set.lang]||dn.en)[dt.getDay()]+' '+dshow(d);}
 function vDaily(){var td=today();
  var appts=DB.tx.filter(function(x){return x.t==='appt'&&!x.del&&x.d===td;}).sort(function(a,b){return (a.time||'')<(b.time||'')?-1:1;});
  var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=td;});
@@ -629,7 +629,7 @@ function formPay(title,max,cur,act,data){openModal('<h2>'+esc(title)+'</h2>'+
  (max==null?'<div class="fld"><label>'+t('currency')+'</label>'+curSeg('fCur',cur)+'</div>':'')+
  '<div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="'+act+'" '+data+'>'+t('save')+'</button></div>');wireSegs();}
-function fmtTime(tm){if(!tm)return '';var p=String(tm).split(':');var h=+p[0],m=p[1]||'00';var ap=h>=12?'PM':'AM';var h12=h%12;if(h12===0)h12=12;return h12+':'+m+' '+ap;}
+function fmtTime(tm){if(!tm)return '';var p=String(tm).split(':');var h=+p[0],m=p[1]||'00';var ap=h>=12?'PM':'AM';var h12=h%12;if(h12===0)h12=12;return '\u2066'+h12+':'+m+' '+ap+'\u2069';}
 function isFriday(ds){return new Date(ds+'T12:00:00').getDay()===5;}
 function nextDay(ds){var d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+1);return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
 function clampTime(tm){if(!tm)return '15:00';if(tm<'15:00')return '15:00';if(tm>'21:00')return '21:00';return tm;}
@@ -668,7 +668,7 @@ function wireSegs(){document.querySelectorAll('.seg').forEach(function(sg){sg.qu
 function addTx(x){x.i=uid();x.u=Date.now();DB.tx.push(x);save();}
 
 /* ===== v106: belgeler Badini Kürtçe ===== */
-var KU_DOC={'RECEIPT':'وەسل','PAYMENT RECEIPT':'وەسلا وەرگرتنا پارەی','STATEMENT OF ACCOUNT':'کەشفێ حسابی','PAYMENT REMINDER':'بیرئینانا پارەدانێ',
+var KU_DOC={'RECEIPT':'وەسل','PAYMENT RECEIPT':'وەسلا وەرگرتنا پارەی','STATEMENT OF ACCOUNT':'کەشفا حسابی','PAYMENT REMINDER':'بیرئینانا پارەدانێ',
 'APPOINTMENT CONFIRMATION':'پشتڕاستکرنا ژڤانی','EXPENSES REPORT':'ڕاپۆرتا مەسرەفان','TREATMENTS REPORT':'ڕاپۆرتا چارەسەریان',
 'Receipt No':'ژمارا وەسلێ','Receipt no':'ژمارا وەسلێ','Type':'جۆر','Treatment':'چارەسەری','Treatments':'چارەسەری','Patient':'نەخۆش','Treatment date':'بەروارێ چارەسەریێ',
 'Note':'تێبینی','Payments':'پارەدان','Payment':'پارەدان','Date':'بەروار','Amount':'بڕ','Total':'کۆ','Paid':'هاتیە دان','Remaining':'مای',
@@ -751,7 +751,7 @@ function receiptData(x){
  else{R.rows.push(['Date',dshow(x.d||today())]);R.sum.push(['Amount',fmt(x.amt!=null?x.amt:(x.cost||x.total||0),cur)]);}
  return kuRcpt(R);}
 /* v107: WhatsApp makbuz mesajı — temiz Badini, rakam/telefon ters dönmez */
-function kuIso(v){return '⁦'+v+'⁩';}
+function kuIso(v){v=String(v);return v.charAt(0)==='\u2066'?v:'\u2066'+v+'\u2069';}
 function kuPlain(v){var d=document.createElement('div');d.innerHTML=String(v==null?'':v);return (d.textContent||'').trim();}
 function kuWaText(x,R){var L2=['(ئەڤە نامەیەکا ئۆتۆماتیکی یە ژ کلینیکا د. شیلان فەریق)'];
  if(x.t==='treat'){var cur=x.cur||'IQD',paid=treatPaid(x),left=treatLeft(x);
@@ -794,7 +794,7 @@ function statBody(cat,from,to){
  if(cat==='inc'){var ents=[];
   DB.tx.filter(inR).forEach(function(x){
    if(x.t==='treat'&&+x.paid>0)ents.push({d:x.d,u:x.u,ic:'🦷',title:esc(x.pat),sub:dshow(x.d)+' · '+esc(x.treat||''),amt:+x.paid,cur:x.cur,id:x.i});
-   if(x.t==='pay'){var tr=findTx(x.ref);ents.push({d:x.d,u:x.u,ic:'💵',title:esc(tr?tr.pat:t('pay')),sub:dshow(x.d)+' · '+t('pay'),amt:+x.amt,cur:tr?tr.cur:'IQD',id:x.i});}});
+   if(x.t==='pay'){var tr=findTx(x.ref);ents.push({d:x.d,u:x.u,ic:'💵',title:esc(tr?tr.pat:t('pay')),sub:dshow(x.d)+' · '+t('payIn'),amt:+x.amt,cur:tr?tr.cur:'IQD',id:x.i});}});
   ents.sort(byDate);
   var tot={USD:0,IQD:0};ents.forEach(function(e){tot[e.cur]+=e.amt;});
   return '<div class="kv"><span>'+t('collected')+'</span><b>'+fmtPair(tot.USD,tot.IQD)+'</b></div>'
@@ -954,7 +954,7 @@ function waNum(ph){var n=String(ph||'').replace(/[^0-9]/g,'');if(!n)return '';if
 function isMob(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));}
 function nowHM(u){var d=new Date(u||Date.now());return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function dOf(u){var d=new Date(u);return ym(d)+'-'+String(d.getDate()).padStart(2,'0');}
-function pairTxt(o){var p=[];if(Math.abs(o.IQD)>0.4)p.push(fmt(o.IQD,'IQD'));if(Math.abs(o.USD)>0.004)p.push(fmt(o.USD,'USD'));return p.length?p.join(' + '):fmt(0,'IQD');}
+function pairTxt(o){var p=[];if(Math.abs(o.IQD)>0.4)p.push(fmt(o.IQD,'IQD'));if(Math.abs(o.USD)>0.004)p.push(fmt(o.USD,'USD'));return p.length?'⁦'+p.join(' + ')+'⁩':fmt(0,'IQD');}
 function fnSafe(s){return String(s||'').replace(/[^\w؀-ۿ -]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'file';}
 
 /* ---------- 1) gerçek PDF dosyası (html2canvas + jsPDF) ---------- */
@@ -1106,8 +1106,8 @@ function daysAgo(ds){if(!ds)return 0;return Math.max(0,Math.round((new Date(toda
 function debtCard(full){var ds=debtors();if(!ds.length)return full?'<div class="card"><h2>💬 '+L('بیرئینانا دەینێ','Debt reminders','Borç hatırlatma')+'</h2><div class="empty">'+L('چ دەین نینن ✓','No debts ✓','Borç yok ✓')+'</div></div>':'';
  var due=ds.filter(function(x){return needRem(x.p.name);}).length;
  if(!full)return due?'<div class="card" data-sx2="debts" style="cursor:pointer;background:#fff4e5;border-color:#f0d9ae"><h2 style="color:#9a6a00;margin:0">💬 '+L('بیرئینانا دەینێ','Debt reminders','Borç hatırlatma')+' <span class="sxdot"></span> '+due+'</h2><div class="sub">'+L('ئەڤ هەفتە بیرئینان بۆ وان نەهاتیە هنارتن ›','Not reminded this week ›','Bu hafta hatırlatma gönderilmedi ›')+'</div></div>':'';
- return '<div class="card"><h2>💬 '+L('نەخۆشێن دەیندار','Patients with debt','Borçlu hastalar')+' ('+ds.length+')</h2><div class="hint">'+L('خالا سۆر: ئەڤ هەفتە بیرئینان نەهاتیە هنارتن. هەر یەکشەمبی دووبارە دیار دبیت.','Red dot: not reminded this week. It comes back every Sunday.','Kırmızı nokta: bu hafta hatırlatılmadı. Her pazar yeniden çıkar.')+'</div>'
-  +ds.map(function(x){var n=daysAgo(x.o);return '<div class="row"><div class="main"><b data-pat="'+esc(x.p.name)+'" style="cursor:pointer">'+(needRem(x.p.name)?'<span class="sxdot"></span> ':'')+esc(x.p.name)+'</b><div class="sub">'+(x.p.ph?esc(x.p.ph)+' · ':'<span style="color:var(--neg)">'+L('ژمارا تەلەفۆنێ نینە','No phone','Telefon yok')+'</span> · ')+'<span style="'+(n>30?'color:var(--neg);font-weight:700':'')+'">'+dshow(x.o)+' ('+n+' '+L('ڕۆژ','days','gün')+')</span>'+(remMap()[x.p.name]?' · ✓ '+dshow(remMap()[x.p.name]):'')+'</div></div><div class="amt neg">'+fmtPair(x.d.USD,x.d.IQD)+'</div>'
+ return '<div class="card"><h2>💬 '+L('نەخۆشێن دەیندار','Patients with debt','Borçlu hastalar')+' ('+ds.length+')</h2><div class="hint">'+L('خالا سۆر: ئەڤ هەفتە بیرئینان نەهاتیە هنارتن. هەر ئێکشەمبی دووبارە دیار دبیت.','Red dot: not reminded this week. It comes back every Sunday.','Kırmızı nokta: bu hafta hatırlatılmadı. Her pazar yeniden çıkar.')+'</div>'
+  +ds.map(function(x){var n=daysAgo(x.o);return '<div class="row"><div class="main"><b data-pat="'+esc(x.p.name)+'" style="cursor:pointer">'+(needRem(x.p.name)?'<span class="sxdot"></span> ':'')+esc(x.p.name)+'</b><div class="sub">'+(x.p.ph?esc(x.p.ph)+' · ':'<span style="color:var(--neg)">'+L('ژمارا تەلەفۆنێ نینە','No phone','Telefon yok')+'</span> · ')+'<span style="white-space:nowrap;'+(n>30?'color:var(--neg);font-weight:700':'')+'">'+dshow(x.o)+' · \u2066'+n+'\u2069 '+L('ڕۆژ','days','gün')+'</span>'+(remMap()[x.p.name]?' · ✓ '+dshow(remMap()[x.p.name]):'')+'</div></div><div class="amt neg">'+fmtPair(x.d.USD,x.d.IQD)+'</div>'
    +'<button class="mini" data-act="editPatReg" data-p="'+esc(x.p.name)+'" title="✏️">✏️</button><button class="mini" data-sx2="rempdf" data-n="'+esc(x.p.name)+'" title="PDF">📄</button></div>';}).join('')+'</div>';}
 function remTxtModal(name){var p=patients().filter(function(q){return q.name===name;})[0];if(!p)return;var R=patDebt(p);
  openModal('<h2>💬 '+esc(name)+'</h2><div class="fld"><label>'+t('phone')+'</label><input id="sxPh" inputmode="tel" value="'+esc(p.ph||'')+'"></div><div class="fld"><label>'+L('نامە','Message','Mesaj')+'</label><textarea id="sxTxt2" rows="12" dir="auto">'+esc(remText(name,R))+'</textarea></div>'
@@ -1181,7 +1181,7 @@ var st=document.createElement('style');st.textContent='.sxdot{display:inline-blo
 
 /* ---------- v2: yeni ana sayfa, ödenmeyenler, kutularda düzenle/sil, makbuz sorusu, tedavide bugünün tarihi ---------- */
 function unpaidTreats(){return DB.tx.filter(function(x){return x.t==='treat'&&!x.del&&treatLeft(x)>0.004;});}
-function homeHint(k){return {inc:L('پارا ژ نەخۆشان هاتیە وەرگرتن','Money received from patients','Hastalardan alınan para'),
+function homeHint(k){return {inc:L('پارێ ژ نەخۆشان هاتیە وەرگرتن','Money received from patients','Hastalardan alınan para'),
  net:L('وەرگرتی − مەسرەف، نیڤ ب نیڤ دابەش دبیت','Collected − costs, split 50/50','Tahsilat − giderler, yarı yarıya'),
  pat:L('هەمی دەم · دەینێ کلینیکێ ل سەر نەخۆشان','All time · patients owe the clinic','Tümü · hastaların kliniğe borcu'),
  lab:L('هەمی دەم · دەینێ مختەبەری ل سەر کلینیکێ','All time · clinic owes labs','Tümü · kliniğin laboratuvara borcu'),
@@ -1272,7 +1272,7 @@ function addDays(ds,n){var p=ds.split('-');return ymd(new Date(+p[0],+p[1]-1,+p[
 if(!S.R)S.R={};
 function rgGet(id,def){if(!S.R[id]){var td=today();S.R[id]=def==='all'?{f:'2000-01-01',t:'2099-12-31',p:'all'}:def==='month'?{f:td.slice(0,8)+'01',t:td,p:'month'}:{f:td,t:td,p:'today'};}return S.R[id];}
 function rgBar(id,def){var r=rgGet(id,def),td=today();
- var P=[['today',L('ئەڤرۆ','Today','Bugün')],['yest',L('دوهی','Yesterday','Dün')],['week',L('٧ ڕۆژ','7 days','7 gün')],['month',L('ئەڤ هەیڤە','This month','Bu ay')],['last',L('هەیڤا بۆری','Last month','Geçen ay')],['year',L('ئەڤ ساڵە','This year','Bu yıl').replace('ڵ','ل')],['all',L('هەمی','All','Tümü')]];
+ var P=[['today',L('ئەڤرۆ','Today','Bugün')],['yest',L('دوهی','Yesterday','Dün')],['week',L('٧ ڕۆژ','7 days','7 gün')],['month',L('ئەڤ هەیڤە','This month','Bu ay')],['last',L('هەیڤا بۆری','Last month','Geçen ay')],['year',L('ئەڤ سالە','This year','Bu yıl').replace('ڵ','ل')],['all',L('هەمی','All','Tümü')]];
  return '<div class="card rgb"><div class="rgp">'+P.map(function(x){return '<button type="button" class="'+(r.p===x[0]?'on':'')+'" data-rg="'+id+'|'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'
   +(r.p==='all'?'':'<div class="rgi"><input type="date" id="rgF_'+id+'" value="'+r.f+'"><span>→</span><input type="date" id="rgT_'+id+'" value="'+r.t+'"></div>')+'</div>';}
 function rgSet(id,p){var td=today(),r=S.R[id]||{};var d=new Date();r.p=p;
@@ -1289,7 +1289,7 @@ function rTxt(r){return r.p==='all'?L('هەمی دەم','All time','Tüm zamanla
 var OPS_T=['treat','pay','lab','labpay','sup','suppay','exp','jexp','salary','diploma'];
 function opInfo(x){var r=x.t==='pay'?findTx(x.ref):null;
  var nm=x.t==='pay'?(r?r.pat:''):(x.pat||x.lab||x.sup||x.desc||'');
- var what={treat:(x.treat||t('treatment'))+(x.teeth&&x.teeth.length?' · 🦷 '+x.teeth.join(','):''),pay:'💵 '+t('pay')+(r&&r.treat?' · '+r.treat:''),lab:'🧪 '+(x.lab||'')+(x.mat?' · '+x.mat:'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(','):''),labpay:'🧪 '+L('پارە دا مختەبەری','Paid lab','Laboratuvara ödendi'),sup:'📦 '+(x.item||''),suppay:'📦 '+L('پارە دا مەکتەبێ','Paid supplier','Tedarikçiye ödendi'),exp:'🧾 '+t('clinicExp').split('(')[0],jexp:'🤝 '+t('jointExp'),salary:'💼 '+t('salary'),diploma:'🎓 '+L('دیپلۆمە','Diploma','Diploma')}[x.t]||x.t;
+ var what={treat:(x.treat||t('treatment'))+(x.teeth&&x.teeth.length?' · 🦷 '+x.teeth.join(','):''),pay:'💵 '+t('payIn')+(r&&r.treat?' · '+r.treat:''),lab:'🧪 '+(x.lab||'')+(x.mat?' · '+x.mat:'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(','):''),labpay:'🧪 '+L('پارە دا مختەبەری','Paid lab','Laboratuvara ödendi'),sup:'📦 '+(x.item||''),suppay:'📦 '+L('پارە دا مەکتەبێ','Paid supplier','Tedarikçiye ödendi'),exp:'🧾 '+t('clinicExp').split('(')[0],jexp:'🤝 '+t('jointExp'),salary:'💼 '+t('salary'),diploma:'🎓 '+L('دیپلۆمە','Diploma','Diploma')}[x.t]||x.t;
  var cur=x.cur||(r?r.cur:'IQD');var amt=x.t==='treat'?+x.total:(x.amt!=null?+x.amt:+x.cost);
  var paid=x.t==='treat'?treatPaid(x):(x.t==='pay'?+x.amt:null);var left=x.t==='treat'?treatLeft(x):null;
  return {nm:nm,what:what,cur:cur,amt:amt||0,paid:paid,left:left,r:r};}
@@ -1496,7 +1496,7 @@ function hdrTools(){var r=document.querySelector('header .hrow');if(!r)return;va
 
 /* 3) Ayarlar: Kayıtlar ve dil burada */
 var _vSettings5=window.vSettings;
-window.vSettings=function(){return '<div class="card"><h2>📇 '+t('records')+'</h2><div class="hint" style="margin-bottom:8px">'+L('نەخۆش، تاقیگە، کۆمپانی و مەسرەف — ناڤ و تۆمار','Patients, labs, suppliers and expenses — names and records','Hastalar, laboratuvarlar, tedarikçiler ve giderler — adlar ve kayıtlar')+'</div><button class="btn pri" data-view="records" style="width:100%">📇 '+t('records')+' ›</button></div>'+_vSettings5();};
+window.vSettings=function(){return '<div class="card"><h2>📇 '+t('records')+'</h2><div class="hint" style="margin-bottom:8px">'+L('نەخۆش، مختەبەر، کۆمپانی و مەسرەف — ناڤ و تۆمار','Patients, labs, suppliers and expenses — names and records','Hastalar, laboratuvarlar, tedarikçiler ve giderler — adlar ve kayıtlar')+'</div><button class="btn pri" data-view="records" style="width:100%">📇 '+t('records')+' ›</button></div>'+_vSettings5();};
 vSettings=window.vSettings;
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#setLang button');if(!b)return;var l=b.dataset.v;if(!l||l===DB.set.lang)return;
  setTimeout(function(){DB.set.lang=l;DB.set.su=Date.now();save();render();},0);});
@@ -1710,7 +1710,7 @@ function mKur(){
   h+='<table style="width:100%;border-collapse:collapse;margin:4px 0 2px"><thead><tr><th style="text-align:start;padding:6px 4px"></th><th style="text-align:right;padding:6px 4px">'+T('کڕین','Buy','Alış')+'</th><th style="text-align:right;padding:6px 4px">'+T('فرۆتن','Sell','Satış')+'</th></tr></thead><tbody>'
    +[['usd','100 $'],['eur','100 €'],['tl','100 TL']].map(function(x){var v=R[x[0]];return '<tr style="border-top:1px solid var(--line)"><td style="padding:7px 4px" dir="ltr"><b>'+x[1]+'</b></td><td style="text-align:right;padding:7px 4px" dir="ltr">'+(v?kurN(v.b,'iqd'):'—')+'</td><td style="text-align:right;padding:7px 4px" dir="ltr">'+(v?kurN(v.s,'iqd'):'—')+'</td></tr>';}).join('')+'</tbody></table>';
   h+='<div class="hint" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span>'+(el?'✎ '+T('ئەڤرۆ ب دەست هاتە نڤیسین','Entered by hand today','Bugün elle girildi'):T('بۆرسا هەولێر/دهۆک','Erbil/Duhok exchange','Erbil/Duhok borsası')+' · '+((KUR&&KUR.sources||[]).filter(function(s){return s.used;}).length)+' '+T('ژێدەر','sources','kaynak')+' · '+kurSaat(KUR&&KUR.at))+'</span>'
-   +'<button type="button" class="btn sm" data-kx="reload">'+(KUR_LOAD?T('بارکرن…','Loading…','Yükleniyor…'):'↻ '+T('نویکرن','Refresh','Yenile'))+'</button></div>';
+   +'<button type="button" class="btn sm" data-kx="reload">'+(KUR_LOAD?T('بارکرن…','Loading…','Yükleniyor…'):'↻ '+T('نووکرن','Refresh','Yenile'))+'</button></div>';
  }else h+='<div class="hint" style="margin:6px 0">'+(KUR_LOAD?T('کورس دهێنە بارکرن…','Loading rates…','Kurlar yükleniyor…'):T('هێشتا کورس نەهاتینە وەرگرتن.','Rates not received yet.','Kur henüz alınamadı.'))+'</div>';
  if(KUR_ERR)h+='<div class="hint" style="color:var(--neg);margin-top:4px">'+esc(KUR_ERR)+'</div>';
  h+='<div style="margin-top:12px"><div class="fld"><div class="seg"><button type="button" class="'+(KF.mode==='r'?'on':'')+'" data-kx="mode" data-v="r">'+T('دێ دولاری وەرگرم','I will receive dollars','Dolar alacağım')+'</button><button type="button" class="'+(KF.mode==='g'?'on':'')+'" data-kx="mode" data-v="g">'+T('دێ دولاری دەم','I will give dollars','Dolar vereceğim')+'</button></div></div>'
@@ -1746,7 +1746,7 @@ document.addEventListener('input',kurInput);document.addEventListener('change',k
 <script>
 /* v57: shade (color) field + back button everywhere */
 function shadeFld(val){var shades=['A1','A2','A3','A3.5','B1','B2','C2','D2','BL1','BL2'];
- return '<div class="fld"><label>'+L('ڕەنگ','Shade','Renk')+'</label><div class="seg" id="fShadeSeg">'+shades.map(function(m){return '<button type="button" data-v="'+m+'"'+(val===m?' class="on"':'')+'>'+m+'</button>';}).join('')+'</div><input id="fShade" value="'+esc(val||'')+'" placeholder="'+L('یان بنڤێسە','Or type','Veya yaz')+'" style="margin-top:8px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;box-sizing:border-box"></div>';}
+ return '<div class="fld"><label>'+L('ڕەنگ','Shade','Renk')+'</label><div class="seg" id="fShadeSeg">'+shades.map(function(m){return '<button type="button" data-v="'+m+'"'+(val===m?' class="on"':'')+'>'+m+'</button>';}).join('')+'</div><input id="fShade" value="'+esc(val||'')+'" placeholder="'+L('یان بنڤیسە','Or type','Veya yaz')+'" style="margin-top:8px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;box-sizing:border-box"></div>';}
 function wireShade(){document.querySelectorAll('#fShadeSeg button').forEach(function(b){b.onclick=function(){document.getElementById('fShade').value=b.dataset.v;document.querySelectorAll('#fShadeSeg button').forEach(function(x){x.classList.toggle('on',x===b);});};});}
 function injectShade(afterEl,val){if(!afterEl||document.getElementById('fShade'))return;afterEl.insertAdjacentHTML('afterend',shadeFld(val));wireShade();}
 var _formLab7=window.formLab;window.formLab=function(){_formLab7();var m=document.getElementById('fMat');injectShade(m&&m.closest('.fld'),'');};formLab=window.formLab;
@@ -1776,7 +1776,7 @@ var _vJiyan8=window.vJiyan;window.vJiyan=function(){var h=_vJiyan8();
   return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b>'+(x.del?' <span class="badge due">'+L('هاتیە ژێبرن','Deleted','Silinmiş')+'</span>':(past?' <span class="badge">'+L('دەربازبوو','Past','Geçmiş')+'</span>':''))+'<div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div></div>';}).join('');
  return h+'<div class="card"><h2>🗂️ '+L('مێژوویا ژڤانان','Appointment history','Randevu geçmişi')+'</h2>'
   +'<div class="frow"><div class="fld"><label>'+L('ژ','From','Başlangıç')+'</label><input type="date" id="apptFrom" value="'+f+'"></div><div class="fld"><label>'+L('هەتا','To','Bitiş')+'</label><input type="date" id="apptTo" value="'+tt+'"></div></div>'
-  +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤی بنڤێسە و لێ بگەرهە','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
+  +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤی بنڤیسە و لێ بگەڕە','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
   +(rows||'<div class="empty">'+t('noAppt')+'</div>')+'</div>';};
 vJiyan=window.vJiyan;
 document.addEventListener('change',function(ev){var e=ev.target;if(!e)return;
@@ -1802,7 +1802,7 @@ document.head.appendChild(st10);
 /* v66: tx row order: date, name, treatment; total beside; debt red below */
 window.txRow=function(x){var ic={treat:'🦷',pay:'💵',lab:'🧪',labpay:'🧪',sup:'📦',suppay:'📦',exp:'🧾',jexp:'🤝',salary:'💼',diploma:'🎓',appt:'📅',rem:'⏰',pat:'👤',note:'📝'}[x.t]||'•';
  var refTr=x.t==='pay'?DB.tx.filter(function(y){return y.i===x.ref;})[0]:null;
- var title=x.t==='note'?(x.text||t('myNotes')):x.t==='rem'?(x.text||t('reminders')):x.t==='pay'?(refTr?refTr.pat+' · '+t('pay'):t('pay')):(x.pat||x.lab||x.sup||x.desc||x.t);
+ var title=x.t==='note'?(x.text||t('myNotes')):x.t==='rem'?(x.text||t('reminders')):x.t==='pay'?(refTr?refTr.pat+' · '+t('payIn'):t('payIn')):(x.pat||x.lab||x.sup||x.desc||x.t);
  var what=(x.treat?esc(x.treat):'')+(x.mat?(x.treat?' · ':'')+esc(x.mat)+(x.teeth&&x.teeth.length?' '+x.teeth.slice().sort(function(a,b){return a-b;}).join(','):''):'')+(x.item?esc(x.item):'')+(x.t==='appt'&&x.time?fmtTime(x.time):'')+(x.shade?' · 🎨 '+esc(x.shade):'');
  var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var cur=x.cur||(refTr?refTr.cur:'IQD');
  var extra='';if(x.t==='treat'){var l=treatLeft(x);extra=l>0.004?'<div style="margin-top:6px"><span class="badge due" style="white-space:nowrap">'+t('remaining')+' '+fmt(l,cur)+'</span></div>':'<div style="margin-top:6px"><span class="badge ok">'+t('paidFull')+'</span></div>';}
@@ -1818,7 +1818,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
  var canRec=['treat','pay','lab','labpay','sup','suppay','exp','jexp','salary','diploma'].indexOf(x.t)>=0;
  openModal('<h2>✏️ '+esc(x.pat||x.lab||x.sup||x.desc||'')+'</h2><div class="acts" style="flex-direction:column;align-items:stretch">'
  +'<button class="btn pri" data-act="editTx" data-i="'+i+'">✏️ '+t('edit')+'</button>'
- +(canRec?'<button class="btn" data-act="receiptTx" data-i="'+i+'">🧾 '+L('مەقبووزێ بهنێرە','Send receipt','Makbuz gönder')+'</button>':'')
+ +(canRec?'<button class="btn" data-act="receiptTx" data-i="'+i+'">🧾 '+L('وەسلێ بهنێرە','Send receipt','Makbuz gönder')+'</button>':'')
  +'<button class="btn" data-act="delTx" data-i="'+i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
  +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
 </script>
@@ -1863,7 +1863,7 @@ window.vJiyan=function(){var appts=DB.tx.filter(function(x){return x.t==='appt'&
  +'<div class="card" style="margin-top:12px"><h2>'+t('weekAppts')+'</h2>'+(appts.length?Object.keys(byDay).sort().map(function(d){return '<div style="font-weight:800;color:var(--navy);margin:10px 0 2px">'+dayLabel(d)+'</div>'+byDay[d].map(apptRow).join('');}).join(''):'<div class="empty">'+t('noAppt')+'</div>')+'</div>'
  +'<div class="card"><h2>🗂️ '+L('مێژوویا ژڤانان','Appointment history','Randevu geçmişi')+'</h2>'
  +'<div class="frow"><div class="fld"><label>'+L('ژ','From','Başlangıç')+'</label><input type="date" id="apptFrom" value="'+f+'"></div><div class="fld"><label>'+L('هەتا','To','Bitiş')+'</label><input type="date" id="apptTo" value="'+tt+'"></div></div>'
- +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤی بنڤێسە و لێ بگەرهە','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
+ +'<div class="fld"><input id="apptQ" placeholder="'+L('ناڤی بنڤیسە و لێ بگەڕە','Search name…','İsim ara…')+'" value="'+esc(S.apptQ||'')+'"></div>'
  +(rows||'<div class="empty">'+t('noAppt')+'</div>')+'</div>';};
 vJiyan=window.vJiyan;
 </script>
@@ -1879,7 +1879,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.targ
   return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
- +(x.ph?'<button class="btn" data-sx3="apptwa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
+ +(x.ph?'<button class="btn" data-sx3="apptwa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب WhatsApp بهنێرە','Send receipt by WhatsApp','Makbuzu WhatsApp ile gönder')+'</button>':'')
  +'<button class="btn" data-apptdel="'+x.i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
  +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
 </script>
@@ -1908,11 +1908,11 @@ window.apptRow=function(x){return '<div class="row"><div class="main"><b>'+esc(x
 apptRow=window.apptRow;
 document.addEventListener('click',function(ev){var el=ev.target.closest&&ev.target.closest('[data-act="apptMenu"],[data-act="apptWa"]');if(!el)return;var x=findTx(el.dataset.i);if(!x)return;
  if(el.dataset.act==='apptWa'){var n=String(x.ph||'').replace(/[^0-9]/g,'');if(n.indexOf('00')===0)n=n.slice(2);if(n.charAt(0)==='0')n='964'+n.slice(1);
-  var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق هاتیە پشتڕاستکرن:\n📅 ڕۆژ: '+dshow(x.d)+'\n⏰ دەم: '+fmtTime(x.time)+(x.treat?'\n🦷 چارەسەری: '+x.treat:'')+'\n📍 دهۆک - مالطا\n📞 0750 912 1101\nسوپاس بۆ هەلبژارتنا هەوە.\n———\nDear '+x.pat+',\nYour appointment at Dr. Shilan Fareeq Clinic is confirmed:\n📅 Date: '+dshow(x.d)+'\n⏰ Time: '+fmtTime(x.time)+(x.treat?'\n🦷 Treatment: '+x.treat:'')+'\n📍 دهۆک - مالطا\n📞 0750 912 1101\nThank you for choosing us.';
+  var msg='بەڕێز '+x.pat+'، سلاڤ و ڕێز.\nژڤانێ هەوە ل کلینیکا د. شیلان فەریق هاتیە پشتڕاستکرن:\n📅 ڕۆژ: '+dshow(x.d)+'\n⏰ دەم: '+fmtTime(x.time)+(x.treat?'\n🦷 چارەسەری: '+x.treat:'')+'\n📍 مالتا، دهۆک\n📞 0750 912 1101\nسوپاس بۆ هەلبژارتنا هەوە.';
   return;}
  openModal('<h2>✏️ '+esc(x.pat||'')+'</h2><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+'</div><div class="acts" style="flex-direction:column;align-items:stretch;margin-top:10px">'
  +'<button class="btn pri" data-act="editTx" data-i="'+x.i+'">✏️ '+t('edit')+'</button>'
- +'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب واتساپی ڤرێکە','Send appointment by WhatsApp','Randevuyu WhatsApp ile gönder')+'</button>'
+ +'<button class="btn" data-act="apptWa" data-i="'+x.i+'">🧾 '+L('ژڤانی ب WhatsApp بهنێرە','Send appointment by WhatsApp','Randevuyu WhatsApp ile gönder')+'</button>'
  +'<button class="btn" data-apptdel="'+x.i+'" style="color:var(--neg)">🗑 '+t('del')+'</button>'
  +'<button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');});
 </script>
