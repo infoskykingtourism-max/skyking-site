@@ -283,21 +283,23 @@ function patDebt(p){var d={USD:0,IQD:0};p.treats.forEach(function(tr){d[tr.cur]+
 function labBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='lab'&&x.lab===name)b[x.cur]+= +x.cost||0;if(x.t==='labpay'&&x.lab===name)b[x.cur]-= +x.amt||0;});return b;}
 function supBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='sup'&&x.sup===name)b[x.cur]+= +x.amt||0;if(x.t==='suppay'&&x.sup===name)b[x.cur]-= +x.amt||0;});return b;}
 function names(field,type){var s={};DB.tx.forEach(function(x){if(!x.del&&x[field])s[x[field]]=1;});if(field==='lab'||field==='sup'){regList(field).forEach(function(n){s[n]=1;});}if(field==='lab'){regList('company').forEach(function(n){s[n]=1;});}return Object.keys(s);}
-var DEFAULT_REG={lab:['E Light'],sup:['Profent','Imarat','Dream Dent','Exo Dent','CD'],company:['Radex']};
+var DEFAULT_REG={lab:['E Light'],sup:['Profent','Imarat','Dream Dent','Exo Dent','CD','Rhadex Implant'],company:[]};
+// 15.12.2026: Rhadex Implant — implant borçla alınır, yavaş yavaş ödenir; ödemeler ortakla 50/50 (ortak masraf gibi kârdan düşer)
+function isJointSup(n){return /^r?h?adex/i.test(String(n||'').trim())||/rhadex|radex/i.test(String(n||''));}
 function regList(kind){var s={};(DEFAULT_REG[kind]||[]).forEach(function(n){s[n]=1;});DB.tx.filter(function(x){return x.t==='reg'&&x.kind===kind;}).sort(function(a,b){return (a.u||0)-(b.u||0);}).forEach(function(x){if(x.del)delete s[x.name];else if(x.name)s[x.name]=1;});return Object.keys(s).sort();}
 function regAdd(kind,name){addTx({t:'reg',kind:kind,name:name});}
 function regDel(kind,name){addTx({t:'reg',kind:kind,name:name,del:true});}
-function rangeCalc(from,to){var inc={USD:0,IQD:0},lab={USD:0,IQD:0},sup={USD:0,IQD:0},jexp={USD:0,IQD:0},sal={USD:0,IQD:0},cexp={USD:0,IQD:0};
+function rangeCalc(from,to){var imp={USD:0,IQD:0},inc={USD:0,IQD:0},lab={USD:0,IQD:0},sup={USD:0,IQD:0},jexp={USD:0,IQD:0},sal={USD:0,IQD:0},cexp={USD:0,IQD:0};
  DB.tx.forEach(function(x){if(x.del||!x.d||x.d<from||x.d>to)return;
   if(x.t==='treat')inc[x.cur]+= +x.paid||0;
   if(x.t==='pay'){var tr=DB.tx.filter(function(y){return y.i===x.ref;})[0];inc[tr?tr.cur:x.cur||'USD']+= +x.amt||0;}
   if(x.t==='labpay')lab[x.cur||'IQD']+= +x.amt||0;
-  if(x.t==='suppay')sup[x.cur||'IQD']+= +x.amt||0;
+  if(x.t==='suppay'){if(isJointSup(x.sup))imp[x.cur||'IQD']+= +x.amt||0;else sup[x.cur||'IQD']+= +x.amt||0;}
   if(x.t==='jexp')jexp[x.cur]+= +x.amt||0;
   if(x.t==='salary')sal[x.cur]+= +x.amt||0;
   if(x.t==='exp')cexp[x.cur]+= +x.amt||0;});
- var net={USD:inc.USD-lab.USD-jexp.USD-sal.USD,IQD:inc.IQD-lab.IQD-jexp.IQD-sal.IQD};
- return {inc:inc,lab:lab,sup:sup,jexp:jexp,sal:sal,cexp:cexp,net:net};}
+ var net={USD:inc.USD-lab.USD-imp.USD-jexp.USD-sal.USD,IQD:inc.IQD-lab.IQD-imp.IQD-jexp.IQD-sal.IQD};
+ return {imp:imp,inc:inc,lab:lab,sup:sup,jexp:jexp,sal:sal,cexp:cexp,net:net};}
 function monthPaid(type,m){return DB.tx.some(function(x){return x.t===type&&!x.del&&inMonth(x,m);});}
 function monthCalc(m){return rangeCalc(m+'-01',m+'-31');}
 function shiftDay(d,n){var p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);dt.setDate(dt.getDate()+n);return ym(dt)+'-'+String(dt.getDate()).padStart(2,'0');}
@@ -438,7 +440,7 @@ function formReg(kind,old){openModal('<h2>📇 '+t('records')+'</h2><div class="
 function vReport(){var mc=monthCalc(S.month);var half=function(o){return {USD:Math.round(o.USD/2*100)/100,IQD:Math.round(o.IQD/2)};};var hs=half(mc.net);
  var r=function(lab,o,cls){return '<tr class="'+(cls||'')+'"><td>'+lab+'</td><td class="n">'+fmt(o.USD,'USD')+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td></tr>';};
  var h=monthBar()+'<div class="card"><h2>'+t('monthEnd')+'</h2><div class="hint">'+t('sharedNote')+'</div><table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+
- r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)+
+ r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r('🦷 '+L('ئیمپلانت (Rhadex) — هەڤپشک','Implant (Rhadex) — joint','İmplant (Rhadex) — ortak'),mc.imp)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)+
  r(t('netShared'),mc.net,'tot')+r('💙 '+t('shilanShare'),hs,'tot')+r('🤝 '+t('partnerShare')+(DB.set.partner?' ('+esc(DB.set.partner)+')':''),hs,'tot')+'</table>'+
  '<div class="kv"><span>🎓 '+t('diploma')+'</span><b>'+fmt(DB.set.diploma,'USD')+(monthPaid('diploma',S.month)?' ✓':'')+'</b></div>'+
  '<div class="kv"><span>'+t('clinicExp')+'</span><b>'+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</b></div>'+
@@ -767,7 +769,7 @@ function pdfReport(){var m=S.month,mc=monthCalc(m);var hs={USD:Math.round(mc.net
  var th='<tr><th>'+tk('month')+' '+m.split('-')[1]+'/'+m.split('-')[0]+'</th><th class="n">IQD</th><th class="n">USD</th></tr>';
  var D=msDebts();var pn=DB.set.partner?esc(DB.set.partner)+' — ':'';
  pdfDoc(tk('monthEnd')+' — '+m.split('-')[1]+'/'+m.split('-')[0],
-  '<h3>پشکا هەڤپشک (٥٠ / ٥٠)</h3><table>'+th+r('داهات (پارێ هاتیە وەرگرتن)',mc.inc)+r('− مختەبەر (هاتیە دان)',mc.lab)+r('− مووچێ هاریکاری',mc.sal)+r('− مەسرەفێن هەڤپشک (ئیمپلانت و هتد)',mc.jexp)+r('= قازانجێ هەڤپشک',mc.net,'tot')+r('پشکا شیلانێ ½',hs,'tot')+r(pn+'پشکا هەڤپشکی ½',hs,'tot')+'</table>'
+  '<h3>پشکا هەڤپشک (٥٠ / ٥٠)</h3><table>'+th+r('داهات (پارێ هاتیە وەرگرتن)',mc.inc)+r('− مختەبەر (هاتیە دان)',mc.lab)+r('− ئیمپلانت Rhadex (هاتیە دان)',mc.imp)+r('− مووچێ هاریکاری',mc.sal)+r('− مەسرەفێن هەڤپشک (ئیمپلانت و هتد)',mc.jexp)+r('= قازانجێ هەڤپشک',mc.net,'tot')+r('پشکا شیلانێ ½',hs,'tot')+r(pn+'پشکا هەڤپشکی ½',hs,'tot')+'</table>'
   +'<h3>یێن شیلانێ ب تنێ</h3><table>'+th+r('پشکا شیلانێ',hs)+r('− مەسرەفێن کلینیکێ',mc.cexp)+r('− مەکتەب (هاتیە دان)',mc.sup)+r('= یا شیلانێ دمینیت',sh,'tot')+'</table>'
   +'<h3>دەینێن مای (هێشتا نە د حسابێ دا)</h3><div class="info"><div class="r"><span class="k">دەینێن نەخۆشان</span><span class="v">'+fmt(D.pat.IQD,'IQD')+' · '+fmt(D.pat.USD,'USD')+'</span></div><div class="r"><span class="k">دەینێ مختەبەری (نیڤ ب نیڤ)</span><span class="v">'+fmt(D.lab.IQD,'IQD')+' · '+fmt(D.lab.USD,'USD')+'</span></div><div class="r"><span class="k">دەینێ مەکتەبێ (یێ شیلانێ)</span><span class="v">'+fmt(D.sup.IQD,'IQD')+' · '+fmt(D.sup.USD,'USD')+'</span></div></div>'
   +'<div class="info"><div class="r"><span class="k">پارێ دیپلۆمێ ژ هەڤپشکی (جودا، نە د حسابێ دا)</span><span class="v">'+(monthPaid('diploma',m)?'✓ ':'')+fmt(DB.set.diploma,'USD')+'</span></div></div>');}
@@ -788,7 +790,7 @@ function statBody(cat,from,to){
    +(ents.length?ents.map(function(e){return statRow(e.ic,e.title,e.sub,fmt(e.amt,e.cur),e.id);}).join(''):'<div class="empty">'+t('noData')+'</div>');}
  if(cat==='net'){var mc=rangeCalc(from,to);var hs={USD:Math.round(mc.net.USD/2*100)/100,IQD:Math.round(mc.net.IQD/2)};
   var r=function(l,o){return '<div class="kv"><span>'+l+'</span><b>'+fmtPair(o.USD,o.IQD)+'</b></div>';};
-  return r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)
+  return r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r('🦷 '+L('ئیمپلانت (Rhadex) — هەڤپشک','Implant (Rhadex) — joint','İmplant (Rhadex) — ortak'),mc.imp)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)
    +'<div class="kv" style="border-top:2px solid var(--navy)"><span><b>'+t('netShared')+'</b></span><b>'+fmtPair(mc.net.USD,mc.net.IQD)+'</b></div>'
    +r(t('shilanShare'),hs)+r(DB.set.partner?esc(DB.set.partner)+' — '+t('partnerShare'):t('partnerShare'),hs);}
  if(cat==='pat'){var ps=patients().map(function(p){return {p:p,d:patDebt(p)};}).filter(function(o){return o.d.USD>0.004||o.d.IQD>0.4;})
@@ -1333,20 +1335,21 @@ window.vProfit=function(){var m=S.pMonth||today().slice(0,7);var half=function(o
  return head('📈',L('زانیاریێن قازانجێ','Profit info','Kâr bilgisi'))
   +'<div class="card yr"><button class="btn sm" data-sx3="pm" data-n="-1">‹</button><b>📅 '+monthName(m)+'</b><button class="btn sm" data-sx3="pm" data-n="1">›</button></div>'
   +'<div class="card pm"><div class="pmh"><h2>'+monthName(m)+'</h2><button class="btn sm" data-sx3="mpdf" data-n="'+m+'">📄 PDF</button></div>'
-  +'<table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+row('💰 '+L('کارێن هاتینە کرن (پارا وەرگرتی)','Treatments done (collected)','Yapılan işlemler (tahsilat)'),mc.inc)+row('− 🧪 '+L('مختەبەر (هاتیە دان)','Lab (paid)','Laboratuvar (ödenen)'),mc.lab)+row('− 💼 '+t('salaryLine'),mc.sal)+row('− 🤝 '+t('jointCosts'),mc.jexp)
+  +'<table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+row('💰 '+L('کارێن هاتینە کرن (پارا وەرگرتی)','Treatments done (collected)','Yapılan işlemler (tahsilat)'),mc.inc)+row('− 🧪 '+L('مختەبەر (هاتیە دان)','Lab (paid)','Laboratuvar (ödenen)'),mc.lab)+row('− 🦷 '+L('ئیمپلانت Rhadex (هاتیە دان)','Implant Rhadex (paid)','İmplant Rhadex (ödenen)'),mc.imp)+row('− 💼 '+t('salaryLine'),mc.sal)+row('− 🤝 '+t('jointCosts'),mc.jexp)
   +row('= 📈 '+L('قازانجێ هەڤپشک','Shared profit','Ortak kâr'),mc.net,'tot')+row('💙 '+t('shilanShare')+' ½',hs)+row('🤝 '+t('partnerShare')+' ½',hs)+'</table>'
   +'<h2 style="margin-top:14px">💙 '+L('یێن شیلانێ ب تنێ','Shilan only','Sadece Shilan')+'</h2><table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+row(t('shilanShare'),hs)+row('− 🧾 '+L('مەسرەفێن کلینیکێ','Clinic expenses','Klinik giderleri'),mc.cexp)+row('− 📦 '+L('مەکتەب (هاتیە دان)','Office (paid)','Tedarikçi (ödenen)'),mc.sup)+row('= '+L('یا شیلانێ دمینیت','Shilan keeps','Shilan\'a kalan'),{USD:hs.USD-mc.cexp.USD-mc.sup.USD,IQD:hs.IQD-mc.cexp.IQD-mc.sup.IQD},'tot')+'</table>'
   +'</div>';};
 /* ===== LABORATUVAR / TEDARİKÇİ ===== */
-function partyList(kind){var isL=kind==='lab',ns=names(kind),tot={USD:0,IQD:0};
+function partyList(kind){var isL=kind==='lab',ns=names(kind),tot={USD:0,IQD:0};if(!isL)ns=ns.filter(isJointSup).concat(ns.filter(function(n){return !isJointSup(n);}));
  var rows=ns.map(function(n){var b=isL?labBal(n):supBal(n);tot.USD+=b.USD;tot.IQD+=b.IQD;var owe=b.USD>0.004||b.IQD>0.4;
-  return '<div class="row" data-'+(isL?'lab':'sup')+'="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+esc(n)+'</b><div class="sub">'+(owe?L('دەینێ کلینیکێ','Clinic owes','Kliniğin borcu'):L('چ دەین نینە','No debt','Borç yok'))+'</div></div><div class="amt '+(owe?'neg':'pos')+'">'+fmtPair(b.USD,b.IQD)+'</div><button class="btn sm sky" data-'+(isL?'labpay':'suppay')+'="'+esc(n)+'">💵 '+L('پارە بدە','Pay','Öde')+'</button></div>';}).join('');
+  return '<div class="row" data-'+(isL?'lab':'sup')+'="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+(!isL&&isJointSup(n)?'🦷 ':'')+esc(n)+(!isL&&isJointSup(n)?' <span class="jtag">🤝 '+L('هەڤپشک ٥٠/٥٠','Joint 50/50','Ortak 50/50')+'</span>':'')+'</b><div class="sub">'+(owe?L('دەینێ کلینیکێ','Clinic owes','Kliniğin borcu'):L('چ دەین نینە','No debt','Borç yok'))+'</div></div><div class="amt '+(owe?'neg':'pos')+'">'+fmtPair(b.USD,b.IQD)+'</div><button class="btn sm sky" data-'+(isL?'labpay':'suppay')+'="'+esc(n)+'">💵 '+L('پارە بدە','Pay','Öde')+'</button></div>';}).join('');
  return head(isL?'🧪':'📦',isL?t('lab'):t('suppliers'))+'<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="'+(isL?'newLab':'newSup')+'">➕ '+(isL?t('newLab'):t('buy'))+'</button></div>'
   +'<div class="card"><h2>'+(isL?t('labDebt'):t('supDebt'))+' — <span class="neg">'+fmtPair(tot.USD,tot.IQD)+'</span></h2>'+(rows||'<div class="empty">'+t('noData')+'</div>')+'</div>';}
 function partyDetail(kind,n){var isL=kind==='lab',id=kind+'D',r=rgGet(id,'all');var b=isL?labBal(n):supBal(n);
  var list=DB.tx.filter(function(x){return !x.del&&inR(x,r)&&(isL?((x.t==='lab'||x.t==='labpay')&&x.lab===n):((x.t==='sup'||x.t==='suppay')&&x.sup===n));}).sort(sortNew);
  var B={USD:0,IQD:0},P={USD:0,IQD:0};list.forEach(function(x){var c=x.cur||'IQD';if(x.t==='lab')B[c]+= +x.cost||0;else if(x.t==='sup')B[c]+= +x.amt||0;else P[c]+= +x.amt||0;});
  return head(isL?'🧪':'📦',esc(n),'<button class="btn sm" data-sx3="lpdf" data-k="'+kind+'" data-n="'+esc(n)+'">📄 PDF</button>')
+  +(!isL&&isJointSup(n)?'<div class="card jnote">🤝 '+L('ئیمپلانت ل ڤێرە دهێنە کڕین و پارە هێدی هێدی دهێتە دان. هەر پارەکا بدەی، نیڤا وێ ل سەر هەڤپشکی یە (٥٠/٥٠) و ژ قازانجێ هەڤپشک دهێتە دەرئێخستن.','Implants are bought here on credit and paid little by little. Every payment is shared 50/50 with the partner and comes out of the joint profit.','İmplantlar buradan borçla alınır, para yavaş yavaş ödenir. Her ödemenin yarısı ortağa aittir (50/50) ve ortak kârdan düşülür.')+'</div>':'')
   +'<div class="card"><div class="kv"><span>'+L('دەینێ کلینیکێ (هەمی)','Clinic owes (all time)','Kliniğin borcu (tümü)')+'</span><b class="'+(b.USD>0.004||b.IQD>0.4?'neg':'pos')+'">'+fmtPair(b.USD,b.IQD)+'</b></div>'
   +'<div class="quick" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="btn sky" data-'+(isL?'labpay':'suppay')+'="'+esc(n)+'">💵 '+L('پارە بدە','Pay','Öde')+'</button><button class="btn" data-act="'+(isL?'newLab':'newSup')+'">➕ '+(isL?t('order'):t('buy'))+'</button></div></div>'
   +rgBar(id,'all')+'<div class="card"><h2>'+rTxt(r)+'</h2><div class="kv"><span>'+(isL?t('order'):t('buy'))+'</span><b>'+pairTxt(B)+'</b></div><div class="kv"><span>'+t('payments')+'</span><b class="pos">'+pairTxt(P)+'</b></div>'+opsTable(list,{noTot:true})+'</div>';}
@@ -2109,7 +2112,7 @@ function msCard(){var m=msPrev();if(msClosed(m))return '';
  var D=msDebts(),ml=m.split('-')[1]+'/'+m.split('-')[0];
  var ck=function(ok,txt,btn){return '<div class="msk '+(ok?'ok':'no')+'"><span>'+(ok?'✓':'!')+'</span><b>'+txt+'</b>'+(ok?'':btn||'')+'</div>';};
  return '<div class="card mcard"><h2>📊 حسابا هەیڤا '+ml+'</h2><div class="hint">هەیڤ بوری؛ بەری گرتنێ ڤان پشکنە. یاسا: پارێ هاتیە وەرگرتن/دان دچیتە د حسابێ دا، یێ مای دەینە.</div>'
-  +'<table class="rep mst"><tr><th></th><th class="n">IQD</th><th class="n">USD</th></tr>'+r('داهات (هاتیە وەرگرتن)',mc.inc)+r('− مختەبەر (هاتیە دان)',mc.lab)+r('− مووچە',mc.sal)+r('− هەڤپشک / ئیمپلانت',mc.jexp)+r('= قازانجێ هەڤپشک',mc.net,'tot')+r('پشکا شیلانێ ½',hs)+r('پشکا هەڤپشکی ½',hs)+r('− مەسرەفێن کلینیکێ',mc.cexp)+r('− مەکتەب (هاتیە دان)',mc.sup)+r('= یا شیلانێ دمینیت',sh,'tot')+'</table>'
+  +'<table class="rep mst"><tr><th></th><th class="n">IQD</th><th class="n">USD</th></tr>'+r('داهات (هاتیە وەرگرتن)',mc.inc)+r('− مختەبەر (هاتیە دان)',mc.lab)+r('− ئیمپلانت Rhadex',mc.imp)+r('− مووچە',mc.sal)+r('− هەڤپشک / ئیمپلانت',mc.jexp)+r('= قازانجێ هەڤپشک',mc.net,'tot')+r('پشکا شیلانێ ½',hs)+r('پشکا هەڤپشکی ½',hs)+r('− مەسرەفێن کلینیکێ',mc.cexp)+r('− مەکتەب (هاتیە دان)',mc.sup)+r('= یا شیلانێ دمینیت',sh,'tot')+'</table>'
   +'<div class="msl">'
   +ck(monthPaid('salary',m),'مووچێ هاریکاری ('+esc(DB.set.emp||'')+') هاتیە تۆمارکرن','<button class="btn sm" data-act="paySalary" data-pm="'+m+'">تۆمار بکە</button>')
   +ck(msImplant(m),'ئیمپلانت هاتیە تۆمارکرن','<button class="btn sm" data-act="payImplant" data-pm="'+m+'">تۆمار بکە</button>')
@@ -2244,5 +2247,124 @@ new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(run);}}).obs
 document.addEventListener('input',function(ev){if(ev.target&&(ev.target.id==='fPat'||ev.target.id==='rxPat')){run();if(ev.target.id==='rxPat'){var a=document.getElementById('rxAge');var g=pmAge(ev.target.value.trim());if(a&&g&&!a.value)a.value=g;}}});
 run();})();
 </script>
+<style id="lacivert-tema-1215">
+/* 15.12.2026: Sky King lacivert-altın tema (sadece ekranda; yazdırma/PDF etkilenmez). Aşağıdaki satırlar eski açık renkleri koyuya çevirir. */
+@media screen{
+:root,:root[data-theme]{--navy:#091536;--navy2:#14286A;--sky:#7DB8FF;--sky2:#1B3478;--ink:#FFFFFF;--muted:#AEB9DD;--line:#2A3F86;--bg:#0B1A45;--card:#14286A;
+ --pos:#4FE08F;--neg:#FF6B6B;--warn:#F2C64F;--gold:#D4AF37;--acc:#7DB8FF;color-scheme:dark}
+html,body{background:#0B1A45!important;color:#fff}
+input:not(.skp *),select:not(.skp *),textarea:not(.skp *){background:#0B1A45!important;border-color:#2A3F86!important;color:#fff!important}
+input::placeholder,textarea::placeholder{color:#7F8CB8!important}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.85) sepia(1) saturate(3) hue-rotate(5deg)}
+[style*="background:#fdecea"]:not(.skp *){background:#4A1E30!important}[style*="background:#fff4e5"]:not(.skp *){background:#3A3420!important}[style*="background:#fff;"]:not(.skp *),[style*="background:#fff\""]:not(.skp *){background:#14286A!important}
+[style*="color:var(--navy)"]:not(.skp *){color:#F0D27A!important}
+.skp .jtag,.skp .jnote{display:none}
+.jtag{font-size:.7rem;font-weight:700;color:#F0D27A;border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle}
+.jnote{border-color:rgba(212,175,55,.55)!important;color:#F3E2A6;font-size:.9rem;line-height:1.6}
+.hrow img:not(.skp *):not(.skp){background:#14286A!important}
+.btn:not(.skp *):not(.skp){background:#14286A!important}
+.fld input:not(.skp *):not(.skp),.fld select:not(.skp *):not(.skp),.fld textarea:not(.skp *):not(.skp){background:#14286A!important}
+.seg button:not(.skp *):not(.skp){background:#14286A!important}
+.badge.due:not(.skp *):not(.skp){background:#4A1E30!important}
+.badge.ok:not(.skp *):not(.skp){background:#123E3A!important}
+.badge.f:not(.skp *):not(.skp){background:#4A1E3A!important;color:#FF9AC8!important}
+.badge.m:not(.skp *):not(.skp){background:#1B3478!important;color:#8CC4FF!important}
+.chart:not(.skp *):not(.skp){background:#102257!important}
+.midline:not(.skp *):not(.skp){background:#2A3F86!important}
+.mini:not(.skp *):not(.skp){background:#102257!important}
+.mini.del:not(.skp *):not(.skp){background:#4A1E30!important}
+.toast button:not(.skp *):not(.skp){background:#14286A!important}
+.sheet:not(.skp *):not(.skp){background:#14286A!important}
+.search:not(.skp *):not(.skp){background:#14286A!important}
+.hk:not(.skp *):not(.skp){background:#14286A!important}
+.hk .hki:not(.skp *):not(.skp){background:#1B3478!important;color:#8CC4FF!important}
+.hk.g .hki:not(.skp *):not(.skp){background:#123E3A!important;color:#4FE08F!important}
+.hk.b .hki:not(.skp *):not(.skp){background:#1B3478!important;color:#8CC4FF!important}
+.hk.r .hki:not(.skp *):not(.skp){background:#4A1E30!important;color:#FF6B6B!important}
+.hk.p .hki:not(.skp *):not(.skp){background:#2A2A6A!important;color:#B9AEFF!important}
+.hk.o .hki:not(.skp *):not(.skp){background:#3A3420!important;color:#F2C64F!important}
+.hrf:not(.skp *):not(.skp),.mini:not(.skp *):not(.skp){background:#14286A!important}
+.mini:not(.skp *):not(.skp){color:#8CC4FF!important}
+.mini.del:not(.skp *):not(.skp),.mini[data-act="delTx"]:not(.skp *):not(.skp){color:#FF6B6B!important}
+.mini.pay:not(.skp *):not(.skp){color:#4FE08F!important}
+input:not(.skp *):not(.skp),select:not(.skp *):not(.skp),textarea:not(.skp *):not(.skp),.search:not(.skp *):not(.skp){background:#14286A!important}
+.htabs:not(.skp *):not(.skp){background:#1B3478!important}
+.htabs button.on:not(.skp *):not(.skp){background:#14286A!important}
+.ot thead th:not(.skp *):not(.skp){background:#0B1A45!important}
+.sheet:before:not(.skp *):not(.skp){background:#2A3F86!important}
+header:not(.skp *):not(.skp){background:rgba(11,26,69,.96)!important}
+.hpill:not(.skp *):not(.skp),.langbtn:not(.skp *):not(.skp){background:#102257!important}
+nav.tabs:not(.skp *):not(.skp){background:rgba(11,26,69,.97)!important}
+.tab:not(.skp *):not(.skp){color:#AEB9DD!important}
+.tab.on:not(.skp *):not(.skp){background:#1B3478!important}
+.toast button:not(.skp *):not(.skp){color:#F0D27A!important}
+.bk112 button:not(.skp *):not(.skp){background:#14286A!important;border:1px solid #2A3F86!important;color:#F0D27A!important}
+.msk.ok:not(.skp *):not(.skp){background:#123E3A!important}
+.msk.no:not(.skp *):not(.skp){background:#4A1E30!important}
+.rxhome:not(.skp *):not(.skp){background:#14286A!important;color:#8CC4FF!important}
+.rxq .chip:not(.skp *):not(.skp){color:#F0D27A!important}
+.rxr:not(.skp *):not(.skp){border:1px solid #2A3F86!important;background:#14286A!important}
+.rxdel:not(.skp *):not(.skp){background:#14286A!important;color:#FF6B6B!important}
+.pmb:not(.skp *):not(.skp){background:#4A1E30!important;color:#FF8C8C!important}
+.pmtags span:not(.skp *):not(.skp){background:#4A1E30!important;color:#FF8C8C!important}
+.pmc label:not(.skp *):not(.skp){border:1px solid #2A3F86!important;background:#14286A!important}
+.pmc label.on:not(.skp *):not(.skp){background:#4A1E30!important;color:#FF8C8C!important}
+.card h2:not(.skp *):not(.skp),.stat .v:not(.skp *):not(.skp),.sheet h2:not(.skp *):not(.skp),.monthbar b:not(.skp *):not(.skp),header:not(.skp *):not(.skp),.htitle b:not(.skp *):not(.skp),.hpill:not(.skp *):not(.skp),.langbtn:not(.skp *):not(.skp),.tab.on:not(.skp *):not(.skp),.card h2 .ic:not(.skp *):not(.skp),.sheet h2 .ic:not(.skp *):not(.skp),.badge:not(.skp *):not(.skp),.hk .hki:not(.skp *):not(.skp),.mini:not(.skp *):not(.skp),.rxhome:not(.skp *):not(.skp),.rxq .chip:not(.skp *):not(.skp),b.lnk:not(.skp *):not(.skp),.hkv:not(.skp *):not(.skp){color:#F0D27A!important}
+.fld label:not(.skp *):not(.skp),.sugg button:not(.skp *):not(.skp),.icw:not(.skp *):not(.skp){color:#C9D2EE!important}
+.toast button:not(.skp *):not(.skp){color:#0B1A45!important}
+.bk112 button:not(.skp *):not(.skp){color:#F0D27A!important;border-color:rgba(212,175,55,.5)!important}
+.card:not(.skp *):not(.skp),.row:not(.skp *):not(.skp){border-color:#2A3F86}
+.btn.pri .icw:not(.skp *):not(.skp),button.pri .icw:not(.skp *):not(.skp){color:inherit!important}
+.rhub .rh:not(.skp *):not(.skp){background:#14286A!important;color:#fff!important;border:1px solid rgba(212,175,55,.45)!important;box-shadow:none!important}
+.rhub .rh svg:not(.skp *):not(.skp){color:#F0D27A}
+.hero:not(.skp *):not(.skp){background:linear-gradient(135deg,#091536 0%,#14286A 60%,#1B3478 100%)!important;border:1px solid rgba(212,175,55,.5)!important}
+header:not(.skp *):not(.skp),.top:not(.skp *):not(.skp),.appbar:not(.skp *):not(.skp){background:#091536!important;border-bottom:2px solid #D4AF37}
+.btn.pri:not(.skp *):not(.skp),button.pri:not(.skp *):not(.skp){background:linear-gradient(180deg,#E2BD52,#C79A2B)!important;color:#0B1A45!important;border-color:#C79A2B!important}
+[style*="color:#0b2e4f"]:not(.skp *){color:#F0D27A!important}
+[style*="color:#0d4f7c"]:not(.skp *){color:#8CC4FF!important}
+[style*="color:#0b3b5e"]:not(.skp *){color:#F0D27A!important}
+[style*="color:#0a2a47"]:not(.skp *){color:#F0D27A!important}
+[style*="color:#1565a8"]:not(.skp *){color:#8CC4FF!important}
+[style*="color:#1f6fb5"]:not(.skp *){color:#8CC4FF!important}
+[style*="color:#12805c"]:not(.skp *){color:#4FE08F!important}
+[style*="color:#c0392b"]:not(.skp *){color:#FF6B6B!important}
+[style*="color:#a3221b"]:not(.skp *){color:#FF8C8C!important}
+[style*="color:#c5221f"]:not(.skp *){color:#FF6B6B!important}
+[style*="color:#6b46c1"]:not(.skp *){color:#B9AEFF!important}
+[style*="color:#b03072"]:not(.skp *){color:#FF9AC8!important}
+[style*="color:#b7791f"]:not(.skp *){color:#F2C64F!important}
+[style*="color:#8a9aab"]:not(.skp *){color:#AEB9DD!important}
+[style*="color:#12212e"]:not(.skp *){color:#FFFFFF!important}
+[style*="color:#5b6b78"]:not(.skp *){color:#AEB9DD!important}
+[style*="color:#66788a"]:not(.skp *){color:#AEB9DD!important}
+[style*="color:#6a7c8e"]:not(.skp *){color:#AEB9DD!important}
+[style*="background:#fff"]:not(.skp *){background:#14286A!important}
+[style*="background:#ffffff"]:not(.skp *){background:#14286A!important}
+[style*="background:#fbfcfe"]:not(.skp *){background:#14286A!important}
+[style*="background:#f4f9fc"]:not(.skp *){background:#102257!important}
+[style*="background:#eef4f8"]:not(.skp *){background:#102257!important}
+[style*="background:#f3f6fa"]:not(.skp *){background:#0B1A45!important}
+[style*="background:#f1f5f9"]:not(.skp *){background:#102257!important}
+[style*="background:#e9eef4"]:not(.skp *){background:#1B3478!important}
+[style*="background:#eaf3fb"]:not(.skp *){background:#1B3478!important}
+[style*="background:#e3f0fb"]:not(.skp *){background:#1B3478!important}
+[style*="background:#e8f1fb"]:not(.skp *){background:#1B3478!important}
+[style*="background:#e8f3fb"]:not(.skp *){background:#1B3478!important}
+[style*="background:#f2f7fb"]:not(.skp *){background:#0B1A45!important}
+[style*="background:#f4f7fb"]:not(.skp *){background:#0B1A45!important}
+[style*="background:#d5dde6"]:not(.skp *){background:#2A3F86!important}
+[style*="background:#c9dbe6"]:not(.skp *){background:#2A3F86!important}
+[style*="background:#fdecec"]:not(.skp *){background:#4A1E30!important}
+[style*="background:#fdecea"]:not(.skp *){background:#4A1E30!important}
+[style*="background:#fde7f1"]:not(.skp *){background:#4A1E3A!important}
+[style*="background:#e6f4ec"]:not(.skp *){background:#123E3A!important}
+[style*="background:#e6f5ee"]:not(.skp *){background:#123E3A!important}
+[style*="background:#e8f6ee"]:not(.skp *){background:#123E3A!important}
+[style*="background:#f1ecfb"]:not(.skp *){background:#2A2A6A!important}
+[style*="background:#fdf3e3"]:not(.skp *){background:#3A3420!important}
+[style*="background:#fff4e5"]:not(.skp *){background:#3A3420!important}
+.skp{--navy:#0b3b5e;--navy2:#0d4f7c;--sky:#2f8fd0;--sky2:#e8f3fb;--ink:#12212e;--muted:#5b6b78;--line:#d7e3ec;--bg:#f2f7fb;--card:#ffffff;--pos:#12805c;--neg:#c0392b;--warn:#b7791f;--gold:#c9a227;--acc:#1a8fd0;color-scheme:light}
+}
+</style>
 </body>
 </html>
