@@ -202,12 +202,21 @@ h2::before{background:linear-gradient(90deg,#e3b75c,#ee2a7b,#6228d7,#00c8b4)}
 #books .pub b{font-size:17px}
 #books .cov img{height:260px}
 @media(max-width:640px){#books{grid-template-columns:1fr}}
+
+/* PRESIDENT HERO permanent */
+.top{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:101;width:min(880px,calc(100% - 28px))}
+.splash{position:relative;height:96vh;min-height:620px;margin-bottom:34px}
+.splash img{animation:splashZoom 7s ease both}
+.scrolldown{display:grid;place-items:center;width:52px;height:52px;margin:28px auto 0;border-radius:50%;border:1px solid rgba(255,255,255,.55);color:#fff;text-decoration:none;font-size:24px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);animation:bounce 1.8s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+h2{font-size:clamp(30px,5vw,44px);letter-spacing:-.5px}
+.pub{box-shadow:0 18px 42px rgba(15,23,42,.12)}
+header{box-shadow:0 28px 70px rgba(14,42,92,.35)}
 @media (max-width:380px){.stats,.acts{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
-<div class="splash" id="splash"><img src="exam-zakho.jpg?v=4" alt=""><div class="splash-txt"><small>ZAHO ÜNİVERSİTESİ</small><b>Kawar Maasom Abdulqader</b><span>Öğretim Görevlisi · Türk Dili ve Edebiyatı</span></div></div>
-<script>setTimeout(()=>{const s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(()=>s.remove(),700)}},2100)</script>
+<div class="splash" id="splash"><img src="exam-zakho.jpg?v=4" alt=""><div class="splash-txt"><small>ZAHO ÜNİVERSİTESİ</small><b>Kawar Maasom Abdulqader</b><span>Öğretim Görevlisi · Türk Dili ve Edebiyatı</span><a class="scrolldown" href="#about">↓</a></div></div>
 <div class="wrap">
   <div class="top">
     <div class="langs"><button class="pill" data-l="tr">Türkçe</button><button class="pill" data-l="en">English</button><button class="pill" data-l="ku">کوردی</button><button class="pill" data-l="ar">العربية</button><button class="pill" data-l="fa">فارسی</button></div>
