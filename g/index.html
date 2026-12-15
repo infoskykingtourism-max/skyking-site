@@ -130,7 +130,7 @@ document.documentElement.lang = lang;
 let view = 'prices', pub, site = null;
 // Link gönderildiği günün fiyatlarını gösterir: fiyat/hist/<sürüm>.json (yoksa güncel fiyatlar)
 try { pub = null;
-  if (tok && tok.v && !SK.DEMO) { try { const r = await fetch('hist/' + tok.v + '.json'); if (r.ok) pub = await r.json(); } catch(e){}
+  if (tok && tok.v && !SK.DEMO) { try { const r = await fetch('hist/' + tok.v + '.json'); if (r.ok) pub = JSON.parse(SK.FIXURL(await r.text())); } catch(e){}
     if (!pub) pub = await SK.ghRaw('hist/' + tok.v + '.json'); }   // yeni kaydedilmiş fiyat: site yayını gelmeden de doğru fiyat
   if (!pub) pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
 const dest = tok && (SK.findDest(pub.dests, tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
@@ -139,7 +139,7 @@ const MP = MAN && !dest.base;     // program ve sesler: İstanbul – elle'de İ
 const BV = ((document.querySelector('script[src*="common.js"]') || {}).src || '').split('v=')[1] || '';   // her yayında yenilensin
 const SITES = {};                 // şehir → eski sitedeki otel kartları (fotoğraf, video…)
 const wa = pub.settings.wa || [];
-const NAVY = s => String(s || '').split('skyking-tours/img/ccfd13b652f12043.jpg').join('skyking-site/img/sk-hero-navy.jpg');   // 05.12.2026: lacivert logo
+const NAVY = s => String(s || '').split('skyking-tours/img/ccfd13b652f12043.jpg').join('skyking-site/img/ccfd13b652f12043.jpg').split('skyking-site/img/ccfd13b652f12043.jpg').join('skyking-site/img/sk-hero-navy.jpg');   // 05.12.2026: lacivert logo
 const logo = pub.settings.logo ? `<img src="${esc(NAVY(pub.settings.logo))}" alt="Sky King" onerror="this.remove()">` : '';
 const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
 window.addEventListener('hashchange', () => { if (!SK.DEMO) location.reload(); });
@@ -283,7 +283,7 @@ let FOOT = null;
 async function loadFoot(){
   if (FOOT) return FOOT;
   try {
-    const base = new URL('index.html', new URL(pub.settings.siteBase || SK.CFG.siteBase, document.baseURI)).href;
+    const base = new URL('index.html', new URL(SK.FIXURL(pub.settings.siteBase || SK.CFG.siteBase), document.baseURI)).href;
     const html = await (await fetch(base)).text();
     const abs = u => new URL(u, base).href;
     const fix = h => h.replace(/(src|poster|data-src)="(?!https?:|data:)([^"]+)"/g, (m, k, u) => `${k}="${abs(u)}"`);

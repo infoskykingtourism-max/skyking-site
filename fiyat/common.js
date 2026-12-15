@@ -5,11 +5,13 @@
   const SK = (window.SK = window.SK || {});
 
   /* ---------- Ayarlar ---------- */
+  // 15.12.2026: eski skyking-tours sitesi kaldırıldı; şifreli veride kalan eski adresler yüklenirken skyking-site'a çevrilir
+  SK.FIXURL = s => String(s == null ? '' : s).split('infoskykingtourism-max.github.io/skyking-tours/').join('infoskykingtourism-max.github.io/skyking-site/');
   SK.CFG = Object.assign({
     publicUrl: 'public.json',          // müşteri sayfasının okuduğu SATIŞ fiyatları (maliyet yok)
     empUrl: 'emp.enc.json',            // çalışan sayfasının verisi (şifreli, çalışan kodu ile açılır)
     adminUrl: 'admin.enc.json',        // şifreli yönetici verisi
-    siteBase: 'https://infoskykingtourism-max.github.io/skyking-tours/turkey/',   // istanbul.html vb. sayfaların yeri
+    siteBase: 'https://infoskykingtourism-max.github.io/skyking-site/turkey/',   // istanbul.html vb. sayfaların yeri
     teklifPage: 'teklif.html',
     shortPage: '../g/',               // müşteriye giden kısa link: .../skyking-site/g/#kod
     nights: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], defNights: 6,   // fiyat tablosu (pt) bu gecelerle kayıtlı – değiştirme
@@ -398,8 +400,8 @@
     if (!m) return null;
     const s = String(tok).slice(0, String(tok).lastIndexOf('-'));
     if (SK.ck(s + (enc != null ? '~' + enc : '') + (me ? '#' + me : '') + (mn ? '#n' + mn : '')).slice(0, 4) !== m[9]) return null;
-    let ML = []; if (me) { try { ML = JSON.parse(ub64u(me)) || []; } catch (e) { return null; } }
-    if (mn) { try { ML = ub64u(mn).split('\n').map(r => { const f = r.split('\t'); return [f[0] || '', f[1] || '', f[2] ? 'https://' + f[2] : '']; }); } catch (e) { return null; } }
+    let ML = []; if (me) { try { ML = JSON.parse(SK.FIXURL(ub64u(me))) || []; } catch (e) { return null; } }
+    if (mn) { try { ML = ub64u(mn).split('\n').map(r => { const f = r.split('\t'); return [f[0] || '', f[1] || '', f[2] ? 'https://' + SK.FIXURL(f[2]) : '']; }); } catch (e) { return null; } }
     let bt = null; if (enc != null) { try { bt = ub64u(enc); } catch (e) { return null; } }
     const y = Object.keys(SK.TYPES).find(k => k[0] === m[2]); if (!y) return null;
     const o = {};
@@ -449,19 +451,19 @@
     if (SK.DEMO) return SK.buildCustomer(SK.buildEmp(SK.DEMO.admin));
     const r = await fetch(SK.CFG.publicUrl + '?v=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('public.json ' + r.status);
-    return r.json();
+    return JSON.parse(SK.FIXURL(await r.text()));
   };
 
   /* Mevcut şehir sayfasından (istanbul.html) otel fotoğrafı/videosu/sosyal medyası, tur programı ve ses kayıtları okunur */
   SK.siteCache = {};
-  // Şehir sayfasında (skyking-tours) olmayan yeni oteller: site/extra-hotels.json → { "istanbul.html": [otel, ...] }
+  // Şehir sayfasında (turkey/) olmayan yeni oteller: site/extra-hotels.json → { "istanbul.html": [otel, ...] }
   const ME = (document.currentScript && document.currentScript.src) || location.href;
   SK.siteExtra = page => (SK._ex = SK._ex || fetch(new URL('site/extra-hotels.json?v=' + Date.now(), ME).href).then(r => r.ok ? r.json() : {}).catch(() => ({})))
     .then(x => { const e = (x && x[page]) || []; return Array.isArray(e) ? { hotels: e, LV: {}, IMG: {} } : { hotels: e.hotels || [], LV: e.LV || {}, IMG: e.IMG || {} }; });
   SK.loadSite = async function (page, base) {
     if (!page) return null;
     if (SK.DEMO && SK.DEMO.site) return SK.DEMO.site[page] || null;
-    const url = new URL((base || SK.CFG.siteBase) + page, location.href).href;
+    const url = new URL(SK.FIXURL(base || SK.CFG.siteBase) + page, location.href).href;
     if (SK.siteCache[url]) return SK.siteCache[url];
     const p = (async () => {
       const html = await (await fetch(url, { priority: 'low' })).text();   // ses ve logo önce gelsin
@@ -529,7 +531,7 @@
   };
   SK.decrypt = async (box, pass) => {
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, await keyFrom(pass, fromB64(box.salt)), fromB64(box.data));
-    return JSON.parse(dec.decode(pt));
+    return JSON.parse(SK.FIXURL(dec.decode(pt)));
   };
   SK.isAdmin = (pub) => !!(pub && pub.settings.adminHash && SK.ls.get('sk_admin') === pub.settings.adminHash);
   SK.sha = async s => toB64(await crypto.subtle.digest('SHA-256', enc.encode('sk|' + s)));
