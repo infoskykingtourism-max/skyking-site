@@ -976,7 +976,7 @@ function renderSK(){const k=SKT[L]||SKT.tr;
  const tr=$("sktr");tr.innerHTML="";k.tours.forEach(([a,b],i)=>{const x=el("a");x.href=SKTOUR[i][0];x.target="_blank";x.rel="noopener";const im=el("img");im.src=SKTOUR[i][1];im.alt=a;im.loading="lazy";x.appendChild(im);const sp=el("span");sp.appendChild(el("b",null,a));sp.appendChild(el("small",null,b+" · "+k.tgo));x.appendChild(sp);tr.appendChild(x)});
  const g=$("skg");g.innerHTML="";const list=SKG.map(([f,c,ig])=>({src:f+".jpg",cap:tc(c),link:ig?IGP+ig:""}));SKG.forEach(([f],i)=>{const b=el("button");b.type="button";const im=el("img");im.src=f+".jpg";im.alt=list[i].cap;im.loading="lazy";b.appendChild(im);b.appendChild(el("span",null,list[i].cap));b.onclick=()=>openLB(list,i);g.appendChild(b)})}
 
-function renderLangs(){const t=T[L],box=$("lngs");box.innerHTML="";const pct=[100,92,65,55,45];
+function renderLangs(){const t=T[L],box=$("lngs");box.innerHTML="";const pct=[100,98,85,55,45];
  t.lng.split(" · ").forEach((x,i)=>{const m=x.match(/^(.*?)\s*\((.*)\)\s*$/);const r=el("div","lgr");r.appendChild(el("b",null,m?m[1]:x));r.appendChild(el("small",null,m?m[2]:""));const bar=el("span","bar");const fi=el("i");fi.style.width=pct[i]+"%";bar.appendChild(fi);r.appendChild(bar);box.appendChild(r)})}
 
 function setLang(l){L=l;const t=T[l],r=document.documentElement;r.lang=l;r.dir=t.dir;
