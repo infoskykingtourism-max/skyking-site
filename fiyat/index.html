@@ -63,7 +63,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1796898727"></script>
+<script src="common.js?v=1797368215"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -71,8 +71,18 @@ const app = $('#app');
 let pub;
 // Çalışan verisi şifreli (emp.enc.json): çalışan kodu bu cihazda bir defa girilir, sonra sorulmaz
 async function gate(msg){
-  const saved = SK.ls.get('sk_emp');
-  if (saved || SK.DEMO) { try { pub = await SK.loadEmp(saved); return start(); } catch(e){ if (!/emp \d/.test(e.message)) SK.ls.del('sk_emp'); else { app.innerHTML = `<div class="card err">داتا نەهاتە بارکرن: ${esc(e.message)}</div>`; return; } } }
+  let saved = SK.ls.get('sk_emp');
+  if (!saved && !SK.DEMO) saved = await SK.empFromAdmin();
+  if (saved || SK.DEMO) {
+    for (let i = 0; i < 3; i++) {
+      try { pub = await SK.loadEmp(saved); return start(); }
+      catch(e){
+        if (SK.badKey(e)) { const c = await SK.empFromAdmin(); if (c && c !== saved) { saved = c; continue; } SK.ls.del('sk_emp'); break; }   // kod değişmiş
+        if (i === 2) { app.innerHTML = `<div class="card err" style="max-width:380px;margin:40px auto">داتا نەهاتە بارکرن، ئینتەرنێتێ کونترۆل بکە.<br><small>${esc(e.message)}</small><br><button class="btn" id="rt" style="margin-top:12px">دووبارە</button></div>`; $('#rt').onclick = () => gate(); return; }
+        await SK.sleep(1500);
+      }
+    }
+  }
   app.innerHTML = `<div class="card" style="max-width:380px;margin:40px auto"><label>کۆدێ کارمەندی بنڤیسە</label><input id="pin" type="password" inputmode="numeric" class="big" autocomplete="off">
     <button class="btn" id="go" style="width:100%;justify-content:center;margin-top:12px">چوونە ژوور</button><p class="mut" id="pmsg" style="font-size:13px">${esc(msg||'')}</p></div>`;
   const go = async () => { const c = $('#pin').value.trim(); $('#pmsg').textContent = '...';

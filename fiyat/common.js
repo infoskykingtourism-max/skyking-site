@@ -652,6 +652,22 @@
   };
 
   SK.ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
+  // 15.12.2026: kod/şifre bu cihazda kalıcı: sadece şifre gerçekten yanlışsa (çözülemezse) silinir, internet hatasında silinmez
+  SK.badKey = e => !!e && (e.name === 'OperationError' || e.message === 'pw');
+  SK.sleep = ms => new Promise(r => setTimeout(r, ms));
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { }
+  // yönetici dosyası: önce GitHub'daki en son hali, olmazsa yayındaki kopya
+  SK.loadAdminBox = async function () {
+    const g = await SK.ghRaw(SK.CFG.adminUrl); if (g) return g;
+    const r = await fetch(SK.CFG.adminUrl + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('Yönetici dosyası bulunamadı (' + r.status + ')');
+    return r.json();
+  };
+  // bu cihazda yönetici şifresi kayıtlıysa çalışan kodu ayrıca sorulmaz
+  SK.empFromAdmin = async function () {
+    const ap = SK.ls.get('sk_ap'); if (!ap) return null;
+    try { const A = await SK.decrypt(await SK.loadAdminBox(), ap); const c = A && A.settings && A.settings.empCode; if (c) SK.ls.set('sk_emp', c); return c || null; } catch (e) { return null; }
+  };
   SK.ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { } } };
   SK.ask = (msg, def) => { if (SK.DEMO) return def === undefined ? true : def; return def === undefined ? confirm(msg) : prompt(msg, def); };
   SK.saveBlob = (blob, name) => {
