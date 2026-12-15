@@ -176,10 +176,23 @@ h2::before{background:linear-gradient(90deg,#e3b75c,#ee2a7b,#6228d7,#00c8b4)}
 .gcard span{background:linear-gradient(90deg,rgba(98,40,215,.85),rgba(238,43,123,.85))}
 .quick a:nth-child(4n+1){border-color:#e3b75c}.quick a:nth-child(4n+2){border-color:#00c8b4}.quick a:nth-child(4n+3){border-color:#ee2a7b}.quick a:nth-child(4n){border-color:#38bdf8}
 .about{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 80%,#6228d7 20%),var(--card))}
+.splash{position:fixed;inset:0;z-index:100;background:#07122b;display:grid;place-items:end center;overflow:hidden;transition:opacity .65s,visibility .65s}
+.splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;opacity:.88;animation:splashZoom 2.4s ease both}
+.splash::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,18,43,.08),rgba(7,18,43,.88) 78%)}
+.splash-txt{position:relative;z-index:2;text-align:center;color:#fff;padding:0 22px 64px;animation:splashUp 1s .25s ease both}
+.splash-txt small{letter-spacing:5px;font-weight:800;color:#ffd166;font-size:13px}
+.splash-txt b{display:block;font-size:clamp(34px,7vw,64px);line-height:1.05;margin:12px 0;text-shadow:0 8px 35px rgba(0,0,0,.55)}
+.splash-txt span{font-size:clamp(15px,3vw,21px);color:#e6eeff}
+.splash.hide{opacity:0;visibility:hidden}
+@keyframes splashZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes splashUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.splash{display:none}}
 @media (max-width:380px){.stats,.acts{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+<div class="splash" id="splash"><img src="exam-zakho.jpg?v=4" alt=""><div class="splash-txt"><small>ZAHO ÜNİVERSİTESİ</small><b>Kawar Maasom Abdulqader</b><span>Öğretim Görevlisi · Türk Dili ve Edebiyatı</span></div></div>
+<script>setTimeout(()=>{const s=document.getElementById('splash');if(s){s.classList.add('hide');setTimeout(()=>s.remove(),700)}},2100)</script>
 <div class="wrap">
   <div class="top">
     <div class="langs"><button class="pill" data-l="tr">Türkçe</button><button class="pill" data-l="en">English</button><button class="pill" data-l="ku">کوردی</button><button class="pill" data-l="ar">العربية</button><button class="pill" data-l="fa">فارسی</button></div>
