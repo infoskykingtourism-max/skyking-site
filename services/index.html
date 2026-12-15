@@ -285,6 +285,13 @@ footer h4,footer a{text-align:start}
  .stat{padding:9px 4px}
 }
 [dir="ltr"] body{font-family:'Montserrat','Noto Naskh Arabic',sans-serif}
+/* embed: profil sayfası içinde tam yükseklik, iç kaydırma yok */
+html.emb,html.emb body{overflow:hidden}
+html.emb .hero{min-height:var(--pvh,100svh)}
+@media(max-width:640px){html.emb .hero .bgimg{height:calc(var(--pvh,100svh)*.44)}}
+html.emb .wafloat{display:none}
+html.emb #lb{inset:auto 0;top:var(--lbt,0px);height:var(--lbh,100vh)}
+html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
 </style>
 </head>
 <body>
@@ -583,6 +590,28 @@ window.addEventListener('scroll',()=>{document.getElementById('hdr').classList.t
 setLang('ku');
 window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('pre').classList.add('done'); counters();},650);});
 setTimeout(()=>{document.getElementById('pre').classList.add('done'); counters();},2600);
+/* embed: iframe içindeyse yüksekliği içeriğe göre ayarla, sayfa normal aşağı insin */
+(function(){
+  if(window.self===window.top)return;
+  let F,P;try{F=window.frameElement;P=window.parent;if(!F||!P.document)return;}catch(e){return;}
+  const R=document.documentElement;R.classList.add('emb');
+  F.setAttribute('scrolling','no');F.style.overflow='hidden';
+  let w=0;const setV=()=>{if(P.innerWidth!==w){w=P.innerWidth;R.style.setProperty('--pvh',P.innerHeight+'px');}};
+  let lh=0;const fit=()=>{setV();const h=Math.ceil(document.body.offsetHeight);if(h&&Math.abs(h-lh)>1){lh=h;F.style.height=h+'px';}};
+  fit();
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
+  window.addEventListener('load',fit);P.addEventListener('resize',fit);
+  document.addEventListener('load',e=>{if(e.target.tagName==='IMG')fit();},true);
+  const vis=()=>{const hd=P.document.getElementById('hdr'),mb=P.document.getElementById('mbar');
+    let a=hd?Math.max(0,hd.getBoundingClientRect().bottom):0,b=P.innerHeight;
+    if(mb&&mb.offsetHeight)b=Math.min(b,mb.getBoundingClientRect().top);return [a,b];};
+  const _o=openLB;openLB=function(src){const [a,b]=vis(),ft=F.getBoundingClientRect().top;
+    R.style.setProperty('--lbt',Math.max(0,a-ft)+'px');R.style.setProperty('--lbh',Math.max(200,b-a)+'px');_o(src);};
+  document.addEventListener('click',e=>{const l=e.target.closest('a[href^="#"]');if(!l)return;
+    const id=l.getAttribute('href');const el=id.length>1?document.querySelector(id):document.body;if(!el)return;
+    e.preventDefault();const [a]=vis();
+    P.scrollTo({top:P.scrollY+F.getBoundingClientRect().top+el.getBoundingClientRect().top-a-6,behavior:'smooth'});});
+})();
 </script>
 </body>
 <!-- v4 -->
