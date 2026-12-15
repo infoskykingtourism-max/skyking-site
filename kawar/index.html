@@ -75,6 +75,34 @@ button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
  .nav .mcv{display:block;margin-top:10px;text-align:center;background:var(--navy);color:#fff;border-radius:10px;border:0}
 }
 .nav .mcv{display:none}
+/* official header */
+.hdr{background:linear-gradient(180deg,#0d2246,#0a1b36);border-bottom:0;box-shadow:0 8px 24px rgba(5,14,30,.28)}
+.hdr::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 18%,var(--gold2) 50%,var(--gold) 82%,transparent)}
+.hdr .crest{box-shadow:inset 0 0 0 1.5px var(--gold2),0 0 0 3px #0a1b36,0 0 0 4.5px var(--gold)}
+.hdr .brand b{color:#fff;letter-spacing:.2px}
+.hdr .brand small{color:var(--gold2);font-weight:600;letter-spacing:.3px;margin-top:2px}
+.hdr .nav a{color:#c9d3e6}.hdr .nav a:hover,.hdr .nav a.on{color:#fff}
+.hdr .hcv{color:#f3d48a}.hdr .hcv:hover{color:#1a1407}
+.hseal{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 0 0 1.5px var(--gold)}
+.hseal img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.hdr .brand>span:last-child{min-width:0}
+.hdr .brand b{overflow:hidden;text-overflow:ellipsis}
+.hdr .brand{flex:0 1 auto}
+.hdr .menu{border:1.5px solid rgba(228,199,125,.55);color:#f3d48a;background:rgba(255,255,255,.04)}
+@media(max-width:1020px){
+ .hseal{margin-inline-start:auto}.hdr .menu{margin-inline-start:0}
+ .hdr .nav a{color:#3a4458}.hdr .nav a:hover{color:var(--navy)}
+ .hdr .nav .mcv{color:#fff}
+}
+@media(max-width:620px){
+ .hdr .wrap{gap:10px;min-height:64px}
+ .hdr .brand{gap:10px}
+ .hdr .brand small{display:block;font-size:11.5px}
+ .hdr .brand b{font-size:16px}
+ .hseal{width:38px;height:38px}
+ .hdr .menu{width:40px;height:40px}
+}
+@media(max-width:360px){.hseal{display:none}.hdr .menu{margin-inline-start:auto}}
 
 /* hero */
 .hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(900px 520px at 85% 20%,rgba(198,161,75,.20),transparent 62%),radial-gradient(800px 600px at 0% 100%,rgba(40,80,150,.45),transparent 60%),linear-gradient(160deg,#0c2142,var(--navy) 55%,#07142a)}
@@ -522,6 +550,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
   <a class="mcv" href="cv.pdf" target="_blank" rel="noopener" data-t="cv"></a>
  </nav>
  <a class="hcv" href="cv.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="cv"></span></a>
+ <span class="hseal"><img data-logo="zakho" alt="University of Zakho"></span>
  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
 
