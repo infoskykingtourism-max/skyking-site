@@ -363,6 +363,68 @@ html[dir=rtl] .lb .nv{transform:translateY(-50%) scaleX(-1)}
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .js .rv.in{opacity:1;transform:none}
 
+
+/* ===== live video / mobile (v2) ===== */
+.hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;filter:blur(1.5px) saturate(.5);pointer-events:none}
+.hero .wrap{z-index:1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.lv{display:inline-flex;align-items:center;gap:6px;background:#ef4444;color:#fff;font:800 10.5px/1 var(--sans);letter-spacing:1.2px;border-radius:999px;padding:5px 9px 5px 8px;text-transform:uppercase}
+html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
+.lv i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.livebub{position:absolute;inset-inline-end:-14px;top:28px;width:124px;height:124px;border-radius:50%;z-index:3;cursor:pointer;border:0;padding:0;background:none}
+.livebub video{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.45);background:#0a1b36;position:relative;z-index:1}
+.livebub::before,.livebub::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold2);animation:ring 2.4s infinite}
+.livebub::after{animation-delay:1.2s}
+.livebub .lv{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:2;white-space:nowrap}
+.livesec{background:linear-gradient(180deg,#07142a,#0c2142);color:#fff;padding:72px 0 64px;overflow:hidden}
+.livesec .sh h2{color:#fff}.livesec .kick{color:var(--gold2)}.livesec .sh p{color:#aab7cf}
+.reels{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(22px,calc((100vw - var(--wrap))/2 + 22px)) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.reels::-webkit-scrollbar{display:none}
+.reel{flex:0 0 clamp(170px,23vw,230px);aspect-ratio:9/16;border-radius:20px;overflow:hidden;position:relative;scroll-snap-align:center;background:#000;cursor:pointer;border:0;padding:0;box-shadow:0 20px 50px rgba(0,0,0,.45);outline:1px solid rgba(228,199,125,.25)}
+.reel video{width:100%;height:100%;object-fit:cover;display:block}
+.reel .lv{position:absolute;top:12px;inset-inline-start:12px}
+.reel .rc{position:absolute;inset-inline:0;bottom:0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(5,12,26,.9));color:#fff;font-weight:700;font-size:14px;text-align:start}
+.reel .rb{position:absolute;top:0;inset-inline:0;height:3px;background:rgba(255,255,255,.25)}
+.reel .rb i{display:block;height:100%;width:0;background:var(--gold2)}
+.reel.sq video{object-position:50% 20%}
+.vw .vid video{object-fit:cover}
+.vid{position:relative}.vid .lv{position:absolute;top:12px;inset-inline-start:12px;z-index:2}
+.cfimg{grid-column:1/-1;margin:-16px -18px 4px;height:150px;border-radius:var(--r) var(--r) 0 0;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--navy3),var(--navy))}
+.cfimg img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.cfimg .ban{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:18px 20px;color:#fff;background:radial-gradient(400px 200px at 90% 10%,rgba(198,161,75,.35),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 1px,transparent 1px 16px)}
+.cfimg .ban b{font:600 24px/1.15 "Playfair Display",Georgia,serif;color:var(--gold2);margin:0}
+.cfimg .ban small{color:#c9d3e6;font-size:13px;margin-top:6px}
+.cfimg .ban img{position:absolute;inset-inline-end:16px;bottom:14px;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:50%;padding:5px}
+.cfimg .tagc{position:absolute;bottom:10px;inset-inline-start:12px;background:rgba(10,27,54,.82);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px}
+.cf{grid-template-columns:auto 1fr;overflow:hidden}
+.sum{font-size:13.5px;color:#3a4458;line-height:1.55;margin-top:8px;border-inline-start:3px solid var(--gold);padding-inline-start:10px}
+.lb video{max-width:100%;max-height:calc(100vh - 160px);border-radius:10px;background:#000}
+/* mobile app bar */
+.mbar{display:none}
+.wafab{display:none}
+@media(max-width:760px){
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .mbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset-inline:0;bottom:0;z-index:60;background:rgba(10,27,54,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(228,199,125,.35);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ .mbar a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#aeb9cf;font-size:10.5px;font-weight:600;padding:4px 0;white-space:nowrap;overflow:hidden}
+ .mbar a svg{width:22px;height:22px}
+ .mbar a.on{color:var(--gold2)}
+ .wafab{display:grid;place-items:center;position:fixed;inset-inline-end:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:61;width:54px;height:54px;border-radius:50%;background:#25d366;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+ .wafab svg{width:30px;height:30px}
+ .hdr .wrap{min-height:60px}.crest{width:40px;height:40px;font-size:13px}
+ .hero .wrap{padding-block:34px 96px;gap:40px}
+ .portrait{width:min(300px,78%)}
+ .livebub{width:96px;height:96px;inset-inline-end:-22px;top:14px}
+ .hero h1{font-size:36px;margin:14px 0 12px}.hero .alt{font-size:16px}
+ .hero .role{font-size:15.5px}.ctas{margin-top:22px}.btn{padding:12px 18px;font-size:14.5px;flex:1}
+ .stats{margin-top:-54px}.stat{padding:16px 8px}.stat b{font-size:30px}.stat small{font-size:12px}
+ .sec{padding:56px 0}.sh{margin-bottom:26px}.sh h2{font-size:28px}
+ .livesec{padding:52px 0 44px}
+ .reel{flex-basis:58vw;border-radius:18px}
+ .lb{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ .cfimg{height:130px}
+}
 @media(max-width:1100px){.arts{grid-template-columns:1fr}.books,.hons{grid-template-columns:repeat(3,1fr)}.cg{grid-template-columns:1fr 1fr}.cg .qrc{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}.gal{columns:3}}
 @media(max-width:860px){
  .hero .wrap{grid-template-columns:1fr;gap:56px;padding-block:56px 120px}
@@ -419,7 +481,7 @@ html[dir=rtl] .lb .nv{transform:translateY(-50%) scaleX(-1)}
 </div></header>
 
 <main id="top">
-<section class="hero"><div class="wrap">
+<section class="hero"><video class="hbg" muted loop autoplay playsinline preload="auto" poster="v4.jpg" aria-hidden="true" disablepictureinpicture><source src="v4.mp4" type="video/mp4"></video><div class="wrap">
  <div>
   <div class="eyebrow" data-t="eye"></div>
   <h1><span data-t="nm"></span><span class="alt" id="altnm"></span></h1>
@@ -430,10 +492,15 @@ html[dir=rtl] .lb .nv{transform:translateY(-50%) scaleX(-1)}
   </div>
   <div class="chips" id="tg"></div>
  </div>
- <figure class="portrait"><img src="g24.jpg" alt="Kawar Maasom Abdulqader" fetchpriority="high"><figcaption class="plate"><img id="plLogo" alt=""><span><b data-t="uni"></b><small data-t="plate"></small></span></figcaption></figure>
+ <figure class="portrait"><button type="button" class="livebub" id="liveBub" aria-label="Live"><video muted loop autoplay playsinline preload="auto" poster="avatar.jpg" disablepictureinpicture><source src="avatar.mp4" type="video/mp4"></video><span class="lv"><i></i><span data-t="live"></span></span></button><img src="g24.jpg" alt="Kawar Maasom Abdulqader" fetchpriority="high"><figcaption class="plate"><img id="plLogo" alt=""><span><b data-t="uni"></b><small data-t="plate"></small></span></figcaption></figure>
 </div></section>
 
 <div class="stats"><div class="wrap"><div class="box" id="stats"></div></div></div>
+
+<section class="livesec" id="live">
+ <div class="wrap"><div class="sh rv"><span class="kick"><span class="lv" style="margin-inline-end:4px"><i></i><span data-t="live"></span></span></span><h2 data-t="lvh"></h2><p data-t="lvl"></p></div></div>
+ <div class="reels" id="reels"></div>
+</section>
 
 <section class="sec" id="about"><div class="wrap about">
  <div class="aphoto rv"><img src="exam-zakho.jpg?v=4" alt="" loading="lazy"><div class="avc"><video id="avv" muted loop playsinline autoplay preload="metadata" poster="avatar.jpg" disablepictureinpicture aria-hidden="true"><source src="avatar.mp4" type="video/mp4"></video></div></div>
@@ -482,7 +549,6 @@ html[dir=rtl] .lb .nv{transform:translateY(-50%) scaleX(-1)}
 <section class="sec alt" id="media"><div class="wrap">
  <div class="sh rv"><span class="kick" data-n="5"></span><h2 data-t="mdh"></h2></div>
  <div class="vw" id="vw"></div>
- <div class="vr" id="vr"></div>
 </div></section>
 
 <section class="sec" id="gallery"><div class="wrap">
@@ -557,10 +623,20 @@ html[dir=rtl] .lb .nv{transform:translateY(-50%) scaleX(-1)}
  <p><span data-t="note"></span><br>© <span id="yr"></span> <span data-t="nm"></span> · <span data-t="rights"></span></p>
 </div></footer>
 
+<nav class="mbar" id="mbar" aria-label="Menu">
+ <a href="#top" data-m="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-mb="0"></span></a>
+ <a href="#publications" data-m="publications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span data-mb="1"></span></a>
+ <a href="#live" data-m="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg><span data-mb="2"></span></a>
+ <a href="#books" data-m="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span data-mb="3"></span></a>
+ <a href="#contact" data-m="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2z"/><path d="m22 6-10 7L2 6"/></svg><span data-mb="4"></span></a>
+</nav>
+<a class="wafab" href="https://wa.me/9647504591112" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
+
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true">
  <button class="x" type="button" id="lbx" data-t="close"></button>
  <button class="nv pv" type="button" id="lbp" aria-label="‹">‹</button>
  <img id="lbi" alt="">
+ <video id="lbv" playsinline muted loop controls hidden></video>
  <button class="nv nx" type="button" id="lbn" aria-label="›">›</button>
  <div class="cap"><span id="lbc"></span><a id="lbl" target="_blank" rel="noopener" hidden></a></div>
 </div>
@@ -641,14 +717,17 @@ Object.values(T).forEach(t=>{t.edu[1][0]="2017";t.mem[1][3]="g5.jpg"});
 T.ku.tags=["مامۆستا ل زانکۆیا زاخۆ 📚","خودانێ کۆمپانیا سکای کینگ توریزم ✈️"];
 BK[9][3]=[14,7];
 const FP=P.map((_,i)=>i!==6&&i!==10); // articles with a real scanned first page
+// 6 = JHED 2024, 10 = TURAN-SAM: info card from the journal pages (+ real CEEOL issue cover)
+const FPX={6:{img:"a7i.jpg",sum:{tr:"Literatür taramasına dayanan çalışma, yabancı dil olarak Türkçe öğretimindeki temel sorunları (materyal, yöntem, öğrenen kaynaklı güçlükler) ve alanda önerilen çözümleri bir araya getirir.",en:"A literature-based review of the main problems in teaching Turkish as a foreign language — materials, methods and learner-related difficulties — with the solutions proposed in the field."}},
+ 10:{img:"a11i.jpg",cover:"https://www.ceeol.com/api/image/getissuecoverimage?id=picture_2024_81396.PNG",sum:{tr:"Zaho Üniversitesi Türk Dili Bölümü’nde 20 öğrenciyle yapılan çalışma, öğrencilerin özellikle Türkçe ünlülerde ve “ğ” sesinde zorlandığını gösterir ve çözüm önerileri sunar.",en:"A study with 20 students in the Turkish Department at the University of Zakho showing that learners struggle especially with Turkish vowels and the sound “ğ”, with suggested solutions."}}};
 
 /* ---- interface text ---- */
 const U={
- tr:{bio:"Biyografi",nav:["Hakkımda","Kariyer","Yayınlar","Kitaplar","Ödüller","Medya","Galeri","İletişim"],inst:"Zaho Üniversitesi · İnsani Bilimler Fakültesi · Türk Dili ve Edebiyatı Bölümü",inst2:"Öğretim Görevlisi · Zaho Üniversitesi",eye:"Resmî Akademik Web Sitesi",cta1:"Yayınları incele",cta2:"İletişime geç",plate:"İnsani Bilimler Fakültesi",st:["Makale","Bildiri","Kitap ve çeviri","Yıllık deneyim","Dil"],fInst:"Kurum",fDep:"Bölüm",fDepV:"Türk Dili ve Edebiyatı",fLoc:"Konum",fLocV:"Duhok, Kürdistan Bölgesi – Irak",fExp:"Uzmanlık",publ:"Bilimsel dergilerde yayımlanan makaleler; her birinin gerçek ilk sayfası, DOI bağlantısı ve APA kaynakçası ile.",bkl:"Türkçe öğretim setleri, ders kitapları ve Türkçeden Kürtçeye çeviriler.",mdh:"Medyada ve Sınıfta",edk:"Akademik Geçmiş",cth:"İletişim",ctl:"Akademik iş birliği, konferans davetleri ve öğrenci soruları için bana ulaşabilirsiniz.",gph:"Telefon ve E-posta",gac:"Akademik Profiller",gso:"Sosyal Medya",vcf:"Kişiyi rehbere kaydet",more:"Tüm fotoğrafları göster",less:"Daha az göster",first:"İlk sayfa",ig:"Instagram'da aç ↗",rights:"Tüm hakları saklıdır."},
- en:{bio:"Biography",nav:["About","Career","Publications","Books","Honours","Media","Gallery","Contact"],inst:"University of Zakho · Faculty of Humanities · Department of Turkish Language and Literature",inst2:"Lecturer · University of Zakho",eye:"Official Academic Website",cta1:"Explore publications",cta2:"Get in touch",plate:"Faculty of Humanities",st:["Journal articles","Conference papers","Books & translations","Years teaching","Languages"],fInst:"Institution",fDep:"Department",fDepV:"Turkish Language & Literature",fLoc:"Location",fLocV:"Duhok, Kurdistan Region – Iraq",fExp:"Expertise",publ:"Journal articles, each with its real first page, DOI link and APA citation.",bkl:"Turkish teaching sets, textbooks and translations from Turkish into Kurdish.",mdh:"In the Media & the Classroom",edk:"Academic Background",cth:"Contact",ctl:"For academic collaboration, conference invitations and student enquiries, feel free to get in touch.",gph:"Phone & Email",gac:"Academic Profiles",gso:"Social Media",vcf:"Save contact to phone",more:"Show all photos",less:"Show fewer",first:"First page",ig:"Open on Instagram ↗",rights:"All rights reserved."},
- ku:{bio:"ژیاننامە",nav:["دەربارەی من","کار","بەرهەم","پەرتوک","خەلات","میدیا","گەلەری","پەیوەندی"],inst:"زانکۆیا زاخۆ · فاکولتیا زانستێن مرۆڤایەتی · بەشێ زمان و ئەدەبێ تورکی",inst2:"مامۆستا · زانکۆیا زاخۆ",eye:"ماڵپەڕێ ئەکادیمی یێ فەرمی",cta1:"بەرهەمان ببینە",cta2:"پەیوەندیێ بکە",plate:"فاکولتیا زانستێن مرۆڤایەتی",st:["ڤەکولین","کۆنفرانس","پەرتوک و وەرگێڕان","سالێن ئەزموونێ","زمان"],fInst:"دامەزراوە",fDep:"بەش",fDepV:"زمان و ئەدەبێ تورکی",fLoc:"جه",fLocV:"دهۆک، هەرێما کوردستانێ – عێراق",fExp:"پسپۆری",publ:"ڤەکولینێن د گۆڤارێن زانستی دا بەلاڤبووین، هەر ئێک ب لاپەڕێ ئێکێ یێ ڕاستەقینە، لینکێ DOI و سەرچاوەیا APA.",bkl:"سێتێن فێرکرنا زمانێ تورکی، پەرتوکێن وانەیان و وەرگێڕان ژ تورکی بۆ کوردی.",mdh:"ل میدیایێ و ل پۆلێ دا",edk:"پاشخانا ئەکادیمی",cth:"پەیوەندی",ctl:"بۆ هەڤکاریا ئەکادیمی، داخوازیێن کۆنفرانسان و پرسیارێن قوتابیان، دشێی پەیوەندیێ ب من بکەی.",gph:"تەلەفۆن و ئیمەیل",gac:"پرۆفایلێن ئەکادیمی",gso:"تۆڕێن جڤاکی",vcf:"ژمارێ د مۆبایلێ دا پاشەکەفت بکە",more:"هەمی وێنەیان نیشان بدە",less:"کێمتر نیشان بدە",first:"لاپەڕێ ئێکێ",ig:"ل Instagram ڤەکە ↗",rights:"هەمی ماف د پاراستینە."},
- ar:{bio:"السيرة الذاتية",nav:["نبذة","المسيرة","المنشورات","الكتب","التكريمات","الإعلام","المعرض","التواصل"],inst:"جامعة زاخو · كلية العلوم الإنسانية · قسم اللغة التركية وآدابها",inst2:"مدرّس · جامعة زاخو",eye:"الموقع الأكاديمي الرسمي",cta1:"استعرض المنشورات",cta2:"تواصل معي",plate:"كلية العلوم الإنسانية",st:["بحث منشور","مشاركة في مؤتمر","كتب وترجمات","سنوات خبرة","لغات"],fInst:"المؤسسة",fDep:"القسم",fDepV:"اللغة التركية وآدابها",fLoc:"الموقع",fLocV:"دهوك، إقليم كوردستان – العراق",fExp:"التخصص",publ:"بحوث منشورة في مجلات علمية، ولكل منها صفحتها الأولى الحقيقية ورابط DOI ومرجع APA.",bkl:"سلاسل تعليم اللغة التركية والكتب المنهجية والترجمات من التركية إلى الكردية.",mdh:"في الإعلام وقاعة الدرس",edk:"الخلفية الأكاديمية",cth:"التواصل",ctl:"للتعاون الأكاديمي ودعوات المؤتمرات واستفسارات الطلبة، يسعدني تواصلكم.",gph:"الهاتف والبريد الإلكتروني",gac:"الملفات الأكاديمية",gso:"وسائل التواصل الاجتماعي",vcf:"حفظ جهة الاتصال",more:"عرض كل الصور",less:"عرض أقل",first:"الصفحة الأولى",ig:"فتح في إنستغرام ↗",rights:"جميع الحقوق محفوظة."},
- fa:{bio:"زندگی‌نامه",nav:["درباره من","سوابق","انتشارات","کتاب‌ها","افتخارات","رسانه","گالری","تماس"],inst:"دانشگاه زاخو · دانشکده علوم انسانی · گروه زبان و ادبیات ترکی",inst2:"مدرس · دانشگاه زاخو",eye:"وب‌سایت رسمی علمی",cta1:"مشاهده انتشارات",cta2:"تماس با من",plate:"دانشکده علوم انسانی",st:["مقاله","مقاله کنفرانسی","کتاب و ترجمه","سال تدریس","زبان"],fInst:"مؤسسه",fDep:"گروه",fDepV:"زبان و ادبیات ترکی",fLoc:"محل",fLocV:"دهوک، اقلیم کردستان – عراق",fExp:"تخصص",publ:"مقالات منتشرشده در مجلات علمی، هر کدام با صفحه اول واقعی، پیوند DOI و ارجاع APA.",bkl:"مجموعه‌های آموزش زبان ترکی، کتاب‌های درسی و ترجمه از ترکی به کردی.",mdh:"در رسانه و کلاس درس",edk:"پیشینه علمی",cth:"تماس",ctl:"برای همکاری علمی، دعوت به کنفرانس و پرسش‌های دانشجویان با من در تماس باشید.",gph:"تلفن و ایمیل",gac:"پروفایل‌های علمی",gso:"شبکه‌های اجتماعی",vcf:"ذخیره مخاطب در گوشی",more:"نمایش همه عکس‌ها",less:"نمایش کمتر",first:"صفحه اول",ig:"باز کردن در اینستاگرام ↗",rights:"تمامی حقوق محفوظ است."}
+ tr:{live:"Canlı",lvh:"Canlı Anlar",lvl:"Sınıftan, seminerlerden ve akademik çalışmalardan kısa anlar.",mb:["Ana sayfa","Yayınlar","Canlı","Kitaplar","İletişim"],bio:"Biyografi",nav:["Hakkımda","Kariyer","Yayınlar","Kitaplar","Ödüller","Medya","Galeri","İletişim"],inst:"Zaho Üniversitesi · İnsani Bilimler Fakültesi · Türk Dili ve Edebiyatı Bölümü",inst2:"Öğretim Görevlisi · Zaho Üniversitesi",eye:"Resmî Akademik Web Sitesi",cta1:"Yayınları incele",cta2:"İletişime geç",plate:"İnsani Bilimler Fakültesi",st:["Makale","Bildiri","Kitap ve çeviri","Yıllık deneyim","Dil"],fInst:"Kurum",fDep:"Bölüm",fDepV:"Türk Dili ve Edebiyatı",fLoc:"Konum",fLocV:"Duhok, Kürdistan Bölgesi – Irak",fExp:"Uzmanlık",publ:"Bilimsel dergilerde yayımlanan makaleler; her birinin gerçek ilk sayfası, DOI bağlantısı ve APA kaynakçası ile.",bkl:"Türkçe öğretim setleri, ders kitapları ve Türkçeden Kürtçeye çeviriler.",mdh:"Medyada ve Sınıfta",edk:"Akademik Geçmiş",cth:"İletişim",ctl:"Akademik iş birliği, konferans davetleri ve öğrenci soruları için bana ulaşabilirsiniz.",gph:"Telefon ve E-posta",gac:"Akademik Profiller",gso:"Sosyal Medya",vcf:"Kişiyi rehbere kaydet",more:"Tüm fotoğrafları göster",less:"Daha az göster",first:"İlk sayfa",ig:"Instagram'da aç ↗",rights:"Tüm hakları saklıdır."},
+ en:{live:"Live",lvh:"Live Moments",lvl:"Short moments from the classroom, seminars and academic work.",mb:["Home","Publications","Live","Books","Contact"],bio:"Biography",nav:["About","Career","Publications","Books","Honours","Media","Gallery","Contact"],inst:"University of Zakho · Faculty of Humanities · Department of Turkish Language and Literature",inst2:"Lecturer · University of Zakho",eye:"Official Academic Website",cta1:"Explore publications",cta2:"Get in touch",plate:"Faculty of Humanities",st:["Journal articles","Conference papers","Books & translations","Years teaching","Languages"],fInst:"Institution",fDep:"Department",fDepV:"Turkish Language & Literature",fLoc:"Location",fLocV:"Duhok, Kurdistan Region – Iraq",fExp:"Expertise",publ:"Journal articles, each with its real first page, DOI link and APA citation.",bkl:"Turkish teaching sets, textbooks and translations from Turkish into Kurdish.",mdh:"In the Media & the Classroom",edk:"Academic Background",cth:"Contact",ctl:"For academic collaboration, conference invitations and student enquiries, feel free to get in touch.",gph:"Phone & Email",gac:"Academic Profiles",gso:"Social Media",vcf:"Save contact to phone",more:"Show all photos",less:"Show fewer",first:"First page",ig:"Open on Instagram ↗",rights:"All rights reserved."},
+ ku:{live:"ڕاستەوخۆ",lvh:"ساتێن ڕاستەوخۆ",lvl:"ساتێن کورت ژ پۆلێ، سیمیناران و کارێن ئەکادیمی.",mb:["سەرەکی","بەرهەم","ڕاستەوخۆ","پەرتوک","پەیوەندی"],bio:"ژیاننامە",nav:["دەربارەی من","کار","بەرهەم","پەرتوک","خەلات","میدیا","گەلەری","پەیوەندی"],inst:"زانکۆیا زاخۆ · فاکولتیا زانستێن مرۆڤایەتی · بەشێ زمان و ئەدەبێ تورکی",inst2:"مامۆستا · زانکۆیا زاخۆ",eye:"ماڵپەڕێ ئەکادیمی یێ فەرمی",cta1:"بەرهەمان ببینە",cta2:"پەیوەندیێ بکە",plate:"فاکولتیا زانستێن مرۆڤایەتی",st:["ڤەکولین","کۆنفرانس","پەرتوک و وەرگێڕان","سالێن ئەزموونێ","زمان"],fInst:"دامەزراوە",fDep:"بەش",fDepV:"زمان و ئەدەبێ تورکی",fLoc:"جه",fLocV:"دهۆک، هەرێما کوردستانێ – عێراق",fExp:"پسپۆری",publ:"ڤەکولینێن د گۆڤارێن زانستی دا بەلاڤبووین، هەر ئێک ب لاپەڕێ ئێکێ یێ ڕاستەقینە، لینکێ DOI و سەرچاوەیا APA.",bkl:"سێتێن فێرکرنا زمانێ تورکی، پەرتوکێن وانەیان و وەرگێڕان ژ تورکی بۆ کوردی.",mdh:"ل میدیایێ و ل پۆلێ دا",edk:"پاشخانا ئەکادیمی",cth:"پەیوەندی",ctl:"بۆ هەڤکاریا ئەکادیمی، داخوازیێن کۆنفرانسان و پرسیارێن قوتابیان، دشێی پەیوەندیێ ب من بکەی.",gph:"تەلەفۆن و ئیمەیل",gac:"پرۆفایلێن ئەکادیمی",gso:"تۆڕێن جڤاکی",vcf:"ژمارێ د مۆبایلێ دا پاشەکەفت بکە",more:"هەمی وێنەیان نیشان بدە",less:"کێمتر نیشان بدە",first:"لاپەڕێ ئێکێ",ig:"ل Instagram ڤەکە ↗",rights:"هەمی ماف د پاراستینە."},
+ ar:{live:"مباشر",lvh:"لحظات حيّة",lvl:"لحظات قصيرة من قاعة الدرس والندوات والعمل الأكاديمي.",mb:["الرئيسية","المنشورات","مباشر","الكتب","التواصل"],bio:"السيرة الذاتية",nav:["نبذة","المسيرة","المنشورات","الكتب","التكريمات","الإعلام","المعرض","التواصل"],inst:"جامعة زاخو · كلية العلوم الإنسانية · قسم اللغة التركية وآدابها",inst2:"مدرّس · جامعة زاخو",eye:"الموقع الأكاديمي الرسمي",cta1:"استعرض المنشورات",cta2:"تواصل معي",plate:"كلية العلوم الإنسانية",st:["بحث منشور","مشاركة في مؤتمر","كتب وترجمات","سنوات خبرة","لغات"],fInst:"المؤسسة",fDep:"القسم",fDepV:"اللغة التركية وآدابها",fLoc:"الموقع",fLocV:"دهوك، إقليم كوردستان – العراق",fExp:"التخصص",publ:"بحوث منشورة في مجلات علمية، ولكل منها صفحتها الأولى الحقيقية ورابط DOI ومرجع APA.",bkl:"سلاسل تعليم اللغة التركية والكتب المنهجية والترجمات من التركية إلى الكردية.",mdh:"في الإعلام وقاعة الدرس",edk:"الخلفية الأكاديمية",cth:"التواصل",ctl:"للتعاون الأكاديمي ودعوات المؤتمرات واستفسارات الطلبة، يسعدني تواصلكم.",gph:"الهاتف والبريد الإلكتروني",gac:"الملفات الأكاديمية",gso:"وسائل التواصل الاجتماعي",vcf:"حفظ جهة الاتصال",more:"عرض كل الصور",less:"عرض أقل",first:"الصفحة الأولى",ig:"فتح في إنستغرام ↗",rights:"جميع الحقوق محفوظة."},
+ fa:{live:"زنده",lvh:"لحظه‌های زنده",lvl:"لحظه‌هایی کوتاه از کلاس درس، سمینارها و کار علمی.",mb:["خانه","انتشارات","زنده","کتاب‌ها","تماس"],bio:"زندگی‌نامه",nav:["درباره من","سوابق","انتشارات","کتاب‌ها","افتخارات","رسانه","گالری","تماس"],inst:"دانشگاه زاخو · دانشکده علوم انسانی · گروه زبان و ادبیات ترکی",inst2:"مدرس · دانشگاه زاخو",eye:"وب‌سایت رسمی علمی",cta1:"مشاهده انتشارات",cta2:"تماس با من",plate:"دانشکده علوم انسانی",st:["مقاله","مقاله کنفرانسی","کتاب و ترجمه","سال تدریس","زبان"],fInst:"مؤسسه",fDep:"گروه",fDepV:"زبان و ادبیات ترکی",fLoc:"محل",fLocV:"دهوک، اقلیم کردستان – عراق",fExp:"تخصص",publ:"مقالات منتشرشده در مجلات علمی، هر کدام با صفحه اول واقعی، پیوند DOI و ارجاع APA.",bkl:"مجموعه‌های آموزش زبان ترکی، کتاب‌های درسی و ترجمه از ترکی به کردی.",mdh:"در رسانه و کلاس درس",edk:"پیشینه علمی",cth:"تماس",ctl:"برای همکاری علمی، دعوت به کنفرانس و پرسش‌های دانشجویان با من در تماس باشید.",gph:"تلفن و ایمیل",gac:"پروفایل‌های علمی",gso:"شبکه‌های اجتماعی",vcf:"ذخیره مخاطب در گوشی",more:"نمایش همه عکس‌ها",less:"نمایش کمتر",first:"صفحه اول",ig:"باز کردن در اینستاگرام ↗",rights:"تمامی حقوق محفوظ است."}
 };
 Object.keys(U).forEach(l=>Object.assign(T[l],U[l]));
 
@@ -681,6 +760,7 @@ const GC={
  "Kütüphane":["Library","پەرتوکخانە","المكتبة","کتابخانه"],
  "Kurdistan News röportajı":["Kurdistan News interview","هەڤپەیڤین د گەل Kurdistan News","مقابلة مع Kurdistan News","مصاحبه با Kurdistan News"],
  "Xani Agency röportajı":["Xani Agency interview","هەڤپەیڤین د گەل Xani Agency","مقابلة مع Xani Agency","مصاحبه با Xani Agency"],
+ "Tanışalım":["Meet me","با یەکدو بناسین","لنتعارف","آشنا شویم"],
  "Seminer · Vygotsky":["Seminar · Vygotsky","سیمینار · ڤیگۆتسکی","ندوة · فيغوتسكي","سمینار · ویگوتسکی"]
 };
 const LI={en:0,ku:1,ar:2,fa:3};
@@ -688,18 +768,22 @@ const tc=s=>L==="tr"||!GC[s]?s:GC[s][LI[L]];
 const IGP="https://www.instagram.com/";
 const G=[["g24","Kariyer söyleşisi","p/DQoPiqODfF4/"],["g21","Ders anlatırken",""],["g26","Mezuniyet",""],["g12","Skyking ofisi","p/DgkL-W6Jqzj/"],["g25","Cihan Üniversitesi",""],["g33","Seminer",""],["g31","Ofis",""],["g15","Sempozyum","p/DQT-bFzlR-c/"],["g18","EMITT 2025","p/DFskqV5CACY/"],["g8","Mezuniyet","p/DO_aG1riv4d/"],["g34","Kütüphane",""],["g32","Kitabımla",""],["g19","Araştırmalarım","p/DEiY7GMCz6m/"],["g16","Panel","p/DLBEfaVIok5/"],["g28","Öğrencilerimle",""],["g27","Mezuniyet",""],["g29","Mezuniyet",""],["g2","Öğrencilerim","p/DerbeCdCi5K/"],["g10","Cihan Üniversitesi","reel/DXZPrW-CpuP/"],["g11","Ders zamanı","reel/DUTpsx8CrFv/"],["g9","Makale videosu","reel/DZIPNr7q2Pa/"],["g1","Araştırma","p/DfcaLD5xCy4/"],["g13","Zaho Üniversitesi","p/DRRta6EClRM/"],["g20","Akademik çalışma","p/DByUoyass0Q/"],["g6","TÖMER sınavı","p/DRMD6V7DWhp/"],["g5","Kalite belgesi","p/DZ-aW88KJAx/"],["g4","Teşekkür belgesi","p/DbRLoNQFSwL/"],["g14","Teşekkür","p/DRJx1HRCnkA/"],["g17","Eskilerden","p/DIR7yT0iiz0/"],["g30","Eskilerden",""]];
 const GN=12;
-const MD=[["v3","Kurdistan News röportajı","w"],["v7","Xani Agency röportajı","w"],["v5","Seminer · Vygotsky","r"],["v1","Ders zamanı","r"],["v4","Ders anlatırken","r"],["v2","Makale videosu","r"]];
+const MD=[["v3","Kurdistan News röportajı","w"],["v7","Xani Agency röportajı","w"]];
+const RL=[["v4","Ders anlatırken"],["avatar","Tanışalım"],["v5","Seminer · Vygotsky"],["v1","Ders zamanı"],["v2","Makale videosu"]];
 const LG={jobs:["zakho","cihan"],crs:["zakho","zakho","zakho","cihan","zakho"],edu:["van","zakho"],trn:["duhok","duhok","van"]};
 const ICO={mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>',cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',medal:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="36" r="14"/><circle cx="32" cy="36" r="9" stroke-width="1.2"/><path d="M24 23 17 6h10l5 11 5-11h10l-7 17"/><path d="M32 30l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="currentColor" stroke="none"/></svg>'};
 
 let L="tr",fy="all",fl="all",gAll=false;
 
+/* ---- live videos: play only while visible ---- */
+const VIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src&&v.dataset.src){v.src=v.dataset.src}v.muted=true;const q=v.play();q&&q.catch&&q.catch(()=>{})}else{try{v.pause()}catch(_){}}}),{threshold:.35}):null;
+function vwatch(v){v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.loop=true;if(VIO)VIO.observe(v);else{if(v.dataset.src)v.src=v.dataset.src;v.autoplay=true}}
 /* ---- lightbox ---- */
 let LBL=[],LBI=0;
 function openLB(list,i){LBL=list;LBI=i;showLB();$("lb").hidden=false;document.body.style.overflow="hidden";$("lbx").focus()}
-function showLB(){const it=LBL[LBI];$("lbi").src=it.src;$("lbi").alt=it.cap||"";$("lbc").textContent=it.cap||"";const a=$("lbl");if(it.link){a.href=it.link;a.textContent=it.linkText||T[L].ig;a.hidden=false}else a.hidden=true;$("lbp").hidden=$("lbn").hidden=LBL.length<2}
+function showLB(){const it=LBL[LBI],lv=$("lbv"),li=$("lbi");if(it.video){li.hidden=true;li.removeAttribute("src");lv.hidden=false;lv.poster=it.poster||"";if(lv.getAttribute("src")!==it.video)lv.src=it.video;lv.muted=true;const q=lv.play();q&&q.catch&&q.catch(()=>{})}else{lv.hidden=true;try{lv.pause()}catch(_){}li.hidden=false}if(!it.video)$("lbi").src=it.src;$("lbi").alt=it.cap||"";$("lbc").textContent=it.cap||"";const a=$("lbl");if(it.link){a.href=it.link;a.textContent=it.linkText||T[L].ig;a.hidden=false}else a.hidden=true;$("lbp").hidden=$("lbn").hidden=LBL.length<2}
 function stepLB(d){LBI=(LBI+d+LBL.length)%LBL.length;showLB()}
-function closeLB(){$("lb").hidden=true;$("lbi").removeAttribute("src");document.body.style.overflow=""}
+function closeLB(){$("lb").hidden=true;$("lbi").removeAttribute("src");try{$("lbv").pause()}catch(_){}document.body.style.overflow=""}
 $("lbx").onclick=closeLB;$("lbp").onclick=()=>stepLB(-1);$("lbn").onclick=()=>stepLB(1);
 $("lb").addEventListener("click",e=>{if(e.target.id==="lb")closeLB()});
 document.addEventListener("keydown",e=>{if($("lb").hidden)return;const rtl=T[L].dir==="rtl";if(e.key==="Escape")closeLB();else if(e.key==="ArrowRight")stepLB(rtl?-1:1);else if(e.key==="ArrowLeft")stepLB(rtl?1:-1)});
@@ -724,10 +808,12 @@ function renderPubs(){const t=T[L],q=$("q").value.trim().toLocaleLowerCase("tr")
   const a=el("article","art");
   const jn=j.split(",")[0].replace(/\s*\(.*?\)\s*$/,"").trim(),rest=j.slice(j.split(",")[0].length).replace(/^,\s*/,"");
   if(FP[i]){const f=el("button","fp");f.type="button";f.setAttribute("aria-label",t.first+": "+ti);const im=el("img");im.src="a"+(i+1)+".jpg?v=2";im.alt=t.first+" – "+ti;im.loading="lazy";f.appendChild(im);f.onclick=()=>openLB([{src:"a"+(i+1)+".jpg?v=2",cap:ti,link:u,linkText:t.open}],0);a.appendChild(f)}
+  else if(FPX[i]){const X=FPX[i],f=el("button","fp");f.type="button";const im=el("img");im.loading="lazy";im.alt=ti;im.src=X.cover||X.img;im.onerror=()=>{if(im.src.indexOf(X.img)<0)im.src=X.img};f.appendChild(im);f.onclick=()=>openLB([X.cover?{src:X.cover,cap:jn}:null,{src:X.img,cap:ti,link:u,linkText:t.open}].filter(Boolean),0);a.appendChild(f)}
   else{const f=el("div","fp pl");f.setAttribute("aria-hidden","true");f.appendChild(el("i",null,jn));f.appendChild(el("span",null,y));a.appendChild(f)}
   const bd=el("div");const m=el("div","meta");m.appendChild(el("span","yr",y));m.appendChild(el("span","tag",lg.toUpperCase()));m.appendChild(el("span","tag",t.ta));bd.appendChild(m);
   const h=el("h3",null,ti);h.lang=lg;bd.appendChild(h);
   const jr=el("p","jr");const em=el("em",null,jn);jr.appendChild(em);if(rest)jr.append(" · "+rest);bd.appendChild(jr);
+  if(FPX[i]){const sm=el("p","sum",FPX[i].sum[L==="tr"?"tr":"en"]);sm.dir="auto";bd.appendChild(sm)}
   const row=el("div","acts");if(u){const o=el("a","ab p",t.open);o.href=u;o.target="_blank";o.rel="noopener";row.appendChild(o)}
   const ref=apaBtn(row,APA[i]);bd.append(row,ref);a.appendChild(bd);box.appendChild(a)});
  if(!n)box.appendChild(el("p","empty",t.none));
@@ -735,7 +821,11 @@ function renderPubs(){const t=T[L],q=$("q").value.trim().toLocaleLowerCase("tr")
 
 function renderCF(){const t=T[L],box=$("cfl");box.innerHTML="";
  const rows=CF.map((c,j)=>[c[0],c[1],c[2],APA[P.length+j],"mic"]).sort((a,b)=>b[0]-a[0]);rows.push([THESIS[0],THESIS[1],t.thesis,APA_TH,"cap"]);
- rows.forEach(([y,ti,v,ap,ic])=>{const c=el("div","cf");const i=el("span","ic");i.innerHTML=ICO[ic];c.appendChild(i);const b=el("div");b.appendChild(el("span","yr",y));const h=el("b",null,ti);if(/[؀-ۿ]/.test(ti))h.className="kk";h.dir="auto";b.appendChild(h);const sm=el("small",null,v);sm.dir="auto";b.appendChild(sm);const row=el("div","acts");row.style.marginTop="10px";const ref=apaBtn(row,ap);b.append(row,ref);c.appendChild(b);box.appendChild(c)})}
+ const CFI=[["g24","50% 22%"],["ban","ICOTFL 2025","10th Int. Congress · Teaching Turkish as a Foreign Language",""],["g33","50% 40%"],["g21","50% 60%"],["ban","Kurdish Folklore","Literature · Language · History · Heritage",""],["g23","50% 62%"],["ban","Van YYÜ · 2019","Yüksek Lisans Tezi · MA Thesis","van"]];
+ rows.forEach(([y,ti,v,ap,ic],k)=>{const c=el("div","cf");const ci=CFI[k]||["ban",y,v,""],hd=el("div","cfimg");
+  if(ci[0]==="ban"){const bn=el("div","ban");bn.appendChild(el("b",null,ci[1]));bn.appendChild(el("small",null,ci[2]));if(ci[3]&&IMG["logo_"+ci[3]]){const lg=el("img");lg.src=IMG["logo_"+ci[3]];lg.alt="";bn.appendChild(lg)}hd.appendChild(bn)}
+  else{const im=el("img");im.src=ci[0]+".jpg";im.alt=ti;im.loading="lazy";if(ci[1])im.style.objectPosition=ci[1];hd.appendChild(im);const tg=el("span","tagc",t.uni);hd.appendChild(tg);hd.style.cursor="zoom-in";hd.onclick=()=>openLB([{src:ci[0]+".jpg",cap:ti}],0)}
+  c.appendChild(hd);const i=el("span","ic");i.innerHTML=ICO[ic];c.appendChild(i);const b=el("div");b.appendChild(el("span","yr",y));const h=el("b",null,ti);if(/[؀-ۿ]/.test(ti))h.className="kk";h.dir="auto";b.appendChild(h);const sm=el("small",null,v);sm.dir="auto";b.appendChild(sm);const row=el("div","acts");row.style.marginTop="10px";const ref=apaBtn(row,ap);b.append(row,ref);c.appendChild(b);box.appendChild(c)})}
 
 function renderBooks(){const box=$("bks");box.innerHTML="";
  BK.forEach(([y,ti,ku,ims])=>{const c=el("div","bk");const cv=el("button","cv");cv.type="button";const im=el("img");im.src=IMG["th"+ims[0]];im.alt=ti;im.loading="lazy";cv.appendChild(im);
@@ -753,7 +843,13 @@ function renderHon(){const t=T[L],box=$("mem"),lst=$("meml");box.innerHTML="";ls
    c.appendChild(hb);box.appendChild(c)}
   else{const c=el("div","hr");const ic=el("span","ic");ic.innerHTML=ICO.medal;const sp=el("span");info(sp);c.append(ic,sp);lst.appendChild(c)}})}
 
-function renderMedia(){const w=$("vw"),r=$("vr");if(!w.childElementCount){MD.forEach(([v,cap,k])=>{const f=el("figure","vid");const vd=el("video");vd.controls=true;vd.playsInline=true;vd.preload="none";vd.poster=v+".jpg";vd.src=v+".mp4";vd.muted=true;f.appendChild(vd);const fc=el("figcaption");fc.dataset.c=cap;f.appendChild(fc);(k==="w"?w:r).appendChild(f)})}
+function renderMedia(){const w=$("vw");if(!w.childElementCount){MD.forEach(([v,cap])=>{const f=el("figure","vid");const lvb=el("span","lv");lvb.innerHTML="<i></i><span data-t=\"live\"></span>";f.appendChild(lvb);const vd=el("video");vd.controls=true;vd.preload="none";vd.poster=v+".jpg";vd.dataset.src=v+".mp4";f.appendChild(vd);vwatch(vd);const fc=el("figcaption");fc.dataset.c=cap;f.appendChild(fc);w.appendChild(f)})}
+ const rb=$("reels");if(!rb.childElementCount){RL.forEach(([v,cap],i)=>{const b=el("button","reel"+(v==="avatar"?" sq":""));b.type="button";const vd=el("video");vd.preload="none";vd.poster=v+".jpg";vd.dataset.src=v+".mp4";vd.setAttribute("disablepictureinpicture","");b.appendChild(vd);vwatch(vd);
+   const pb=el("span","rb"),pi=el("i");pb.appendChild(pi);b.appendChild(pb);vd.addEventListener("timeupdate",()=>{if(vd.duration)pi.style.width=(vd.currentTime/vd.duration*100)+"%"});
+   const lvb=el("span","lv");lvb.innerHTML="<i></i><span data-t=\"live\"></span>";b.appendChild(lvb);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);
+   b.onclick=()=>openLB(RL.map(([x,c])=>({video:x+".mp4",poster:x+".jpg",cap:tc(c)})),i);rb.appendChild(b)})}
+ document.querySelectorAll(".reel .rc").forEach(x=>x.textContent=tc(x.dataset.c));
+ document.querySelectorAll(".lv [data-t=live]").forEach(x=>x.textContent=T[L].live);
  document.querySelectorAll(".vid figcaption").forEach(fc=>fc.textContent=tc(fc.dataset.c))}
 
 function renderGal(){const t=T[L],box=$("gal");box.innerHTML="";const list=G.map(([f,c,ig])=>({src:f+".jpg",cap:tc(c),link:ig?IGP+ig:""}));
@@ -767,6 +863,7 @@ function renderLangs(){const t=T[L],box=$("lngs");box.innerHTML="";const pct=[10
 function setLang(l){L=l;const t=T[l],r=document.documentElement;r.lang=l;r.dir=t.dir;
  document.querySelectorAll("[data-t]").forEach(e=>{const v=t[e.dataset.t];if(typeof v==="string")e.textContent=v});
  document.querySelectorAll("[data-n]").forEach(e=>e.textContent=t.nav[+e.dataset.n]);
+ document.querySelectorAll("[data-mb]").forEach(e=>e.textContent=t.mb[+e.dataset.mb]);
  document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
  $("altnm").textContent=l==="en"?"کاوار معصوم عبدالقادر":"Kawar Maasom Abdulqader";
  $("pubh").textContent=t.pubh.replace(/\s*\(.*\)\s*$/,"");$("bkh").textContent=t.bkh.replace(/\s*\(.*\)\s*$/,"");
@@ -807,6 +904,11 @@ if("IntersectionObserver"in window){
  document.querySelectorAll(".rv").forEach(x=>ro.observe(x));
 }else document.querySelectorAll(".rv").forEach(x=>x.classList.add("in"));
 
+/* hero live bubble -> full video */
+$("liveBub").onclick=()=>openLB([{video:"avatar.mp4",poster:"avatar.jpg",cap:tc("Tanışalım")}],0);
+document.querySelectorAll(".hbg,#liveBub video").forEach(v=>{v.muted=true;const q=v.play();q&&q.catch&&q.catch(()=>{})});
+/* mobile bar active */
+if("IntersectionObserver"in window){const mb=[...document.querySelectorAll("#mbar a")];const mo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==="top"?"top":e.target.id;mb.forEach(x=>x.classList.toggle("on",x.dataset.m===id))}}),{rootMargin:"-45% 0px -50% 0px"});["live","publications","books","contact"].forEach(id=>{const s=$(id);if(s)mo.observe(s)});const hs=document.querySelector(".hero");if(hs){hs.id=hs.id||"";new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mb.forEach(x=>x.classList.toggle("on",x.dataset.m==="top"))}),{rootMargin:"-45% 0px -50% 0px"}).observe(hs)}}
 /* avatar video */
 (()=>{const v=$("avv");if(!v)return;v.muted=true;if(matchMedia("(prefers-reduced-motion:reduce)").matches){v.removeAttribute("autoplay");v.pause();return}const go=()=>{const q=v.play();q&&q.catch&&q.catch(()=>{})};go();document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})})();
 
