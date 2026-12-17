@@ -1003,27 +1003,27 @@ body.hd .hbg #hdest{opacity:.55;filter:blur(3px) saturate(1.1)}
     <div class="sibs" data-sib="g"></div>
     
     <div class="doors">
-      <a class="door pdfv" href="https://deluxe-group.deluxetourism.workers.dev/pdf/istanbul-s6.pdf" target="_blank" rel="noopener">
+      <a class="door pdfv" href="pdf/istanbul-s6.pdf" target="_blank" rel="noopener">
         <div class="bg" aria-hidden="true"><img src="img/d/istanbul.jpg" alt=""></div>
         <div class="info"><h2>PDF · گروپێ ئەستەنبولێ · شەرنەخ · 6 شەڤ - 7 ڕۆژ</h2><span class="dgo" data-t="dReady"></span></div>
         <span class="pdfmark" aria-hidden="true">PDF</span>
       </a>
-      <a class="door pdfv" href="https://deluxe-group.deluxetourism.workers.dev/pdf/istanbul-s9.pdf" target="_blank" rel="noopener">
+      <a class="door pdfv" href="pdf/istanbul-s9.pdf" target="_blank" rel="noopener">
         <div class="bg" aria-hidden="true"><img src="img/d/istanbul.jpg" alt=""></div>
         <div class="info"><h2>PDF · گروپێ ئەستەنبولێ · شەرنەخ · 9 شەڤ - 10 ڕۆژ</h2><span class="dgo" data-t="dReady"></span></div>
         <span class="pdfmark" aria-hidden="true">PDF</span>
       </a>
-      <a class="door pdfv" href="https://deluxe-group.deluxetourism.workers.dev/pdf/istanbul-e6.pdf" target="_blank" rel="noopener">
+      <a class="door pdfv" href="pdf/istanbul-e6.pdf" target="_blank" rel="noopener">
         <div class="bg" aria-hidden="true"><img src="img/d/istanbul.jpg" alt=""></div>
         <div class="info"><h2>PDF · گروپێ ئەستەنبولێ · هەولێر · 7 شەڤ - 8 ڕۆژ</h2><span class="dgo" data-t="dReady"></span></div>
         <span class="pdfmark" aria-hidden="true">PDF</span>
       </a>
-      <a class="door pdfv" href="https://deluxe-group.deluxetourism.workers.dev/pdf/istanbul-d5.pdf" target="_blank" rel="noopener">
+      <a class="door pdfv" href="pdf/istanbul-d5.pdf" target="_blank" rel="noopener">
         <div class="bg" aria-hidden="true"><img src="img/d/istanbul.jpg" alt=""></div>
         <div class="info"><h2>PDF · گروپێ ئەستەنبولێ · دهۆک · 5 شەڤ - 7 ڕۆژ</h2><span class="dgo" data-t="dReady"></span></div>
         <span class="pdfmark" aria-hidden="true">PDF</span>
       </a>
-      <a class="door pdfv" href="https://deluxe-group.deluxetourism.workers.dev/pdf/istanbul-d9.pdf" target="_blank" rel="noopener">
+      <a class="door pdfv" href="pdf/istanbul-d9.pdf" target="_blank" rel="noopener">
         <div class="bg" aria-hidden="true"><img src="img/d/istanbul.jpg" alt=""></div>
         <div class="info"><h2>PDF · گروپێ ئەستەنبولێ · دهۆک · 9 شەڤ - 11 ڕۆژ</h2><span class="dgo" data-t="dReady"></span></div>
         <span class="pdfmark" aria-hidden="true">PDF</span>
@@ -1532,7 +1532,7 @@ let bfrom="e", btab="hot", bopen=-1; const BHI=[0,1,2,3,4,5,6,7,8,9,10,11,12,13]
 function renderBeirut(){ setTimeout(progOnly,0);
   const t=BT[lang], F=BFROM[bfrom];
   document.getElementById("bfrom").innerHTML=Object.keys(BFROM).map(k=>`<button type="button" class="pkc${k===bfrom?" on":""}" data-bf="${k}" aria-pressed="${k===bfrom}"><span class="pki">${PLANEI}</span><b>${lang==="ar"?"كروب بيروت":"گروپێ بەیروت"}</b><i class="pfr">${lang==="ar"?"من ":"ژ "}${BFROM[k][lang]}</i><small>${lang==="ar"?"7 ليالٍ · 8 أيام":"7 شەڤ · 8 ڕۆژ"}</small><em>${BFROM[k].days[lang]}</em></button>`).join("");
-  document.getElementById("btabs").innerHTML=Object.keys(BFROM).map(k=>{ const F=BFROM[k]; return `<a class="ptab pdfv" href="https://deluxe-group.deluxetourism.workers.dev/pdf/beirut-${k}.pdf" target="_blank" rel="noopener" role="tab"><span>PDF · گروپێ بەیروتێ · ${F.ku} · 7 شەڤ - 8 ڕۆژ</span></a>`; }).join("")+[["hot",t.hot],["prog",t.prog]].map(x=>`<button type="button" class="ptab${btab===x[0]?" on":""}" data-bt="${x[0]}" role="tab">${x[1]}</button>`).join("");
+  document.getElementById("btabs").innerHTML=Object.keys(BFROM).map(k=>{ const F=BFROM[k]; return `<a class="ptab pdfv" href="pdf/beirut-${k}.pdf" target="_blank" rel="noopener" role="tab"><span>PDF · گروپێ بەیروتێ · ${F.ku} · 7 شەڤ - 8 ڕۆژ</span></a>`; }).join("")+[["hot",t.hot],["prog",t.prog]].map(x=>`<button type="button" class="ptab${btab===x[0]?" on":""}" data-bt="${x[0]}" role="tab">${x[1]}</button>`).join("");
   let html="";
   if(btab==="hot"){
     html+=`<div class="bdays"><b>${t.days}:</b> ${F.days[lang]}</div>`+starBar(BH.map(h=>h[1]),bstar,"data-bs")+`<div class="bhl">`+BH.map((h,i)=>{ if(bstar!=="all"&&h[1]!==+bstar) return "";
@@ -2263,7 +2263,7 @@ function renderX(){ setTimeout(progOnly,0);
       const B=[...P.v.map(v=>{ const lb=pdfLab(v); return ["pdf",dimg0,null,"PDF",lb[0],lb[1],pdfFile(v)]; }),
                ["hot",D[0][3],null,HI+(V.levels?"":`<span>${nH} ${lang==="ar"?"فندق":"هوتێل"}</span>`),D[0][1],lang==="ar"?"الفنادق، الأسعار، فيديو، صور وخريطة":"هوتێل، بها، ڤیدیۆ، وێنە و نەخشە"],
                ["prog",D[1][3],D[1][4],MI+`<span>${hasProg?((V.tours||V.tsec)?(lang==="ar"?"جولات يومية":"گەشتێن ڕۆژانە"):(lang==="ar"?"برنامج يومي":"پرۆگرامێ ڕۆژانە")):(lang==="ar"?"أماكن مجانية":"جهێن بەلاش")}</span>`,D[1][1],D[1][2]]];
-      document.getElementById("xtabs").className="doors xbig"; document.getElementById("xtabs").innerHTML=B.map(x=>x[0]==="pdf"?`<a class="door pdfv" href="https://deluxe-group.deluxetourism.workers.dev/pdf/${x[6]}" target="_blank" rel="noopener"><div class="bg" aria-hidden="true"><img src="${x[1]}" alt=""></div><div class="info"><h2>${x[4]}</h2><span class="dgo">${T[lang].dReady}</span></div><span class="pdfmark" aria-hidden="true">PDF</span></a>`:`<button type="button" class="door" data-xt="${x[0]}"><div class="bg" aria-hidden="true">${x[1]?`<img src="${x[1]}" alt="">`:`<span class="nsp" style="background-image:url(${x[2]});background-position:0 0"></span>`}</div><span class="badge">${x[3]}</span><div class="info"><h2>${x[4]}</h2><p>${x[5]}</p><span class="dgo">${T[lang].dReady}</span></div>${AR}</button>`).join("");
+      document.getElementById("xtabs").className="doors xbig"; document.getElementById("xtabs").innerHTML=B.map(x=>x[0]==="pdf"?`<a class="door pdfv" href="pdf/${x[6]}" target="_blank" rel="noopener"><div class="bg" aria-hidden="true"><img src="${x[1]}" alt=""></div><div class="info"><h2>${x[4]}</h2><span class="dgo">${T[lang].dReady}</span></div><span class="pdfmark" aria-hidden="true">PDF</span></a>`:`<button type="button" class="door" data-xt="${x[0]}"><div class="bg" aria-hidden="true">${x[1]?`<img src="${x[1]}" alt="">`:`<span class="nsp" style="background-image:url(${x[2]});background-position:0 0"></span>`}</div><span class="badge">${x[3]}</span><div class="info"><h2>${x[4]}</h2><p>${x[5]}</p><span class="dgo">${T[lang].dReady}</span></div>${AR}</button>`).join("");
       document.getElementById("xbody").innerHTML=""; return; }
     { const o=D.find(x=>x[0]!==(xtab==="near"?"prog":xtab)); const ic=o[0]==="hot"?'<path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h.01M12 7h.01M15 7h.01M10 21v-4h4v4"/>':'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>';
       document.getElementById("xtabs").className="vbar"; document.getElementById("xtabs").innerHTML=`<button type="button" class="jump" data-xt="${o[0]}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${o[1]}</button>`; } }
