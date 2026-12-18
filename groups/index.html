@@ -2439,7 +2439,7 @@ function route(){
   if(v==="beirut") renderBeirut();
   if(h.startsWith("x-") && PK2[h.slice(2)]){ if(xkey!==h.slice(2)){ xkey=h.slice(2); xvar=0; xtab=null; xsub="p"; xopen=-1; xstar="all"; } v="x"; }
   if(h==="groups"||h==="packages"){ dkind="g"; renderDest(); v="dlist"; }
-  { const hb=document.getElementById("hback"); hb.hidden = v==="home"; hb.href = v==="dlist"?"#top" : (v==="istanbul"||v==="beirut")?"#groups" : v==="x"?(PK2[xkey]&&PK2[xkey].g?"#groups":"#packages") : (v==="hotels"||v==="program")?"#istanbul" : "#top";
+  { const hb=document.getElementById("hback"); hb.hidden = (v==="home"||v==="dlist"); hb.href = v==="dlist"?"#top" : (v==="istanbul"||v==="beirut")?"#groups" : v==="x"?(PK2[xkey]&&PK2[xkey].g?"#groups":"#packages") : (v==="hotels"||v==="program")?"#istanbul" : "#top";
     { const sx=document.querySelector("#view-x .sibs"); if(sx) sx.dataset.sib=(PK2[xkey]&&PK2[xkey].g)?"g":"k"; }
     renderSibs(v==="istanbul"?"istanbul":v==="beirut"?"beirut":v==="x"?xkey:""); }
   heroDest(v);
