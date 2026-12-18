@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1b45">
+<title>SkyKing</title>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<script src="config.js"></script>
+<style>
+:root{--navy:#0f1b45;--navy2:#1b2a63;--gold:#d9b25a;--bg:#f4f5f9;--surface:#fff;--line:#e3e5ee;--muted:#6b7086;--text:#141833;--pos:#167348;--pos-soft:#e1f3e9;--neg:#b42318;--neg-soft:#fbe7e4;--acc:#1f4fd1;--acc-soft:#e7eeff}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f22;--surface:#151a33;--line:#262c4d;--muted:#9aa0bd;--text:#eef0fa;--pos:#4cc38a;--pos-soft:#123426;--neg:#ff8070;--neg-soft:#3a1a17;--acc:#8fb0ff;--acc-soft:#1b2550}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px}
+header{background:var(--navy);color:#fff;padding:14px 16px calc(10px) ;padding-top:max(14px,env(safe-area-inset-top))}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-weight:800;letter-spacing:3px;color:var(--gold);direction:ltr}
+.langs{display:flex;gap:4px}
+.langs button{border:1px solid rgba(217,178,90,.5);background:none;color:#fff;border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer}
+.langs button.on{background:var(--gold);color:var(--navy);font-weight:700}
+nav{display:flex;gap:6px;margin-top:12px}
+nav button{flex:1;border:0;border-radius:10px;padding:10px 6px;background:var(--navy2);color:#cfd5f2;font-size:14px;font-weight:600;cursor:pointer}
+nav button.on{background:var(--gold);color:var(--navy)}
+main{padding:14px;max-width:640px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+.muted{color:var(--muted)} .small{font-size:13px} .neg{color:var(--neg)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:start}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.num{direction:ltr;unicode-bidi:isolate;text-align:end;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--muted);padding:10px;font-size:15px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:inherit}
+.row{display:flex;gap:8px;align-items:center}
+.res{border-radius:12px;padding:12px 14px;margin-top:12px}
+.big{font-size:28px;font-weight:800;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.danger{color:var(--neg);border-color:var(--neg)}
+.bek{border-inline-start:4px solid var(--neg)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;background:var(--acc-soft);color:var(--acc)}
+.off{opacity:.55}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9}
+a{color:var(--acc)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(180,35,24,.55)}50%{box-shadow:0 0 0 8px rgba(180,35,24,0)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}.chip .dot{display:inline-block;background:var(--neg);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-inline-start:4px}.ozet{display:flex;gap:14px;flex-wrap:wrap}.oz1{flex:2;min-width:220px}.oz2{flex:1;min-width:160px;border-inline-start:1px solid var(--line);padding-inline-start:12px}
+.kxspin{display:inline-block;width:15px;height:15px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:kxrot .7s linear infinite;vertical-align:-3px;margin-right:7px}@keyframes kxrot{to{transform:rotate(360deg)}}.kxbusy{margin-top:10px;font-size:.92rem;color:var(--accent);font-weight:600}</style>
+<style id="lacivert-tema-1215">/* 15.12.2026: Sky King lacivert-altın tema (sadece ekran) */
+@media screen{:root{--navy:#091536;--navy2:#14286A;--gold:#D4AF37;--bg:#0B1A45;--surface:#14286A;--line:#2A3F86;--muted:#AEB9DD;--text:#FFFFFF;
+  --pos:#4FE08F;--pos-soft:#123E3A;--neg:#FF6B6B;--neg-soft:#4A1E30;--acc:#7DB8FF;--acc-soft:#1B3478;color-scheme:dark}
+html,body{background:#0B1A45!important}
+input,select,textarea{background:#0B1A45;border-color:#2A3F86;color:#fff}
+input::placeholder,textarea::placeholder{color:#7F8CB8}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.85) sepia(1) saturate(3) hue-rotate(5deg)}
+header{background:#091536!important;border-bottom:2px solid #D4AF37}
+.btn.pri,.seg button.on{background:linear-gradient(180deg,#E2BD52,#C79A2B)!important;color:#0B1A45!important;border-color:#C79A2B!important;font-weight:700}
+nav button{background:#14286A}
+.card{border-color:rgba(212,175,55,.35)}
+.toast{background:#D4AF37;color:#0B1A45}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><span class="brand">SKYKING</span><div class="langs" id="langs"></div></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<script>
+(function(){try{Object.keys(localStorage).forEach(function(k){if(/^kx/i.test(k))localStorage.removeItem(k);});}catch(e){}
+
+var API=(window.SKYKING_CONFIG||{}).apiUrl;
+var OWNER=/[#&]o=1/.test(location.hash); var PV=/[#&]pv=1/.test(location.hash);   // sahibin 👥 sekmesi (SkyKing programının içinde, Türkçe)
+var OKEY='', KEY=null;
+try{ if(OWNER){ OKEY=(localStorage.getItem('sk_key')||'').trim(); var oa=(localStorage.getItem('sk_api')||'').trim(); if(oa) API=oa; } }catch(e){}
+// Çalışanın anahtarı girişten sonra adreste (#k=) KALIR: telefonda "Ana Ekrana Ekle" yapılınca kısayol girişli kalsın
+if(!OWNER){ try{ var h=location.hash.match(/k=([A-Za-z0-9]+)/); if(h&&!PV) localStorage.setItem('ck_key',h[1]); KEY=(h&&h[1])||localStorage.getItem('ck_key'); }catch(e){ var h2=location.hash.match(/k=([A-Za-z0-9]+)/); KEY=h2&&h2[1]; } }
+var LANG='ar'; try{ LANG=localStorage.getItem('ck_lang')||'ar'; }catch(e){}
+if(OWNER) LANG='tr';
+var TAB=OWNER?'rem':'kur', SEL=null, PAYAY='', DIRTY=false, EDITM=false, SALOK=false, MAAS=null, PINERR='';
+var T={
+ ar:{pNight:'ليلاً',pMorn:'صباحاً',pNoon:'ظهراً',pAft:'بعد الظهر',pEve:'مساءً',pasteLink:'الصق الرابط الذي أُرسل إليك',kur:'أسعار الصرف',bek:'الأعمال المعلقة',rem:'التذكيرات',buy:'شراء',sell:'بيع',updated:'آخر تحديث',refresh:'تحديث',receive:'أستلم',give:'أعطي',amount:'المبلغ',cur:'العملة',take:'خذ من الزبون',pay:'أعطِ الزبون',for:'مقابل',noRate:'لا يوجد سعر الآن',typeAmt:'اكتب المبلغ',diffCur:'اختر عملتين مختلفتين',usd:'دولار',iqd:'دينار',eur:'يورو',tl:'ليرة تركية',loading:'جارٍ التحميل…',noBek:'لا توجد أعمال معلقة.',customer:'الزبون',phone:'الهاتف',job:'العمل',date:'التاريخ',price:'أجرة العمل',held:'المبلغ المستلم',note:'ملاحظة',newRem:'تذكير جديد',title:'العنوان',time:'الوقت',repeat:'التكرار',once:'مرة واحدة',daily:'كل يوم',weekly:'كل أسبوع',monthly:'كل شهر',yearly:'كل سنة',save:'حفظ',cancel:'إلغاء',del:'حذف',edit:'تعديل',delQ:'حذف هذا التذكير؟',noRem:'لا توجد تذكيرات.',next:'الموعد',done:'انتهى',sentWa:'يصلك إشعار في تقويم الهاتف وعلى البريد الإلكتروني',emTitle:'الإعدادات',emLbl:'بريدك الإلكتروني (Gmail)',emNo:'اكتب بريدك الإلكتروني في الإعدادات حتى تصلك التذكيرات',test:'إرسال تجربة',due:'تذكير!',seen:'رأيته',emBad:'البريد الإلكتروني غير صحيح',saved:'تم الحفظ',err:'حدث خطأ، حاول مرة أخرى',errFill:'اكتب العنوان والتاريخ والوقت',offline:'لا يوجد اتصال — عرض آخر بيانات',sources:'مصادر',login:"تسجيل الدخول",email:"البريد الإلكتروني (Gmail)",pass:"كلمة المرور",loginBad:"البريد الإلكتروني أو كلمة المرور غير صحيحة",logout:"تسجيل الخروج",maasT:"راتبي",salary:"الراتب الشهري",total:"مجموع ما استلمته",paidM:"تم الدفع",waitM:"لم يُدفع بعد",month:"الشهر",debt:"الدين",debtLeft:"الدين المتبقي لـ SkyKing",dGiven:"دين",dPaid:"تسديد",opening:"الرواتب السابقة",noRec:"لا توجد سجلات",kind:"النوع",firstHint:"أول مرة؟ اكتب بريدك الإلكتروني واختر كلمة مرور جديدة للبرنامج (لا تكتب كلمة مرور Gmail).",passShort:"كلمة المرور 4 أحرف على الأقل",noKey:"انتهت الجلسة. افتح الرابط من جديد.",pinAsk:"أدخل الرمز السري (PIN) لعرض الراتب",pinBad:"الرمز غير صحيح",open:"عرض"},
+ fa:{pNight:'شب',pMorn:'صبح',pNoon:'ظهر',pAft:'بعدازظهر',pEve:'عصر',pasteLink:'لینکی که برایتان فرستاده شده را اینجا بگذارید',kur:'نرخ ارز',bek:'کارهای در انتظار',rem:'یادآورها',buy:'خرید',sell:'فروش',updated:'آخرین به‌روزرسانی',refresh:'به‌روزرسانی',receive:'می‌گیرم',give:'می‌دهم',amount:'مبلغ',cur:'ارز',take:'از مشتری بگیر',pay:'به مشتری بده',for:'در برابر',noRate:'الان نرخی نیست',typeAmt:'مبلغ را بنویسید',diffCur:'دو ارز متفاوت انتخاب کنید',usd:'دلار',iqd:'دینار',eur:'یورو',tl:'لیر ترکیه',loading:'در حال بارگذاری…',noBek:'کار در انتظاری نیست.',customer:'مشتری',phone:'تلفن',job:'کار',date:'تاریخ',price:'هزینهٔ کار',held:'مبلغ دریافت‌شده',note:'یادداشت',newRem:'یادآور جدید',title:'عنوان',time:'ساعت',repeat:'تکرار',once:'یک بار',daily:'هر روز',weekly:'هر هفته',monthly:'هر ماه',yearly:'هر سال',save:'ذخیره',cancel:'انصراف',del:'حذف',edit:'ویرایش',delQ:'این یادآور حذف شود؟',noRem:'یادآوری نیست.',next:'زمان',done:'تمام شد',sentWa:'در تقویم گوشی و ایمیل اعلان می‌گیرید',emTitle:'تنظیمات',emLbl:'ایمیل شما (Gmail)',emNo:'ایمیل خود را در تنظیمات بنویسید تا یادآورها برسد',test:'ارسال آزمایشی',due:'یادآور!',seen:'دیدم',emBad:'ایمیل درست نیست',saved:'ذخیره شد',err:'خطا رخ داد، دوباره امتحان کنید',errFill:'عنوان، تاریخ و ساعت را بنویسید',offline:'اتصال نیست — آخرین داده‌ها نشان داده می‌شود',sources:'منبع',login:"ورود",email:"ایمیل (Gmail)",pass:"رمز عبور",loginBad:"ایمیل یا رمز عبور اشتباه است",logout:"خروج",maasT:"حقوق من",salary:"حقوق ماهانه",total:"جمع دریافتی",paidM:"پرداخت شد",waitM:"هنوز پرداخت نشده",month:"ماه",debt:"بدهی",debtLeft:"بدهی باقی‌مانده به SkyKing",dGiven:"بدهی",dPaid:"پرداخت",opening:"حقوق‌های قبلی",noRec:"سابقه‌ای نیست",kind:"نوع",firstHint:"بار اول؟ ایمیل خود را بنویسید و یک رمز جدید برای برنامه انتخاب کنید (رمز Gmail را ننویسید).",passShort:"رمز حداقل ۴ حرف",noKey:"نشست تمام شد. لینک را دوباره باز کنید.",pinAsk:"برای دیدن حقوق، رمز PIN را وارد کنید",pinBad:"رمز اشتباه است",open:"نمایش"},
+ ku:{pNight:'شەڤ',pMorn:'سپێدە',pNoon:'نیڤرۆ',pAft:'پشتی نیڤرۆ',pEve:'ئێڤار',pasteLink:'لینکێ بۆ تە هاتیە هنارتن ل ڤێرە دانە',kur:'بهایێ دراڤی',bek:'کارێن ل هیڤیێ',rem:'بیرئینان',buy:'کڕین',sell:'فرۆتن',updated:'دوماهیک نووکرن',refresh:'نووکرن',receive:'وەردگرم',give:'ددەم',amount:'بڕ',cur:'دراڤ',take:'ژ کڕیاری وەرگرە',pay:'بدە کڕیاری',for:'بەرامبەر',noRate:'نوکە بها نینە',typeAmt:'بڕێ پارەی بنڤیسە',diffCur:'دوو دراڤێن جودا هەلبژێرە',usd:'دۆلار',iqd:'دینار',eur:'یۆرۆ',tl:'لیرەیا تورکی',loading:'یێ دهێتە بارکرن…',noBek:'چ کار ل هیڤیێ نینن.',customer:'کڕیار',phone:'تەلەفۆن',job:'کار',date:'رێکەفت',price:'بهایێ کاری',held:'پارەیا وەرگرتی',note:'تێبینی',newRem:'بیرئینانەکا نوی',title:'ناڤونیشان',time:'دەم',repeat:'دووبارەبوون',once:'ئێک جار',daily:'هەر رۆژ',weekly:'هەر حەفتی',monthly:'هەر هەیڤ',yearly:'هەر سال',save:'پاشەکەفت',cancel:'هەلوەشاندن',del:'ژێبرن',edit:'گوهۆڕین',delQ:'ئەڤ بیرئینانە بهێتە ژێبرن؟',noRem:'چ بیرئینان نینن.',next:'دەم',done:'ب دوماهی هات',sentWa:'ئاگەهداری دێ ل سەر ساڵنامەیا مۆبایلێ و ئیمەیلێ گەهیت',emTitle:'رێکخستن',emLbl:'ئیمەیلا تە (Gmail)',emNo:'ئیمەیلا خۆ ل رێکخستنێ بنڤیسە دا بیرئینان بگەهنە تە',test:'فرێکرنا تاقیکرنێ',due:'بیرئینان!',seen:'من دیت',emBad:'ئیمەیل نە دروستە',saved:'هاتە پاشەکەفتکرن',err:'خەلەتیەک چێبوو، دووبارە تاقی بکە',errFill:'ناڤونیشان، رێکەفت و دەمی بنڤیسە',offline:'هێڵ نینە — دوماهیک زانیاری دهێنە نیشاندان',sources:'ژێدەر',login:"چوونەژوور",email:"ئیمەیل (Gmail)",pass:"وشەیا نهێنی",loginBad:"ئیمەیل یان وشەیا نهێنی نە دروستە",logout:"دەرکەفتن",maasT:"مووچەیێ من",salary:"مووچەیێ هەیڤانە",total:"کۆمێ وەرگرتی",paidM:"هاتە دان",waitM:"هێشتا نەهاتیە دان",month:"هەیڤ",debt:"قەرز",debtLeft:"قەرزێ مای بۆ SkyKing",dGiven:"قەرز",dPaid:"دان",opening:"مووچەیێن بەری نوکە",noRec:"چ تۆمار نینن",kind:"جۆر",firstHint:"جارا ئێکێ؟ ئیمەیلا خۆ بنڤیسە و وشەیەکا نهێنی یا نوی بۆ پرۆگرامی هەلبژێرە (وشەیا نهێنی یا Gmail نەنڤیسە).",passShort:"وشەیا نهێنی کێمتر ژ ٤ پیتان نەبیت",noKey:"دەمێ تە ب دوماهی هات. لینکی دووبارە ڤەکە.",pinAsk:"بۆ دیتنا مووچەی، PIN بنڤیسە",pinBad:"PIN نە دروستە",open:"نیشاندان"},
+ tr:{pNight:"gece",pMorn:"sabah",pNoon:"öğle",pAft:"öğleden sonra",pEve:"akşam",rem:"Hatırlatmalar",loading:"Yükleniyor…",date:"Tarih",note:"Not",newRem:"Yeni hatırlatma",title:"Başlık",time:"Saat",repeat:"Tekrar",once:"Bir kez",daily:"Her gün",weekly:"Her hafta",monthly:"Her ay",yearly:"Her yıl",save:"Kaydet",cancel:"Vazgeç",del:"Sil",edit:"Düzenle",delQ:"Bu hatırlatma silinsin mi?",noRem:"Hatırlatma yok.",done:"Bitti",sentWa:"Çalışanın takvimine ve e-postasına bildirim gider",due:"Hatırlatma!",saved:"Kaydedildi",err:"Hata oldu, tekrar deneyin",errFill:"Başlık, tarih ve saati yazın",offline:"Bağlantı yok — son veriler gösteriliyor",maasT:"Maaş",salary:"Aylık maaş",total:"Toplam aldığı",paidM:"Ödendi",waitM:"Ödenmedi",month:"Ay",debt:"Borç",debtLeft:"Kalan borç (SkyKing’e)",dGiven:"Borç verildi",dPaid:"Ödeme alındı",opening:"Önceki maaşlar",noRec:"Kayıt yok",kind:"Tür",amount:"Tutar",cur:"Para",newEmp:"Yeni çalışan",loginInfo:"Giriş bilgileri",loginTab:"Giriş",name:"Ad",email:"E-posta (Gmail)",pass:"Şifre",start:"İşe başlama ayı",active:"Aktif (giriş yapabilir)",loginHint:"Çalışan şu adresten kendi e-postası ve kendi belirlediği şifreyle girer:",payS:"Maaş öde",cut:"Borçtan kes",debtAdd:"Borç / ödeme ekle",salDue:"maaşı ödenecek",lastThu:"Son perşembe:",errFill2:"Tutar ve tarihi yazın",dupQ:"bu ayın maaşı zaten kayıtlı. Yine de eklensin mi?",delRec:"Bu kayıt silinsin mi?",noOwner:"SkyKing programında giriş yapılmamış.",who:"Kime",totalGiven:"Toplam verilen maaş",thisMonth:"Bu ay",toPay:"verilecek",notYet:"henüz girmedi",back:"Geri",firstHint:"",passShort:"Şifre en az 4 karakter",passOpt:"boş",resetPass:"Şifreyi sıfırla",resetQ:"",pin:"PIN (maaş için)",emailRem:"E-posta (hatırlatma için)",link:"Çalışan linki",copyLink:"🔗 Linki kopyala",linkCopied:"Link kopyalandı",linkHint:"Çalışana bu linki gönderin. Maaşı görmek için PIN gerekir.",pinAsk:"Maaşı görmek için PIN girin",pinBad:"PIN yanlış",open:"Göster",noKey:""}
+};
+
+function empTitleTr(n){ return /H[UÜ]S+E?Y[IİÎ]N/i.test(String(n||'').toLocaleUpperCase('tr'))?'Genel Müdür':''; }
+function empTitleL(n){ if(!empTitleTr(n)) return ''; return OWNER?'Genel Müdür':(LANG==='ar'?'المدير العام':LANG==='fa'?'مدیر کل':'بەڕێوەبەرێ گشتی'); }
+function gm(n,blk){ if(OWNER) return ''; var x=empTitleL(n); return x?(blk?'<div style="color:#15803d;font-weight:700;font-size:14px">'+x+'</div>':'<br><small style="color:#15803d;font-weight:700">'+x+'</small>'):''; }
+function meHead(){ var n=DATA&&DATA.me&&DATA.me.ad; return n?'<div style="text-align:center;margin:2px 0 10px"><div style="font-size:19px;font-weight:800">'+esc(n)+'</div>'+gm(n,1)+'</div>':''; }
+function t(k){ if(k==='isl') return TI('isl'); var d=T[LANG]||T.ar; return d[k]!=null?d[k]:k; }
+var EK={iqd:1000,usd:1,eur:1,tl:50}, SY={iqd:'IQD',usd:'$',eur:'€',tl:'TL'};
+var DKEY=OWNER?'ck_odata':(PV?'ck_pvdata':'ck_data');
+var OPENE=null, REMOPEN=false, REMFORM=false, PVOPEN=true, PVSEL=null;
+var KUR=null, DATA=null, KF={mode:'r',amt:'',from:'usd',to:'iqd'}, EDIT=null;
+try{ KUR=JSON.parse(localStorage.getItem('ck_kur')||'null'); DATA=JSON.parse(localStorage.getItem(DKEY)||'null'); }catch(e){}
+if(OWNER&&DATA&&DATA.emps&&DATA.emps[0]) SEL=DATA.emps[0].id;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function n0(v){ return Math.round(v).toLocaleString('en-US'); }
+function n2(v){ return (Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function nc(v,c){ return c==='iqd'||c==='IQD'?n0(v):n2(v); }
+function money(v,c){ return '<span class="num">'+nc(v,c||'IQD')+' '+(c==='USD'?'$':'IQD')+'</span>'; }
+function pad(x){return ('0'+x).slice(-2);}
+function hhmm(ms){ var d=new Date(ms); return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function fD(s){ return String(s||'').split('-').reverse().join('.'); }
+function fAy(a){ return a==='acilis'?t('opening'):(a?a.slice(5)+'.'+a.slice(0,4):''); }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function curAy(){ return today().slice(0,7); }
+function toast(m){ var e=document.createElement('div'); e.className='toast'; e.textContent=m; document.body.appendChild(e); setTimeout(function(){ e.remove(); },2600); }
+function kv(a,b){ return '<div class="kv"><span class="muted">'+a+'</span><span>'+b+'</span></div>'; }
+
+// ---------- data ----------
+function loadKur(force){
+  if(OWNER) return;
+  if(!force&&KUR&&KUR._t&&Date.now()-KUR._t<10*60e3) return;
+  fetch('api/kur',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){ if(j&&j.usd){ j._t=Date.now(); KUR=j; try{localStorage.setItem('ck_kur',JSON.stringify(j));}catch(e){} if(TAB==='kur'&&true) render(); } }).catch(function(){});
+}
+function loadData(){
+  if(!API||(OWNER?!OKEY:!KEY)) return;
+  var u=OWNER?API+'?calisan=1&owner=1&key='+encodeURIComponent(OKEY):API+'?calisan=1&key='+encodeURIComponent(KEY);
+  fetch(u+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+    var ae=document.activeElement, typing=ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT');
+    if(j&&j.ok){ DATA=j; try{localStorage.setItem(DKEY,JSON.stringify(j));}catch(e){}
+      if(OWNER&&SEL!=='_new'&&!empBy(SEL)) SEL=((j.emps||[])[0]||{}).id||'_new'; }
+    else if(j&&j.error==='key'){ DATA={bad:1}; }
+    if(!typing&&!DIRTY&&!window._rendered){window._rendered=1;render();}
+  }).catch(function(){ if(DATA) DATA._off=1; if(!DIRTY&&true) render(); });
+}
+function post(body){
+  body.calisan=1; if(OWNER){ body.owner=1; body.key=OKEY; } else if(body.act!=='login') body.key=KEY;
+  return fetch(API,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();});
+}
+function empBy(id){ return ((DATA&&DATA.emps)||[]).filter(function(e){return e.id===id;})[0]||null; }
+
+// ---------- rates ----------
+function rates(){ var u=KUR&&KUR.usd, w=KUR&&KUR.world; if(!u) return null; var R={usd:{b:u.buy,s:u.sell}};
+  if(w&&w.EUR&&w.TRY){ R.eur={b:u.buy/w.EUR,s:u.sell/w.EUR}; R.tl={b:u.buy/w.TRY,s:u.sell/w.TRY}; } return R; }
+function calc(){
+  var R=rates(), a=parseFloat(String(KF.amt).replace(/,/g,'')), f=KF.from, to=KF.to;
+  if(!R) return '<div class="muted small">'+t('noRate')+'</div>';
+  if(!(a>0)) return '<div class="muted small">'+t('typeAmt')+'</div>';
+  if(f===to) return '<div class="neg small">'+t('diffCur')+'</div>';
+  if((f!=='iqd'&&!R[f])||(to!=='iqd'&&!R[to])) return '<div class="neg small">'+t('noRate')+'</div>';
+  var B=function(c){return c==='iqd'?1:R[c].b/100;}, S=function(c){return c==='iqd'?1:R[c].s/100;};
+  var al=KF.mode==='r', r=al?a*S(f)/B(to)+EK[to]:a*B(f)/S(to)-EK[to]; if(r<0) r=0;
+  var col=al?'var(--pos)':'var(--acc)', bg=al?'var(--pos-soft)':'var(--acc-soft)';
+  return '<div class="res" style="background:'+bg+'"><div class="small" style="color:'+col+';font-weight:700">'+t(al?'take':'pay')+'</div>'+
+    '<div class="big" style="color:'+col+'">'+nc(r,to)+' '+SY[to]+'</div>'+
+    '<div class="small muted">'+t('for')+' <span class="num">'+nc(a,f)+' '+SY[f]+'</span></div></div>';
+}
+function opt(v){ return ['usd','iqd','eur','tl'].map(function(c){ return '<option value="'+c+'"'+(c===v?' selected':'')+'>'+t(c)+'</option>'; }).join(''); }
+function vKur(){
+  var R=rates(), h='<div class="card"><h2>'+t('kur')+'</h2>';
+  if(R){
+    h+='<table><tr><th></th><th class="num">'+t('buy')+'</th><th class="num">'+t('sell')+'</th></tr>'+
+      [['usd','100 $'],['eur','100 €'],['tl','100 TL']].map(function(x){ var v=R[x[0]]; return '<tr><td><b>'+t(x[0])+'</b> <span class="muted small num">'+x[1]+'</span></td><td class="num">'+(v?n0(v.b):'—')+'</td><td class="num">'+(v?n0(v.s):'—')+'</td></tr>'; }).join('')+'</table>'+
+      '<div class="row small muted" style="justify-content:space-between;margin-top:8px"><span>'+t('updated')+': <span class="num">'+(KUR.at?hhmm(Date.parse(KUR.at)):'')+'</span> · '+((KUR.sources||[]).filter(function(s){return s.used;}).length)+' '+t('sources')+'</span><button class="btn sm" data-a="kurRef">↻ '+t('refresh')+'</button></div>';
+  } else h+='<div class="muted">'+t('loading')+'</div>';
+  h+='</div><div class="card"><div class="seg"><button class="'+(KF.mode==='r'?'on':'')+'" data-a="mode" data-v="r">'+t('receive')+'</button><button class="'+(KF.mode==='g'?'on':'')+'" data-a="mode" data-v="g">'+t('give')+'</button></div>'+
+    '<label>'+t('amount')+'</label><input inputmode="decimal" data-kf="amt" value="'+esc(KF.amt)+'" placeholder="150" style="direction:ltr;text-align:right" autocomplete="off">'+
+    '<label>'+t('cur')+'</label><div class="row"><select data-kf="from">'+opt(KF.from)+'</select><span>←</span><select data-kf="to">'+opt(KF.to)+'</select></div>'+
+    '<div id="res">'+calc()+'</div></div>';
+  return h;
+}
+
+// ---------- pending jobs ----------
+function vBek(){
+  if(!DATA) return '<div class="card muted">'+t('loading')+'</div>';
+  var L=DATA.bek||[], h=DATA._off?'<div class="small neg" style="margin-bottom:8px">'+t('offline')+'</div>':'';
+  if(!L.length) return h+'<div class="card muted">'+t('noBek')+'</div>';
+  return h+L.map(function(b){
+    var held=[]; if(b.held.USD) held.push(n2(b.held.USD)+' $'); if(b.held.IQD) held.push(n0(b.held.IQD)+' IQD');
+    return '<div class="card bek"><div class="row" style="justify-content:space-between"><b style="font-size:17px">'+esc(b.n)+'</b><span class="small muted num">'+esc(fD(b.d))+'</span></div>'+
+      (b.is?'<div style="margin:4px 0 6px">'+esc(b.is)+'</div>':'')+
+      (b.tel?'<div class="kv"><span class="muted">'+t('phone')+'</span><a class="num" href="https://wa.me/'+esc(String(b.tel).replace(/\D/g,''))+'">'+esc(b.tel)+'</a></div>':'')+
+      (b.price?'<div class="kv"><span class="muted">'+t('price')+'</span><span class="num">'+nc(b.price,b.c)+' '+(b.c==='IQD'?'IQD':'$')+'</span></div>':'')+
+      '<div class="kv"><span class="muted">'+t('held')+'</span><span class="num">'+(held.join(' + ')||'0')+'</span></div>'+
+      (b.note?'<div class="small muted" style="margin-top:4px">'+esc(b.note)+'</div>':'')+'</div>';
+  }).join('');
+}
+
+// ---------- reminders ----------
+var REP=['once','daily','weekly','monthly','yearly'];
+function remForm(){
+  var r=EDIT||{}, d=r.at?new Date(r.at):new Date(Date.now()+3600e3);
+  var dv=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), tv=pad(d.getHours())+':'+pad(d.getMinutes());
+  return '<div class="card"><h2>'+(r.id?t('edit'):t('newRem'))+'</h2>'+
+    (OWNER&&!EDITM&&DATA&&(DATA.emps||[]).length>1?'<label>'+t('who')+'</label><select id="rCid">'+DATA.emps.filter(function(e){return e.on!==false;}).map(function(e){ return '<option value="'+esc(e.id)+'"'+((r.cid||SEL)===e.id?' selected':'')+'>'+esc(e.ad)+'</option>'; }).join('')+'</select>':'')+
+    '<label>'+t('title')+'</label><input id="rTitle" value="'+esc(r.title||'')+'">'+
+    '<label>'+t('note')+'</label><textarea id="rNote" rows="2">'+esc(r.note||'')+'</textarea>'+
+    '<div class="row"><div style="flex:1"><label>'+t('date')+'</label><input type="date" id="rDate" value="'+dv+'"></div><div style="flex:1"><label>'+t('time')+'</label><div class="row" style="gap:6px;flex-wrap:nowrap;direction:ltr"><select id="rHour" style="flex:2">'+hourOpts(d.getHours())+'</select><select id="rMin" style="flex:1">'+minOpts(d.getMinutes())+'</select></div></div></div>'+
+    '<label>'+t('repeat')+'</label><select id="rRep">'+REP.map(function(x){ return '<option value="'+x+'"'+((r.rep||'once')===x?' selected':'')+'>'+t(x)+'</option>'; }).join('')+'</select>'+
+    '<div id="rErr" class="neg small" style="margin-top:6px"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="remSave">'+t('save')+'</button>'+(r.id?'<button class="btn" data-a="remCancel">'+t('cancel')+'</button>':'')+'</div>'+
+    '<div class="small muted" style="margin-top:8px">📲 '+t('sentWa')+'</div></div>';
+}
+function dayPart(h){ return h<5?'pNight':h<12?'pMorn':h===12?'pNoon':h<18?'pAft':h<22?'pEve':'pNight'; }
+function hourOpts(sel){ var o=''; for(var h=0;h<24;h++) o+='<option value="'+h+'"'+(h===sel?' selected':'')+'>'+pad(h)+' — '+t(dayPart(h))+'</option>'; return o; }
+function minOpts(sel){ var o=''; for(var m=0;m<60;m++) o+='<option value="'+m+'"'+(m===sel?' selected':'')+'>:'+pad(m)+'</option>'; return o; }
+function remsOf(cid){ return ((DATA&&DATA.rem)||[]).filter(function(r){ return !cid||r.cid===cid; }); }
+function kxCleanRems(){
+  if(KXCLEAN||!OWNER||!DATA) return; KXCLEAN=true;
+  var dead=(DATA.rem||[]).filter(function(r){ return r.rep==='once'&&!r.on; });
+  dead.forEach(function(r){ post({act:'remDel',id:r.id,cid:r.cid}).then(function(j){ if(j&&j.ok){ DATA.rem=j.rem; render(); } }).catch(function(){}); });
+}
+function vRem(cid,noForm){
+  if(!DATA) return '<div class="card muted">'+t('loading')+'</div>';
+  kxCleanRems();
+  var dueIds={}; dueRem(cid).forEach(function(r){ dueIds[r.id]=1; });
+  var L=remsOf(cid).filter(function(r){ return !(r.rep==='once'&&!r.on)&&!dueIds[r.id]; }).slice().sort(function(a,b){ return a.at-b.at; });
+  return (noForm?'':remForm())+(L.length?L.map(function(r){
+    return '<div class="card'+(r.on?'':' off')+'"><div class="row" style="justify-content:space-between"><b>'+esc(r.title)+'</b><span class="pill">'+(OWNER&&!cid&&empBy(r.cid)&&(DATA.emps||[]).length>1?esc(empBy(r.cid).ad)+' · ':'')+t(r.rep)+'</span></div>'+
+      (r.note?'<div class="small muted" style="margin-top:4px">'+esc(r.note)+'</div>':'')+
+      '<div class="row small" style="justify-content:space-between;margin-top:8px"><span>'+(r.on?'⏰ <span class="num">'+hhmm(r.at)+'</span>':'✓ '+t('done'))+'</span>'+
+      '<span class="row"><button class="btn sm" data-a="remEdit" data-id="'+r.id+'">'+t('edit')+'</button><button class="btn sm danger" data-a="remDel" data-id="'+r.id+'">'+t('del')+'</button></span></div></div>';
+  }).join(''):'<div class="card muted">'+t('noRem')+'</div>');
+}
+
+// ---------- maaş & borç ----------
+function harOf(cid){ return ((DATA&&DATA.har)||[]).filter(function(h){ return h.cid===cid; }); }
+function sums(H){ var s={maas:0,borc:0,ode:0}; H.forEach(function(h){ var a=+h.amt||0; if(h.t==='maas') s.maas+=a; else if(h.t==='borc') s.borc+=a; else if(h.t==='borcode') s.ode+=a; }); return s; }
+function delBtn(h,own){ return own?' <button class="btn sm danger" data-a="harDel" data-id="'+esc(h.id)+'" title="'+t('del')+'">✕</button>':''; }
+function maasCard(e,own,HAR,DUE){
+  var H=HAR||harOf(e.id), s=sums(H), ms=H.filter(function(h){return h.t==='maas';}).slice().reverse();
+  var odendi=ms.some(function(h){ return h.ay===curAy(); });
+  var due=DUE||((DATA&&DATA.maasDue)||[]).filter(function(m){ return m.cid===e.id; });
+  var h='<div class="card"><h2>💰 '+t('maasT')+'</h2>'+
+    kv(t('salary'),money(e.maas,e.cur))+
+    kv(t('total'),'<b style="font-size:18px">'+money(s.maas,e.cur)+'</b>')+
+    kv(t('month')+' '+fAy(curAy()),odendi?'<b style="color:var(--pos)">✓ '+t('paidM')+'</b>':'<b class="neg">'+t('waitM')+'</b>');
+  if(!own&&due.length) h+='<div class="small neg" style="margin-top:6px">⏰ '+due.map(function(m){ return fAy(m.ay); }).join(', ')+' — '+t('waitM')+'</div>';
+  h+='<table style="margin-top:10px"><tr><th>'+t('month')+'</th><th>'+t('date')+'</th><th class="num">'+t('amount')+'</th></tr>'+
+    (ms.length?ms.map(function(x){ return '<tr><td>'+esc(fAy(x.ay))+(own&&x.note&&x.ay==='acilis'?'<div class="small muted">'+esc(x.note)+'</div>':'')+'</td><td class="num small">'+esc(fD(x.d))+'</td><td class="num">'+nc(x.amt,x.cur)+delBtn(x,own)+'</td></tr>'; }).join(''):'<tr><td colspan="3" class="muted">'+t('noRec')+'</td></tr>')+'</table></div>';
+  return h;
+}
+function borcCard(e,own,HAR){
+  var H=(HAR||harOf(e.id)).filter(function(h){return h.t!=='maas';}).slice().reverse(), s=sums(H), kalan=s.borc-s.ode;
+  return '<div class="card"><h2>💳 '+t('debt')+'</h2>'+
+    '<div class="res" style="background:'+(kalan>0?'var(--neg-soft)':'var(--pos-soft)')+';margin-top:0"><div class="small" style="font-weight:700;color:'+(kalan>0?'var(--neg)':'var(--pos)')+'">'+t('debtLeft')+'</div><div class="big" style="color:'+(kalan>0?'var(--neg)':'var(--pos)')+'">'+nc(Math.max(0,kalan),'IQD')+' IQD</div></div>'+
+    '<table style="margin-top:10px"><tr><th>'+t('date')+'</th><th>'+t('kind')+'</th><th class="num">'+t('amount')+'</th></tr>'+
+    (H.length?H.map(function(x){ var b=x.t==='borc'; return '<tr><td class="num small">'+esc(fD(x.d))+'</td><td>'+(b?'<span class="neg">＋ '+t('dGiven')+'</span>':'<span style="color:var(--pos)">− '+t('dPaid')+'</span>')+(own&&x.note?'<div class="small muted">'+esc(x.note)+'</div>':'')+'</td><td class="num">'+nc(x.amt,x.cur)+delBtn(x,own)+'</td></tr>'; }).join(''):'<tr><td colspan="3" class="muted">'+t('noRec')+'</td></tr>')+'</table></div>';
+}
+function pinCard(){
+  return '<div class="card"><h2>🔒 '+t('maasT')+'</h2><div class="small muted" style="margin-bottom:10px">'+t('pinAsk')+'</div>'+
+    '<input id="mPin" inputmode="numeric" maxlength="8" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:10px;font-size:24px" placeholder="••••">'+
+    (PINERR?'<div class="neg small" style="margin-top:6px">'+PINERR+'</div>':'')+
+    '<div style="margin-top:12px"><button class="btn pri" style="width:100%" data-a="pinGo">'+t('open')+'</button></div></div>';
+}
+function pinGet(pin){
+  post({act:'maasGor',pin:pin}).then(function(j){ if(j&&j.ok){ MAAS=j; SALOK=true; PINERR=''; } else { PINERR=t('pinBad'); } render(); })
+    .catch(function(){ PINERR=t('err'); render(); });
+}
+function vMaas(){
+  if(DATA&&DATA.pinSet===false){ if(!DATA.me) return '<div class="card muted">'+t('loading')+'</div>'; return maasCard(DATA.me,false,DATA.har,DATA.maasDue)+borcCard(DATA.me,false,DATA.har); }
+  if(!SALOK) return pinCard();
+  if(!MAAS) return '<div class="card muted">'+t('loading')+'</div>';
+  return maasCard(MAAS.me,false,MAAS.har,MAAS.maasDue)+borcCard(MAAS.me,false,MAAS.har);
+}
+
+// ---------- sahip paneli (Türkçe) ----------
+function dueRem(cid){ var now=Date.now(); return remsOf(cid).filter(function(r){ return (r.fired&&!(r.ack>=r.fired))||(r.on&&r.at<=now&&!(r.ack>=r.at)); }); }
+function dueMaas(cid){ return ((DATA&&DATA.maasDue)||[]).filter(function(m){ return m.cid===cid; }); }
+function empForm(e){
+  var n=!e.id;
+  return '<div class="card"><h2>'+(n?'＋ '+t('newEmp'):'🔑 '+t('loginInfo'))+'</h2>'+
+    '<label>'+t('name')+'</label><input id="eAd" value="'+esc(e.ad||'')+'">'+
+    '<label>'+t('emailRem')+'</label><input id="eMail" type="email" value="'+esc(e.email||'')+'" autocapitalize="off" placeholder="ad@gmail.com">'+
+    '<div class="row"><div style="flex:1"><label>'+t('pin')+'</label><input id="ePin" inputmode="numeric" maxlength="8" value="'+esc(e.pin||'')+'" style="direction:ltr;letter-spacing:6px;font-family:monospace;font-size:20px" placeholder="3301"></div><div style="flex:1"></div></div>'+
+    '<div class="row"><div style="flex:2"><label>'+t('salary')+'</label><input id="eMaas" inputmode="numeric" value="'+esc(e.maas!=null?e.maas:'')+'" placeholder="550000"></div>'+
+    '<div style="flex:1"><label>'+t('cur')+'</label><select id="eCur"><option value="IQD"'+(e.cur!=='USD'?' selected':'')+'>IQD</option><option value="USD"'+(e.cur==='USD'?' selected':'')+'>$</option></select></div></div>'+
+    '<label>'+t('start')+'</label><input id="eBas" type="month" value="'+esc(e.bas||curAy())+'">'+
+    (n?'':'<label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input id="eOn" type="checkbox" style="width:auto"'+(e.on!==false?' checked':'')+'> '+t('active')+'</label>')+
+    '<div id="eErr" class="neg small" style="margin-top:6px"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="empSave" data-id="'+esc(e.id||'')+'">'+t('save')+'</button></div>'+
+    (n?'':'<label style="margin-top:12px">'+t('link')+'</label><div class="row"><input readonly value="'+esc(location.origin+location.pathname.replace(/[^\/]*$/,'')+'calisan.html#k='+(e.key||''))+'" style="direction:ltr;font-size:12px" onclick="this.select()"><button class="btn sm" data-a="copyLink">'+t('copyLink')+'</button><button class="btn sm" data-a="waLink">WhatsApp</button></div>')+
+    '<div class="small muted" style="margin-top:10px">'+t('linkHint')+'</div></div>';
+}
+function maasForm(e){
+  var due=dueMaas(e.id), ay=PAYAY||(due[0]&&due[0].ay)||curAy();
+  return '<div class="card"><h2>'+t('payS')+'</h2>'+
+    '<div class="row"><div style="flex:1"><label>'+t('month')+'</label><input id="mAy" type="month" value="'+ay+'"></div><div style="flex:1"><label>'+t('date')+'</label><input id="mD" type="date" value="'+today()+'"></div></div>'+
+    '<div class="row"><div style="flex:1"><label>'+t('amount')+'</label><input id="mAmt" inputmode="numeric" value="'+esc(e.maas||'')+'"></div><div style="flex:1"><label>'+t('cut')+'</label><input id="mKes" inputmode="numeric" value="0"></div></div>'+
+    '<div id="mErr" class="neg small" style="margin-top:6px"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="maasOde">'+t('save')+'</button></div></div>';
+}
+function borcForm(){
+  return '<div class="card"><h2>'+t('debtAdd')+'</h2>'+
+    '<div class="seg" id="bT" data-v="borc"><button class="on" data-a="bT" data-v="borc">＋ '+t('dGiven')+'</button><button data-a="bT" data-v="borcode">− '+t('dPaid')+'</button></div>'+
+    '<div class="row"><div style="flex:1"><label>'+t('amount')+' (IQD)</label><input id="bAmt" inputmode="numeric"></div><div style="flex:1"><label>'+t('date')+'</label><input id="bD" type="date" value="'+today()+'"></div></div>'+
+    '<label>'+t('note')+'</label><input id="bNote">'+
+    '<div id="bErr" class="neg small" style="margin-top:6px"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-a="borcSave">'+t('save')+'</button></div></div>';
+}
+function sonPers(ay){ var y=+ay.slice(0,4), m=+ay.slice(5,7), d=new Date(y,m,0,12); while(d.getDay()!==4) d.setDate(d.getDate()-1); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function ozetCard(e){
+  var H=harOf(e.id), s=sums(H), kalan=s.borc-s.ode, due=dueMaas(e.id), ay=curAy();
+  var odendi=H.some(function(h){ return h.t==='maas'&&h.ay===ay; });
+  var buAy=due.length?'<b class="neg">⏰ '+due.map(function(m){ return nc(m.amt,m.cur)+' '+(m.cur==='USD'?'$':'IQD'); }).join(' + ')+' '+t('toPay')+'</b>'
+    :odendi?'<b style="color:var(--pos)">✓ '+t('paidM')+'</b>':'<span>'+money(e.maas,e.cur)+' <span class="muted small">· '+fD(sonPers(ay))+'</span></span>';
+  return '<div class="card'+(e.on===false?' off':'')+'"><div class="row" style="justify-content:space-between"><b style="font-size:18px">👤 '+esc(e.ad)+gm(e.ad)+'</b><button class="btn sm" data-a="editEmp" data-v="'+esc(e.id)+'">⚙ '+t('edit')+'</button></div>'+
+    kv(t('totalGiven'),'<b>'+money(s.maas,e.cur)+'</b>')+kv(t('thisMonth'),buAy)+kv(t('debt'),kalan>0?'<b class="neg">'+money(kalan,'IQD')+'</b>':'<span style="color:var(--pos)">0</span>')+kv(t('pin'),e.pin?'<b class="num" style="font-family:monospace;font-size:17px">'+esc(e.pin)+'</b>':'<span class="muted small">—</span>')+'</div>';
+}
+var KXREN=false;
+function kxRename(){
+  if(KXREN||!OWNER||!DATA||!DATA.emps) return;
+  var e=DATA.emps.filter(function(x){ return x.ad==='Hussein'; })[0];
+  if(!e) return; KXREN=true;
+  post({act:'empSave',emp:{id:e.id,ad:'Hüseyin Selim',email:e.email||'',pin:e.pin||'',maas:e.maas||0,cur:e.cur||'IQD',bas:e.bas||'',on:e.on!==false}}).then(function(j){ if(j&&j.ok){ DATA.emps=j.emps; render(); } }).catch(function(){});
+}
+function pvFit(el){ try{ el.style.height=Math.min(1400,Math.max(700,el.contentWindow.document.body.scrollHeight))+'px'; }catch(e){} }
+function vOwnerSade(){
+  kxRename();
+  var E=DATA.emps||[], h=(DATA._off?'<div class="small neg" style="margin-bottom:8px">'+t('offline')+'</div>':'');
+  if(!SEL||SEL==='_new'||!empBy(SEL)) SEL=(E.filter(function(e){return e.on!==false;})[0]||E[0]||{}).id||null;
+   h+='';
+  h+=E.map(function(e){
+    var open=OPENE===e.id;
+    return '<div class="card'+(e.on===false?' off':'')+'" style="padding:12px 14px"><div class="row" style="justify-content:space-between;cursor:pointer" data-a="openEmp" data-v="'+esc(e.id)+'"><b style="font-size:18px">👤 '+esc(e.ad)+gm(e.ad)+'</b><span style="font-size:18px">'+(open?'▾':'▸')+'</span></div>'+
+    (open?'<div style="margin-top:10px">'+ozetCard(e)+'</div>':'')+'</div>';
+  }).join('');
+  if(!E.length) return h;
+  var rn=remsOf(null).filter(function(r){return r.on;}).length;
+  h+='<button class="btn" data-a="remTog" style="width:100%;text-align:left;font-size:17px">⏰ '+t('rem')+(rn?' ('+rn+')':'')+' '+(REMOPEN?'▾':'▸')+'</button>';
+  if(REMOPEN){
+    h+=banner(null)+vRem(null,true);
+    h+='<div style="margin:2px 0 14px"><button class="btn sm" data-a="remFormTog">＋ '+t('newRem')+' '+((REMFORM||EDIT)?'▾':'▸')+'</button></div>';
+    if(REMFORM||EDIT) h+=remForm();
+  }
+  h+='<button class="btn" data-a="pvTog" style="width:100%;text-align:left;font-size:17px;margin-top:14px">👀 Çalışan Sayfası Görünümü '+(PVOPEN?'▾':'▸')+'</button>';
+  if(PVOPEN){
+    var pe=empBy(PVSEL)||E.filter(function(x){return x.on!==false;})[0]||E[0];
+    if(pe&&pe.key){
+      h+='<div style="margin-top:10px"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+E.map(function(x){ return '<button class="btn sm'+(x.id===pe.id?' pri':'')+'" data-a="pvSel" data-v="'+esc(x.id)+'">'+esc(x.ad)+gm(x.ad)+'</button>'; }).join('')+'</div>'+
+      '<div style="border:2px solid var(--line);border-radius:22px;overflow:hidden;max-width:100%;margin:0;background:var(--surface)"><iframe src="calisan.html#k='+esc(pe.key)+'&pv=1" onload="pvFit(this)" style="width:100%;height:min(86vh,900px);border:0;display:block" title="Çalışan sayfası önizleme"></iframe></div>'+
+      '<div class="small muted" style="text-align:center;margin-top:6px">'+esc(pe.ad)+' — çalışanın gördüğü sayfa (önizleme)</div></div>';
+    }
+  }
+  return h;
+}
+function vOwner(){
+  if(OKEY&&DATA&&DATA.emps&&!EDITM) return vOwnerSade();
+  if(!OKEY) return '<div class="card neg">'+t('noOwner')+'</div>';
+  if(!DATA) return '<div class="card muted">'+t('loading')+'</div>';
+  if(DATA.bad||!DATA.emps) return '<div class="card neg">'+t('noOwner')+'</div>';
+  var E=DATA.emps, h='<div style="margin-bottom:10px"><button class="btn sm" data-a="back">← '+t('back')+'</button></div><div class="chips">'+E.map(function(e){
+      var n=dueRem(e.id).length+dueMaas(e.id).length;
+      return '<button class="chip'+(SEL===e.id?' on':'')+(e.on===false?' off':'')+'" data-a="sel" data-v="'+esc(e.id)+'">'+esc(e.ad)+gm(e.ad)+(n?' <span class="dot">'+n+'</span>':'')+'</button>';
+    }).join('')+'<button class="chip'+(SEL==='_new'?' on':'')+'" data-a="sel" data-v="_new">＋ '+t('newEmp')+'</button></div>';
+  if(DATA._off) h+='<div class="small neg" style="margin-bottom:8px">'+t('offline')+'</div>';
+  if(SEL==='_new'||!E.length) return h+empForm({});
+  var e=empBy(SEL); if(!e) return h;
+  h+=banner(e.id)+dueMaas(e.id).map(function(m){
+    return '<div class="card" style="background:var(--neg);border-color:var(--neg);color:#fff"><div class="row" style="justify-content:space-between;gap:10px"><div><b style="font-size:17px">💰 '+fAy(m.ay)+' '+t('salDue')+'</b><div class="small" style="opacity:.9">'+t('lastThu')+' '+fD(m.gun)+' · '+nc(m.amt,m.cur)+' '+(m.cur==='USD'?'$':'IQD')+'</div></div><button class="btn" style="background:#fff;color:var(--neg);border-color:#fff;font-weight:700;flex:none" data-a="payDue" data-v="'+m.ay+'">'+t('payS')+'</button></div></div>';
+  }).join('');
+  h+='<div class="seg" style="margin-bottom:12px">'+[['rem','⏰ '+t('rem')],['maas','💰 '+t('maasT')],['borc','💳 '+t('debt')],['giris','🔑 '+t('loginTab')]].map(function(x){ return '<button class="'+(TAB===x[0]?'on':'')+'" data-a="otab" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>';
+  if(TAB==='maas') return h+maasForm(e)+maasCard(e,true);
+  if(TAB==='borc') return h+borcForm()+borcCard(e,true);
+  if(TAB==='giris') return h+empForm(e);
+  return h+vRem(e.id);
+}
+
+// ---------- giriş ----------
+function vPaste(){
+  return (DATA&&DATA.bad?'<div class="card neg">'+t('noKey')+'</div>':'')+'<div class="card"><h2>SKYKING</h2><label>'+t('pasteLink')+'</label><input id="kIn" style="direction:ltr;text-align:left" placeholder="https://skyking-hesap.vercel.app/calisan.html#k=…" autocapitalize="off" autocomplete="off"><div style="margin-top:12px"><button class="btn pri" style="width:100%" data-a="keySet">'+t('open')+'</button></div></div>';
+}
+
+
+// ===== BİLET–PASAPORT KONTROLÜ (10.12.2026) =====
+var KX={pass:[],tkt:[],vz:[],ht:[],res:null,busy:'',ok:false,chat:[],full:false,draft:'',streaming:false,drawer:false,editing:null,chatId:'c'+Date.now()}; var KXOPEN=false, KXCLEAN=false;
+KX.lang='tr'; KX.pickLang=false;
+KX.lessons=[]; KX.facts=[]; KX.msgCount=0;
+try{ KX.lessons=JSON.parse(localStorage.getItem('kxLessons')||'[]'); KX.facts=JSON.parse(localStorage.getItem('kxFacts')||'[]'); KX.msgCount=parseInt(localStorage.getItem('kxMsgCount')||'0',10)||0; }catch(e){}
+var KX_PERSONA=OWNER?'kawar':'huseyin';
+var KX_PNAMES={kawar:{tr:'Kawar',en:'Kawar',badini:'کاوار',sorani:'کاوار',ar:'كاور',fa:'کاوار'},huseyin:{tr:'Hüseyin',en:'Hüseyin',badini:'حسێن',sorani:'حسێن',ar:'حسين',fa:'حسین'}};
+
+
+
+
+
+
+
+
+
+ try{ KX.lang=localStorage.getItem('kxLang')||'tr'; }catch(e){}
+var KX_LANGS=[['badini','کوردی (بادینی)','rtl'],['sorani','کوردی (سۆرانی)','rtl'],['ar','العربية','rtl'],['tr','Türkçe','ltr'],['en','English','ltr'],['fa','فارسی','rtl']];
+var KX_T={
+tr:{pick:'Dilini seç',open:'💬 Sohbeti aç',welcome:'Merhaba, ben Kawar',ask:'Size nasıl yardımcı olabilirim?',online:'çevrimiçi',typing:'yazıyor…',doc:'belge inceliyor…',design:'tasarım yapıyor…',wait:'Lütfen bekleyin…',ph:'Kawar’a yazın…',hint:'Belge ekleyebilirsiniz: pasaport, bilet, vize, otel, foto, PDF',pass:'🛂 Pasaportlar',tkt:'🎫 Biletler',vz:'🛂 Vizeler',ht:'🏨 Oteller',share:'📤 Skyking logosuyla paylaş',dl:'⬇️ Tasarımı indir',flights:'uçuş',noFlight:'uçuş okunamadı',pax:'yolcu',noPnr:'PNR yok',exp:'bitiş',unread:'(okunamadı)',nameUnread:'(isim okunamadı)',hotel:'Otel',sug:['Belgeleri oku','Makale yaz','Tasarım yap','Çeviri yap','Özet çıkar','Fikir ver'],prompts:['Belgeleri oku','Şu konuda bir makale yaz: ','Şöyle bir tasarım yap: ','Şunu çevir: ','Şunu özetle: ','Şu konuda fikir ver: '],designDone:'Tasarımı hazırladım. Beğenmezseniz nasıl olmasını istediğinizi yazın, yenisini yapayım.',designFail:'Tasarım oluşturulamadı, tekrar deneyin.',noAns:'Cevap alınamadı, tekrar deneyin.',connFail:'Bağlantı kurulamadı, tekrar deneyin.',allOk:'Her şey doğru görünüyor. İsterseniz Skyking logosuyla paylaşabilirsiniz.',someBad:'Bazı sorunlar var, aşağıda işaretledim.',actGot:'📎 {a} belge aldım',actScan:'🔍 Görüntüleri inceliyorum…',actPass:'🛂 Pasaportu okudum: {a}',actTkt:'🎫 Bileti okudum{a}',actVisa:'🛂 Vizeyi okudum: {a}',actHotel:'🏨 Otel bilgisini aldım: {a}',actDone:'✅ Bitti, listeye ekledim.',copy:'Kopyala',copied:'Kopyalandı ✓',retry:'Tekrar gönder',regen:'Yeniden yaz',edit:'Düzenle',send2:'Gönder',cancel:'Vazgeç',history:'Sohbetler',memory:'Hatırladıklarım',newChat:'Yeni sohbet',del:'Sil',clearAll:'Tümünü sil',stopped2:'Durduruldu.',noPass:'Pasaport eklenmedi.',noTkt:'Bilet eklenmedi.',tktNoSeg:'Bilet {a}: uçuş bilgisi okunamadı. Daha net bir foto/PDF ekleyin.',tktReserved:'Bilet {a}: bilet kesilmemiş (rezervasyon durumunda).',tktNoPnr:'Bilet {a}: PNR (rezervasyon kodu) okunamadı.',tktNoName:'Bilet {a}: yolcu ismi okunamadı.',tktDateOrder:'Bilet {a}: uçuş tarihleri sıralı değil, kontrol edin.',noPassFor:'{a}: bu isimde pasaport yok. İsim pasaportla aynı olmalı.',ppNoRead:'{a}: pasaport numarası okunamadı.',ppShort:'{a}: pasaport bitişi {b} — seyahatten 6 aydan az. Pasaport yenilenmeden işlem yapılamaz.',ppOk:'{a}: isim ve pasaport bitişi ({b}) doğru.',ppExpNoRead:'{a}: pasaport bitiş tarihi okunamadı.',eticketOk:'{a}: e-bilet numarası var ({b}) — bilet kesilmiş.',eticketNo:'{a}: e-bilet numarası yok — bilet kesilmemiş olabilir.',passNotInTkt:'{a}: pasaport eklendi ama bilette bu yolcu yok.',visaNameMismatch:'{a}: vizedeki isim yolcularla uyuşmuyor.',visaExpBefore:'{a}: vize bitişi {b} dönüş uçuşundan önce.',visaOk:'{a}: vize geçerli (bitiş {b}).',visaStartAfter:'{a}: vize başlangıcı {b} ilk uçuştan sonra.',hotelCinAfter:'{a}: giriş {b} uçuş gününden sonra görünüyor.',hotelCinOk:'{a}: giriş {b} uygun.',hotelCoutBefore:'{a}: çıkış {b} dönüş uçuşundan önce görünüyor.',hotelGuestMismatch:'{a}: oteldeki misafir ismi ({b}) yolcularla uyuşmuyor.'},
+badini:{pick:'زمانێ خۆ هەلبژێرە',open:'💬 سوحبەتێ ڤەکە',welcome:'سلاڤ، ئەز کاوارم',ask:'چەوا دشێم هاریکاریا تە بکەم؟',online:'ل سەر هێڵێ یە',typing:'دنڤێسیت…',doc:'بەلگەیان دبینیت…',design:'دیزاینێ چێدکەت…',wait:'تکایە چاڤەڕێ بکە…',ph:'بۆ کاواری بنڤێسە…',hint:'بەلگەیان زێدە بکە: پاسپۆرت، بلێت، ڤیزە، هۆتێل، وێنە، PDF',pass:'🛂 پاسپۆرت',tkt:'🎫 بلێت',vz:'🛂 ڤیزە',ht:'🏨 هۆتێل',share:'📤 ب لۆگۆیا Skyking بەلاڤ بکە',dl:'⬇️ دیزاینێ دابەزینە',flights:'فرین',noFlight:'فرین نەهاتە خواندن',pax:'گەشتیار',noPnr:'PNR نینە',exp:'دوماهی',unread:'(نەهاتە خواندن)',nameUnread:'(ناڤ نەهاتە خواندن)',hotel:'هۆتێل',sug:['بەلگەیان بخوینە','مەقالەیەکێ بنڤێسە','دیزاینەکێ چێکە','وەرگێران بکە','کورت بکە','هزرەکێ بدە'],prompts:['بەلگەیان بخوینە','دەربارەی ڤی بابەتی مەقالەیەکێ بنڤێسە: ','دیزاینەکێ وەسا چێکە: ','ڤێ وەرگێرە: ','ڤێ کورت بکە: ','دەربارەی ڤی بابەتی هزرەکێ بدە: '],designDone:'من دیزاین ئامادە کر. ئەگەر تە نەڤێت، بنڤێسە چەوا بیت، دێ یەکێ نوی چێکەم.',designFail:'دیزاین نەهاتە چێکرن، دووبارە تاقی بکە.',noAns:'بەرسڤ نەهات، دووبارە تاقی بکە.',connFail:'پەیوەندی چێنەبوو، دووبارە تاقی بکە.',allOk:'هەر تشت دروست دیارە. ئەگەر تە بڤێت دشێی ب لۆگۆیا Skyking بەلاڤ بکەی.',someBad:'هندەک ئاریشە هەنە، ل خوارێ من نیشان کرن.',actGot:'📎 {a} بەلگە من وەرگرتن',actScan:'🔍 وێنەیان دبینم…',actPass:'🛂 پاسپۆرت من خواند: {a}',actTkt:'🎫 بلێت من خواند{a}',actVisa:'🛂 ڤیزە من خواند: {a}',actHotel:'🏨 زانیاریێن هۆتێلێ من وەرگرتن: {a}',actDone:'✅ ب دوماهی هات، من زێدە کرنە لیستەیێ.',copy:'کۆپی بکە',copied:'کۆپی بوو ✓',retry:'دووبارە ڤرێکە',regen:'دووبارە بنڤێسە',edit:'دەستکاری بکە',send2:'ڤرێکە',cancel:'ڤەگەڕە',history:'سوحبەت',memory:'ئەوێن من بیرن',newChat:'سوحبەتەکا نوی',del:'ژێ ببە',clearAll:'هەمیان ژێ ببە',stopped2:'هاتە ڕاوەستاندن.',noPass:'پاسپۆرت نەهاتە زێدەکرن.',noTkt:'بلێت نەهاتە زێدەکرن.',tktNoSeg:'بلێت {a}: زانیاریێن فرینێ نەهاتنە خواندن. وێنە یان PDFەکێ ڕوونتر زێدە بکە.',tktReserved:'بلێت {a}: بلێت نەهاتە بڕین (د ڕەوشا ڕێزەرڤەیشنێ دایە).',tktNoPnr:'بلێت {a}: PNR (کۆدێ ڕێزەرڤەیشنێ) نەهاتە خواندن.',tktNoName:'بلێت {a}: ناڤێ گەشتیاری نەهاتە خواندن.',tktDateOrder:'بلێت {a}: بەروارێن فرینێ ل دووڤ ئێک نینن، کۆنترۆل بکە.',noPassFor:'{a}: پاسپۆرت ب ڤی ناڤی نینە. ناڤ دڤێت وەکی پاسپۆرتێ بیت.',ppNoRead:'{a}: ژمارەیا پاسپۆرتێ نەهاتە خواندن.',ppShort:'{a}: دوماهیا پاسپۆرتێ {b} — ژ ٦ هەیڤان کێمترە ژ گەشتێ. بێی نووکرنا پاسپۆرتێ کار ناهێتە کرن.',ppOk:'{a}: ناڤ و دوماهیا پاسپۆرتێ ({b}) دروستن.',ppExpNoRead:'{a}: بەروارێ دوماهیا پاسپۆرتێ نەهاتە خواندن.',eticketOk:'{a}: ژمارەیا ئێ-بلێتێ هەیە ({b}) — بلێت هاتە بڕین.',eticketNo:'{a}: ژمارەیا ئێ-بلێتێ نینە — دبیت بلێت نەهاتە بڕین.',passNotInTkt:'{a}: پاسپۆرت هاتە زێدەکرن بەلێ ئەڤ گەشتیارە د بلێتێ دا نینە.',visaNameMismatch:'{a}: ناڤێ د ڤیزەیێ دا دگەل گەشتیاران ناگونجیت.',visaExpBefore:'{a}: دوماهیا ڤیزەیێ {b} بەری فرینا ڤەگەڕێ یە.',visaOk:'{a}: ڤیزە دروستە (دوماهی {b}).',visaStartAfter:'{a}: دەستپێکا ڤیزەیێ {b} پشتی فرینا ئێکێ یە.',hotelCinAfter:'{a}: چوونەژوور {b} پشتی ڕۆژا فرینێ دیارە.',hotelCinOk:'{a}: چوونەژوور {b} گونجایە.',hotelCoutBefore:'{a}: دەرکەفتن {b} بەری فرینا ڤەگەڕێ دیارە.',hotelGuestMismatch:'{a}: ناڤێ مێڤانێ د هۆتێلێ دا ({b}) دگەل گەشتیاران ناگونجیت.'},
+sorani:{pick:'زمانەکەت هەڵبژێرە',open:'💬 گفتوگۆ بکەرەوە',welcome:'سڵاو، من کاوارم',ask:'چۆن دەتوانم یارمەتیت بدەم؟',online:'سەرهێڵە',typing:'دەنووسێت…',doc:'بەڵگەکان دەبینێت…',design:'دیزاین دروست دەکات…',wait:'تکایە چاوەڕێ بکە…',ph:'بۆ کاوار بنووسە…',hint:'بەڵگە زیاد بکە: پاسپۆرت، بلیت، ڤیزە، هۆتێل، وێنە، PDF',pass:'🛂 پاسپۆرتەکان',tkt:'🎫 بلیتەکان',vz:'🛂 ڤیزەکان',ht:'🏨 هۆتێلەکان',share:'📤 بە لۆگۆی Skyking بڵاو بکەرەوە',dl:'⬇️ دیزاینەکە دابەزێنە',flights:'گەشت',noFlight:'گەشت نەخوێندرایەوە',pax:'گەشتیار',noPnr:'PNR نییە',exp:'کۆتایی',unread:'(نەخوێندرایەوە)',nameUnread:'(ناو نەخوێندرایەوە)',hotel:'هۆتێل',sug:['بەڵگەکان بخوێنەرەوە','وتارێک بنووسە','دیزاینێک دروست بکە','وەرگێڕان بکە','کورت بکەرەوە','بیرۆکەیەک بدە'],prompts:['بەڵگەکان بخوێنەرەوە','دەربارەی ئەم بابەتە وتارێک بنووسە: ','دیزاینێکی وا دروست بکە: ','ئەمە وەربگێڕە: ','ئەمە کورت بکەرەوە: ','دەربارەی ئەم بابەتە بیرۆکەیەک بدە: '],designDone:'دیزاینەکەم ئامادە کرد. ئەگەر بەدڵت نییە، بنووسە چۆن بێت، یەکێکی نوێ دروست دەکەم.',designFail:'دیزاینەکە دروست نەکرا، دووبارە هەوڵ بدە.',noAns:'وەڵام نەهات، دووبارە هەوڵ بدە.',connFail:'پەیوەندی دروست نەبوو، دووبارە هەوڵ بدە.',allOk:'هەموو شتێک دروست دەردەکەوێت. ئەگەر دەتەوێت دەتوانیت بە لۆگۆی Skyking بڵاوی بکەیتەوە.',someBad:'هەندێک کێشە هەیە، لە خوارەوە نیشانم کردووە.',actGot:'📎 {a} بەڵگەم وەرگرت',actScan:'🔍 وێنەکان دەبینم…',actPass:'🛂 پاسپۆرتەکەم خوێندەوە: {a}',actTkt:'🎫 بلیتەکەم خوێندەوە{a}',actVisa:'🛂 ڤیزەکەم خوێندەوە: {a}',actHotel:'🏨 زانیاری هۆتێلەکەم وەرگرت: {a}',actDone:'✅ تەواو بوو، زیادم کرد بۆ لیستەکە.',noPass:'پاسپۆرت زیاد نەکراوە.',noTkt:'بلیت زیاد نەکراوە.',tktNoSeg:'بلیت {a}: زانیاری گەشتەکە نەخوێندرایەوە. وێنە یان PDFێکی ڕوونتر زیاد بکە.',tktReserved:'بلیت {a}: بلیتەکە نەبڕدراوە (لە دۆخی حجزکردندایە).',tktNoPnr:'بلیت {a}: PNR (کۆدی حجز) نەخوێندرایەوە.',tktNoName:'بلیت {a}: ناوی گەشتیار نەخوێندرایەوە.',tktDateOrder:'بلیت {a}: بەروارەکانی گەشت بە ڕیز نین، پشکنین بکە.',noPassFor:'{a}: پاسپۆرت بەم ناوە نییە. ناوەکە دەبێت وەک پاسپۆرتەکە بێت.',ppNoRead:'{a}: ژمارەی پاسپۆرت نەخوێندرایەوە.',ppShort:'{a}: کۆتایی پاسپۆرت {b} — کەمترە لە ٦ مانگ لە گەشتەکە. بەبێ نوێکردنەوەی پاسپۆرت کار ناکرێت.',ppOk:'{a}: ناو و کۆتایی پاسپۆرت ({b}) دروستن.',ppExpNoRead:'{a}: بەرواری کۆتایی پاسپۆرت نەخوێندرایەوە.',eticketOk:'{a}: ژمارەی e-bilet هەیە ({b}) — بلیتەکە بڕدراوە.',eticketNo:'{a}: ژمارەی e-bilet نییە — لەوانەیە بلیتەکە نەبڕدرابێت.',passNotInTkt:'{a}: پاسپۆرت زیاد کراوە بەڵام ئەم گەشتیارە لە بلیتەکەدا نییە.',visaNameMismatch:'{a}: ناوی ناو ڤیزەکە لەگەڵ گەشتیارەکان ناگونجێت.',visaExpBefore:'{a}: کۆتایی ڤیزە {b} پێش گەشتی گەڕانەوەیە.',visaOk:'{a}: ڤیزەکە دروستە (کۆتایی {b}).',visaStartAfter:'{a}: دەستپێکی ڤیزە {b} دوای یەکەم گەشتە.',hotelCinAfter:'{a}: چوونەژوورەوە {b} دوای ڕۆژی گەشتەکە دەردەکەوێت.',hotelCinOk:'{a}: چوونەژوورەوە {b} گونجاوە.',hotelCoutBefore:'{a}: دەرچوون {b} پێش گەشتی گەڕانەوە دەردەکەوێت.',hotelGuestMismatch:'{a}: ناوی میوانەکە لە هۆتێلەکەدا ({b}) لەگەڵ گەشتیارەکان ناگونجێت.'},
+ar:{pick:'اختر لغتك',open:'💬 افتح المحادثة',welcome:'مرحباً، أنا كاوار',ask:'كيف يمكنني مساعدتك؟',online:'متصل',typing:'يكتب…',doc:'يفحص المستندات…',design:'يصمم…',wait:'يرجى الانتظار…',ph:'اكتب لكاوار…',hint:'أضف مستنداً: جواز، تذكرة، تأشيرة، فندق، صورة، PDF',pass:'🛂 الجوازات',tkt:'🎫 التذاكر',vz:'🛂 التأشيرات',ht:'🏨 الفنادق',share:'📤 شارك بشعار Skyking',dl:'⬇️ نزّل التصميم',flights:'رحلات',noFlight:'لم تُقرأ الرحلة',pax:'مسافرين',noPnr:'لا يوجد PNR',exp:'الانتهاء',unread:'(لم يُقرأ)',nameUnread:'(لم يُقرأ الاسم)',hotel:'فندق',sug:['اقرأ المستندات','اكتب مقالاً','اصنع تصميماً','ترجم','لخّص','أعطِ فكرة'],prompts:['اقرأ المستندات','اكتب مقالاً عن هذا الموضوع: ','اصنع تصميماً بهذا الشكل: ','ترجم هذا: ','لخّص هذا: ','أعطِ فكرة عن هذا الموضوع: '],designDone:'جهّزت التصميم. إذا لم يعجبك، اكتب كيف تريده وسأصنع واحداً جديداً.',designFail:'تعذّر إنشاء التصميم، حاول مجدداً.',noAns:'لم يصل رد، حاول مجدداً.',connFail:'تعذّر الاتصال، حاول مجدداً.',allOk:'كل شيء يبدو صحيحاً. يمكنك المشاركة بشعار Skyking إن أردت.',someBad:'هناك بعض المشاكل، أشرت إليها في الأسفل.',actGot:'📎 استلمت {a} مستنداً',actScan:'🔍 أفحص الصور…',actPass:'🛂 قرأت الجواز: {a}',actTkt:'🎫 قرأت التذكرة{a}',actVisa:'🛂 قرأت التأشيرة: {a}',actHotel:'🏨 استلمت معلومات الفندق: {a}',actDone:'✅ انتهيت، أضفتها إلى القائمة.',noPass:'لم يتم إضافة جواز.',noTkt:'لم يتم إضافة تذكرة.',tktNoSeg:'التذكرة {a}: لم تُقرأ معلومات الرحلة. أضف صورة أو PDF أوضح.',tktReserved:'التذكرة {a}: التذكرة غير مصدرة (في حالة الحجز).',tktNoPnr:'التذكرة {a}: لم يُقرأ PNR (رمز الحجز).',tktNoName:'التذكرة {a}: لم يُقرأ اسم المسافر.',tktDateOrder:'التذكرة {a}: تواريخ الرحلات غير مرتبة، تحقق منها.',noPassFor:'{a}: لا يوجد جواز بهذا الاسم. يجب أن يطابق الاسم الجواز.',ppNoRead:'{a}: لم يُقرأ رقم الجواز.',ppShort:'{a}: انتهاء الجواز {b} — أقل من ٦ أشهر من السفر. لا يمكن الإجراء دون تجديد الجواز.',ppOk:'{a}: الاسم وانتهاء الجواز ({b}) صحيحان.',ppExpNoRead:'{a}: لم يُقرأ تاريخ انتهاء الجواز.',eticketOk:'{a}: يوجد رقم تذكرة إلكترونية ({b}) — التذكرة مصدرة.',eticketNo:'{a}: لا يوجد رقم تذكرة إلكترونية — قد تكون التذكرة غير مصدرة.',passNotInTkt:'{a}: أُضيف الجواز لكن هذا المسافر ليس في التذكرة.',visaNameMismatch:'{a}: الاسم في التأشيرة لا يطابق المسافرين.',visaExpBefore:'{a}: انتهاء التأشيرة {b} قبل رحلة العودة.',visaOk:'{a}: التأشيرة صالحة (الانتهاء {b}).',visaStartAfter:'{a}: بداية التأشيرة {b} بعد أول رحلة.',hotelCinAfter:'{a}: الدخول {b} يبدو بعد يوم الرحلة.',hotelCinOk:'{a}: الدخول {b} مناسب.',hotelCoutBefore:'{a}: الخروج {b} يبدو قبل رحلة العودة.',hotelGuestMismatch:'{a}: اسم النزيل في الفندق ({b}) لا يطابق المسافرين.'},
+en:{pick:'Choose your language',open:'💬 Open chat',welcome:'Hi, I’m Kawar',ask:'How can I help you?',online:'online',typing:'typing…',doc:'checking documents…',design:'designing…',wait:'Please wait…',ph:'Message Kawar…',hint:'Attach: passport, ticket, visa, hotel, photo, PDF',pass:'🛂 Passports',tkt:'🎫 Tickets',vz:'🛂 Visas',ht:'🏨 Hotels',share:'📤 Share with Skyking logo',dl:'⬇️ Download design',flights:'flights',noFlight:'flight not read',pax:'passengers',noPnr:'No PNR',exp:'expires',unread:'(not read)',nameUnread:'(name not read)',hotel:'Hotel',sug:['Read documents','Write an article','Make a design','Translate','Summarize','Give an idea'],prompts:['Read the documents','Write an article about this topic: ','Make a design like this: ','Translate this: ','Summarize this: ','Give ideas about this topic: '],designDone:'I made the design. If you don’t like it, tell me how it should look and I’ll make a new one.',designFail:'The design could not be created, try again.',noAns:'No answer received, try again.',connFail:'Connection failed, try again.',allOk:'Everything looks correct. You can share it with the Skyking logo if you like.',someBad:'There are some problems, I marked them below.',actGot:'📎 Got {a} documents',actScan:'🔍 Checking the images…',actPass:'🛂 Read passport: {a}',actTkt:'🎫 Read ticket{a}',actVisa:'🛂 Read visa: {a}',actHotel:'🏨 Got hotel info: {a}',actDone:'✅ Done, added to the list.',noPass:'No passport added.',noTkt:'No ticket added.',tktNoSeg:'Ticket {a}: flight info could not be read. Add a clearer photo/PDF.',tktReserved:'Ticket {a}: ticket not issued (reservation only).',tktNoPnr:'Ticket {a}: PNR (booking code) could not be read.',tktNoName:'Ticket {a}: passenger name could not be read.',tktDateOrder:'Ticket {a}: flight dates are out of order, please check.',noPassFor:'{a}: no passport with this name. The name must match the passport.',ppNoRead:'{a}: passport number could not be read.',ppShort:'{a}: passport expires {b} — less than 6 months from travel. Cannot proceed without renewing the passport.',ppOk:'{a}: name and passport expiry ({b}) are correct.',ppExpNoRead:'{a}: passport expiry date could not be read.',eticketOk:'{a}: e-ticket number present ({b}) — ticket issued.',eticketNo:'{a}: no e-ticket number — the ticket may not be issued.',passNotInTkt:'{a}: passport added but this passenger is not on the ticket.',visaNameMismatch:'{a}: the name on the visa does not match the passengers.',visaExpBefore:'{a}: visa expires {b}, before the return flight.',visaOk:'{a}: visa is valid (expires {b}).',visaStartAfter:'{a}: visa starts {b}, after the first flight.',hotelCinAfter:'{a}: check-in {b} looks after the flight day.',hotelCinOk:'{a}: check-in {b} is fine.',hotelCoutBefore:'{a}: check-out {b} looks before the return flight.',hotelGuestMismatch:'{a}: hotel guest name ({b}) does not match the passengers.'},
+fa:{pick:'زبان خود را انتخاب کن',open:'💬 گفتگو را باز کن',welcome:'سلام، من کاوارم',ask:'چطور می‌توانم کمک کنم؟',online:'آنلاین',typing:'می‌نویسد…',doc:'مدارک را بررسی می‌کند…',design:'طراحی می‌کند…',wait:'لطفاً صبر کن…',ph:'برای کاوار بنویس…',hint:'مدرک اضافه کن: پاسپورت، بلیت، ویزا، هتل، عکس، PDF',pass:'🛂 پاسپورت‌ها',tkt:'🎫 بلیت‌ها',vz:'🛂 ویزاها',ht:'🏨 هتل‌ها',share:'📤 با لوگوی Skyking اشتراک بگذار',dl:'⬇️ دانلود طراحی',flights:'پرواز',noFlight:'پرواز خوانده نشد',pax:'مسافر',noPnr:'PNR نیست',exp:'انقضا',unread:'(خوانده نشد)',nameUnread:'(نام خوانده نشد)',hotel:'هتل',sug:['مدارک را بخوان','مقاله بنویس','طراحی بساز','ترجمه کن','خلاصه کن','ایده بده'],prompts:['مدارک را بخوان','درباره این موضوع مقاله بنویس: ','چنین طراحی بساز: ','این را ترجمه کن: ','این را خلاصه کن: ','درباره این موضوع ایده بده: '],designDone:'طراحی را آماده کردم. اگر پسندت نیست، بنویس چطور باشد تا یکی جدید بسازم.',designFail:'طراحی ساخته نشد، دوباره تلاش کن.',noAns:'پاسخی نرسید، دوباره تلاش کن.',connFail:'اتصال برقرار نشد، دوباره تلاش کن.',allOk:'همه چیز درست به نظر می‌رسد. اگر خواستی می‌توانی با لوگوی Skyking اشتراک بگذاری.',someBad:'چند مشکل هست، پایین مشخص کردم.',actGot:'📎 {a} مدرک گرفتم',actScan:'🔍 تصاویر را بررسی می‌کنم…',actPass:'🛂 پاسپورت را خواندم: {a}',actTkt:'🎫 بلیت را خواندم{a}',actVisa:'🛂 ویزا را خواندم: {a}',actHotel:'🏨 اطلاعات هتل را گرفتم: {a}',actDone:'✅ تمام شد، به فهرست اضافه کردم.',noPass:'پاسپورتی اضافه نشده.',noTkt:'بلیتی اضافه نشده.',tktNoSeg:'بلیت {a}: اطلاعات پرواز خوانده نشد. عکس یا PDF واضح‌تری اضافه کن.',tktReserved:'بلیت {a}: بلیت صادر نشده (فقط رزرو است).',tktNoPnr:'بلیت {a}: PNR (کد رزرو) خوانده نشد.',tktNoName:'بلیت {a}: نام مسافر خوانده نشد.',tktDateOrder:'بلیت {a}: تاریخ پروازها مرتب نیست، بررسی کن.',noPassFor:'{a}: پاسپورتی با این نام نیست. نام باید با پاسپورت یکی باشد.',ppNoRead:'{a}: شماره پاسپورت خوانده نشد.',ppShort:'{a}: انقضای پاسپورت {b} — کمتر از ۶ ماه از سفر. بدون تمدید پاسپورت نمی‌شود.',ppOk:'{a}: نام و انقضای پاسپورت ({b}) درست است.',ppExpNoRead:'{a}: تاریخ انقضای پاسپورت خوانده نشد.',eticketOk:'{a}: شماره بلیت الکترونیکی هست ({b}) — بلیت صادر شده.',eticketNo:'{a}: شماره بلیت الکترونیکی نیست — شاید بلیت صادر نشده باشد.',passNotInTkt:'{a}: پاسپورت اضافه شد ولی این مسافر در بلیت نیست.',visaNameMismatch:'{a}: نام روی ویزا با مسافران یکی نیست.',visaExpBefore:'{a}: انقضای ویزا {b} قبل از پرواز برگشت است.',visaOk:'{a}: ویزا معتبر است (انقضا {b}).',visaStartAfter:'{a}: شروع ویزا {b} بعد از اولین پرواز است.',hotelCinAfter:'{a}: ورود {b} بعد از روز پرواز به نظر می‌رسد.',hotelCinOk:'{a}: ورود {b} مناسب است.',hotelCoutBefore:'{a}: خروج {b} قبل از پرواز برگشت به نظر می‌رسد.',hotelGuestMismatch:'{a}: نام مهمان هتل ({b}) با مسافران یکی نیست.'}
+};
+
+
+
+
+
+
+var PX_MON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12,OCA:1,SUB:2,ŞUB:2,NIS:4,HAZ:6,TEM:7,AGU:8,AĞU:8,EYL:9,EKI:10,EKİ:10,KAS:11,ARA:12,MAI:5,OKT:10,DEZ:12,MRZ:3};
+var PX_TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
+var KX_AV='data:image/jpeg;base64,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';
+setInterval(function(){ var e=document.getElementById('kxSec'); if(e&&KX._busyT) e.textContent='('+Math.round((Date.now()-KX._busyT)/1000)+' sn)'; if(KX.busy&&!KX._busyT) KX._busyT=Date.now(); if(!KX.busy) KX._busyT=0; },1000);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var PX_AIR={TK:'Turkish Airlines',PC:'Pegasus',XQ:'SunExpress',IA:'Iraqi Airways',FZ:'flydubai',EK:'Emirates',QR:'Qatar Airways',RJ:'Royal Jordanian',ME:'Middle East Airlines',LH:'Lufthansa',W6:'Wizz Air',G9:'Air Arabia',KU:'Kuwait Airways',SV:'Saudia',GF:'Gulf Air',WY:'Oman Air',EY:'Etihad',MS:'EgyptAir',VF:'AJet',J9:'Jazeera Airways',XY:'flynas',UR:'UR Airlines',OS:'Austrian',AZ:'ITA Airways',KL:'KLM',AF:'Air France',BA:'British Airways',A3:'Aegean',SM:'Air Cairo',IF:'Fly Baghdad',RB:'Syrian Air',W5:'Mahan Air',IR:'Iran Air',J2:'AZAL',A9:'Georgian Airways',PS:'UIA',LO:'LOT',LX:'Swiss',TP:'TAP',FR:'Ryanair',U2:'easyJet',ET:'Ethiopian',PK:'PIA',AI:'Air India','6E':'IndiGo',MH:'Malaysia Airlines',TG:'Thai Airways',SQ:'Singapore Airlines',UA:'United',AA:'American',DL:'Delta',AC:'Air Canada',SU:'Aeroflot',ZF:'Azur Air',DY:'Norwegian',SK:'SAS',EW:'Eurowings',HV:'Transavia',BJ:'Nouvelair',FH:'Freebird',YK:'Avion Express',QS:'SmartWings',F3:'flyadeal',OV:'SalamAir',NE:'Nesma',D3:'Daallo'};
+var PX_APT={EBL:'Erbil',ISU:'Sulaymaniyah',BGW:'Baghdad',BSR:'Basra',NJF:'Najaf',OSM:'Mosul',KIK:'Kirkuk',IST:'Istanbul',SAW:'Istanbul',AYT:'Antalya',ADB:'Izmir',ESB:'Ankara',TZX:'Trabzon',DLM:'Dalaman',BJV:'Bodrum',GZT:'Gaziantep',VAN:'Van',DIY:'Diyarbakir',DXB:'Dubai',DWC:'Dubai',SHJ:'Sharjah',AUH:'Abu Dhabi',DOH:'Doha',AMM:'Amman',BEY:'Beirut',CAI:'Cairo',SSH:'Sharm El Sheikh',HRG:'Hurghada',TBS:'Tbilisi',BUS:'Batumi',GYD:'Baku',EVN:'Yerevan',KUL:'Kuala Lumpur',BKK:'Bangkok',HKT:'Phuket',JED:'Jeddah',MED:'Medina',RUH:'Riyadh',DMM:'Dammam',KWI:'Kuwait',BAH:'Bahrain',MCT:'Muscat',MHD:'Mashhad',IKA:'Tehran',THR:'Tehran',FRA:'Frankfurt',MUC:'Munich',DUS:'Dusseldorf',BER:'Berlin',HAM:'Hamburg',CGN:'Cologne',STR:'Stuttgart',LHR:'London',LGW:'London',STN:'London',MAN:'Manchester',CDG:'Paris',AMS:'Amsterdam',BRU:'Brussels',VIE:'Vienna',ZRH:'Zurich',GVA:'Geneva',ARN:'Stockholm',GOT:'Gothenburg',CPH:'Copenhagen',OSL:'Oslo',HEL:'Helsinki',FCO:'Rome',MXP:'Milan',ATH:'Athens',MAD:'Madrid',BCN:'Barcelona',LIS:'Lisbon',PRG:'Prague',BUD:'Budapest',WAW:'Warsaw',SVO:'Moscow',MLE:'Male',CMB:'Colombo',DEL:'Delhi',BOM:'Mumbai',SIN:'Singapore',CGK:'Jakarta',DPS:'Bali',ICN:'Seoul',NRT:'Tokyo',PEK:'Beijing',PVG:'Shanghai',CAN:'Guangzhou',YYZ:'Toronto',JFK:'New York',IAD:'Washington',ORD:'Chicago',LAX:'Los Angeles',DTW:'Detroit',DFW:'Dallas',IAH:'Houston',SYD:'Sydney',MEL:'Melbourne',ALA:'Almaty',TAS:'Tashkent',SKP:'Skopje',SJJ:'Sarajevo',TIA:'Tirana',LCA:'Larnaca',ECN:'Ercan',KBP:'Kyiv',ADA:'Adana',KYA:'Konya',ASR:'Kayseri',EZS:'Elazig',MLX:'Malatya',ERZ:'Erzurum',SZF:'Samsun',BAL:'Batman',NAV:'Nevsehir',SXZ:'Siirt',MQM:'Mardin',GNY:'Sanliurfa'};
+var PX_ISO={}; 'IRQ TUR IRN SYR JOR LBN EGY SAU ARE KWT QAT BHR OMN YEM PSE ISR DEU D GBR FRA NLD SWE NOR DNK FIN BEL AUT CHE ITA ESP PRT GRC USA CAN AUS NZL RUS UKR GEO ARM AZE PAK IND AFG BGD CHN JPN KOR MYS IDN THA PHL LKA NPL TUN DZA MAR LBY SDN ETH SOM KEN NGA ZAF BRA ARG MEX POL CZE HUN ROU BGR SRB HRV BIH ALB MKD KAZ UZB TKM KGZ TJK CYP IRL LUX ISL MLT EST LVA LTU SVK SVN BLR MDA XXA XXB XXC'.split(' ').forEach(function(c){PX_ISO[c]=1;});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// v357: tum ulke pasaportlari — TD1/TD2 MRZ + yazili alan (visual zone) yedegi
+var PXNAT={IRQ:'Irak',TUR:'Türkiye',SYR:'Suriye',IRN:'İran',JOR:'Ürdün',LBN:'Lübnan',SAU:'Suudi Arabistan',ARE:'BAE',QAT:'Katar',KWT:'Kuveyt',BHR:'Bahreyn',OMN:'Umman',YEM:'Yemen',EGY:'Mısır',LBY:'Libya',TUN:'Tunus',DZA:'Cezayir',MAR:'Fas',SDN:'Sudan',PSE:'Filistin',ISR:'İsrail',DEU:'Almanya',GBR:'İngiltere',FRA:'Fransa',ITA:'İtalya',ESP:'İspanya',NLD:'Hollanda',BEL:'Belçika',CHE:'İsviçre',AUT:'Avusturya',SWE:'İsveç',NOR:'Norveç',DNK:'Danimarka',FIN:'Finlandiya',POL:'Polonya',CZE:'Çekya',SVK:'Slovakya',HUN:'Macaristan',ROU:'Romanya',BGR:'Bulgaristan',GRC:'Yunanistan',PRT:'Portekiz',IRL:'İrlanda',LUX:'Lüksemburg',RUS:'Rusya',UKR:'Ukrayna',BLR:'Belarus',GEO:'Gürcistan',ARM:'Ermenistan',AZE:'Azerbaycan',KAZ:'Kazakistan',UZB:'Özbekistan',TKM:'Türkmenistan',KGZ:'Kırgızistan',TJK:'Tacikistan',AFG:'Afganistan',PAK:'Pakistan',IND:'Hindistan',BGD:'Bangladeş',LKA:'Sri Lanka',NPL:'Nepal',CHN:'Çin',JPN:'Japonya',KOR:'Güney Kore',THA:'Tayland',MYS:'Malezya',IDN:'Endonezya',PHL:'Filipinler',VNM:'Vietnam',USA:'ABD',CAN:'Kanada',MEX:'Meksika',BRA:'Brezilya',ARG:'Arjantin',AUS:'Avustralya',NZL:'Yeni Zelanda',ZAF:'Güney Afrika',NGA:'Nijerya',ETH:'Etiyopya',KEN:'Kenya',GHA:'Gana',CIV:'Fildişi Sahili',CMR:'Kamerun',AGO:'Angola',MOZ:'Mozambik',TZA:'Tanzanya',UGA:'Uganda',SOM:'Somali',ERI:'Eritre',MLI:'Mali',BFA:'Burkina Faso',NER:'Nijer',TCD:'Çad',ZWE:'Zimbabve',ZMB:'Zambiya',MDG:'Madagaskar',SEN:'Senegal',GIN:'Gine',BEN:'Benin',RWA:'Ruanda',BDI:'Burundi',SSD:'Güney Sudan',COD:'Kongo DC',COG:'Kongo',GAB:'Gabon',MRT:'Moritanya',SLE:'Sierra Leone',LBR:'Liberya',TGO:'Togo',CAF:'Orta Afrika Cum.',MWI:'Malavi',BWA:'Botsvana',NAM:'Namibya',LSO:'Lesotho',SWZ:'Esvatini',DJI:'Cibuti',GMB:'Gambiya',GNB:'Gine-Bissau',MUS:'Mauritius',SYC:'Seyşeller',CPV:'Yeşil Burun',STP:'Sao Tome',COM:'Komorlar',SHN:'Saint Helena'};
+
+
+
+
+
+
+
+
+
+// ---------- render ----------
+function banner(cid){ var L=dueRem(cid); if(!L.length) return '';
+  return L.map(function(r){ return '<div class="card" style="background:var(--neg);border-color:var(--neg);color:#fff;animation:pulse 1.6s infinite"><div class="row" style="justify-content:space-between;gap:10px"><div><b style="font-size:18px">⏰ '+t('due')+' '+esc(r.title)+'</b>'+(r.note?'<div class="small" style="opacity:.9;margin-top:2px">'+esc(r.note)+'</div>':'')+'<div class="small num" style="opacity:.9">'+hhmm(r.fired||r.at)+'</div></div>'+(OWNER?'':'<button class="btn" style="background:#fff;color:var(--neg);border-color:#fff;font-weight:700;flex:none" data-a="ack" data-id="'+r.id+'">✓ '+t('seen')+'</button>')+'</div></div>'; }).join(''); }
+function render(){
+  DIRTY=false;
+  var m=document.getElementById('main'), hd=document.querySelector('header'), nav=document.getElementById('nav');
+  var _ae=document.activeElement, _fid=(_ae&&_ae.id&&(_ae.tagName==='INPUT'||_ae.tagName==='TEXTAREA'))?_ae.id:'', _fs=0,_fe=0;
+  if(_fid){ try{ _fs=_ae.selectionStart; _fe=_ae.selectionEnd; }catch(e){} }
+  var _ks0=document.getElementById('kxScroll'), _stick=!_ks0||(_ks0.scrollHeight-_ks0.scrollTop-_ks0.clientHeight<180), _ktop=_ks0?_ks0.scrollTop:0;
+  function _restore(){ if(_fid){ var n=document.getElementById(_fid); if(n&&document.activeElement!==n){ n.focus(); try{ n.setSelectionRange(_fs,_fe); }catch(e){} } } var ks=document.getElementById('kxScroll'); if(ks){ if(_stick) ks.scrollTop=ks.scrollHeight; else ks.scrollTop=_ktop; } }
+  document.documentElement.lang=LANG==='ku'?'ckb':LANG;
+  if(OWNER){ document.documentElement.dir='ltr'; hd.style.display='none'; m.innerHTML=vOwner(); document.body.style.overflow=false?'hidden':''; _restore(); return; }
+  document.documentElement.dir='rtl';
+  document.getElementById('langs').innerHTML=[['ku','کوردی'],['ar','عربي'],['fa','فارسی']].map(function(l){ return '<button class="'+(LANG===l[0]?'on':'')+'" data-a="lang" data-v="'+l[0]+'">'+l[1]+'</button>'; }).join('');
+  if(!KEY||(DATA&&DATA.bad)){ nav.innerHTML=''; nav.style.display='none'; m.innerHTML=vPaste(); return; }
+  nav.style.display='';
+  nav.innerHTML=['isl','kur','bek','rem','maasT'].map(function(x){ var c=x==='bek'&&DATA&&DATA.bek?' ('+DATA.bek.length+')':(x==='isl'&&DATA&&DATA.isl&&DATA.isl.length?' ('+DATA.isl.length+')':''); return '<button class="'+(TAB===x?'on':'')+'" data-a="tab" data-v="'+x+'">'+t(x)+c+'</button>'; }).join('');
+  m.innerHTML=meHead()+banner(null)+(TAB==='isl'?vIsl():TAB==='kur'?vKur():TAB==='bek'?vBek():TAB==='maasT'?vMaas():vRem(null));
+  _restore();
+}
+function val(id){ var e=document.getElementById(id); return e?e.value:''; }
+function num(id){ return parseFloat(String(val(id)).replace(/[,\s]/g,''))||0; }
+function fail(id,el){ return function(j){ if(el) el.disabled=false; var e=document.getElementById(id), msg=(j&&j.error&&j.error.length>3)?j.error:t('err'); if(e) e.textContent=msg; else toast(msg); }; }
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-a]'); if(!el) return; var a=el.dataset.a, v=el.dataset.v;
+  if(a==='openEmp'){ OPENE=(OPENE===v?null:v); SEL=v; render(); return; }
+  if(a==='remTog'){ REMOPEN=!REMOPEN; render(); return; }
+  if(a==='remFormTog'){ REMFORM=!REMFORM; if(!REMFORM) EDIT=null; render(); return; }
+  if(a==='pvTog'){ PVOPEN=!PVOPEN; render(); return; }
+  if(a==='pvSel'){ PVSEL=v; render(); return; }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  if(a==='kxAltPrev'||a==='kxAltNext'){ var am9=KX.chat[parseInt(v,10)]; if(am9&&am9.alts&&am9.alts.length>1){ am9.vi=Math.max(0,Math.min(am9.alts.length-1,(am9.vi||0)+(a==='kxAltNext'?1:-1))); am9.t=am9.alts[am9.vi];  render(); } return; }
+  
+  
+  
+  
+  
+  
+  if(a==='keySet'){ var vv=val('kIn').trim(), mm=vv.match(/k=([A-Za-z0-9]+)/)||vv.match(/^([A-Za-z0-9]{16,})$/); if(!mm){ return; } KEY=mm[1]; DATA=null; try{localStorage.setItem('ck_key',KEY); localStorage.removeItem(DKEY);}catch(e){} history.replaceState(null,'',location.pathname+'#k='+KEY); TAB='kur'; render(); loadData(); loadKur(); return; }
+  if(a==='pinGo'){ var pn=val('mPin').trim(); if(!pn) return; el.disabled=true; PINERR=''; pinGet(pn); return; }
+  if(a==='copyLink'){ var ce=empBy(SEL)||{}, cu=location.origin+location.pathname.replace(/[^\/]*$/,'')+'calisan.html#k='+(ce.key||''); try{ navigator.clipboard.writeText(cu); }catch(e){} toast(t('linkCopied')); return; }
+  if(a==='waLink'){ var we=empBy(SEL)||{}, wu=location.origin+location.pathname.replace(/[^\/]*$/,'')+'calisan.html#k='+(we.key||''); window.open('https://wa.me/?text='+encodeURIComponent('SkyKing: '+wu),'_blank'); return; }
+  if(a==='lang'){ LANG=v; try{localStorage.setItem('ck_lang',v);}catch(e){} render(); return; }
+  if(a==='tab'){ TAB=v; EDIT=null; SALOK=false; MAAS=null; PINERR=''; render(); if(v!=='kur') loadData(); else loadKur(); return; }
+  if(a==='otab'){ TAB=v; EDIT=null; PAYAY=''; render(); return; }
+  if(a==='sel'){ SEL=v; EDIT=null; PAYAY=''; if(v==='_new'){ TAB='giris'; EDITM=true; } render(); return; }
+  if(a==='editEmp'){ SEL=v; EDIT=null; EDITM=true; TAB='maas'; render(); window.scrollTo(0,0); return; }
+  if(a==='back'){ EDITM=false; EDIT=null; TAB='rem'; render(); return; }
+  if(a==='payDue'){ PAYAY=v; TAB='maas'; EDITM=true; render(); return; }
+  if(a==='mode'){ KF.mode=v; render(); return; }
+  if(a==='kurRef'){ loadKur(true); return; }
+  if(a==='bT'){ var g=document.getElementById('bT'); g.dataset.v=v; [].forEach.call(g.children,function(b){ b.classList.toggle('on',b.dataset.v===v); }); return; }
+  if(a==='remCancel'){ EDIT=null; render(); return; }
+  if(a==='remEdit'){ EDIT=(DATA.rem||[]).filter(function(r){return r.id===el.dataset.id;})[0]||null; REMOPEN=true; REMFORM=true; render(); window.scrollTo(0,0); return; }
+  if(a==='remDel'){ if(!confirm(t('delQ'))) return; post({act:'remDel',id:el.dataset.id,cid:SEL}).then(function(j){ if(j.ok){ DATA.rem=j.rem; render(); toast(t('saved')); } else toast(t('err')); }).catch(function(){ toast(t('err')); }); return; }
+  if(a==='remSave'){
+    var title=val('rTitle').trim(), d=val('rDate'), tm=val('rHour')!==''&&val('rMin')!==''?pad(+val('rHour'))+':'+pad(+val('rMin')):'';
+    if(!title||!d||!tm){ document.getElementById('rErr').textContent=t('errFill'); return; }
+    var p=d.split('-'), q=tm.split(':'), at=new Date(+p[0],+p[1]-1,+p[2],+q[0],+q[1]).getTime();
+    el.disabled=true;
+    post({act:'remSave',cid:(val('rCid')||(EDIT&&EDIT.cid)||SEL),rem:{id:EDIT&&EDIT.id,title:title,note:val('rNote').trim(),at:at,rep:val('rRep'),on:true}}).then(function(j){
+      if(j.ok){ DATA.rem=j.rem; EDIT=null; REMFORM=false; render(); toast(t('saved')); } else { el.disabled=false; toast(t('err')); }
+    }).catch(function(){ el.disabled=false; toast(t('err')); }); return; }
+  if(a==='ack'){ var id=el.dataset.id; (DATA.rem||[]).forEach(function(r){ if(r.id===id) r.ack=r.fired||Date.now(); }); render();
+    post({act:'remAck',id:id}).then(function(j){ if(j.ok){ DATA.rem=j.rem; render(); } }).catch(function(){}); return; }
+  // --- sahip ---
+  if(a==='empSave'){ var on=document.getElementById('eOn');
+    el.disabled=true; post({act:'empSave',emp:{id:el.dataset.id||'',ad:val('eAd').trim(),email:val('eMail').trim(),pin:val('ePin').trim(),maas:num('eMaas'),cur:val('eCur'),bas:val('eBas'),on:on?on.checked:true}}).then(function(j){
+      if(j.ok){ DATA.emps=j.emps; SEL=j.id; toast(t('saved')); loadData(); render(); } else fail('eErr',el)(j);
+    }).catch(fail('eErr',el)); return; }
+  if(a==='empReset'){ if(!confirm(t('resetQ'))) return; post({act:'empReset',cid:el.dataset.v}).then(function(j){ if(j.ok){ DATA.emps=j.emps; toast(t('saved')); render(); } else toast(t('err')); }).catch(function(){ toast(t('err')); }); return; }
+  if(a==='maasOde'){ var ay=val('mAy'), amt=num('mAmt'), kes=num('mKes'), dd=val('mD');
+    if(!ay||!(amt>0)||!dd){ document.getElementById('mErr').textContent=t('errFill2'); return; }
+    var dup=harOf(SEL).some(function(h){ return h.t==='maas'&&h.ay===ay; });
+    if(dup&&!confirm(fAy(ay)+' — '+t('dupQ'))) return;
+    el.disabled=true; post({act:'maasOde',cid:SEL,ay:ay,amt:amt,kes:kes,d:dd,note:fAy(ay)+' maaşı'}).then(function(j){
+      if(j.ok){ DATA.har=j.har; PAYAY=''; toast(t('saved')); loadData(); render(); } else fail('mErr',el)(j);
+    }).catch(fail('mErr',el)); return; }
+  if(a==='borcSave'){ var bt=document.getElementById('bT').dataset.v, ba=num('bAmt'), bd=val('bD');
+    if(!(ba>0)||!bd){ document.getElementById('bErr').textContent=t('errFill2'); return; }
+    el.disabled=true; post({act:'harSave',har:{cid:SEL,t:bt,amt:ba,cur:'IQD',d:bd,note:val('bNote').trim()}}).then(function(j){
+      if(j.ok){ DATA.har=j.har; toast(t('saved')); render(); } else fail('bErr',el)(j);
+    }).catch(fail('bErr',el)); return; }
+  if(a==='harDel'){ if(!confirm(t('delRec'))) return; post({act:'harDel',id:el.dataset.id}).then(function(j){ if(j.ok){ DATA.har=j.har; loadData(); render(); toast(t('saved')); } else toast(t('err')); }).catch(function(){ toast(t('err')); }); return; }
+});
+function inp(ev){ var e=ev.target;  if(e&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA'||e.tagName==='SELECT')&&!(e.dataset&&e.dataset.kf)) DIRTY=true;
+  if(!e.dataset||!e.dataset.kf) return; KF[e.dataset.kf]=e.value; var r=document.getElementById('res'); if(r) r.innerHTML=calc(); }
+document.addEventListener('input',inp); document.addEventListener('change',inp);
+document.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&ev.target){ var id=ev.target.id, b=id==='mPin'?document.querySelector('[data-a="pinGo"]'):id==='kIn'?document.querySelector('[data-a="keySet"]'):null; if(b){ ev.preventDefault(); b.click(); } } });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ loadKur(); loadData(); } });
+
+// ===== 13.12.2026: çalışan yeni işlem girer → sahip onaylar (Calisan_Islemler) =====
+var TIX={
+ isl:['➕ کارەکێ نوو','➕ عمل جديد','➕ کار جدید'],
+ open:['کارەکێ نوو زێدە بکە','أضف عملاً جديداً','افزودن کار جدید'],
+ openH:['فۆرما زێدەکرنێ وەک یا خودانی یە؛ ئەوێ تو تۆمار دکەی دچیتە دەڤ خودانی بۆ پەسەندکرنێ','نموذج الإضافة نفس نموذج المالك؛ ما تحفظه يذهب إلى المالك للموافقة','فرم افزودن مثل فرم مالک است؛ آنچه ذخیره می‌کنید برای تأیید نزد مالک می‌رود'],
+ title:['کارەکێ نوو — بۆ پەسەندکرنێ دچیتە دەڤ خودانی','عمل جديد — يُرسل إلى المالك للموافقة','کار جدید — برای تأیید نزد مالک می‌رود'],
+ d:['رێکەفت','التاريخ','تاریخ'], c:['دراڤ','العملة','ارز'],
+ s:['ژ کێ هاتە کڕین (کۆمپانی)','اشتُري من (الشركة)','خرید از (شرکت)'], a:['بۆ کێ هاتە فرۆتن','بيع إلى','فروش به'],
+ once:['کڕیارێ ئێک جار','زبون لمرة واحدة','مشتری یک‌باره'], none:['— هەلبژێرە —','— اختر —','— انتخاب کنید —'],
+ nm:['ناڤ و پاشناڤ','الاسم الكامل','نام و نام خانوادگی'], kn:['بابەت (بلیت، ڤیزا، گروپ، پۆست…)','الموضوع (تذكرة، فيزا، مجموعة، بريد…)','موضوع (بلیط، ویزا، گروه، پست…)'],
+ tur:['جۆرێ کاری (ئارەزوومەندانە)','نوع العمل (اختياري)','نوع کار (اختیاری)'],
+ cost:['بهایێ کڕینێ','سعر الشراء','قیمت خرید'], price:['بهایێ فرۆتنێ','سعر البيع','قیمت فروش'], kar:['قازانج','الربح','سود'],
+ paid:['پارە هاتە دان؟','هل دُفع المبلغ؟','پول پرداخت شد؟'], yes:['بەلێ، هاتە دان','نعم، دُفع','بله، پرداخت شد'], no:['نەخێر، قەرزە','لا، دَين','خیر، بدهی'],
+ tel:['ژمارا تەلەفۆنا کڕیاری','رقم هاتف الزبون','شماره تلفن مشتری'], note:['تێبینی','ملاحظة','یادداشت'],
+ send:['هنارتن بۆ خودانی','إرسال إلى المالك','ارسال به مالک'], save:['پاشەکەفتکرن','حفظ','ذخیره'], cancel:['بەتالکرن','إلغاء','لغو'],
+ pend:['ل هیڤیا پەسەندکرنێ','بانتظار الموافقة','در انتظار تأیید'], nopend:['چ کار ل هیڤیێ نینن','لا توجد أعمال بانتظار الموافقة','کاری در انتظار نیست'],
+ hint:['پشتی خودان پەسەند دکەت، ژ ڤێرە دچیت و دکەڤیتە د حسابان دا','بعد موافقة المالك يختفي من هنا ويدخل في الحسابات','پس از تأیید مالک از اینجا حذف و وارد حساب‌ها می‌شود'],
+ sent:['هاتە هنارتن ✓','تم الإرسال ✓','ارسال شد ✓'], del:['ژێببەم؟','حذف؟','حذف شود؟'],
+ eName:['ناڤ یان بابەتی بنڤیسە','اكتب الاسم أو الموضوع','نام یا موضوع را بنویسید'], ePrice:['بهایێ فرۆتنێ بنڤیسە','اكتب سعر البيع','قیمت فروش را بنویسید'],
+ eS:['کۆمپانیا کڕینێ هەلبژێرە','اختر الشركة التي اشتريت منها','شرکت خرید را انتخاب کنید'], ePaid:['دیار بکە: پارە هاتە دان یان نە','حدّد: هل دُفع أم لا','مشخص کنید: پرداخت شد یا نه'],
+ paidS:['هاتیە دان','مدفوع','پرداخت شده'], unpaidS:['قەرزە','دَين','بدهی'], edit:['دەستکاری','تعديل','ویرایش']
+};
+var JT=[['group',['گروپ','مجموعة','گروه']],['bilet',['بلیت','تذكرة','بلیط']],['vize',['ڤیزا','فيزا','ویزا']],['post',['پۆست / DHL','بريد / DHL','پست / DHL']],['otel',['ئوتێل','فندق','هتل']],['diger',['هیدی','أخرى','سایر']]];
+function TI(k){ var a=TIX[k]; if(!a) return k; return a[LANG==='ar'?1:LANG==='fa'?2:0]; }
+function JTN(j){ return j[1][LANG==='ar'?1:LANG==='fa'?2:0]; }
+var IF=null;
+function ifNew(){ return {id:'',d:today(),c:'USD',s:'',a:'',nm:'',kn:'',tur:'',cost:'',price:'',paid:'',tel:'',note:''}; }
+function ifNum(v){ var n=parseFloat(String(v||'').replace(/[,\s]/g,'')); return isNaN(n)?0:n; }
+function ifKar(){ if(!IF||(String(IF.cost).trim()===''&&String(IF.price).trim()==='')) return ''; var k=ifNum(IF.price)-ifNum(IF.cost); return IF.c==='IQD'?Math.round(k).toLocaleString('en-US'):(Math.round(k*100)/100).toLocaleString('en-US'); }
+function vIsl(){
+  if(!DATA) return '<div class="card muted">'+t('loading')+'</div>';
+  var h0='<div class="card" style="text-align:center"><a class="btn pri" style="display:block;font-size:19px;padding:16px;text-decoration:none" href="'+(PV?'index.html#empv=1&l='+LANG+'&n='+encodeURIComponent((DATA&&DATA.me&&DATA.me.ad)||''):'index.html#emp='+encodeURIComponent(KEY||'')+'&l='+LANG)+'">📒 '+TI('open')+'</a><div class="small muted" style="margin-top:8px">'+TI('openH')+'</div></div>';
+  var L0=DATA.isl||[]; return (DATA._off?'<div class="small neg" style="margin-bottom:8px">'+t('offline')+'</div>':'')+h0+'<div class="card"><h2>⏳ '+TI('pend')+(L0.length?' ('+L0.length+')':'')+'</h2>'+(L0.length?L0.map(function(x){ var cur=x.c==='IQD'?'IQD':'$';
+    return '<div class="kv" style="align-items:flex-start;gap:8px"><div style="flex:1"><b>'+esc([x.nm,x.kn].filter(Boolean).join(' · ')||'—')+'</b><div class="small muted"><span class="num">'+esc(fD(x.d))+'</span>'+(x.price?' · <span class="num" dir="ltr">'+esc(x.price)+' '+cur+'</span>':'')+'</div></div>'+
+      '<a class="btn sm" href="'+(PV?'index.html#empv=1&l='+LANG+'&n='+encodeURIComponent((DATA&&DATA.me&&DATA.me.ad)||''):'index.html#emp='+encodeURIComponent(KEY||'')+'&l='+LANG)+'">✏️</a><button type="button" class="btn sm" data-ia="del" data-id="'+esc(x.id)+'">🗑</button></div>'; }).join(''):'<div class="muted small">'+TI('nopend')+'</div>')+'<div class="small muted" style="margin-top:6px">'+TI('hint')+'</div></div>';
+  if(!IF) IF=ifNew(); var A=DATA.adlar||[], sup=A.filter(function(x){ return x.r==='supplier'||x.r==='hotel'; }), ag=A.filter(function(x){ return x.r==='agent'; });
+  function opt(v,l,cur){ return '<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(l)+'</option>'; }
+  function seg(k,vals){ return '<div class="row" style="gap:6px;flex-wrap:wrap">'+vals.map(function(o){ return '<button type="button" class="btn sm'+(String(IF[k])===String(o[0])?' pri':'')+'" data-ia="set" data-k="'+k+'" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>'; }).join('')+'</div>'; }
+  var h=DATA._off?'<div class="small neg" style="margin-bottom:8px">'+t('offline')+'</div>':'';
+  h+='<div class="card"><h2>'+(IF.id?'✏️ '+TI('edit'):TI('title'))+'</h2>'+
+    '<label>'+TI('d')+'</label><input type="date" id="iD" data-if="d" value="'+esc(IF.d)+'">'+
+    '<label>'+TI('c')+'</label>'+seg('c',[['USD','$ Dolar'],['IQD','IQD Dinar']])+
+    '<label>'+TI('s')+'</label><select id="iS" data-if="s">'+opt('',TI('none'),IF.s)+sup.map(function(x){ return opt(x.id,x.n,IF.s); }).join('')+'</select>'+
+    '<label>'+TI('a')+'</label><select id="iA" data-if="a">'+opt('',TI('once'),IF.a)+ag.map(function(x){ return opt(x.id,x.n,IF.a); }).join('')+'</select>'+
+    '<label>'+TI('nm')+'</label><input id="iNm" data-if="nm" value="'+esc(IF.nm)+'" autocomplete="off">'+
+    '<label>'+TI('kn')+'</label><input id="iKn" data-if="kn" value="'+esc(IF.kn)+'" autocomplete="off">'+
+    '<label>'+TI('tur')+'</label>'+seg('tur',JT.map(function(j){ return [j[0],JTN(j)]; }))+
+    '<div class="row" style="gap:8px"><div style="flex:1"><label>'+TI('cost')+'</label><input id="iCost" data-if="cost" inputmode="decimal" dir="ltr" value="'+esc(IF.cost)+'"></div><div style="flex:1"><label>'+TI('price')+'</label><input id="iPrice" data-if="price" inputmode="decimal" dir="ltr" value="'+esc(IF.price)+'"></div></div>'+
+    '<div class="kv"><span class="muted">'+TI('kar')+'</span><b class="num" id="iKar" dir="ltr">'+esc(ifKar())+'</b></div>'+
+    '<label>'+TI('paid')+'</label>'+seg('paid',[['1','✓ '+TI('yes')],['0','✗ '+TI('no')]])+
+    '<label>'+TI('tel')+'</label><input id="iTel" data-if="tel" inputmode="tel" dir="ltr" value="'+esc(IF.tel)+'">'+
+    '<label>'+TI('note')+'</label><textarea id="iNote" data-if="note" rows="2">'+esc(IF.note)+'</textarea>'+
+    '<div id="iErr" class="neg small" style="margin-top:6px"></div>'+
+    '<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn pri" data-ia="send" style="flex:1">'+(IF.id?TI('save'):TI('send'))+'</button>'+(IF.id?'<button type="button" class="btn" data-ia="cancel">'+TI('cancel')+'</button>':'')+'</div>'+
+    '<div class="small muted" style="margin-top:6px">'+TI('hint')+'</div></div>';
+  var L=DATA.isl||[];
+  h+='<div class="card"><h2>⏳ '+TI('pend')+(L.length?' ('+L.length+')':'')+'</h2>'+(L.length?L.map(function(x){ var cur=x.c==='IQD'?'IQD':'$';
+    return '<div class="kv" style="align-items:flex-start;gap:8px"><div style="flex:1"><b>'+esc([x.nm,x.kn].filter(Boolean).join(' · ')||'—')+'</b><div class="small muted"><span class="num">'+esc(fD(x.d))+'</span> · <span class="num" dir="ltr">'+esc(x.price||'0')+' '+cur+'</span> · '+(x.paid==='1'?TI('paidS'):TI('unpaidS'))+'</div></div>'+
+      '<button type="button" class="btn sm" data-ia="edit" data-id="'+esc(x.id)+'">✏️</button><button type="button" class="btn sm" data-ia="del" data-id="'+esc(x.id)+'">🗑</button></div>'; }).join(''):'<div class="muted small">'+TI('nopend')+'</div>')+'</div>';
+  return h; }
+document.addEventListener('input',function(ev){ var e=ev.target; if(!e||!e.dataset||!e.dataset.if||!IF) return; IF[e.dataset.if]=e.value; if(e.dataset.if==='cost'||e.dataset.if==='price'||e.dataset.if==='c'){ var k=document.getElementById('iKar'); if(k) k.textContent=ifKar(); } });
+document.addEventListener('change',function(ev){ var e=ev.target; if(!e||!e.dataset||!e.dataset.if||!IF) return; IF[e.dataset.if]=e.value; });
+document.addEventListener('click',function(ev){ var el=ev.target.closest&&ev.target.closest('[data-ia]'); if(!el) return; ev.preventDefault(); var a=el.dataset.ia;
+  if(a==='set'){ IF[el.dataset.k]=(IF[el.dataset.k]===el.dataset.v&&el.dataset.k==='tur')?'':el.dataset.v; render(); return; }
+  if(a==='cancel'){ IF=ifNew(); render(); return; }
+  if(a==='edit'){ var x=(DATA.isl||[]).filter(function(y){ return y.id===el.dataset.id; })[0]; if(x){ IF=Object.assign(ifNew(),x); render(); window.scrollTo(0,0); } return; }
+  if(a==='del'){ if(!confirm(TI('del'))) return; post({act:'islDel',id:el.dataset.id}).then(function(j){ if(j.ok){ DATA.isl=j.isl; if(IF&&IF.id===el.dataset.id) IF=ifNew(); render(); } else toast(t('err')); }).catch(function(){ toast(t('err')); }); return; }
+  if(a==='send'){ var er=document.getElementById('iErr'); function bad(m){ if(er) er.textContent=m; toast(m); }
+    if(!String(IF.nm||'').trim()&&!String(IF.kn||'').trim()) return bad(TI('eName'));
+    if(!(ifNum(IF.price)>0)) return bad(TI('ePrice'));
+    if(!IF.s) return bad(TI('eS'));
+    if(IF.paid!=='1'&&IF.paid!=='0') return bad(TI('ePaid'));
+    var sn=((DATA.adlar||[]).filter(function(x){ return x.id===IF.s; })[0]||{}).n||'', an=((DATA.adlar||[]).filter(function(x){ return x.id===IF.a; })[0]||{}).n||'';
+    el.disabled=true; post({act:'islSave',isl:Object.assign({},IF,{sn:sn,an:an})}).then(function(j){ el.disabled=false; if(j.ok){ DATA.isl=j.isl; IF=ifNew(); toast(TI('sent')); render(); } else bad((j&&j.error&&j.error.length>3)?j.error:t('err')); }).catch(function(){ el.disabled=false; bad(t('err')); }); return; }
+},true);
+render(); loadKur(); loadData();
+
+var DUEN=-1; setInterval(function(){ return; if(DIRTY||false) return; var n=dueRem(OWNER?SEL:null).map(function(r){return r.id;}).join(','); if(!document.hidden&&n!==DUEN){ DUEN=n; render(); } },20000);
+})();
+</script>
+
+<script>
+setInterval(function(){
+ document.querySelectorAll('button,div,a').forEach(function(el){
+  if(el.textContent.indexOf('نوو')>-1&&el.textContent.length<30&&!el.dataset.linkAdded){
+   el.dataset.linkAdded=1;
+   var b=document.createElement('button');b.textContent='🔗 Link';
+   b.className=el.className;b.style.cssText='background:#C9A227!important;color:#0B1A33!important;font-weight:900';
+   el.parentNode.insertBefore(b,el.nextSibling);
+   b.onclick=function(){
+    var links=[['Genel site','https://infoskykingtourism-max.github.io/skyking-site/services/'],['Gruplar','https://infoskykingtourism-max.github.io/skyking-site/groups/'],['Türkiye grupları','https://infoskykingtourism-max.github.io/skyking-site/fiyat/'],['Vize','https://skyking-visa.github.io'],['İş başvuru formu','https://infoskykingtourism-max.github.io/skyking-site/form/'],['Ödeme','https://infoskykingtourism-max.github.io/skyking-site/payment/'],['Google yorum','https://g.page/r/CcsVbjsc4tJaEAE/review']];
+    var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML='<div style="background:#fff;border-radius:22px;padding:20px;width:100%;max-width:420px">'+links.map(function(l){return '<button data-u="'+l[1]+'" style="display:flex;justify-content:space-between;width:100%;padding:16px;margin:6px 0;border:1px solid #ddd;border-radius:14px;background:#fff;color:#0B1A33;font-size:17px;font-weight:700"><span>'+l[0]+'</span><span style="color:#C9A227">Kopyala</span></button>';}).join('')+'<button id="lc" style="width:100%;padding:14px;margin-top:8px;border:0;border-radius:14px;background:#0B1A33;color:#fff;font-weight:800">Kapat</button></div>';
+    document.body.appendChild(d);
+    d.onclick=function(ev){if(ev.target===d||ev.target.id==='lc'){d.remove();return;}var btn=ev.target.closest('[data-u]');if(btn)navigator.clipboard.writeText(btn.dataset.u).then(function(){btn.querySelector('span:last-child').textContent='Kopyalandı ✓';});};
+   };
+  }
+ });
+},800);
+</script>
+
+<script>
+setInterval(function(){
+ if(location.hash.indexOf('o=1')>-1&&!document.getElementById('backBtn')){
+  var b=document.createElement('button');b.id='backBtn';b.textContent='← Geri';
+  b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);left:14px;z-index:9998;background:#0B1A33;color:#fff;border:2px solid #C9A227;border-radius:14px;padding:12px 18px;font-weight:900;font-size:16px';
+  b.onclick=function(){location.href='index.html#calisan';};
+  document.body.appendChild(b);
+ }
+},800);
+</script>
+</body>
+</html>
