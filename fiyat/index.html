@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-32.png?v=2"><link rel="icon" type="image/png" sizes="256x256" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-256.png?v=2"><link rel="apple-touch-icon" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-180.png?v=2">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
 <link rel="stylesheet" href="style.css?v=1796162344">
 <style>
@@ -119,7 +119,7 @@ function main(){
   if (!types.includes(S.y)) S.y = types[0];
   app.innerHTML = `
   <div class="grid">
-    <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}<button class="chip ogCopy" type="button" style="flex:1 1 45%;font:inherit">Other Groups</button></div></div>
+    <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>2</i>${esc(tx(d.name,'ku'))} – ژ کیڤە؟</div>
       <div class="chips">${types.filter(y => y !== 'nyhotel').map(y => `<button class="chip ${y===S.y||(y==='hotel'&&S.y==='nyhotel')?'on':''}" data-y="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}${d.id === 'istanbul' ? `<button class="chip" data-im="1" style="flex:1">${IMCHIP}</button>` : ''}</div>
       ${ROOM() && types.includes('hotel') && types.includes('nyhotel') ? `<div class="chips" style="margin-top:10px">${[['hotel','🏨 بهایێن ئاسایی'],['nyhotel','🎄 بهایێن سەرێ ساڵێ']].map(([y,lb]) => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${lb}</button>`).join('')}</div>` : ''}</div>
@@ -216,7 +216,7 @@ function mainM(d){
       <div class="mp"><label class="cb" style="margin:0;font-size:13px"><input type="checkbox" data-sg="${i}" ${o.sg?'checked':''}> سینگل</label>${multi ? `<button class="btn sm ghost" data-addh="${i}" ${total>=MAXH?'disabled':''}>+ هوتێل</button>` : ''}<span class="mfin" data-f="${i}"></span>${M.opts.length > 1 ? `<button class="btn sm red" data-delo="${i}">ژێبرن</button>` : ''}</div><div data-b="${i}"></div></div>`;
   app.innerHTML = `
   <div class="grid">
-    <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}<button class="chip ogCopy" type="button" style="flex:1 1 45%;font:inherit">Other Groups</button></div></div>
+    <div class="card"><div class="step"><i>1</i>کیژ گروپ؟</div><div class="chips">${pub.dests.map(x => `<button class="chip ${x.id===S.d?'on':''}" data-d="${x.id}" style="flex:1 1 45%">🕌 ${esc((SK.CITY[x.id]||{}).ku0 || tx(x.name,'ku'))}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>2</i>${esc(cityKu(d.id))} – ژ کیڤە؟</div>
       ${d.base ? `<div class="chips">${((dest().rules||[]).map(r => r.type).filter(y => SK.TYPES[y] && y !== 'nyhotel')).map(y => `<button class="chip" data-yx="${y}" style="flex:1">${esc(SK.TYPES[y].ku)}</button>`).join('')}<button class="chip on" style="flex:1">${IMCHIP}</button></div>
       <div class="mut" style="font-size:13px;margin:10px 0 6px">✍️ ژ کیڤە؟</div>` : ''}
@@ -378,26 +378,6 @@ function out(){
 }
 gate();
 })();
-</script>
-<script>
-document.addEventListener('click',async function(e){
- var b=e.target.closest('.ogCopy'); if(!b)return;
- var u='https://infoskykingtourism-max.github.io/skyking-site/groups/';
- try{await navigator.clipboard.writeText(u);}
- catch(err){var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
- b.textContent='Kopyalandı ✓';setTimeout(function(){b.textContent='Other Groups';},2500);
-});
-</script>
-
-
-<script>
-document.getElementById('linkBtn').onclick=function(){
- var links=[['Genel site','https://infoskykingtourism-max.github.io/skyking-site/services/'],['Gruplar','https://infoskykingtourism-max.github.io/skyking-site/groups/'],['Türkiye grupları','https://infoskykingtourism-max.github.io/skyking-site/fiyat/'],['Vize','https://skyking-visa.github.io'],['İş başvuru formu','https://infoskykingtourism-max.github.io/skyking-site/form/'],['Ödeme','https://infoskykingtourism-max.github.io/skyking-site/payment/'],['Google yorum','https://g.page/r/CcsVbjsc4tJaEAE/review']];
- var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
- d.innerHTML='<div style="background:#fff;border-radius:22px;padding:20px;width:100%;max-width:420px">'+links.map(function(l){return '<button data-u="'+l[1]+'" style="display:flex;justify-content:space-between;width:100%;padding:16px;margin:6px 0;border:1px solid #ddd;border-radius:14px;background:#fff;color:#0B1A33;font-size:17px;font-weight:700"><span>'+l[0]+'</span><span style="color:#C9A227">Kopyala</span></button>';}).join('')+'<button id="lc" style="width:100%;padding:14px;margin-top:8px;border:0;border-radius:14px;background:#0B1A33;color:#fff;font-weight:800">Kapat</button></div>';
- document.body.appendChild(d);
- d.onclick=function(ev){if(ev.target===d||ev.target.id==='lc'){d.remove();return;}var b=ev.target.closest('[data-u]');if(b)navigator.clipboard.writeText(b.dataset.u).then(function(){b.querySelector('span:last-child').textContent='Kopyalandı ✓';});};
-};
 </script>
 </body>
 </html>
