@@ -951,7 +951,7 @@ body{background:linear-gradient(180deg,#0B1A33 0,#0D1F3C 420px,#10294F 100%)!imp
     </div>
   </div>
   <a class="brand" href="#top"><img src="skyking-logo.png" alt="Skyking Tourism & Aviation" width="579" height="282"></a>
-  <div class="hvid l"><video src="vid/g1.mp4" autoplay muted loop playsinline></video></div><div class="hvid r"><video src="vid/g2.mp4" autoplay muted loop playsinline></video></div>
+  <div class="hvid l"><video class="hv" autoplay muted playsinline></video></div><div class="hvid r"><video class="hv" autoplay muted playsinline></video></div>
   <div class="headline">
     <h1 data-t="title"></h1>
     <span class="trflag" hidden><svg viewBox="0 0 30 20" width="34" height="23" aria-hidden="true"><rect width="30" height="20" rx="2" fill="#E30A17"/><circle cx="10.5" cy="10" r="5" fill="#fff"/><circle cx="11.75" cy="10" r="4" fill="#E30A17"/><polygon fill="#fff" points="18.20,10.00 16.71,10.52 16.68,12.09 15.73,10.84 14.22,11.29 15.12,10.00 14.22,8.71 15.73,9.16 16.68,7.91 16.71,9.48"/></svg><b data-t="trN"></b></span>
@@ -2847,6 +2847,13 @@ document.addEventListener('click',function(e){
   var msg='سلاڤ! دخوازم بهایێ '+(t||'گروپی')+' بزانم.';
   window.open('https://wa.me/9647507396237?text='+encodeURIComponent(msg),'_blank');
 },true);
+</script>
+
+<script>
+(function(){var base="https://infoskykingtourism-max.github.io/skyking-site/turkey/media/";
+var lists=[["daima/d1.mp4","daima/d2.mp4","daima/d3.mp4","daima/d4.mp4","daima/d5.mp4","daima/d6.mp4","daima/d7.mp4"],
+["amon/a1.mp4","amon/a2.mp4","amon/a3.mp4","amon/a4.mp4","amon/a5.mp4","amon/a6.mp4","amon/a7.mp4"]];
+document.querySelectorAll(".hv").forEach(function(v,i){var k=0;function play(){v.src=base+lists[i][k%lists[i].length];k++;v.play().catch(function(){});}v.addEventListener("ended",play);v.addEventListener("error",play);play();});})();
 </script>
 </body>
 </html>
