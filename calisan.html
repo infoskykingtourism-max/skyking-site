@@ -50,7 +50,7 @@ input,select,textarea{width:100%;font-size:16px;padding:10px;border:1px solid va
 a{color:var(--acc)}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(180,35,24,.55)}50%{box-shadow:0 0 0 8px rgba(180,35,24,0)}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}.chip .dot{display:inline-block;background:var(--neg);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-inline-start:4px}.ozet{display:flex;gap:14px;flex-wrap:wrap}.oz1{flex:2;min-width:220px}.oz2{flex:1;min-width:160px;border-inline-start:1px solid var(--line);padding-inline-start:12px}
-.kxspin{display:inline-block;width:15px;height:15px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:kxrot .7s linear infinite;vertical-align:-3px;margin-right:7px}@keyframes kxrot{to{transform:rotate(360deg)}}.kxbusy{margin-top:10px;font-size:.92rem;color:var(--accent);font-weight:600}</style>
+.kxspin{display:inline-block;width:15px;height:15px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:kxrot .7s linear infinite;vertical-align:-3px;margin-right:7px}@keyframes kxrot{to{transform:rotate(360deg)}}.kxbusy{margin-top:10px;font-size:.92rem;color:var(--accent);font-weight:600}body{padding-top:64px!important}</style>
 <style id="lacivert-tema-1215">/* 15.12.2026: Sky King lacivert-altın tema (sadece ekran) */
 @media screen{:root{--navy:#091536;--navy2:#14286A;--gold:#D4AF37;--bg:#0B1A45;--surface:#14286A;--line:#2A3F86;--muted:#AEB9DD;--text:#FFFFFF;
   --pos:#4FE08F;--pos-soft:#123E3A;--neg:#FF6B6B;--neg-soft:#4A1E30;--acc:#7DB8FF;--acc-soft:#1B3478;color-scheme:dark}
@@ -721,8 +721,25 @@ setInterval(function(){
 setInterval(function(){
  if(location.hash.indexOf('o=1')>-1&&!document.getElementById('backBtn')){
   var b=document.createElement('button');b.id='backBtn';b.textContent='← Geri';
-  b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);left:14px;z-index:9998;background:#0B1A33;color:#fff;border:2px solid #C9A227;border-radius:14px;padding:12px 18px;font-weight:900;font-size:16px';
+  b.style.cssText='position:fixed;bottom:18px;left:14px;z-index:9998;background:#0B1A33;color:#fff;border:2px solid #C9A227;border-radius:14px;padding:12px 18px;font-weight:900;font-size:16px';
   b.onclick=function(){location.href='index.html#calisan';};
+  document.body.appendChild(b);
+ }
+},800);
+</script>
+
+<script>
+setInterval(function(){
+ if(!document.getElementById('linkBtn')){
+  var b=document.createElement('button');b.id='linkBtn';b.textContent='🔗 Link';
+  b.style.cssText='position:fixed;bottom:18px;right:14px;z-index:9998;background:#C9A227;color:#0B1A33;border:0;border-radius:14px;padding:12px 18px;font-weight:900;font-size:16px';
+  b.onclick=function(){
+   var links=[['Genel site','https://infoskykingtourism-max.github.io/skyking-site/services/'],['Gruplar','https://infoskykingtourism-max.github.io/skyking-site/groups/'],['Türkiye grupları','https://infoskykingtourism-max.github.io/skyking-site/fiyat/'],['Vize','https://skyking-visa.github.io'],['İş başvuru','https://infoskykingtourism-max.github.io/skyking-site/form/'],['Ödeme','https://infoskykingtourism-max.github.io/skyking-site/payment/'],['Google yorum','https://g.page/r/CcsVbjsc4tJaEAE/review']];
+   var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+   d.innerHTML='<div style="background:#fff;border-radius:22px;padding:20px;width:100%;max-width:420px">'+links.map(function(l){return '<button data-u="'+l[1]+'" style="display:flex;justify-content:space-between;width:100%;padding:16px;margin:6px 0;border:1px solid #ddd;border-radius:14px;background:#fff;color:#0B1A33;font-size:17px;font-weight:700"><span>'+l[0]+'</span><span style="color:#C9A227">Kopyala</span></button>';}).join('')+'<button id="lc" style="width:100%;padding:14px;border:0;border-radius:14px;background:#0B1A33;color:#fff;font-weight:800">Kapat</button></div>';
+   document.body.appendChild(d);
+   d.onclick=function(ev){if(ev.target===d||ev.target.id==='lc'){d.remove();return;}var btn=ev.target.closest('[data-u]');if(btn)navigator.clipboard.writeText(btn.dataset.u).then(function(){btn.querySelector('span:last-child').textContent='Kopyalandı ✓';});};
+  };
   document.body.appendChild(b);
  }
 },800);
