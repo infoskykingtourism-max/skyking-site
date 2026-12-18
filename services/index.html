@@ -347,7 +347,7 @@ html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
 
 <section id="tours"><div class="wrap">
   <div class="shead rv"><div class="kick">SKYKING GROUPS</div><h2 data-t="toh"></h2></div>
-  <iframe src="https://infoskykingtourism-max.github.io/skyking-site/groups/" style="width:100%;height:1400px;border:0;border-radius:24px;background:#0D1F3C" loading="lazy" title="Skyking Groups"></iframe>
+  <iframe id="groupsframe" data-src="https://infoskykingtourism-max.github.io/skyking-site/groups/" style="width:100%;height:1400px;border:0;border-radius:24px;background:#0D1F3C" loading="lazy" title="Skyking Groups"></iframe>
 </div></section>
 
 <section id="visa"><div class="wrap">
@@ -560,8 +560,8 @@ function setLang(l){ curL=l; renderFlags();
   document.getElementById('marq').innerHTML=mq+mq;
   document.getElementById('svcgrid').innerHTML=t.svc.map((s,i)=>`<div class="card rv"><div class="ico">${ICONS[i]}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
   document.getElementById('fsvc').innerHTML=t.svc.slice(0,5).map(s=>`<a href="#services">${s[0]}</a>`).join('');
-  document.getElementById('frows').innerHTML=t.frows.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
-  document.getElementById('tourgrid').innerHTML=t.tours.map(x=>`<div class="card tour rv"><div class="ph"><img src="${x[3]}" alt=""></div><div class="bd"><h3>${x[0]}</h3><div class="meta">${x[1]}</div><a class="go" href="${x[2]}" target="_blank" rel="noopener">${t.tourgo}</a></div></div>`).join('');
+  (document.getElementById('frows')||{}).innerHTML=t.frows.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  (document.getElementById('tourgrid')||{}).innerHTML=t.tours.map(x=>`<div class="card tour rv"><div class="ph"><img src="${x[3]}" alt=""></div><div class="bd"><h3>${x[0]}</h3><div class="meta">${x[1]}</div><a class="go" href="${x[2]}" target="_blank" rel="noopener">${t.tourgo}</a></div></div>`).join('');
   document.getElementById('visachips').innerHTML=t.visac.map(c=>`<span class="chip">${c}</span>`).join('');
   document.getElementById('stepgrid').innerHTML=t.steps.map((s,i)=>`<div class="card step rv"><div class="n">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
   document.getElementById('faqgrid').innerHTML=t.faq.map(f=>`<details class="rv"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
@@ -585,9 +585,16 @@ function counters(){
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 window.addEventListener('scroll',()=>{document.getElementById('hdr').classList.toggle('sc',scrollY>40);},{passive:true});
+setTimeout(()=>{document.getElementById('pre').classList.add('done'); counters();},2600);
 setLang('ku');
 window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('pre').classList.add('done'); counters();},650);});
-setTimeout(()=>{document.getElementById('pre').classList.add('done'); counters();},2600);
+/* groups iframe: only load when near viewport, so page does not freeze on phone */
+(function(){const f=document.getElementById('groupsframe');if(!f)return;let done=false;
+const go=()=>{if(done)return;done=true;f.src=f.dataset.src;};
+const near=()=>{const r=f.getBoundingClientRect();try{if(window.self!==window.top&&window.parent.document){const top=window.frameElement.getBoundingClientRect().top+r.top;return top<window.parent.innerHeight+800&&top+r.height>-800;}}catch(e){}return r.top<innerHeight+800&&r.bottom>-800;};
+const chk=()=>{if(near()){go();clearInterval(iv);}};
+addEventListener('scroll',chk,{passive:true});try{window.parent.addEventListener('scroll',chk,{passive:true});}catch(e){}
+const iv=setInterval(chk,1000);chk();})();
 /* embed: iframe içindeyse yüksekliği içeriğe göre ayarla, sayfa normal aşağı insin */
 (function(){
   if(window.self===window.top)return;
