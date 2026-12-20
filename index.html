@@ -516,7 +516,22 @@ html body a.btn small{color:#B7C2E6!important}
 html body a.btn:hover,html body a.btn:focus-visible{border-color:#E0B84F!important}
 html body .arrow{color:#F2D98B!important}
 html body .xb{background:#1B3175!important;color:#fff!important;border:1px solid rgba(224,184,79,.45)!important}
-html body img[src$="schengen-logo.png"]{width:62%!important;max-width:260px;border-radius:50%;box-shadow:0 6px 20px rgba(3,9,32,.4)}
+html body img[src$="schengen-logo.png"]{width:100%!important;max-width:none!important;display:block;border-radius:50%}
+.sgn{position:relative;width:min(84%,350px);aspect-ratio:1/1;margin:8px auto 10px;border-radius:50%;box-shadow:0 10px 34px rgba(3,9,32,.55),0 0 0 1px rgba(224,184,79,.35),0 0 38px rgba(224,184,79,.22);animation:sgGlow 3.4s ease-in-out infinite,sgFloat 6s ease-in-out infinite}
+.sgn .sgshine{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
+.sgn .sgshine::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-70%;width:38%;background:linear-gradient(105deg,transparent,rgba(255,244,200,.55),transparent);transform:skewX(-18deg);animation:sgSweep 4.6s ease-in-out 1.2s infinite}
+.sgn .sgs{position:absolute;width:15%;aspect-ratio:1/1;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;animation:sgTw 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.sgn .sgs::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 9%,rgba(255,240,170,.9) 10% 22%,rgba(255,210,80,.35) 40%,transparent 66%)}
+.sgn .sgs::after{content:"";position:absolute;left:50%;top:6%;bottom:6%;width:7%;transform:translateX(-50%);background:linear-gradient(180deg,transparent,#fff 50%,transparent);box-shadow:0 0 0 transparent}
+.sgn .sgs i{position:absolute;top:50%;left:6%;right:6%;height:7%;transform:translateY(-50%);background:linear-gradient(90deg,transparent,#fff 50%,transparent)}
+@keyframes sgTw{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}45%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(25deg)}70%{opacity:.35;transform:translate(-50%,-50%) scale(.6) rotate(45deg)}}
+@keyframes sgSweep{0%,55%{left:-70%}100%{left:140%}}
+@keyframes sgGlow{0%,100%{box-shadow:0 10px 34px rgba(3,9,32,.55),0 0 0 1px rgba(224,184,79,.35),0 0 26px rgba(224,184,79,.18)}50%{box-shadow:0 10px 34px rgba(3,9,32,.55),0 0 0 1px rgba(224,184,79,.6),0 0 52px rgba(224,184,79,.38)}}
+@keyframes sgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.sgn,.sgn .sgs,.sgn .sgshine::after{animation:none}.sgn .sgs{opacity:.0}}
 html body .lgw{background:#102259!important;border:1px solid rgba(224,184,79,.30)!important;isolation:isolate}
 html body .lgw .logo{mix-blend-mode:lighten}
 </style>
+<script>(function(){var im=document.querySelector('img[src$="schengen-logo.png"]');if(!im||im.parentNode.classList.contains('sgn'))return;var w=document.createElement('div');w.className='sgn';im.parentNode.insertBefore(w,im);w.appendChild(im);var sh=document.createElement('div');sh.className='sgshine';w.appendChild(sh);
+var P=[[0.003,-0.564],[0.296,-0.486],[0.492,-0.281],[0.571,0.012],[0.488,0.305],[0.283,0.501],[0.002,0.577],[-0.285,0.499],[-0.484,0.296],[-0.566,0.013],[-0.495,-0.279],[-0.294,-0.481]];
+P.forEach(function(p,k){var e=document.createElement('span');e.className='sgs';e.style.left=(50+p[0]*50)+'%';e.style.top=(50+p[1]*50)+'%';e.style.setProperty('--d',((k*0.37)%2.6).toFixed(2)+'s');e.appendChild(document.createElement('i'));w.appendChild(e);});})();</script>
