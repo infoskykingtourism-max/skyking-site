@@ -512,6 +512,14 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 @media(max-width:380px){.books,.hons{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 @media print{.ubar,.hdr,.lb,.tools,.more,.skband,.vr,.vw,.gal,.cg .qrc{display:none!important}.hero{background:#fff;color:#000}.rv{opacity:1;transform:none}}
+/* coverflow */
+.reels{--rw:clamp(130px,38vw,190px);position:relative;gap:0;perspective:900px;padding:14px calc(50% - var(--rw)/2) 22px}
+.reels .reel,.reels .reel.sq{flex:0 0 var(--rw);aspect-ratio:9/16;border-radius:18px;margin:0 -6px;transition:transform .18s linear,opacity .18s linear;will-change:transform}
+.reels .reel.sq{background:#0a1b36}
+.reels .reel.sq video{object-fit:contain}
+.rdots{display:flex;justify-content:center;gap:7px}
+.rdots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);transition:width .25s}
+.rdots i.on{width:20px;background:var(--gold2)}
 </style>
 </head>
 <body>
@@ -974,6 +982,23 @@ if("IntersectionObserver"in window){const mb=[...document.querySelectorAll("#mba
 
 let s0="tr";try{s0=new URLSearchParams(location.search).get("lang")||localStorage.getItem("ka-lang")||"tr"}catch(e){}if(!T[s0])s0="tr";setLang(s0);
 
+</script>
+<script>/* coverflow: videos turn, centre card comes forward */
+(function(){var r=document.getElementById('reels');if(!r)return;var d=document.createElement('div');d.className='rdots';r.after(d);var cur=0,hold=0,q=false,seen=false;
+function cards(){return r.querySelectorAll('.reel');}
+function off(c){return c.offsetLeft+c.offsetWidth/2-r.scrollLeft-r.clientWidth/2;}
+function paint(){q=false;var cs=cards(),best=1e9;if(!cs.length)return;cs.forEach(function(c,i){var x=off(c)/(c.offsetWidth||1),a=Math.min(Math.abs(x),2),t=Math.max(-1,Math.min(1,x));if(Math.abs(x)<best){best=Math.abs(x);cur=i;}
+c.style.transform='rotateY('+(-38*t)+'deg) scale('+(1-a*0.14)+')';c.style.opacity=1-a*0.25;c.style.zIndex=10-Math.round(a*3);});
+if(d.childElementCount!==cs.length){d.textContent='';cs.forEach(function(){d.appendChild(document.createElement('i'));});}
+[].forEach.call(d.children,function(e,i){e.className=i===cur?'on':'';});}
+function req(){if(!q){q=true;requestAnimationFrame(paint);}}
+function go(i){var c=cards()[i];if(c)r.scrollBy({left:off(c),behavior:'smooth'});}
+r.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);
+['pointerdown','touchstart','wheel'].forEach(function(e){r.addEventListener(e,function(){hold=Date.now()+8000;},{passive:true});});
+new MutationObserver(req).observe(r,{childList:true});
+new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)req();},{threshold:0.4}).observe(r);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){var n=cards().length;if(seen&&!document.hidden&&Date.now()>hold&&n>1)go((cur+1)%n);},3500);
+req();})();
 </script>
 </body>
 </html>
