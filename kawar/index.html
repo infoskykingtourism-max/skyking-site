@@ -162,8 +162,8 @@ h3.sub{font:600 22px/1.3 var(--serif);color:var(--navy);margin:0 0 18px}
 .aphoto>img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:18px;box-shadow:var(--sh)}
 .aphoto::before{content:"";position:absolute;inset:18px -18px -18px 18px;border:1.5px solid var(--gold);border-radius:18px;z-index:-1}
 html[dir=rtl] .aphoto::before{inset:18px 18px -18px -18px}
-.avc{position:absolute;inset-inline-end:-22px;bottom:28px;width:132px;height:132px;border-radius:50%;overflow:hidden;border:5px solid #fff;box-shadow:0 16px 40px rgba(10,27,54,.25);background:var(--navy)}
-.avc video{width:100%;height:100%;object-fit:cover;transform:scale(2.1);transform-origin:61% 36%}
+.avc{position:absolute;inset-inline-end:-22px;bottom:28px;width:172px;height:172px;border-radius:50%;overflow:hidden;border:5px solid #fff;box-shadow:0 16px 40px rgba(10,27,54,.25);background:var(--navy)}
+.avc video{width:100%;height:100%;object-fit:cover}
 .atext p.big{font:500 clamp(19px,1.9vw,23px)/1.6 var(--serif);color:var(--ink)}
 html[dir=rtl] .atext p.big{font-weight:400;line-height:1.9}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:30px;border-top:1px solid var(--line)}
@@ -418,7 +418,7 @@ html[dir=rtl] .lb .nv{transform:translateY(-50%) scaleX(-1)}
 .lv{display:inline-flex;align-items:center;gap:6px;background:#ef4444;color:#fff;font:800 10.5px/1 var(--sans);letter-spacing:1.2px;border-radius:999px;padding:5px 9px 5px 8px;text-transform:uppercase}
 html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 .lv i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
-.livebub{position:absolute;inset-inline-end:-14px;top:28px;width:124px;height:124px;border-radius:50%;z-index:3;cursor:pointer;border:0;padding:0;background:none}
+.livebub{position:absolute;inset-inline-end:-14px;top:28px;width:176px;height:176px;border-radius:50%;z-index:3;cursor:pointer;border:0;padding:0;background:none}
 .livebub video{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.45);background:#0a1b36;position:relative;z-index:1}
 .livebub::before,.livebub::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold2);animation:ring 2.4s infinite}
 .livebub::after{animation-delay:1.2s}
@@ -461,7 +461,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
  .hdr .wrap{min-height:60px}.crest{width:40px;height:40px;font-size:13px}
  .hero .wrap{padding-block:34px 96px;gap:40px}
  .portrait{width:min(300px,78%)}
- .livebub{width:96px;height:96px;inset-inline-end:-22px;top:14px}
+ .livebub{width:142px;height:142px;inset-inline-end:-30px;top:6px}
  .hero h1{font-size:36px;margin:14px 0 12px}.hero .alt{font-size:16px}
  .hero .role{font-size:15.5px}.ctas{margin-top:22px}.btn{padding:12px 18px;font-size:14.5px;flex:1}
  .stats{margin-top:-54px}.stat{padding:16px 8px}.stat b{font-size:30px}.stat small{font-size:12px}
@@ -505,7 +505,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
  .cg{grid-template-columns:1fr}.cg .qrc{display:block}
  .gal{columns:2;column-gap:10px}.gi{margin-bottom:10px}
  .facts{grid-template-columns:1fr}.facts div:nth-child(odd){padding-inline-end:0}
- .avc{width:104px;height:104px;inset-inline-end:-8px}
+ .avc{width:140px;height:140px;inset-inline-end:-8px}
  .hero h1{font-size:40px}
 }
 @media(max-width:480px){.wa{grid-template-columns:1fr}}
@@ -542,7 +542,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 #media .pv>img{object-position:50% 20%}
 .pv{position:relative;max-width:420px;margin:8px auto 22px;padding:0 6px}
 .pv>img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 22px 22px;box-shadow:0 22px 50px rgba(5,12,26,.25);outline:1px solid var(--gold2);outline-offset:6px}
-.pvb{position:absolute;top:6%;inset-inline-start:0;width:118px;height:118px;padding:0;border:0;background:none;cursor:pointer}
+.pvb{position:absolute;top:6%;inset-inline-start:0;width:150px;height:150px;padding:0;border:0;background:none;cursor:pointer}
 .pvb video{width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 28px rgba(5,12,26,.35);background:#000;pointer-events:none}
 .pvb .lv{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);white-space:nowrap}
 .pv figcaption{position:absolute;bottom:16px;left:24px;right:24px;background:#fff;color:#0d1b36;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;box-shadow:0 12px 30px rgba(5,12,26,.25)}
@@ -576,7 +576,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
   </div>
   <div class="chips" id="tg"></div>
  </div>
- <figure class="portrait"><button type="button" class="livebub" id="liveBub" aria-label="Live"><video muted loop autoplay playsinline preload="auto" poster="avatar.jpg" disablepictureinpicture><source src="avatar.mp4" type="video/mp4"></video><span class="lv"><i></i><span data-t="live"></span></span></button><img src="exam-zakho.jpg?v=4" alt="Kawar Maasom Abdulqader" fetchpriority="high" style="object-position:62% 12%"><figcaption class="plate"><img id="plLogo" alt=""><span><b data-t="uni"></b><small data-t="plate"></small></span></figcaption></figure>
+ <figure class="portrait"><button type="button" class="livebub" id="liveBub" aria-label="Live"><video muted loop autoplay playsinline preload="auto" poster="v5yuz.jpg" disablepictureinpicture><source src="v5yuz.mp4" type="video/mp4"></video><span class="lv"><i></i><span data-t="live"></span></span></button><img src="ofis.jpg" alt="Kawar Maasom Abdulqader" fetchpriority="high" style="object-position:50% 70%"><figcaption class="plate"><img id="plLogo" alt=""><span><b data-t="uni"></b><small data-t="plate"></small></span></figcaption></figure>
 </div></section>
 
 <div class="stats"><div class="wrap"><div class="box" id="stats"></div></div></div>
@@ -588,7 +588,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 </section>
 
 <section class="sec" id="about"><div class="wrap about">
- <div class="aphoto rv"><img src="ofis.jpg" alt="" loading="lazy" style="object-position:50% 62%"><div class="avc"><video id="avv" muted loop playsinline autoplay preload="metadata" poster="v5.jpg" disablepictureinpicture aria-hidden="true"><source src="v5.mp4" type="video/mp4"></video></div></div>
+ <div class="aphoto rv"><img src="exam-zakho.jpg?v=4" alt="" loading="lazy" style="object-position:62% 12%"><div class="avc"><video id="avv" muted loop playsinline autoplay preload="metadata" poster="avatar.jpg" disablepictureinpicture aria-hidden="true"><source src="avatar.mp4" type="video/mp4"></video></div></div>
  <div class="atext rv">
   <div class="sh" style="margin-bottom:22px"><span class="kick" data-t="bio"></span><h2 data-t="abouth"></h2></div>
   <p class="big" data-t="about"></p>
@@ -879,7 +879,7 @@ const NOEMB=["DXZPrW-CpuP","DUk9eAZirjC","DBJYjHgo3RT"];
 function igCard(id){const [,img,cap]=IG.find(x=>x[0]===id);const b=el("button","reel ig");b.type="button";const m=el("img");m.src=img;m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>NOEMB.includes(id)?window.open("https://www.instagram.com/reel/"+id+"/","_blank","noopener"):openIG(id);return b}
 function ownCard(v){const cap=(RL.find(x=>x[0]===v)||[v,""])[1];const b=el("button","reel");b.type="button";const m=el("img");m.src=v+".jpg";m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>openLB([{video:v+".mp4",poster:v+".jpg",cap:tc(cap)}],0);return b}
 function bubble(photo,v){const cap=(RL.find(x=>x[0]===v)||[v,""])[1];const f=el("figure","pv");const m=el("img");m.src=photo;m.alt="";m.loading="lazy";f.appendChild(m);
- const b=el("button","pvb");b.type="button";const vd=el("video");vd.preload="none";vd.poster=v+".jpg";vd.dataset.src=v+".mp4";vd.setAttribute("disablepictureinpicture","");b.appendChild(vd);vwatch(vd);f.appendChild(b);
+ const b=el("button","pvb");b.type="button";const vd=el("video");vd.preload="none";vd.poster=v+".jpg";vd.dataset.src=v+".mp4";vd.setAttribute("disablepictureinpicture","");b.appendChild(vd);if(v==="v1"){vd.poster="v1yuz.jpg";vd.dataset.src="v1yuz.mp4"}vwatch(vd);f.appendChild(b);
  const lv=el("span","lv");lv.innerHTML="<i></i><span data-t=\"live\"></span>";b.appendChild(lv);const c=el("figcaption");const t=el("span","rc-t");t.dataset.c=cap;c.appendChild(t);f.appendChild(c);
  b.onclick=()=>openLB([{video:v+".mp4",poster:v+".jpg",cap:tc(cap)}],0);return f}
 function spread(rb){
@@ -1032,7 +1032,7 @@ if("IntersectionObserver"in window){
 }else document.querySelectorAll(".rv").forEach(x=>x.classList.add("in"));
 
 /* hero live bubble -> full video */
-$("liveBub").onclick=()=>openLB([{video:"avatar.mp4",poster:"avatar.jpg",cap:tc("Tanışalım")}],0);
+$("liveBub").onclick=()=>openLB([{video:"v5.mp4",poster:"v5.jpg",cap:tc("Seminer · Vygotsky")}],0);
 document.querySelectorAll(".hbg,#liveBub video").forEach(v=>{v.muted=true;const q=v.play();q&&q.catch&&q.catch(()=>{})});
 /* mobile bar active */
 if("IntersectionObserver"in window){const mb=[...document.querySelectorAll("#mbar a")];const mo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==="top"?"top":e.target.id;mb.forEach(x=>x.classList.toggle("on",x.dataset.m===id))}}),{rootMargin:"-45% 0px -50% 0px"});["live","publications","books","contact"].forEach(id=>{const s=$(id);if(s)mo.observe(s)});const hs=document.querySelector(".hero");if(hs){hs.id=hs.id||"";new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mb.forEach(x=>x.classList.toggle("on",x.dataset.m==="top"))}),{rootMargin:"-45% 0px -50% 0px"}).observe(hs)}}
