@@ -85,6 +85,9 @@
         margin-top: 2px;
         text-transform: uppercase;
       }
+      header .sk-logo { display: block; margin: 0 auto 8px; width: 108px; height: 108px; border-radius: 22px; }
+      .sk-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; direction: ltr; }
+      .sk-links a { border: 1px solid #d7deeb; background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 14px; color: #0a1e46; font-weight: 700; }
       header h1 {
         margin: 2px 0 6px;
         font-size: 26px;
@@ -518,6 +521,7 @@
   </head>
   <body>
     <header>
+      <img class="sk-logo" src="../img/sk-icon-256.png" alt="Sky King Travel &amp; Tourism" width="108" height="108">
       <h1>فورما وەرگرتنا کارمەندان</h1>
       <p>تکایە زانیاریێن خو ب دروستی تژی بکە</p>
     </header>
@@ -841,6 +845,14 @@
 
         <footer>
           <div>دهوک - گەلی / جادا دێرا</div>
+          <div class="sk-links">
+            <a href="https://infoskykingtourism-max.github.io/skyking-site/" target="_blank" rel="noopener">🌐 Sky King</a>
+            <a href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">Facebook</a>
+            <a href="https://www.tiktok.com/@skykingtourism" target="_blank" rel="noopener">TikTok</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 Map</a>
+            <a href="https://infoskykingtourism-max.github.io/skyking-site/kawar/" target="_blank" rel="noopener">Kawar Maasom</a>
+          </div>
         </footer>
       </form>
     </main>
@@ -880,7 +892,7 @@
         var lastWaUrl = '';
 
         /* Address of the owner's own collector (Google Apps Script). Empty = WhatsApp only. */
-        var SAVE_URL = '';
+        var SAVE_URL = 'https://script.google.com/macros/s/AKfycbyI00Q9-zQBVPCKLORX-K78uV4Rf35cd_fe1kYzlEfJDdOfnD_UFCJXTqpl6UqSaQ83/exec';
         var DONE_KEY = 'skf_done_v2';
         var PH_KEY = 'skf_ph_v2';
 
@@ -1053,7 +1065,7 @@
             return '<tr><td class="q">' + escHtml(p[0]) + '</td><td>' + escHtml(p[1]) + '</td></tr>';
           }).join('');
           document.getElementById('pdf-sheet').innerHTML =
-            '<div class="pdf-head"><h1>فورما وەرگرتنا کارمەندان</h1><p>مێژوو: ' + dateStr + '</p></div>' +
+            '<div class="pdf-head"><img src="../img/sk-icon-256.png" alt="" style="float:left;width:74px;height:74px;border-radius:14px"><h1>فورما وەرگرتنا کارمەندان</h1><p>مێژوو: ' + dateStr + '</p></div>' +
             '<table>' + rows + '</table>' +
             '<div class="pdf-confirm">پشتڕاستکرن: ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.</div>' +
             '<div class="pdf-foot">دهوک - گەلی / جادا دێرا</div>';
