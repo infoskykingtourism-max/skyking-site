@@ -2062,7 +2062,14 @@ function hero(){if(typeof S==='undefined'||S.view!=='home'||S.pat)return;var v=d
  var d=new Date();var h=document.createElement('div');h.className='hero';
  h.innerHTML='<div class="hh"><img src="shilan-photo.jpg" alt=""><div><div class="g1">'+greet()+'،</div><div class="g2">د. شیلان فەریق</div><div class="g3">'+DAYS[d.getDay()]+' · ⁦'+dshow(td)+'⁩</div></div></div>'
  +'<div class="hs"><button data-go="jiyan"><b>'+ap+'</b><span>ژڤانێن ئەڤرۆ</span></button><button data-go="ops"><b>'+tr+'</b><span>چارەسەریێن ئەڤرۆ</span></button><button data-go="ops"><b style="font-size:.86rem">'+got.join('<br>')+'</b><span>وەرگرتی ئەڤرۆ</span></button></div>';
+ var pim=h.querySelector('.hh img');var ph=String(DB.set.photo||'');if(ph.indexOf('data:image/')===0)pim.src=ph;pim.style.cursor='pointer';pim.onclick=pickPhoto;
  v.insertBefore(h,v.firstChild);}
+function pickPhoto(){var f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);
+ f.onchange=function(){var file=f.files&&f.files[0];f.remove();if(!file)return;var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=224;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,224,224);URL.revokeObjectURL(url);
+   DB.set.photo=c.toDataURL('image/jpeg',0.75);DB.set.su=Date.now();save();var t2=document.querySelector('.hero .hh img');if(t2)t2.src=DB.set.photo;};
+  im.src=url;};
+ f.click();}
 function logo(){var im=document.querySelector('header .hrow img');if(im&&im.getAttribute('src')!=='icon-192.png'){im.setAttribute('src','icon-192.png');im.style.borderRadius='50%';}}
 var q=false;function run(){q=false;logo();hero();}
 new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true});run();})();
