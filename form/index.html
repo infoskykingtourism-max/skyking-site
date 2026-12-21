@@ -497,31 +497,13 @@
         max-height: 260px;
         overflow-y: auto;
       }
-      /* ---------- PDF sheet (rendered to PDF, offscreen) ---------- */
-      #pdf-sheet {
-        position: fixed; left: -10000px; top: 0; width: 794px;
-        background: #ffffff; color: #14213d; direction: rtl; text-align: right;
-        font-family: "Noto Naskh Arabic", serif; padding: 22px 34px 18px;
-      }
-      #pdf-sheet .pdf-head { background: #0a1e46; color: #fff; border-radius: 14px; padding: 10px 20px; margin-bottom: 10px; }
-      #pdf-sheet .pdf-head h1 { font-family: "Noto Kufi Arabic", sans-serif; font-size: 30px; margin: 0 0 4px; color: #f0c850; }
-      #pdf-sheet .pdf-head p { margin: 0; font-size: 16px; color: #dbe4f5; }
-      #pdf-sheet table { width: 100%; border-collapse: collapse; line-height: 1.45; font-size: 14px; table-layout: fixed; }
-      #pdf-sheet td { border: 1px solid #d7deeb; padding: 3px 10px; vertical-align: top; }
-      #pdf-sheet td.q { width: 44%; background: #eef2fa; font-weight: 700; color: #0a1e46; }
-      #pdf-sheet .pdf-confirm { margin-top: 14px; font-size: 15px; background: #fdf6e0; border: 1px solid #e8d48a; border-radius: 10px; padding: 12px 16px; }
-      #pdf-sheet .pdf-foot { margin-top: 14px; font-size: 14px; color: #5a6a8a; text-align: center; }
-      .steps { text-align: right; margin: 0 0 16px; padding-inline-start: 22px; line-height: 1.9; }
       .thanks-only { text-align: center; padding: 18px 6px 8px; }
       .thanks-line { font-size: 20px; font-weight: 700; color: #0a1e46; line-height: 1.9; margin: 0 0 6px; }
-      #success-thanks { display: none; }
-      #success-thanks.show { display: block; }
       .btn-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: #0a1e46; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
     </style>
   </head>
   <body>
     <header>
-      <img class="sk-logo" src="../img/sk-icon-256.png" alt="Sky King Travel &amp; Tourism" width="108" height="108">
       <h1>فورما وەرگرتنا کارمەندان</h1>
       <p>تکایە زانیاریێن خو ب دروستی تژی بکە</p>
     </header>
@@ -544,28 +526,9 @@
       <!-- ============ Success view ============ -->
       <div id="success">
         <div class="success-card">
-          <div id="success-thanks">
           <div class="thanks-only">
             <p class="thanks-line">سوپاس بو تژی کرنا فورمێ، فورماتە هاتە ڤرێکرن.</p>
             <p class="thanks-line">ئەگەر یا گونجایبوی بو کاری دێ پەیوەندی ب تە هێتە کرن.</p>
-          </div>
-          </div>
-          <div id="success-actions">
-          <div class="check" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          </div>
-          <h2>بەرسڤێن تە ئامادە بوون</h2>
-          <p>فورما تە هێشتا نەهاتیە ڤرێکرن. ڤان پێنگاڤان بکە:</p>
-          <ol class="steps">
-            <li>پەنجەرا «ڤرێکرنا بەرسڤان» لێبدە و ل واتساپێ فرێکە.</li>
-            <li>پاشی PDFێ ژی بو هەمان ژمارێ فرێکە.</li>
-          </ol>
-          <div class="summary" id="summary"></div>
-          <a class="btn btn-wa" id="wa-again" href="#" target="_blank" rel="noopener">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.4-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7l1.3 3.1c.1.3.1.6-.1.9l-.6.8-.6.7c-.2.2-.4.4-.2.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.4.2.6.1.8-.1l1-1.2c.3-.3.5-.3.9-.1l3 1.4c.4.2.6.3.7.5 0 .1 0 .7-.2 1.3Z"/></svg>
-            ١. ڤرێکرنا بەرسڤان ب واتساپێ
-          </a>
-          <button type="button" class="btn-pdf" id="pdf-again">٢. PDFێ فرێکە</button>
           </div>
         </div>
       </div>
@@ -575,14 +538,14 @@
         <!-- Job description: shown before any form fields -->
         <section class="job-card" aria-labelledby="job-title">
           <h2 id="job-title"><span class="job-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span> کار چیە؟ دێ چ کەی ل ئۆفیسێ؟</h2>
-          <p class="job-intro">ئەڤە کۆمپانیەکا گەشت و فڕۆکەڤانیێ یە ل دهوکێ. کارمەندێ ئۆفیسێ دێ ڤان کاران کەت:</p>
+          <p class="job-intro">ئەڤە جهەکێ گەشت و گوزاریێ یە ل دهوکێ. کارمەندێ ئۆفیسێ دێ ڤان کاران کەت:</p>
           <ul>
             <li>بەرسڤدانا تلەفون و واتساپا مشتەریان و رێنیشاندانا وان</li>
             <li>ئامادەکرنا فایلێن ڤیزەیێ و دویڤچوونا وان تا دەرکەفتنێ</li>
             <li>گرتن و رێکخستنا پلێتێن فڕۆکێ و گەشتێن گروپێ (ب تایبەت بو تورکیا)</li>
             <li>وەرگرتن و رادەستکرنا پوست و گەهاندنا DHL</li>
             <li>کارکرن ب کومپیوتەری: نڤێسینا نامەیان، تژیکرنا فورمان و رێکخستنا زانیاریان</li>
-            <li>هاریکاری د ریکلام و سوشیال مێدیایا شەریکێ دا</li>
+            <li>هاریکاری د ریکلام و سوشیال مێدیایا نڤیسینگەهێ دا</li>
           </ul>
           <p class="job-closing">ئەگەر تو ب ڤی کاری رازی یی، فورمێ ل خارێ تژی بکە.</p>
         </section>
@@ -633,19 +596,18 @@
             <input type="text" id="f-major" placeholder="ب ئارەزوویا تەیە" />
           </div>
 
-          <div class="field" data-required>
-            <span class="q" id="q-duhok">تو ل ناڤ باژێرێ دهوکێ دژی؟ <span class="req">*</span></span>
-            <div class="radios" role="radiogroup" aria-labelledby="q-duhok">
-              <label class="radio-pill"><input type="radio" name="duhok" value="ئەرێ" />ئەرێ</label>
-              <label class="radio-pill"><input type="radio" name="duhok" value="نەخێر" />نەخێر</label>
-            </div>
-            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
-            <div id="duhok-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل ناڤ باژێرێ دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
+          <div class="field">
+            <label class="q" for="f-city">تو ل کیڤە دژی؟ <span class="req">*</span></label>
+            <select id="f-city">
+              <option value="دهوک" selected>دهوک</option>
+              <option value="جهەکێ دی">جهەکێ دی (ژ دەرڤەی دهوکێ)</option>
+            </select>
+            <div id="duhok-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
           </div>
 
           <div class="field" data-required>
-            <label class="q" for="f-area">تو ل کیڤەیا دهوکێ دژی؟ ناڤێ تاخێ <span class="req">*</span></label>
-            <input type="text" id="f-area" placeholder="ناڤێ تاخێ بنڤێسە" />
+            <label class="q" for="f-area">مالا تە ل کیڤەیە؟ ناڤێ تاخی ب هویری بنڤێسە <span class="req">*</span></label>
+            <input type="text" id="f-area" placeholder="ناڤێ تاخی ب هویری" />
             <div class="err-msg">تکایە ناڤێ تاخێ خو بنڤێسە.</div>
           </div>
 
@@ -697,7 +659,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-commute">ژ مالا تە هەتا ئۆفیسێ (گەلی / جادا دێرا) چەند دەم دڤێت؟ <span class="req">*</span></span>
+            <span class="q" id="q-commute">ژ مالا تە هەتا ئۆفیسێ (گەلی / جادا دێرا، مريم العذراء، بەرامبەر کولیژا دهوک یا زانستێن تەندروستی) چەند دەم دڤێت؟ <span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-commute">
               <label class="radio-pill"><input type="radio" name="commute" value="ب پیادە دهێم" />ب پیادە دهێم</label>
               <label class="radio-pill"><input type="radio" name="commute" value="کێمتر ژ ١٥ خولەکان" />کێمتر ژ ١٥ خولەکان</label>
@@ -718,7 +680,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-companyphone">پشتی کاری، تلەفونا شەریکێ ل مال ل دەف تە بیت، تە چ ئاریشە نینن؟ <span class="req">*</span></span>
+            <span class="q" id="q-companyphone">پشتی کاری، تلەفونا نڤیسینگەهێ ل مال ل دەف تە بیت، تە چ ئاریشە نینن؟ <span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-companyphone">
               <label class="radio-pill"><input type="radio" name="companyphone" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="companyphone" value="نەخێر" />نەخێر</label>
@@ -759,7 +721,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-adv-audio">تو دشێی د داهاتیدا ریکلاما بو شەریکێ بکەی ب دەنگ؟ <span class="req">*</span></span>
+            <span class="q" id="q-adv-audio">تو دشێی د داهاتیدا ریکلاما بو نڤیسینگەهێ بکەی ب دەنگ؟ <span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-adv-audio">
               <label class="radio-pill"><input type="radio" name="adv_audio" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="adv_audio" value="نەخێر" />نەخێر</label>
@@ -768,7 +730,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-adv-video">تو دشێی د داهاتیدا ریکلاما بو شەریکێ بکەی ب دەنگ و رەنگ؟ <span class="req">*</span></span>
+            <span class="q" id="q-adv-video">تو دشێی د داهاتیدا ریکلاما بو نڤیسینگەهێ بکەی ب دەنگ و رەنگ؟ <span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-adv-video">
               <label class="radio-pill"><input type="radio" name="adv_video" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="adv_video" value="نەخێر" />نەخێر</label>
@@ -784,10 +746,10 @@
 
           <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-ar-understand">زمانێ عەربی – تێگەهشتن <span class="req">*</span></label>
-              <span class="pct" id="v-ar-understand">—</span>
+              <label class="q" for="s-ku-speak">زمانێ کوردی – ئاخفتن <span class="req">*</span></label>
+              <span class="pct" id="v-ku-speak">—</span>
             </div>
-            <input type="range" id="s-ar-understand" min="0" max="100" step="5" value="0" />
+            <input type="range" id="s-ku-speak" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
             <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
           </div>
@@ -804,40 +766,10 @@
 
           <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-en-understand">زمانێ ئینگلیزی – تێگەهشتن <span class="req">*</span></label>
-              <span class="pct" id="v-en-understand">—</span>
+              <label class="q" for="s-en-speak">زمانێ ئینگلیزی – ئاخفتن <span class="req">*</span></label>
+              <span class="pct" id="v-en-speak">—</span>
             </div>
-            <input type="range" id="s-en-understand" min="0" max="100" step="5" value="0" />
-            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
-            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
-          </div>
-
-          <div class="slider-row field" data-required>
-            <div class="slider-head">
-              <label class="q" for="s-en-write">زمانێ ئینگلیزی – نڤێسین <span class="req">*</span></label>
-              <span class="pct" id="v-en-write">—</span>
-            </div>
-            <input type="range" id="s-en-write" min="0" max="100" step="5" value="0" />
-            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
-            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
-          </div>
-
-          <div class="slider-row field" data-required>
-            <div class="slider-head">
-              <label class="q" for="s-tr-understand">زمانێ تورکی – تێگەهشتن <span class="req">*</span></label>
-              <span class="pct" id="v-tr-understand">—</span>
-            </div>
-            <input type="range" id="s-tr-understand" min="0" max="100" step="5" value="0" />
-            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
-            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
-          </div>
-
-          <div class="slider-row field" data-required>
-            <div class="slider-head">
-              <label class="q" for="s-tr-speak">زمانێ تورکی – ئاخفتن <span class="req">*</span></label>
-              <span class="pct" id="v-tr-speak">—</span>
-            </div>
-            <input type="range" id="s-tr-speak" min="0" max="100" step="5" value="0" />
+            <input type="range" id="s-en-speak" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
             <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
           </div>
@@ -854,20 +786,10 @@
         </section>
 
         <footer>
-          <div>دهوک - گەلی / جادا دێرا</div>
-          <div class="sk-links">
-            <a href="https://infoskykingtourism-max.github.io/skyking-site/" target="_blank" rel="noopener">🌐 Sky King</a>
-            <a href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">Instagram</a>
-            <a href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">Facebook</a>
-            <a href="https://www.tiktok.com/@skykingtourism" target="_blank" rel="noopener">TikTok</a>
-            <a href="https://www.google.com/maps/search/?api=1&amp;query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">📍 Map</a>
-            <a href="https://infoskykingtourism-max.github.io/skyking-site/kawar/" target="_blank" rel="noopener">Kawar Maasom</a>
-          </div>
+          <div>ناڤنیشان: دهوک - گەلی / جادا دێرا (مريم العذراء) بەرامبەر کولیژا دهوک یا زانستێن تەندروستی</div>
         </footer>
       </form>
     </main>
-
-    <div id="pdf-sheet" aria-hidden="true"></div>
 
     <div class="submit-bar" id="submit-bar">
       <div class="inner">
@@ -879,29 +801,21 @@
           <div class="err-msg">تکایە ڤێ پشتڕاستکرنێ هەلبژێرە.</div>
         </div>
         <button type="submit" form="apply-form" class="submit-btn">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.4-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7l1.3 3.1c.1.3.1.6-.1.9l-.6.8-.6.7c-.2.2-.4.4-.2.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.4.2.6.1.8-.1l1-1.2c.3-.3.5-.3.9-.1l3 1.4c.4.2.6.3.7.5 0 .1 0 .7-.2 1.3Z"/></svg>
-          ڤرێکرن ب رێیا واتساپی
+          ڤرێکرن
         </button>
       </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
       (function () {
         var form = document.getElementById('apply-form');
         var formError = document.getElementById('form-error');
         var success = document.getElementById('success');
         var locked = document.getElementById('locked');
-        var summaryEl = document.getElementById('summary');
-        var waAgain = document.getElementById('wa-again');
         var submitBar = document.getElementById('submit-bar');
         var confirmBox = document.getElementById('f-confirm');
         var confirmField = document.getElementById('confirm-field');
-        var lastMessage = '';
-        var lastWaUrl = '';
-
-        /* Address of the owner's own collector (Google Apps Script). Empty = WhatsApp only. */
+        /* Address of the owner's own collector (Google Apps Script).  */
         var SAVE_URL = 'https://script.google.com/macros/s/AKfycbyI00Q9-zQBVPCKLORX-K78uV4Rf35cd_fe1kYzlEfJDdOfnD_UFCJXTqpl6UqSaQ83/exec';
         var DONE_KEY = 'skf_done_v2';
         var PH_KEY = 'skf_ph_v2';
@@ -928,12 +842,6 @@
           return latin(document.getElementById('f-phone').value).replace(/[^0-9]/g, '');
         }
 
-        /* Destination assembled at runtime from fragments; never written whole. */
-        function destNumber() {
-          var parts = ['12', '11', '59', '04', '75', '64', '9'];
-          return parts.reverse().join('');
-        }
-
         /* ---- Already submitted? Only a note can be added. (?deneme=1 is the owner's preview.) ---- */
         var TOK_KEY = 'skf_tok_v2';
         var TEST = /[?&]deneme=1/.test(location.search);
@@ -955,22 +863,20 @@
           if (!note) return;
           var tok = '', who = '';
           try { tok = store().getItem(TOK_KEY) || ''; who = store().getItem('skf_who_v2') || ''; } catch (e) {}
-          function byWhatsApp() {
-            window.open('https://wa.me/' + destNumber() + '?text=' + encodeURIComponent('📝 تێبینی ل سەر فورما کارمەندان' + (who ? ' (' + who + ')' : '') + ':\n' + note), '_blank');
-          }
-          if (!SAVE_URL || !tok) return byWhatsApp();
+          function failed() { btn.disabled = false; msg.textContent = 'نەهاتە فرێکرن، دووبارە بکە.'; }
+          if (!tok) return failed();
           btn.disabled = true;
           fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ act: 'note', token: tok, note: note }) })
             .then(function (r) { return r.json(); })
             .then(function (j) {
               btn.disabled = false;
-              if (j && j.ok) { box.value = ''; msg.textContent = 'تێبینیا تە هاتە فرێکرن.'; } else byWhatsApp();
+              if (j && j.ok) { box.value = ''; msg.textContent = 'تێبینیا تە هاتە فرێکرن.'; } else failed();
             })
-            .catch(function () { btn.disabled = false; msg.textContent = 'نەهاتە فرێکرن، دووبارە بکە.'; });
+            .catch(failed);
         });
 
         /* ---- Sliders: show % only after the applicant chooses ---- */
-        var SL = ['ar-understand', 'ar-speak', 'en-understand', 'en-write', 'tr-understand', 'tr-speak', 'computer'];
+        var SL = ['ku-speak', 'ar-speak', 'en-speak', 'computer'];
         var chosen = {};
         function pick(k) {
           chosen[k] = true;
@@ -986,8 +892,8 @@
 
         /* ---- Keep a half-filled form on this device ---- */
         var DRAFT_KEY = 'skf_draft_v2';
-        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-area', 'f-near', 'f-about', 'f-salary', 'f-work', 'f-phone-note'];
-        var RADIOS = ['duhok', 'marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
+        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-city', 'f-area', 'f-near', 'f-about', 'f-salary', 'f-work', 'f-phone-note'];
+        var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
         function saveDraft() {
           var d = { t: {}, r: {}, s: {} };
           TEXT_IDS.forEach(function (id) { d.t[id] = document.getElementById(id).value; });
@@ -1003,7 +909,7 @@
           RADIOS.forEach(function (n) {
             Array.prototype.forEach.call(form.querySelectorAll('input[name="' + n + '"]'), function (el) { if (el.value === d.r[n]) el.checked = true; });
           });
-          Object.keys(d.s).forEach(function (k) { document.getElementById('s-' + k).value = d.s[k]; pick(k); });
+          Object.keys(d.s).forEach(function (k) { if (SL.indexOf(k) < 0) return; document.getElementById('s-' + k).value = d.s[k]; pick(k); });
         }
         form.addEventListener('input', saveDraft);
         form.addEventListener('change', saveDraft);
@@ -1031,7 +937,7 @@
           if (confirmBox.checked) confirmField.classList.remove('error');
         });
 
-        /* ---- Answer pairs (for PDF + text) ---- */
+        /* ---- Answer pairs ---- */
         function buildPairs() {
           var pairs = [
             ['ناڤێ سێ قولی', val('f-name')],
@@ -1039,8 +945,8 @@
             ['سالا ژدایکبوونێ', latin(val('f-birth'))],
             ['خواندن', radioVal('edu')],
             ['پشکا خواندنێ', val('f-major')],
-            ['ل ناڤ باژێرێ دهوکێ', radioVal('duhok')],
-            ['تاخێ دهوکێ', val('f-area')],
+            ['باژێر', val('f-city')],
+            ['تاخ', val('f-area')],
             ['نێزیکی', val('f-near')],
             ['بەحسێ خو', val('f-about')],
             ['کار دگەل مشتەریان', radioVal('exp')],
@@ -1049,7 +955,7 @@
             ['شویکری / سینگل', radioVal('marital')],
             ['کارێن بەری نوکە', val('f-work')],
             ['دەستپێکرنا کاری', radioVal('start')],
-            ['پشتی کاری، تلەفونا شەریکێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone')]
+            ['پشتی کاری، تلەفونا نڤیسینگەهێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone')]
           ];
           if (val('f-phone-note')) pairs.push(['تێبینی ل سەر تلەفونێ', val('f-phone-note')]);
           pairs.push(['بەرسڤدانا تلەفونان تا ١٢ێ شەڤێ ل هاڤینێ', radioVal('night')]);
@@ -1057,69 +963,11 @@
           pairs.push(['گیروبوون ١–٢ دەمژمێر ل هاڤینێ', radioVal('late')]);
           pairs.push(['ریکلام ب دەنگ', radioVal('adv_audio')]);
           pairs.push(['ریکلام ب دەنگ و رەنگ', radioVal('adv_video')]);
-          pairs.push(['عەربی – تێگەهشتن', pct('ar-understand')]);
+          pairs.push(['کوردی – ئاخفتن', pct('ku-speak')]);
           pairs.push(['عەربی – ئاخفتن', pct('ar-speak')]);
-          pairs.push(['ئینگلیزی – تێگەهشتن', pct('en-understand')]);
-          pairs.push(['ئینگلیزی – نڤێسین', pct('en-write')]);
-          pairs.push(['تورکی – تێگەهشتن', pct('tr-understand')]);
-          pairs.push(['تورکی – ئاخفتن', pct('tr-speak')]);
+          pairs.push(['ئینگلیزی – ئاخفتن', pct('en-speak')]);
           pairs.push(['بکارئینانا کومپیوتەری', pct('computer')]);
           return pairs.map(function (p) { return [p[0], p[1] || '—']; });
-        }
-        function escHtml(t) {
-          return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-        function buildSheet() {
-          var today = new Date();
-          var dateStr = today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate();
-          var rows = buildPairs().map(function (p) {
-            return '<tr><td class="q">' + escHtml(p[0]) + '</td><td>' + escHtml(p[1]) + '</td></tr>';
-          }).join('');
-          document.getElementById('pdf-sheet').innerHTML =
-            '<div class="pdf-head"><img src="../img/sk-icon-256.png" alt="" style="float:left;width:74px;height:74px;border-radius:14px"><h1>فورما وەرگرتنا کارمەندان</h1><p>مێژوو: ' + dateStr + '</p></div>' +
-            '<table>' + rows + '</table>' +
-            '<div class="pdf-confirm">پشتڕاستکرن: ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.</div>' +
-            '<div class="pdf-foot">دهوک - گەلی / جادا دێرا</div>';
-        }
-        var pdfBlobUrl = '';
-        var pdfFileName = 'form.pdf';
-        function makePdf() {
-          buildSheet();
-          var sheet = document.getElementById('pdf-sheet');
-          return window.html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function (canvas) {
-            var jsPDF = window.jspdf.jsPDF;
-            var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-            var pageW = 210, pageH = 297, margin = 10;
-            var imgW = pageW - margin * 2;
-            var imgH = canvas.height * imgW / canvas.width;
-            var imgData = canvas.toDataURL('image/jpeg', 0.92);
-            if (imgH <= (pageH - margin * 2) * 1.5) {
-              var fit = Math.min(1, (pageH - margin * 2) / imgH);
-              pdf.addImage(imgData, 'JPEG', (pageW - imgW * fit) / 2, margin, imgW * fit, imgH * fit);
-            } else {
-              var pageCanvasH = Math.floor(canvas.width * (pageH - margin * 2) / imgW);
-              var y = 0, first = true;
-              while (y < canvas.height) {
-                var slice = document.createElement('canvas');
-                slice.width = canvas.width;
-                slice.height = Math.min(pageCanvasH, canvas.height - y);
-                slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
-                if (!first) pdf.addPage();
-                pdf.addImage(slice.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, slice.height * imgW / canvas.width);
-                y += pageCanvasH; first = false;
-              }
-            }
-            return pdf.output('blob');
-          });
-        }
-        function downloadPdf() {
-          if (!pdfBlobUrl) return;
-          var a = document.createElement('a');
-          a.href = pdfBlobUrl;
-          a.download = pdfFileName;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
         }
         /* The form counts as sent only after the applicant really sends it. */
         var sentHash = '';
@@ -1133,38 +981,17 @@
           } catch (e) {}
         }
         function showThanks() {
-          document.getElementById('success-actions').style.display = 'none';
-          document.getElementById('success-thanks').classList.add('show');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        var pdfFile = null;
-        var sentText = false;
-        var sentPdf = false;
-        function done() { if (sentText && sentPdf) showThanks(); }
-        waAgain.addEventListener('click', function () { sentText = true; markSent(); setTimeout(done, 600); });
-        document.getElementById('pdf-again').addEventListener('click', function () {
-          if (pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-            navigator.share({ files: [pdfFile] }).then(function () { sentPdf = true; markSent(); done(); }).catch(function (err) {
-              if (!err || err.name !== 'AbortError') downloadPdf();
-            });
-          } else {
-            downloadPdf();
-          }
-        });
-
-        /* ---- Compose the answers text ---- */
-        function buildMessage() {
-          var lines = ['📋 فورما وەرگرتنا کارمەندان', '——————————'];
-          buildPairs().forEach(function (p) { lines.push(p[0] + ': ' + p[1]); });
-          lines.push('پشتڕاستکرن: ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.');
-          return lines.join('\n');
+          form.style.display = 'none';
+          submitBar.style.display = 'none';
+          success.classList.add('show');
+          window.scrollTo(0, 0);
         }
 
         loadDraft();
 
         /* ---- Only applicants living in Duhok city can send ---- */
         function duhokGate() {
-          var no = radioVal('duhok') === 'نەخێر';
+          var no = val('f-city') !== 'دهوک';
           document.getElementById('duhok-no').style.display = no ? 'block' : 'none';
           var b = submitBar.querySelector('.submit-btn');
           b.disabled = no;
@@ -1189,7 +1016,7 @@
           var by = parseInt(latin(val('f-birth')), 10);
           check(form.querySelector('#f-birth').closest('.field'), !(by >= 1950 && by <= new Date().getFullYear() - 16));
           check(form.querySelector('input[name="edu"]').closest('.field'), radioVal('edu') === '');
-          check(form.querySelector('input[name="duhok"]').closest('.field'), radioVal('duhok') !== 'ئەرێ');
+          check(form.querySelector('#f-city').closest('.field'), val('f-city') !== 'دهوک');
           check(form.querySelector('#f-area').closest('.field'), val('f-area') === '');
           check(form.querySelector('input[name="marital"]').closest('.field'), radioVal('marital') === '');
           check(form.querySelector('#f-work').closest('.field'), val('f-work') === '');
@@ -1225,59 +1052,37 @@
           }
           formError.classList.remove('show');
 
-          lastMessage = buildMessage();
           sentHash = thisHash;
-          lastWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(lastMessage);
-          waAgain.href = lastWaUrl;
-          summaryEl.textContent = lastMessage;
+          if (TEST) return showThanks();
 
-          function save(blob) {
-            if (!SAVE_URL || TEST) return;
-            var tok = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(18)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
-            function send(pdf64) {
-              var data = {};
-              buildPairs().forEach(function (p) { data[p[0]] = p[1]; });
-              fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ name: val('f-name'), phone: phoneDigits(), data: data, pdf: pdf64, token: tok }) })
-                .then(function (r) { return r.json(); })
-                .then(function (j) {
-                  if (!j || !j.ok) return;
-                  if (!j.already) { try { store().setItem(TOK_KEY, tok); } catch (e) {} }
-                  markSent();
-                  if (j.already) showLocked(); else showThanks();
-                })
-                .catch(function () {});
-            }
-            if (!blob) return send('');
-            var rd = new FileReader();
-            rd.onload = function () { send(String(rd.result).split(',')[1]); };
-            rd.readAsDataURL(blob);
+          var btn = submitBar.querySelector('.submit-btn');
+          if (btn.disabled) return;
+          var label = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'دهێتە ڤرێکرن…';
+          var tok = '';
+          try { tok = store().getItem(TOK_KEY) || ''; } catch (err) {}
+          if (!tok) {
+            tok = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(18)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
+            try { store().setItem(TOK_KEY, tok); } catch (err) {}
           }
-
-          function finish() {
-            form.style.display = 'none';
-            submitBar.style.display = 'none';
-            success.classList.add('show');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+          var data = {};
+          buildPairs().forEach(function (p) { data[p[0]] = p[1]; });
+          function failed() {
+            btn.disabled = false;
+            btn.textContent = label;
+            formError.textContent = 'فورم نەهاتە ڤرێکرن. ئینتەرنێتا خو بپشکنە و دووبارە لێبدە. زانیاریێن تە نەچووینە.';
+            formError.classList.add('show');
+            formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-
-          function noPdf() {
-            sentPdf = true;
-            document.getElementById('pdf-again').style.display = 'none';
-            finish();
-            save(null);
-          }
-
-          if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) {
-            pdfFileName = 'form-' + phoneDigits() + '.pdf';
-            makePdf().then(function (blob) {
-              pdfBlobUrl = URL.createObjectURL(blob);
-              try { pdfFile = new File([blob], pdfFileName, { type: 'application/pdf' }); } catch (err) {}
-              finish();
-              save(blob);
-            }).catch(noPdf);
-          } else {
-            noPdf();
-          }
+          fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ name: val('f-name'), phone: phoneDigits(), data: data, token: tok }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (!j || !j.ok) return failed();
+              markSent();
+              if (j.already) showLocked(); else showThanks();
+            })
+            .catch(failed);
         });
       })();
     </script>
