@@ -537,6 +537,15 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 .mrow .reel img{width:100%;height:100%;object-fit:cover;display:block}
 .mrow .reel .rc{font-size:13px;padding:34px 12px 11px}
 #reels .reel.ig .rc{z-index:1}
+/* buyuk foto kucuk video */
+#media .pv .pvb{inset-inline-start:auto;inset-inline-end:0}
+#media .pv>img{object-position:50% 20%}
+.pv{position:relative;max-width:420px;margin:8px auto 22px;padding:0 6px}
+.pv>img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 22px 22px;box-shadow:0 22px 50px rgba(5,12,26,.25);outline:1px solid var(--gold2);outline-offset:6px}
+.pvb{position:absolute;top:6%;inset-inline-start:0;width:118px;height:118px;padding:0;border:0;background:none;cursor:pointer}
+.pvb video{width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 28px rgba(5,12,26,.35);background:#000;pointer-events:none}
+.pvb .lv{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.pv figcaption{position:absolute;bottom:16px;left:24px;right:24px;background:#fff;color:#0d1b36;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;box-shadow:0 12px 30px rgba(5,12,26,.25)}
 </style>
 </head>
 <body>
@@ -852,21 +861,27 @@ const MD=[["v3","Kurdistan News röportajı","w"],["v7","Xani Agency röportajı
 const RL=[["v4","Ders anlatırken"],["avatar","Tanışalım"],["v5","Seminer · Vygotsky"],["v1","Ders zamanı"],["v2","Makale videosu"]];
 const IG=[["DhDE5_fNThw","ig1.jpg","Vize hizmeti"],["DhDG48jtzvL","ig2.jpg","Kitap hediyesi"],["DhKyelyx0as","ig3.jpg","Araştırma sunumu"],["DYmT_YlqCfS","ig4.jpg","TÖMER duyurusu"],["DZKJTvYNGeR","ig5.jpg","Yolculara uyarı"],["DXZPrW-CpuP","ig6.jpg","Öğrencilerimle"],["DUlIdE3ihWo","ig7.jpg","Kitap tanıtımı"],["DUk9eAZirjC","ig8.jpg","Duhok Üniversitesi paneli"],["DUgKr0UCidx","ig9.jpg","Hatıralardan"],["DQwq1Waiud_","ig10.jpg","Cihan Üniversitesi"],["DLSD5SOCCql","ig11.jpg","İlk makalem"],["DLXzOGRC52j","ig12.jpg","Turizm röportajı"],["DBJYjHgo3RT","ig13.jpg","Çalıştay sunumu"],["DBJR6MSBuHW","ig14.jpg","Cihan çalıştayı"],["DC4qMbnCVY1","ig15.jpg","Sky King ofisi"],["DBN6qAENDwg","ig16.jpg","Cihan'da seminer"],["C5wdhfnC94N","ig17.jpg","Seminer paneli"],["C5wdkEEi_BX","ig18.jpg","Seminer katılımcıları"],["C4_pUOSCOv2","ig19.jpg","Bölüm birinciliği"]];
 /* videolari bolumlere dagit */
-const FEAT=["DQwq1Waiud_","DUgKr0UCidx","v4","DhKyelyx0as","v5","avatar"];
-const GRP=[["publications","Araştırmalarım",["DLSD5SOCCql","v2"]],
-["books","Kitaplarım ekranda",["DUlIdE3ihWo","DhDG48jtzvL"]],
-["career","Derslerden ve öğrencilerimle",["v1","DXZPrW-CpuP","DBN6qAENDwg","DYmT_YlqCfS"]],
-["media","Seminer ve konferanslar",["DBJR6MSBuHW","DBJYjHgo3RT","C5wdkEEi_BX","C5wdhfnC94N","DUk9eAZirjC"]],
+const FEAT=["DQwq1Waiud_","DUgKr0UCidx","DhKyelyx0as","DBJR6MSBuHW","DUlIdE3ihWo"];
+const BUB={career:["g3.jpg","v1"],publications:["g19.jpg","v2"],media:["g7.jpg","v5"]};
+const GRP=[["publications","Araştırmalarım",["DLSD5SOCCql"]],
+["books","Kitaplarım ekranda",["DhDG48jtzvL"]],
+["career","Derslerden ve öğrencilerimle",["DXZPrW-CpuP","DBN6qAENDwg","DYmT_YlqCfS"]],
+["media","Seminer ve konferanslar",["DBJYjHgo3RT","C5wdkEEi_BX","C5wdhfnC94N","DUk9eAZirjC"]],
 ["honours","Güzel bir hatıra",["C4_pUOSCOv2"]],
 ["skyking","Sky King ile",["DhDE5_fNThw","DZKJTvYNGeR","DC4qMbnCVY1"]]];
 const NOEMB=["DXZPrW-CpuP","DUk9eAZirjC","DBJYjHgo3RT"];
 function igCard(id){const [,img,cap]=IG.find(x=>x[0]===id);const b=el("button","reel ig");b.type="button";const m=el("img");m.src=img;m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>NOEMB.includes(id)?window.open("https://www.instagram.com/reel/"+id+"/","_blank","noopener"):openIG(id);return b}
 function ownCard(v){const cap=(RL.find(x=>x[0]===v)||[v,""])[1];const b=el("button","reel");b.type="button";const m=el("img");m.src=v+".jpg";m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>openLB([{video:v+".mp4",poster:v+".jpg",cap:tc(cap)}],0);return b}
+function bubble(photo,v){const cap=(RL.find(x=>x[0]===v)||[v,""])[1];const f=el("figure","pv");const m=el("img");m.src=photo;m.alt="";m.loading="lazy";f.appendChild(m);
+ const b=el("button","pvb");b.type="button";const vd=el("video");vd.preload="none";vd.poster=v+".jpg";vd.dataset.src=v+".mp4";vd.setAttribute("disablepictureinpicture","");b.appendChild(vd);vwatch(vd);f.appendChild(b);
+ const lv=el("span","lv");lv.innerHTML="<i></i><span data-t=\"live\"></span>";b.appendChild(lv);const c=el("figcaption");const t=el("span","rc-t");t.dataset.c=cap;c.appendChild(t);f.appendChild(c);
+ b.onclick=()=>openLB([{video:v+".mp4",poster:v+".jpg",cap:tc(cap)}],0);return f}
 function spread(rb){
- const own=[...rb.querySelectorAll(".reel")];rb.textContent="";
+ const own=[...rb.querySelectorAll(".reel:not(.ig)")];rb.textContent="";
  FEAT.forEach(k=>{const j=RL.findIndex(x=>x[0]===k);rb.appendChild(j>=0?own[j]:igCard(k))});
  GRP.forEach(([sec,title,list])=>{const sc=document.getElementById(sec);if(!sc||sc.querySelector(".mstrip"))return;
   const box=el("div","wrap mstrip");const h=el("h3","mh");const t=el("span","rc-t");t.dataset.c=title;h.appendChild(t);box.appendChild(h);
+  if(BUB[sec])box.appendChild(bubble(...BUB[sec]));
   const row=el("div","mrow n"+Math.min(list.length,3));list.forEach(k=>row.appendChild(k[0]==="v"?ownCard(k):igCard(k)));box.appendChild(row);sc.appendChild(box)})
 }
 function openIG(id){const o=document.createElement("div");o.id="igm";o.innerHTML='<button type="button" aria-label="×">×</button><iframe src="https://www.instagram.com/reel/'+id+'/embed/" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';o.onclick=e=>{if(e.target!==o.lastChild)o.remove()};document.body.appendChild(o)}
