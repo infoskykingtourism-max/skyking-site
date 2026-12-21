@@ -1,3 +1,411 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sky King</title>
-<script>location.replace("../services/");</script></head><body><a href="../services/">Sky King</a></body></html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8"><link rel="icon" type="image/png" sizes="32x32" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-32.png?v=2"><link rel="icon" type="image/png" sizes="256x256" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-256.png?v=2"><link rel="apple-touch-icon" href="https://infoskykingtourism-max.github.io/skyking-site/img/sk-icon-180.png?v=2">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sky King – Kawar</title>
+<link rel="stylesheet" href="style.css?v=1796162344">
+<style>
+ body{direction:ltr}
+ .tbl td input[type=number]{width:78px}
+ .tbl td input.w{min-width:170px}
+ .tbl td input.ar{direction:rtl;min-width:200px}
+ .sec{margin-top:16px}
+ .sec h2{font-size:17px;color:var(--gold);margin:0 0 10px}
+ .stick{position:sticky;top:83px;z-index:10}
+ dialog{background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:640px;width:94%}
+ dialog::backdrop{background:rgba(0,0,0,.6)}
+ .cb{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--mut);margin:0 4px}
+ .calc b{color:#5fe0a8}
+ td.calc{background:rgba(54,192,138,.10)!important}
+ th.c{background:#36c08a!important;color:#05301a}
+ details.card>summary{cursor:pointer;list-style:none}
+ details.card>summary::-webkit-details-marker{display:none}
+ details.card>summary h2:before{content:'▸ ';color:var(--mut)}
+ details[open].card>summary h2:before{content:'▾ '}
+ .stick{top:83px}
+ .wrap{max-width:1500px}
+ .tbl td input.w{min-width:150px}
+ .tbl td input.m{min-width:110px}
+ .kid{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+ .kid select{width:160px!important;min-width:0}
+ .kid input[type=number]{width:70px!important}
+ th.g1{background:#9fd3f5!important} th.g2{background:#f5b7a0!important} th.g3{background:#b8e3b0!important}
+ .tbl td{padding:6px 5px}
+ .dirty{outline:2px solid var(--gold);}
+.tbl input.warn{outline:3px solid #ff5d5d;background:#ffe3e3!important;color:#900!important}
+#warnBox{background:#4a1520;border:1px solid #ff5d5d;color:#ffd6d6;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top"><h1>Kawar</h1><a class="btn sm ghost" href="./">← Çalışan sayfası</a><span class="sp"></span>
+  <span class="pill" id="state">Kilitli</span>
+  <button class="btn sm ghost hide" id="bSet">⚙️ Ayarlar</button>
+  <button class="btn sm ghost hide" id="bBak">⬇️ Yedek</button>
+  <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
+<div class="wrap" id="app"></div>
+<dialog id="dlg"></dialog>
+<script src="common.js?v=1797368215"></script>
+<script>
+(function(){
+const {$,$$,esc} = SK;
+const app = $('#app');
+let A = null, PASS = '', cur = 0, testPkg = null, testT = 300, dirty = false;
+const LS_GH = 'sk_gh', LS_DRAFT = 'sk_draft';
+const gh = () => Object.assign({ owner:'infoskykingtourism-max', repo:'skyking-site', branch:'gh-pages', dir:'fiyat', token:'' }, JSON.parse(SK.ls.get(LS_GH)||'{}'));
+
+/* ---------- Giriş ---------- */
+function lock(msg){
+  app.innerHTML = `<div class="card" style="max-width:420px;margin:50px auto">
+    <h2 style="margin-top:0;color:var(--gold)">Yönetici girişi</h2>
+    <label>Şifre</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" id="go" style="width:100%;justify-content:center;margin-top:12px">Aç</button>
+    <p class="mut" id="msg" style="font-size:13px">${esc(msg||'')}</p>
+    <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Yedek dosyasından aç</summary>
+      <input type="file" id="file" accept=".json" style="margin-top:8px"></details></div>`;
+  const go = async () => {
+    PASS = $('#pw').value; $('#msg').textContent = 'Açılıyor…';
+    try {
+      let box;
+      const draft = SK.ls.get(LS_DRAFT);
+      if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); if (PASS !== SK.DEMO.pass) throw new Error('pw'); }
+      else {
+        box = await SK.loadAdminBox();   // en son kaydedilen hali (site yayınını beklemez)
+        A = await SK.decrypt(box, PASS); SK.ls.set('sk_ap', PASS); if (A.settings && A.settings.empCode) SK.ls.set('sk_emp', A.settings.empCode);
+        if (draft) { try { const d = await SK.decrypt(JSON.parse(draft), PASS); if (d._savedAt > (A._savedAt||0)) { A = d; dirty = true; } } catch(e){} }
+      }
+      start();
+    } catch(e) { $('#msg').textContent = e.message === 'pw' || e.name === 'OperationError' ? 'Şifre yanlış.' : e.message; }
+  };
+  $('#go').onclick = go; $('#pw').onkeydown = e => { if (e.key==='Enter') go(); }; $('#pw').focus();
+  $('#file').onchange = async e => { try { A = JSON.parse(await e.target.files[0].text()); PASS = $('#pw').value || SK.ask('Bu veri için bir yönetici şifresi belirleyin:', '') || ''; if (!PASS) return; start(); } catch(err){ $('#msg').textContent = 'Dosya okunamadı.'; } };
+}
+
+function start(){
+  // (bir defalık) Yılbaşı tablosuna normal fiyatlardan kopyalanmış rakamlar varsa temizlenir – Yılbaşı fiyatları boş başlar
+  if (!A._mig3) { const cc = A.cityCosts = A.cityCosts || {};   // Trabzon: transfer 20 (single 40), otobüs 20 (10+10) · Antalya: transfer 45 (single 90), otobüs gidiş 20 + dönüş 20
+    cc.trabzon = Object.assign({}, cc.trabzon, { tr: 20, trS: 40, bus: 20 }); cc.antalya = Object.assign({}, cc.antalya, { tr: 45, trS: 90 });
+    A.busLegsT = Object.assign({}, A.busLegsT || {}, { sg: 10, sr: 10 }); A.busLegsA = Object.assign({}, A.busLegsA || {}, { dg: 20, dr: 20, sg: 20, sr: 20 });
+    A._mig3 = 1; dirty = true; }
+  // (bir defalık) Antalya: komisyon kişi başı 100$ · Diyarbakır otobüsü gidiş 20$, dönüş 25$
+  if (!A._mig4) { const an = (A.dests||[]).find(d => d.id === 'antalya'); if (an && !SK.num(an.com)) an.com = 100;
+    A.busLegsA = Object.assign({}, A.busLegsA || {}, { dg: 20, dr: 25 }); A._mig4 = 1; dirty = true; }
+  // (bir defalık) çok şehirli gruplar otobüs: Duhok → Şırnak 10$, Diyarbakır → Duhok 25$
+  if (!A._mig5) { A.busLegs = Object.assign({}, SK.LEG_DEF, A.busLegs || {}, { sg: 10, dr: 25 }); A._mig5 = 1; dirty = true; }
+  // (bir defalık) bütün gruplarda otobüs kişi başı: Duhok→Şırnak 10$, Şırnak→Duhok 15$, Duhok→Diyarbakır 20$, Diyarbakır→Duhok 25$
+  if (!A._mig6) { const L = { sg: 10, sr: 15, dg: 20, dr: 25 }; ['busLegs','busLegsA','busLegsT'].forEach(k => { A[k] = Object.assign({}, A[k] || {}, L); }); A._mig6 = 1; dirty = true; }
+  // (bir defalık) otel adları: "Hotel" kalkar, baş harfler büyük; İstanbul'a yeni eklenen 6 otelin doğru adı ve site bilgisi
+  if (!A._mig7) { const N = { ikbaldeluxe: 'Ilkbal Deluxe', ilkbaldeluxe: 'Ilkbal Deluxe', sorisso: 'Sorriso', sorriso: 'Sorriso', sorissodue: 'Sorriso Due', sorrisodue: 'Sorriso Due',
+      lionsroyalliberty: 'Lions Royal Liberty', martinenz: 'Martinenz', bektas: 'Bekdaş Deluxe', bekdas: 'Bekdaş Deluxe', bekdasdeluxe: 'Bekdaş Deluxe' };
+    const k = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]/g, '');
+    (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { if (h.name) h.name = SK.hname(h.name);
+      const n = d.id === 'istanbul' && N[k(h.name)]; if (n) { h.name = n; if (!h.loc || /^\s*laleli\s*$/i.test(h.loc)) h.loc = 'Fatih – Laleli'; h.site = n + '|Fatih – Laleli'; } }));
+    Object.values(A.cityLists || {}).forEach(L => L.forEach((x, i) => { if (typeof x === 'string') L[i] = SK.hname(x); else if (x && x.n) x.n = SK.hname(x.n); }));
+    A._mig7 = 1; dirty = true; }
+  // (bir defalık) Yılbaşı Rayelin (Aksaray) Double 1335 yanlış yazılmış → 135
+  if (!A._mig8) { const ist = (A.dests||[]).find(d => d.id === 'istanbul');
+    ((ist && ist.hotels) || []).forEach(h => { if (/rayelin/i.test(h.name || '') && /aksaray/i.test(h.loc || '') && h.ny && SK.num(h.ny.dbl) === 1335) h.ny.dbl = 135; });
+    A._mig8 = 1; dirty = true; }
+  // (bir defalık) Lions Royal ile Lions Royal Liberty aynı otel → tek satır: eski "Lions Royal" satırı gizlenir (silinmez)
+  if (!A._mig9) { const ist = (A.dests||[]).find(d => d.id === 'istanbul'), hs = (ist && ist.hotels) || [];
+    if (hs.some(h => /^lions royal liberty$/i.test((h.name||'').trim()))) hs.forEach(h => { if (/^lions royal$/i.test((h.name||'').trim())) h.active = false; });
+    A._mig9 = 1; dirty = true; }
+  // (bir defalık) Lions Royal tek satır (70/75/105, yılbaşı yok); Rayelin adlarına semt eklenir
+  if (!A._mig10) { const ist = (A.dests||[]).find(d => d.id === 'istanbul');
+    if (ist && ist.hotels) { const nm = h => (h.name||'').trim().toLowerCase();
+      const lr = ist.hotels.filter(h => /^lions royal( liberty)?$/.test(nm(h)));
+      if (lr.length) { const keep = lr.find(h => nm(h) === 'lions royal') || lr[0];
+        ist.hotels = ist.hotels.filter(h => h === keep || !lr.includes(h));
+        Object.assign(keep, { name: 'Lions Royal', active: true, sgl: 70, dbl: 75, tpl: 105 });
+        if (!keep.site || /liberty/i.test(keep.site)) keep.site = 'Hotel Lions Royal|Fatih – Laleli';
+        if (keep.ny) ['sgl','dbl','tpl','fam','con','valid'].forEach(k => delete keep.ny[k]); }
+      ist.hotels.forEach(h => { if (nm(h) !== 'rayelin') return; const l = (h.loc||'').toLowerCase();
+        const sx = /taksim/.test(l) ? 'Taksim' : /vezneciler/.test(l) ? 'Vezneciler' : /aksaray/.test(l) ? 'Aksaray' : '';
+        if (sx) { if (!h.site) h.site = 'Hotel Rayelin|' + h.loc; h.name = 'Rayelin ' + sx; } }); }
+    A._mig10 = 1; dirty = true; }
+  // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
+  (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
+    const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
+    d.rules.splice(i + 1, 0, { type: 'nyhotel', active: true, com: SK.num(h.com) || 0, inf: { m: 'none' }, c26: { m: 'none' }, c612: { m: 'none' } }); dirty = true; });
+  if (!A._nyClean2) { const RK = ['sgl','dbl','tpl','fam','con','valid'], e = v => v == null ? '' : String(v); let ch = false;
+    (A.dests||[]).forEach(d => (d.hotels||[]).forEach(h => { const z = h.ny; if (z && RK.some(k => e(z[k]) !== '') && RK.every(k => e(z[k]) === e(h[k]))) { RK.forEach(k => delete z[k]); ch = true; } }));
+    A._nyClean2 = 1; if (ch) dirty = true; }
+  ['bSet','bBak'].forEach(id => $('#'+id).classList.remove('hide'));   // kayıt otomatik: Kaydet düğmesi gizli (03.12.2026)
+  $('#state').textContent = 'Açık';
+  render();
+  if (dirty) { $('#state').textContent = 'Kaydediliyor…'; autoSave(); }   // yarım kalan değişiklik: sormadan yayınlanır
+}
+
+/* ---------- Yardımcılar ---------- */
+const D = () => A.dests[cur];
+const get = (o, p) => p.split('.').reduce((a,k) => a == null ? a : a[k], o);
+const set = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); const t = ks.reduce((a,k) => (a[k] = a[k] ?? {}), o); t[last] = v; };
+function mark(){ dirty = true; $('#bSave').classList.add('dirty'); $('#state').textContent = 'Kaydediliyor…'; clearTimeout(mark._t); mark._t = setTimeout(async () => { A._savedAt = Date.now(); if (!SK.DEMO) SK.ls.set(LS_DRAFT, JSON.stringify(await SK.encrypt(A, PASS))); }, 800); autoSave(); }
+// Değişiklik soru sormadan kaydedilir: son değişiklikten 3 sn sonra çalışan ve müşteri verisi yayınlanır
+function autoSave(){ clearTimeout(autoSave._t); autoSave._t = setTimeout(() => publish(false), 3000); }
+const inp = (path, type='text', cls='', attrs='') => { const v = get(D(), path); return `<input type="${type}" class="${cls}" data-k="${path}" value="${esc(v ?? '')}" ${attrs}>`; };
+const chk = (path, label='') => `<label class="cb"><input type="checkbox" data-k="${path}" data-t="b" ${get(D(),path)?'checked':''}>${label}</label>`;
+const sel = (path, opts) => `<select data-k="${path}">${opts.map(([v,l]) => `<option value="${v}" ${String(get(D(),path)??'')===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+const childCell = (path, minus=true) => `<span class="kid">${sel(path+'.m', [['none','Yok'],['fixed','Sabit $'], ...(minus?[['minus',"Double'dan düş $"]]:[])])} ${inp(path+'.v','number')} ${chk(path+'.tk','+bilet')}</span>`;
+
+/* ---------- Ana ekran ---------- */
+let SEASON = '';   // '' = normal fiyatlar, 'ny' = Yılbaşı fiyatları
+function seasonTable(d){
+  const ph = (h, k) => { const v = SK.num(h[k]) != null ? SK.num(h[k]) : SK.num((d.costs||{})[k]); return v != null ? `placeholder="${v}"` : ''; };
+  return `<p style="margin:0 0 12px">🎄 <b>Yılbaşı fiyatları</b> – sadece Yılbaşı grubu için. <b>Bütün normal oteller burada fiyatsız durur; fiyat yazdığınız oteller çalışan sayfasında Yılbaşı'nda görünür.</b> Pas, Transfer, Komisyon, Transfer single boş kalırsa soluk yazılı normal rakam kullanılır.</p>
+    <div class="scroll"><table class="tbl"><thead>
+      <tr><th colspan="2" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Yılbaşı oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($) – boş = normal</th></tr>
+      <tr><th>Otel adı</th><th>Bölge</th>
+        <th class="g1">Single</th><th class="g1">Double</th><th class="g1">Triple</th><th class="g1">Family</th><th class="g1">Connection</th>
+        <th class="g2">Ne zamana kadar?</th>
+        <th class="g3">Pas</th><th class="g3">Transfer</th><th class="g3">Komisyon</th><th class="g3">Transfer<br>single</th></tr></thead>
+    <tbody>${d.hotels.map((h,i) => `<tr class="b${h.band||1}"${h.active===false?' style="opacity:.5"':''}>
+      <td class="l"><b>${esc(h.name||'')}</b></td><td class="l mut">${esc(h.loc||'')}</td>
+      <td>${inp(`hotels.${i}.ny.sgl`,'number')}</td><td>${inp(`hotels.${i}.ny.dbl`,'number')}</td><td>${inp(`hotels.${i}.ny.tpl`,'number')}</td>
+      <td>${inp(`hotels.${i}.ny.fam`,'text','m')}</td><td>${inp(`hotels.${i}.ny.con`,'text','m')}</td>
+      <td>${inp(`hotels.${i}.ny.valid`,'text','m','list="dlValid" placeholder="örn. 05.01.2027"')}</td>
+      <td>${inp(`hotels.${i}.ny.bus`,'number','',ph(h,'bus'))}</td><td>${inp(`hotels.${i}.ny.trD`,'number','',ph(h,'trD'))}</td><td>${inp(`hotels.${i}.ny.com`,'number','',ph(h,'com'))}</td><td>${inp(`hotels.${i}.ny.trS`,'number','',ph(h,'trS'))}</td></tr>`).join('')}</tbody></table></div>
+    <p class="mut" style="font-size:13px">Otel ekleme, silme, sıra ve "Göster" işareti normal fiyatlar sayfasından yapılır; Yılbaşı'nda da aynı oteller kullanılır.</p>`;
+}
+let PROG = null;   // programlar (gezi fiyatları) ekranı: şehir adı
+function destBar(){ return `<div class="card" style="margin-bottom:10px"><b style="color:var(--gold)">Hangi grup?</b>
+    <div class="row" style="gap:8px;margin-top:8px">${A.dests.map((x,i) => `<button class="btn ${i===cur&&!PROG?'':'ghost'}" data-dest="${i}">🕌 ${esc(((SK.CITY[x.id]||{}).tr) || (x.name||{}).tr || x.id)}</button>`).join('')}
+    <button class="btn ${PROG?'':'ghost'}" data-progs="istanbul">🗺️ Programlar – gezi fiyatları</button></div></div>`; }
+// Programdaki gezi fiyatları: eski linkteki programın aynısı, sadece fiyatlar buradan değişir (bütün gruplarda geçerli)
+const SITEJ = {};
+async function renderP(){
+  const c = PROG, ov = (A.progPrices = A.progPrices || {})[c] = (A.progPrices[c] || {});
+  app.innerHTML = destBar() + `<div class="sec card"><h2>🗺️ Programlar – gezi fiyatları</h2>
+    <div class="row" style="gap:8px;margin-bottom:12px">${['istanbul','trabzon','antalya'].map(x => `<button class="btn ${x===c?'':'ghost'}" data-progs="${x}">${esc(SK.CITY[x].tr)}</button>`).join('')}</div>
+    <p class="mut" style="font-size:13px">Boş bırakılan kutuda eski linkteki fiyat (soluk yazı) kalır. Yazdığınız fiyat bu şehrin geçtiği bütün gruplarda (tek ve çok şehirli) müşteriye görünür. "free" = بەلاش.</p>
+    <div id="ptab"><p class="mut">Yükleniyor…</p></div></div>`;
+  bind0();
+  if (!SITEJ[c]) { try { SITEJ[c] = await (await fetch('site/' + c + '.json?v=' + Date.now())).json(); } catch(e) { $('#ptab').innerHTML = '<p class="err">Program okunamadı</p>'; return; } }
+  if (PROG !== c) return;
+  const tours = SITEJ[c].tours || [], F = [['p','Fiyat'],['a','Fiyat'],['c','Çocuk'],['inf','Bebek']];
+  $('#ptab').innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Gezi</th>${F.filter(([k]) => tours.some(t => k in t)).map(([k,l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${tours.map((t,i) => { const nm = (t.t||[])[0] || '', o = ov[nm] || {}; return `<tr><td>${i+1}</td><td class="l" dir="rtl">${esc(nm)}</td>${F.filter(([k]) => tours.some(x => k in x)).map(([k]) => `<td>${k in t ? `<input type="text" data-pp="${esc(nm)}|${k}" value="${esc(o[k] ?? '')}" placeholder="${esc(String(t[k] ?? ''))}" style="width:90px">` : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  $$('[data-pp]').forEach(el => el.oninput = () => { const [nm, k] = el.dataset.pp.split('|'); ov[nm] = ov[nm] || {}; if (el.value.trim()) ov[nm][k] = el.value.trim(); else delete ov[nm][k]; if (!Object.keys(ov[nm]).length) delete ov[nm]; mark(); });
+}
+// Antalya / Trabzon / çok şehirli: fiyat yok – çalışan yazar; burada sadece otel isimleri ve açık/kapalı
+function renderM(d){
+  const lists = A.cityLists = A.cityLists || {};
+  const one = d.mode === 'manual';
+  app.innerHTML = destBar() + `<div class="sec card"><h2>🏨 ${esc((SK.CITY[d.id]||{}).tr || d.id)} grubu</h2>
+    <p>Bu grupta fiyatları <b>çalışan</b> yazar: bilet fiyatı + her otel için biletsiz kişi başı fiyat (6 gece 7 gün)${one ? '' : '; her seçenekte birkaç otel ve tek fiyat'}. Müşteriye eski linkteki programın aynısı gider.</p>
+    <div class="row" style="gap:16px">${chk('active','Çalışan sayfasında görünsün')}</div>
+    <h3 style="color:var(--gold);margin-top:18px">Gidiş şekilleri ve çocuk fiyatları</h3>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Açık</th><th>Gidiş şekli</th><th>Gece / gün (varsayılan)</th><th>0-2 yaş</th><th>2-6 yaş</th><th>6-12 yaş</th></tr></thead><tbody>
+    ${(d.rules||[]).map((r,i) => { const nd = SK.defND(d, r.type); return `<tr><td>${chk(`rules.${i}.active`)}</td><td class="l"><b>${esc(SK.TYPES[r.type].tr)}</b></td><td class="mut">${nd[0]} gece ${nd[1]} gün</td>
+      <td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="mut" style="font-size:12px">Çocuk fiyatı: "Double'dan düş" = kişi başı fiyattan düşülür; "Sabit" = yazılan rakam (+bilet işaretliyse bilet eklenir). Çalışan gece/gün sayısını değiştirebilir, fiyatı etkilemez.</p>
+    <h3 style="color:var(--gold);margin-top:18px">Fiyata eklenenler (kişi başı $)</h3>
+    <p class="mut" style="font-size:13px;margin:0 0 8px">Müşteri fiyatı = çalışanın yazdığı otel fiyatı + bilet (otobüste otobüs fiyatı) + transfer (gidiş-dönüş) + Şırnak/Diyarbakır'dan gidişte seçilen otobüs (gidiş ve/veya dönüş).${one ? '' : ' Çok şehirli grupta her şehrin transferi toplanır.'}</p>
+    <div class="row" style="gap:16px">${(d.cities||[]).map(c => c === 'istanbul' ? `<span class="mut" style="font-size:13px">İstanbul: transfer ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).trD ?? ''))}$ (İstanbul grubundan)</span>` : `<label style="margin:0">${esc((SK.CITY[c]||{}).tr||c)} – transfer kişi başı <input type="number" data-cc="${c}.tr" value="${esc(String(((A.cityCosts||{})[c]||{}).tr ?? ''))}" style="width:80px"></label><label style="margin:0">single <input type="number" data-cc="${c}.trS" value="${esc(String(((A.cityCosts||{})[c]||{}).trS ?? ''))}" style="width:80px"></label>`).join('')}</div>
+    ${true ? `<div class="row" style="gap:16px;margin-top:10px"><label style="margin:0">Komisyon (kişi başı, varsayılan) $ ${inp('com','number','','style="width:90px"')}</label><span class="mut" style="font-size:12px">– çalışan sayfasında görünür, çalışan değiştirebilir</span></div>` : ''}
+    ${`<h3 style="color:var(--gold);margin-top:18px">🚌 Otobüs fiyatları – kişi başı $ <span class="mut" style="font-size:13px">${d.id === 'trabzon' ? '(sadece tek Trabzon grubu için)' : d.id === 'antalya' ? '(sadece tek Antalya grubu için)' : '(tek yer: bütün çok şehirli gruplar)'}</span></h3>
+      <div class="row" style="gap:16px">${[['sg','Duhok → Şırnak (gidiş)'],['sr','Şırnak → Duhok (dönüş)'],['dg','Duhok → Diyarbakır (gidiş)'],['dr','Diyarbakır → Duhok (dönüş)']].map(([k,lb]) => `<label style="margin:0">${lb} <input type="number" data-leg="${k}" value="${esc(String(SK.legsFor(A, d.id)[k] ?? ''))}" style="width:80px"></label>`).join('')}</div>
+      <p class="mut" style="font-size:12px">Çalışan Şırnak/Diyarbakır'dan gidişte gidiş ve dönüşü ayrı seçer (Şırnak, Diyarbakır veya otobüs yok); seçtiği kadar fiyata eklenir. Otobüs grubunda da gidiş/dönüş seçilir (fiyatı otobüs biletinde). İstanbul grubu eskisi gibi.</p>`}
+    ${(d.cities||[]).filter(c => c !== 'istanbul').map(c => `<h3 style="color:var(--gold);margin-top:18px">${esc((SK.CITY[c]||{}).tr||c)} otel isimleri <span class="mut" style="font-size:13px">– çalışana hatırlatma listesi (her satıra bir otel: İsim | Bölge)</span></h3>
+      <textarea data-list="${c}" rows="10" style="width:100%;font-family:inherit">${esc((lists[c]||[]).map(x => typeof x === 'string' ? x : (x.n + (x.l ? ' | ' + x.l : ''))).join('\n'))}</textarea>
+      ${one ? '' : '<p class="mut" style="font-size:12px">Bu liste aynı şehrin tek şehir grubunda da kullanılır.</p>'}`).join('')}
+    ${(d.cities||[]).includes('istanbul') ? '<p class="mut" style="font-size:13px">İstanbul otelleri İstanbul grubundaki otel listesinden gelir.</p>' : ''}</div>`;
+  bind0();
+  $$('[data-cc]').forEach(el => el.oninput = () => { const [c, k] = el.dataset.cc.split('.'); A.cityCosts = A.cityCosts || {}; A.cityCosts[c] = A.cityCosts[c] || {}; A.cityCosts[c][k] = el.value === '' ? null : +el.value; mark(); });
+  $$('[data-leg]').forEach(el => el.oninput = () => { const K = d.id === 'trabzon' ? 'busLegsT' : d.id === 'antalya' ? 'busLegsA' : 'busLegs'; A[K] = Object.assign({}, d.id === 'trabzon' ? SK.traLegs(A) : d.id === 'antalya' ? {} : SK.LEG_DEF, A[K] || {}); A[K][el.dataset.leg] = el.value === '' ? null : +el.value; mark(); });
+  $$('[data-list]').forEach(t => t.oninput = () => { lists[t.dataset.list] = t.value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [n, l] = x.split('|').map(y => (y||'').trim()); return { n, l: l || '' }; }); mark(); });
+}
+function render(){
+  if (PROG) return renderP();
+  const d = D();
+  if (SK.isManual(d)) return renderM(d);
+  if (!(d.rules||[]).some(r => r.type === 'yilbasi')) { const b = (d.rules||[]).find(r => r.type === 'sirnak') || {}; (d.rules = d.rules||[]).push({ type: 'yilbasi', active: true, via: 'sirnak', inf: structuredClone(b.inf||{m:'fixed',v:49}), c26: structuredClone(b.c26||{m:'minus',v:100,tk:true}), c612: structuredClone(b.c612||{m:'minus',v:30,tk:true}) }); }
+  if (!(d.rules||[]).some(r => r.type === 'hotel')) d.rules.push({ type: 'hotel', active: true, com: 0, inf: { m: 'none' }, c26: { m: 'none' }, c612: { m: 'none' } });
+  // oteller her zaman uygundan pahalıya (Double, yoksa Single; Yılbaşı sayfasında Yılbaşı fiyatı) – fiyatsızlar sonda
+  d.hotels = SK.byPrice(d.hotels || [], h => { const z = SEASON ? (h.ny || {}) : h, v = SK.num(z.dbl); return v != null ? v : SK.num(z.sgl); });
+  app.innerHTML = `
+  ${destBar()}
+  <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ${SEASON?'ghost':''}" data-season="">🏨 Normal fiyatlar</button><button class="btn ${SEASON?'':'ghost'}" data-season="ny">🎄 Yılbaşı fiyatları</button></div>
+  <div id="warnBox" hidden></div>
+  ${SEASON ? `<div class="sec card"><h2>🎄 ${esc(d.name.tr||'')} – Yılbaşı fiyatları</h2><datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>${seasonTable(d)}</div>` : ''}
+  <div class="sec card" ${SEASON?'hidden':''}><h2>🏨 ${esc(d.name.tr||'')} – oteller ve fiyatlar</h2>
+    <div class="row" style="gap:14px;margin:0 0 12px;align-items:center"><b style="color:var(--gold)">Genel masraflar (kişi başı $):</b>
+      ${[['bus','Pas'],['trD','Transfer'],['trS','Transfer single'],['com','Komisyon']].map(([k,l]) => `<label style="margin:0">${l} ${inp(`costs.${k}`,'number','','style="width:80px"')}</label>`).join('')}
+      <span class="mut" style="font-size:12px">– yeni eklenen otele ve "✍️ elle" tekliflere gelir</span></div>
+    <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik soru sormadan kendiliğinden kaydedilir ve çalışan sayfasına yansır. Müşteriye daha önce gönderilen linkler eski fiyatla kalır.</p>
+    <datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>
+    <div class="scroll"><table class="tbl"><thead>
+      <tr><th colspan="4" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($)</th><th colspan="4" style="background:#c9a24a">Görünüm</th></tr>
+      <tr><th>Sıra</th><th>Göster</th><th>Otel adı</th><th>Bölge</th>
+        <th class="g1">Single</th><th class="g1">Double</th><th class="g1">Triple</th><th class="g1">Family</th><th class="g1">Connection</th>
+        <th class="g2">Ne zamana kadar?</th>
+        <th class="g3">Pas</th><th class="g3">Transfer</th><th class="g3">Komisyon</th><th class="g3">Transfer<br>single</th>
+        <th>Yıldız</th><th>Havuz · Mutfak · Otopark</th><th>Satır rengi</th><th></th></tr></thead>
+    <tbody>${d.hotels.map((h,i) => `<tr class="b${h.band||1}">
+      <td>${i+1}</td>
+      <td>${chk(`hotels.${i}.active`)}</td>
+      <td>${inp(`hotels.${i}.name`,'text','w')}</td><td>${inp(`hotels.${i}.loc`,'text','w')}</td>
+      <td>${inp(`hotels.${i}.sgl`,'number')}</td><td>${inp(`hotels.${i}.dbl`,'number')}</td><td>${inp(`hotels.${i}.tpl`,'number')}</td>
+      <td>${inp(`hotels.${i}.fam`,'text','m')}</td><td>${inp(`hotels.${i}.con`,'text','m')}</td>
+      <td>${inp(`hotels.${i}.valid`,'text','m','list="dlValid" placeholder="örn. 31.12.2026"')}</td>
+      <td>${inp(`hotels.${i}.bus`,'number')}</td><td>${inp(`hotels.${i}.trD`,'number')}</td><td>${inp(`hotels.${i}.com`,'number')}</td><td>${inp(`hotels.${i}.trS`,'number')}</td>
+      <td>${sel(`hotels.${i}.stars`,[['0','-'],['3','3★'],['4','4★'],['5','5★']])}</td>
+      <td style="white-space:nowrap">${['pool','kitchen','park'].map(t => `<label class="cb" title="${({pool:'Havuz',kitchen:'Mutfak',park:'Otopark'})[t]}"><input type="checkbox" data-tag="${i}" value="${t}" ${(h.tags||[]).includes(t)?'checked':''}>${({pool:'🏊',kitchen:'🍳',park:'🅿️'})[t]}</label>`).join('')}</td>
+      <td>${sel(`hotels.${i}.band`,[['1','Mavi'],['2','Krem'],['3','Lacivert']])}</td>
+      <td><button class="btn sm red" data-delh="${i}">Sil</button></td></tr>`).join('')}</tbody></table></div>
+    <button class="btn ghost" id="addHotel" style="margin-top:12px">+ Otel ekle</button>
+    <p class="mut" style="font-size:13px">Single ve Double fiyatı boş olan ya da "Göster" işareti kaldırılan oteller müşteriye görünmez. Triple, Family, Connection ve geçerlilik sadece sizin ve çalışanların bilgisi içindir. Fotoğraf ve video sitenizdeki aynı isimli otelden otomatik gelir.</p></div>
+
+  <details class="sec card"><summary><h2 style="display:inline">🧳 Gidiş şekilleri ve çocuk fiyatları</h2> <span class="mut">– nadiren değişir</span></summary>
+    <p class="mut" style="font-size:13px;margin-top:10px">Çalışan gidiş şeklini ve gece sayısını (4–14, normalde 6) kendisi seçer; fiyat seçilen gece sayısına göre hesaplanır. Paket adı ve müşteriye yazılan "fiyata dahil" bilgileri otomatik oluşur.<br>Çocuk fiyatı: "Double'dan düş" = double fiyatından şu kadar düşülür · "Sabit" = her zaman bu fiyat · "+bilet" = bilet fiyatı da eklenir.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Açık</th><th>Gidiş şekli</th><th>Fiyata giren masraflar</th><th>0-2 yaş</th><th>2-6 yaş</th><th>6-12 yaş</th></tr></thead>
+    <tbody>${(d.rules||[]).map((r,i) => `<tr>
+      <td>${chk(`rules.${i}.active`)}</td><td class="l"><b>${esc(SK.TYPES[r.type].tr)}</b>${r.type==='yilbasi'?`<div style="margin-top:4px;font-size:12px">Gidiş: ${sel(`rules.${i}.via`,[['sirnak',"Şırnak'tan"],['erbil',"Erbil'den"],['bus','Otobüsle']])}</div>`:''}</td>
+      <td class="l mut" style="font-size:12px">${r.type==='hotel'?'Oda fiyatı (1 gece) + oda başı komisyon · program ve bilet yok':r.type==='nyhotel'?'Yılbaşı oda fiyatı (1 gece) + oda başı komisyon · sadece Yılbaşı fiyatı yazılan oteller':r.type==='yilbasi'?'Yılbaşı otel fiyatları + seçilen gidiş şeklinin masrafları':r.type==='bus'?'Bilet (otobüs) + oda + komisyon':r.type==='erbil'?'Bilet + oda + komisyon + transfer':'Bilet + oda + komisyon + transfer + pas'}</td>
+      ${SK.TYPES[r.type].roomOnly ? `<td colspan="3" class="l">Oda başı komisyon (1 gece, varsayılan) $ ${inp(`rules.${i}.com`,'number')} <span class="mut" style="font-size:12px">– çalışan isterse değiştirir</span></td>` : `<td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td>`}</tr>`).join('')}</tbody></table></div>
+  </details>`;
+  bind();
+}
+
+const e_render = el => /\.(band)$/.test(el.dataset.k);
+// yanlış yazılmış olabilecek fiyatlar: aynı sütundaki ortalamanın 2,5 katından fazla ya da 3'te 1'inden az → kırmızı
+function checkPrices(){
+  const els = $$('.tbl input[data-k]').filter(el => /^hotels\.\d+\.(ny\.)?(sgl|dbl|tpl)$/.test(el.dataset.k) && !!SEASON === el.dataset.k.includes('.ny.')), G = {};
+  els.forEach(el => { const g = el.dataset.k.replace(/^hotels\.\d+\./, ''); (G[g] = G[g] || []).push(el); });
+  const bad = [];
+  // "✓ Doğrudur" denen fiyat (otelin okp alanında aynı rakam) bir daha uyarı vermez; rakam değişirse uyarı yine çıkar (03.12.2026)
+  Object.values(G).forEach(L => { const v = L.map(el => SK.num(el.value)).filter(x => x != null && x > 0).sort((a, b) => a - b); const med = v.length ? v[v.length >> 1] : null;
+    L.forEach(el => { const x = SK.num(el.value), hi = +el.dataset.k.split('.')[1], key = el.dataset.k.replace(/^hotels\.\d+\./, ''), h = D().hotels[hi] || {};
+      const ok = h.okp && h.okp[key] != null && +h.okp[key] === x;
+      const w = !ok && med != null && x != null && x > 0 && (x > med * 2.5 || x < med / 3); el.classList.toggle('warn', !!w);
+      if (w) bad.push({ hi, key, x, t: `${h.name || '?'}${h.loc ? ' (' + h.loc + ')' : ''}: ${key.split('.').pop().replace('sgl','Single').replace('dbl','Double').replace('tpl','Triple')} = ${x}` }); }); });
+  const b = $('#warnBox'); if (!b) return; b.hidden = !bad.length;
+  b.innerHTML = bad.length ? '⚠️ Bu fiyatlar diğerlerinden çok farklı, yanlış yazılmış olabilir – kontrol edin:' +
+    bad.map((z, j) => `<div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><span>${esc(z.t)}</span><button class="btn sm" data-okp="${j}" style="padding:3px 10px">✓ Doğrudur</button></div>`).join('') +
+    (bad.length > 1 ? `<div style="margin-top:8px"><button class="btn sm" data-okp="all" style="padding:3px 10px">✓ Hepsi doğru</button></div>` : '') : '';
+  $$('[data-okp]').forEach(btn => btn.onclick = () => { const L = btn.dataset.okp === 'all' ? bad : [bad[+btn.dataset.okp]];
+    L.forEach(z => { const h = D().hotels[z.hi]; if (!h) return; h.okp = Object.assign({}, h.okp || {}, { [z.key]: z.x }); }); mark(); checkPrices(); SK.toast('Tamam: doğru olarak işaretlendi ✓'); });
+}
+
+function bind0(){
+  $$('[data-dest]').forEach(b => b.onclick = () => { cur = +b.dataset.dest; PROG = null; render(); window.scrollTo({ top: 0 }); });
+  $$('[data-progs]').forEach(b => b.onclick = () => { PROG = b.dataset.progs; render(); });
+  $$('[data-k]').forEach(el => el.onchange = el.oninput = () => {
+    let v = el.dataset.t === 'b' ? el.checked : el.value;
+    if (el.type === 'number' && v !== '') v = +v;
+    if (el.type === 'number' && v === '') v = null;
+    if (el.dataset.k === 'active' && el.dataset.t !== 'b') v = v === 'true';
+    if (/\.(band|stars)$/.test(el.dataset.k)) v = +v;
+    set(D(), el.dataset.k, v); mark(); if (/\.(sgl|dbl|tpl)$/.test(el.dataset.k)) checkPrices();
+    if (el.tagName === 'SELECT' && el.type === 'select-one' && e_render(el)) render();
+  });
+  $$('[data-season]').forEach(b => b.onclick = () => { SEASON = b.dataset.season; render(); window.scrollTo({ top: 0 }); });
+  checkPrices();
+  // otel adı: alandan çıkınca "Hotel" kalkar, kelimelerin baş harfi büyük olur
+  $$('[data-k$=".name"]').forEach(el => el.addEventListener('change', () => { const v = SK.hname(el.value); if (v !== el.value) { el.value = v; set(D(), el.dataset.k, v); mark(); } }));
+}
+function bind(){
+  bind0();
+  $$('[data-tag]').forEach(el => el.onchange = () => { const h = D().hotels[+el.dataset.tag]; h.tags = h.tags||[]; h.tags = el.checked ? [...new Set([...h.tags, el.value])] : h.tags.filter(t => t !== el.value); mark(); });
+  $('#addHotel').onclick = () => { const d = D(), last = d.hotels[d.hotels.length-1] || {}, c = d.costs || {}; d.hotels.push({ id: SK.uid(), active:true, band: last.band || 1, name:'', loc:'', stars:0, tags:[], sgl:null, dbl:null, tpl:null, fam:'', con:'', valid:'', bus: last.bus ?? c.bus, trD: last.trD ?? c.trD, com: last.com ?? c.com, trS: last.trS ?? c.trS }); mark(); render(); setTimeout(() => { const ins = $$(`[data-k="hotels.${d.hotels.length-1}.name"]`); ins[0]?.focus(); ins[0]?.scrollIntoView({block:'center'}); }, 50); };
+  $$('[data-delh]').forEach(b => b.onclick = () => { const h = D().hotels[+b.dataset.delh]; if (SK.ask(`"${h.name}" silinsin mi?`)) { D().hotels.splice(+b.dataset.delh,1); mark(); render(); } });
+  const mv = (i, j) => { const hs = D().hotels; if (j < 0 || j >= hs.length) return; [hs[i], hs[j]] = [hs[j], hs[i]]; mark(); render(); };
+  $$('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up-1));
+  $$('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn+1));
+}
+
+/* ---------- Kaydet ---------- */
+// Müşteriye giden eski linkler değişmez: her yayın yeni bir fiyat sürümü (hist/) açar, eski link kendi sürümünü gösterir
+let saving = false, again = false;
+$('#bSave').onclick = () => publish(true);
+async function publish(manual){
+  const c = gh();
+  if (SK.DEMO) { SK.DEMO.admin = structuredClone(A); dirty = false; $('#bSave').classList.remove('dirty'); $('#state').textContent = 'Kaydedildi (önizleme)'; if (manual) SK.toast('Önizleme: kaydedildi ✓ (gerçek sitede GitHub\'a yazılır)'); return; }
+  if (!c.token) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Bu cihazda GitHub anahtarı yok: Ayarlar > Anahtar kutusuna bir defa yapıştırın, sonra hiç sorulmaz', 6000); return manual ? settings() : null; }
+  if (saving) { again = true; return; }
+  saving = true; clearTimeout(autoSave._t);
+  const b = $('#bSave'); b.disabled = true; b.textContent = 'Kaydediliyor…'; $('#state').textContent = 'Kaydediliyor…';
+  let failed = false;
+  try {
+    A._savedAt = Date.now();
+    const box = await SK.encrypt(A, PASS);
+    await SK.gh.put(c, c.dir + '/admin.enc.json', JSON.stringify(box), 'Fiyat yönetimi: veri güncellendi');
+    if (!A.settings.empCode) throw new Error('Ayarlar > Çalışan kodu boş');
+    const E = SK.buildEmp(A), C = SK.buildCustomer(E), cj = JSON.stringify(C);
+    // çalışan sayfası: masraflar dahil, çalışan koduyla şifreli
+    await SK.gh.put(c, c.dir + '/emp.enc.json', JSON.stringify(await SK.encrypt(E, A.settings.empCode)), 'Fiyat yönetimi: çalışan verisi');
+    SK.ls.set('sk_emp', A.settings.empCode);   // bu cihazda çalışan sayfası yeni kodu da sormaz
+    // müşteri sayfası: sadece satış fiyatları
+    await SK.gh.put(c, c.dir + '/public.json', cj, 'Fiyat yönetimi: yayın fiyatları güncellendi');
+    // eski linkler gönderildikleri günün fiyatlarını göstermeye devam etsin diye bu sürümün kopyası
+    try { await SK.gh.put(c, c.dir + '/hist/' + C.ver + '.json', cj, 'Fiyat yönetimi: fiyat sürümü ' + C.ver); } catch(e){}
+    if (!again) { SK.ls.del(LS_DRAFT); dirty = false; b.classList.remove('dirty'); }
+    $('#state').textContent = 'Kaydedildi ' + new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    SK.toast('Kaydedildi ✓ Çalışan sayfasında hemen görünür (açık sayfa yenilenince).', 3000);
+  } catch(e) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Kaydedilemedi: ' + e.message + ' – 20 sn sonra tekrar denenecek', 8000); failed = true; }
+  b.disabled = false; b.textContent = '💾 Kaydet ve Yayınla'; saving = false;
+  if (again) { again = false; autoSave(); }
+  else if (failed) { clearTimeout(autoSave._t); autoSave._t = setTimeout(() => publish(false), 20000); }
+}
+$('#bBak').onclick = () => { if (SK.DEMO) return SK.toast('Önizlemede yedek indirilemez; gerçek sitede .json dosyası iner'); SK.saveBlob(new Blob([JSON.stringify(A,null,1)],{type:'application/json'}), `skyking-fiyat-yedek-${SK.today()}.json`); };
+
+/* ---------- Ayarlar ---------- */
+$('#bSet').onclick = () => settings();
+function settings(){
+  const c = gh(), s = A.settings, dlg = $('#dlg');
+  dlg.innerHTML = `<h2 style="margin-top:0;color:var(--gold)">Ayarlar</h2>
+   <div class="grid g2">
+     <div><label>WhatsApp numaraları (virgülle, 964 ile)</label><input id="sWa" type="text" value="${esc((s.wa||[]).join(', '))}"></div>
+     <div><label>Fiyat linki kaç gün geçerli (varsayılan)</label><input id="sDays" type="number" value="${esc(s.validityDays||3)}"></div>
+     <div style="grid-column:1/-1"><label>Logo adresi</label><input id="sLogo" type="text" value="${esc(s.logo||'')}"></div>
+     <div><label>Çalışan kodu (çalışanlar bir defa girer)</label><input id="sEmp" type="text" inputmode="numeric" value="${esc(s.empCode||'')}"></div>
+     <div><label>Yönetici şifresi (değiştirmek için yazın)</label><input id="sPass" type="password" placeholder="değişmesin" autocomplete="new-password"></div>
+   </div>
+   <h3 style="color:var(--gold);font-size:15px;margin:18px 0 6px">GitHub (sadece bu cihazda saklanır)</h3>
+   <div class="grid g2">
+     <div><label>Hesap</label><input id="gO" type="text" value="${esc(c.owner)}"></div>
+     <div><label>Depo (repo)</label><input id="gR" type="text" value="${esc(c.repo)}"></div>
+     <div><label>Dal (branch)</label><input id="gB" type="text" value="${esc(c.branch)}"></div>
+     <div><label>Klasör</label><input id="gD" type="text" value="${esc(c.dir)}"></div>
+     <div style="grid-column:1/-1"><label>Anahtar (token) ${c.token?'– kayıtlı ✓':''}</label><input id="gT" type="password" placeholder="${c.token?'değişmesin':'github_pat_…'}"></div>
+   </div>
+   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" id="sX">Vazgeç</button><button class="btn" id="sOk">Tamam</button></div>`;
+  dlg.showModal();
+  $('#sX').onclick = () => dlg.close();
+  $('#sOk').onclick = async () => {
+    s.wa = $('#sWa').value.split(/[,\s]+/).map(x => x.replace(/\D/g,'')).filter(Boolean);
+    s.validityDays = Math.max(1, +$('#sDays').value || 3); s.logo = $('#sLogo').value.trim();
+    if ($('#sEmp').value.trim() && $('#sEmp').value.trim() !== s.empCode) { s.empCode = $('#sEmp').value.trim(); SK.toast('Yeni çalışan kodu kayıttan sonra geçerli olur; çalışanlar yeni kodu bir defa girecek'); }
+    if ($('#sPass').value) { if ($('#sPass').value.length < 8) return SK.toast('Şifre en az 8 karakter olmalı'); PASS = $('#sPass').value; SK.ls.set('sk_ap', PASS); SK.toast('Yeni şifre bir sonraki kayıtta geçerli olur'); }
+    const n = { owner:$('#gO').value.trim(), repo:$('#gR').value.trim(), branch:$('#gB').value.trim()||'main', dir:$('#gD').value.trim().replace(/^\/|\/$/g,''), token: $('#gT').value.trim() || c.token };
+    SK.ls.set(LS_GH, JSON.stringify(n));
+    dlg.close(); mark(); clearTimeout(autoSave._t); publish(false);   // Tamam → hemen kaydedilir
+  };
+}
+
+(async () => {
+  // Yönetici şifresi bu cihazda bir defa girilir, sonra sorulmaz
+  if (SK.DEMO) { A = structuredClone(SK.DEMO.admin); PASS = SK.DEMO.pass; return start(); }
+  const saved = SK.ls.get('sk_ap');
+  if (saved) {
+    for (let i = 0; i < 3; i++) {
+      try {
+        A = await SK.decrypt(await SK.loadAdminBox(), saved); PASS = saved;
+        if (A.settings && A.settings.empCode) SK.ls.set('sk_emp', A.settings.empCode);
+        const draft = SK.ls.get(LS_DRAFT);
+        if (draft) { try { const d = await SK.decrypt(JSON.parse(draft), PASS); if (d._savedAt > (A._savedAt||0)) { A = d; dirty = true; } } catch(e){} }
+        return start();
+      } catch(e) {
+        if (SK.badKey(e)) { SK.ls.del('sk_ap'); break; }   // şifre gerçekten değişmiş
+        if (i === 2) { app.innerHTML = (`<p class="err" style="padding:10px">İnternet bağlantısı yok veya dosya yüklenemedi: ${SK.esc(e.message)} — sayfayı yenileyin. Şifreniz silinmedi.</p>`); return; }
+        await SK.sleep(1500);
+      }
+    }
+  }
+  lock();
+})();
+})();
+</script>
+</body>
+</html>
