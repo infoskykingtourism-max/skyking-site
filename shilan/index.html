@@ -2396,5 +2396,62 @@ var _r=window.render;window.render=function(){_r();run();};render=window.render;
 })();
 </script>
 <style>.row.sxdebt{flex-wrap:wrap;justify-content:flex-end}.row.sxdebt .main{flex:1 1 55%}</style>
+<script>
+/* ===== tarih + saate geri dön (22.12.2026): her değişiklikte eski hâl x.h'ye yazılır; en çok 15 gün ===== */
+(function(){
+function L(ku,en,tr){var l=DB.set.lang;return l==='en'?en:(l==='tr'?tr:ku);}
+var DAYS=15,SH={},SKIP={h:1,u:1,pv:1,act:1};
+function clean(x){var o={};Object.keys(x).sort().forEach(function(k){if(!SKIP[k])o[k]=x[k];});return JSON.stringify(o);}
+function shadow(){SH={};DB.tx.forEach(function(x){SH[x.i]=clean(x);});}
+function record(){var now=Date.now(),lim=now-(DAYS+1)*864e5;DB.tx.forEach(function(x){var c=clean(x),old=SH[x.i];if(old===c)return;
+ x.h=(x.h||[]).filter(function(e){return e.t>lim;}).concat([{t:now,s:old===undefined?null:JSON.parse(old)}]);if(old!==undefined&&!(x.u>=now))x.u=now;SH[x.i]=c;});}
+shadow();
+var _save=window.save;window.save=function(){record();_save();};save=window.save;
+var _merge=window.mergeDB;window.mergeDB=function(r){var ch=_merge(r);if(ch)shadow();return ch;};mergeDB=window.mergeDB;
+function born(x){var m=String(x.i||'').match(/^x([0-9a-z]{8})/);var n=m?parseInt(m[1],36):0;return n>16e11&&n<4e12?n:0;}
+/* seçilen andaki hâl: null = o zaman yoktu */
+function stateAt(x,cut){var later=(x.h||[]).filter(function(e){return e.t>cut;}).sort(function(a,b){return a.t-b.t;});
+ if(born(x)>cut)return null;if(later.length)return later[0].s;
+ if(!x.h&&x.pv&&x.u>cut)return x.pv;return JSON.parse(clean(x));}
+function plan(cut){var out=[];DB.tx.forEach(function(x){var tg=stateAt(x,cut),cur=!x.del,was=!!(tg&&!tg.del);if(!cur&&!was)return;
+ if(cur&&was){var a=Object.assign({},tg);delete a.u;delete a.h;delete a.pv;delete a.act;if(clean(a)===clean(x))return;}
+ out.push({x:x,tg:tg,op:cur&&!was?'del':(!cur&&was?'back':'edit')});});return out;}
+function targetRec(p){var x=p.x,o;if(p.op==='del'){o=Object.assign({},x);o.del=1;return o;}o=Object.assign({},p.tg);o.i=x.i;if(x.h)o.h=x.h;delete o.pv;return o;}
+function totals(){var T={},add=function(k,pair){T[k]=pair;},d={USD:0,IQD:0},got={USD:0,IQD:0},lab={USD:0,IQD:0},sup={USD:0,IQD:0},ex={USD:0,IQD:0};
+ patients().forEach(function(q){var r=patDebt(q);d.USD+=r.USD;d.IQD+=r.IQD;});
+ DB.tx.forEach(function(x){if(x.del)return;var c=x.cur||'IQD';if(x.t==='treat')got[c]+=+x.paid||0;else if(x.t==='pay'){var tr=findTx(x.ref);got[(tr&&tr.cur)||'IQD']+=+x.amt||0;}else if(['exp','jexp','salary','diploma','labpay','suppay'].indexOf(x.t)>=0)ex[c]+=+x.amt||0;});
+ names('lab').forEach(function(n){var b=labBal(n);lab.USD+=b.USD;lab.IQD+=b.IQD;});names('sup').forEach(function(n){var b=supBal(n);sup.USD+=b.USD;sup.IQD+=b.IQD;});
+ add(L('دەینێ نەخۆشان','Patients owe','Hastaların borcu'),d);add(L('پارێ هاتیە وەرگرتن','Money received','Alınan para'),got);add(L('پارێ دەرکەتی','Money paid out','Ödenen para'),ex);add(L('دەینێ مختەبەری','Lab debt','Laboratuvar borcu'),lab);add(L('دەینێ مەکتەبێ','Supplier debt','Tedarikçi borcu'),sup);return T;}
+function preview(P){var now=totals(),keep=DB.tx,map={};P.forEach(function(p){map[p.x.i]=targetRec(p);});var later;
+ try{DB.tx=keep.map(function(x){return map[x.i]||x;});later=totals();}finally{DB.tx=keep;}
+ var rows=[];Object.keys(now).forEach(function(k){['IQD','USD'].forEach(function(c){var a=Math.round(now[k][c]*100)/100,b=Math.round(later[k][c]*100)/100;if(a!==b)rows.push('<tr><td style="padding:6px 8px">'+k+(c==='IQD'?' (IQD)':' ($)')+'</td><td style="padding:6px 4px;text-align:end;white-space:nowrap">'+fmt(a,c)+'</td><td>→</td><td style="padding:6px 8px;text-align:end;white-space:nowrap;font-weight:800">'+fmt(b,c)+'</td></tr>');});});
+ return rows.length?'<table style="width:100%;border-collapse:collapse;background:#f2f7fb;border-radius:12px;font-size:.92rem"><tr><th></th><th style="text-align:end;padding:6px 4px">'+L('نوکە','Now','Şimdi')+'</th><th></th><th style="text-align:end;padding:6px 8px">'+L('پاشی','After','Sonra')+'</th></tr>'+rows.join('')+'</table>':'';}
+var CUR=null;
+function kind(x){var k={treat:['چارەسەری','Treatment','Tedavi'],pay:['پارە وەرگرتن','Payment received','Ödeme alındı'],lab:['داواکاریا مختەبەری','Lab order','Laboratuvar siparişi'],labpay:['پارە دا مختەبەری','Lab payment','Laboratuvara ödeme'],sup:['کڕین','Purchase','Alım'],suppay:['پارە دا مەکتەبێ','Supplier payment','Tedarikçiye ödeme'],exp:['مەسرەف','Expense','Gider'],jexp:['مەسرەفێ هەڤپشک','Joint expense','Ortak gider'],salary:['مووچە','Salary','Maaş'],diploma:['دیپلۆمە','Diploma','Diploma'],appt:['ژڤان','Appointment','Randevu'],rem:['بیرئینان','Reminder','Hatırlatma'],note:['تێبینی','Note','Not'],pat:['نەخۆش','Patient','Hasta'],rx:['ڕەچەتە','Prescription','Reçete'],reg:['تۆمار','Record','Kayıt']}[x.t];return k?L(k[0],k[1],k[2]):x.t;}
+function item(p){var x=p.op==='back'?targetRec(p):p.x,r=x.t==='pay'?findTx(x.ref):null,lbl=p.op==='del'?L('دێ هێتە ژێبرن','Will be removed','Silinecek'):p.op==='back'?L('دێ زڤڕیت','Will come back','Geri gelecek'):L('دێ بیتە وەک بەرێ','Back to earlier version','Eski hâline dönecek');
+ var nm=(r&&r.pat)||x.pat||x.lab||x.sup||x.desc||x.text||x.name||'',val=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost),cur=x.cur||(r&&r.cur)||'IQD';
+ return '<div class="row"><div class="main"><b class="'+(p.op==='del'?'neg':p.op==='back'?'pos':'')+'">'+lbl+'</b><div class="sub">'+esc(kind(x))+' · '+esc(nm)+(x.d?' · '+dshow(x.d):'')+'</div></div><div class="amt">'+(val!=null?fmt(val,cur):'')+(p.op==='edit'?(function(n){var nv=n.t==='treat'?n.total:(n.amt!=null?n.amt:n.cost);return nv!=null&&nv!==val?' → '+fmt(nv,n.cur||cur):'';})(targetRec(p)):'')+'</div></div>';}
+function cutOf(){var d=v('rbD'),tm=v('rbT');if(!d||!tm)return 0;return new Date(d+'T'+tm.slice(0,5)+':59.999').getTime();}
+function pad(n){return String(n).padStart(2,'0');}
+function ymdOf(x){return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());}
+function open(){CUR=null;var n=new Date(),m=new Date(n.getTime()-DAYS*864e5);
+ openModal('<h2>⏪ '+L('بزڤڕە بۆ دەمەکێ','Go back to a time','Saate geri dön')+'</h2><div class="frow"><div class="fld"><label>'+t('date')+'</label><input id="rbD" type="date" min="'+ymdOf(m)+'" max="'+ymdOf(n)+'" value="'+ymdOf(n)+'"></div><div class="fld"><label>'+t('time')+'</label><input id="rbT" type="time"></div></div>'
+ +'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-sx6="show">'+L('نیشان بدە','Show','Göster')+'</button></div><div id="rbOut" style="margin-top:12px"></div>');}
+function show(){var o=document.getElementById('rbOut'),cut=cutOf(),now=Date.now();CUR=null;
+ var err=!cut?L('دیرۆک و دەمی هەلبژێرە','Choose date and time','Tarih ve saati seçin'):cut>now+6e4?L('ئەڤ دەمە هێشتا نەهاتیە','This time has not come yet','Bu saat henüz gelmedi'):cut<now-DAYS*864e5?L('تەنێ ١٥ ڕۆژ','Up to 15 days only','En fazla 15 gün geriye'):'';
+ if(err){o.innerHTML='<div class="neg" style="font-weight:700">'+err+'</div>';return;}
+ var P=plan(cut),closed=DB.set.closed||{};if(!P.length){o.innerHTML='<div class="empty">'+L('چ گوهۆڕین نینە','Nothing changed after this time','Bu saatten sonra değişen bir şey yok')+'</div>';return;}
+ if(P.some(function(p){return [p.x,p.tg||{}].some(function(r){return r.d&&closed[r.d.slice(0,7)];});})){o.innerHTML='<div class="neg" style="font-weight:700">🔒 '+L('هەیڤەکا داخستی تێدایە','A closed month is affected; reopen it first','Kapalı bir ay etkileniyor; önce o ayı açın')+'</div>';return;}
+ CUR={cut:cut,sig:P.map(function(p){return p.x.i+p.op+(p.x.u||0);}).join()};
+ o.innerHTML=preview(P)+'<div style="font-weight:800;margin:12px 0 4px">'+P.length+' '+L('گوهۆڕین','changes','değişiklik')+'</div>'+P.map(item).join('')+'<div class="acts"><button class="btn pri" data-sx6="go" style="width:100%">✓ '+L('بزڤڕە ڤی دەمی','Go back to this time','Bu saate geri dön')+'</button></div>';}
+function go(){if(!CUR)return;var P=plan(CUR.cut);if(P.map(function(p){return p.x.i+p.op+(p.x.u||0);}).join()!==CUR.sig){show();return;}
+ if(!confirm(P.length+' '+L('گوهۆڕین دێ هێنە ڤەگەڕاندن. پشتڕاستی؟','changes will be undone. Continue?','değişiklik geri alınacak. Devam edilsin mi?')))return;
+ var now=Date.now();P.forEach(function(p){var x=p.x,o=targetRec(p);Object.keys(x).forEach(function(k){delete x[k];});Object.assign(x,o);x.u=now;x.act=p.op==='del'?'del':'restore';});
+ save();CUR=null;closeModal();render();toast(L('هاتە ڤەگەڕاندن','Done','Geri dönüldü'));}
+document.addEventListener('input',function(ev){var id=ev.target&&ev.target.id;if((id==='rbD'||id==='rbT')&&CUR){CUR=null;document.getElementById('rbOut').innerHTML='';}});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-sx6]');if(!b)return;ev.stopPropagation();ev.preventDefault();var a=b.dataset.sx6;if(a==='open')open();else if(a==='show')show();else if(a==='go')go();},true);
+var _r=window.render;window.render=function(){_r();var view=document.getElementById('view');if((S.view==='log'||S.view==='daily')&&view&&!view.querySelector('[data-sx6="open"]')){var b=document.createElement('button');b.type='button';b.className='btn pri';b.dataset.sx6='open';b.style.cssText='width:100%;margin-bottom:10px';b.textContent='⏪ '+L('بزڤڕە بۆ دەمەکێ','Go back to a time','Saate geri dön');var ph=view.querySelector('.phead');if(ph&&ph.parentNode===view)view.insertBefore(b,ph.nextSibling);else view.insertBefore(b,view.firstChild);}};render=window.render;render();
+})();
+</script>
 </body>
 </html>
