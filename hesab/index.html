@@ -295,7 +295,7 @@ function loadData(d){ S.years = {}; Object.keys(d.years).forEach(k=>{ S.years[k]
 function today(){ const d = new Date(), p = n => String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
 
 /* ---------- Excel copy (.xlsx is built here, no library, works offline) + monthly email ---------- */
-const MAIL_TO = "Hikmatabdulqader918@gmail.com";
+const MAIL_TO = atob("SGlrbWF0YWJkdWxxYWRlcjkxOEBnbWFpbC5jb20=");
 const XMIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const xe = s => String(s==null?"":s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function colName(i){ let s = ""; i++; while(i>0){ const r=(i-1)%26; s = String.fromCharCode(65+r)+s; i = Math.floor((i-1)/26); } return s; }
