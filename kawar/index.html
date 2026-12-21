@@ -163,7 +163,7 @@ h3.sub{font:600 22px/1.3 var(--serif);color:var(--navy);margin:0 0 18px}
 .aphoto::before{content:"";position:absolute;inset:18px -18px -18px 18px;border:1.5px solid var(--gold);border-radius:18px;z-index:-1}
 html[dir=rtl] .aphoto::before{inset:18px 18px -18px -18px}
 .avc{position:absolute;inset-inline-end:-22px;bottom:28px;width:132px;height:132px;border-radius:50%;overflow:hidden;border:5px solid #fff;box-shadow:0 16px 40px rgba(10,27,54,.25);background:var(--navy)}
-.avc video{width:100%;height:100%;object-fit:cover}
+.avc video{width:100%;height:100%;object-fit:cover;transform:scale(2.1);transform-origin:61% 36%}
 .atext p.big{font:500 clamp(19px,1.9vw,23px)/1.6 var(--serif);color:var(--ink)}
 html[dir=rtl] .atext p.big{font-weight:400;line-height:1.9}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:30px;border-top:1px solid var(--line)}
@@ -588,7 +588,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 </section>
 
 <section class="sec" id="about"><div class="wrap about">
- <div class="aphoto rv"><img src="g24.jpg" alt="" loading="lazy" style="object-position:50% 18%"><div class="avc"><video id="avv" muted loop playsinline autoplay preload="metadata" poster="avatar.jpg" disablepictureinpicture aria-hidden="true"><source src="avatar.mp4" type="video/mp4"></video></div></div>
+ <div class="aphoto rv"><img src="ofis.jpg" alt="" loading="lazy" style="object-position:50% 62%"><div class="avc"><video id="avv" muted loop playsinline autoplay preload="metadata" poster="v5.jpg" disablepictureinpicture aria-hidden="true"><source src="v5.mp4" type="video/mp4"></video></div></div>
  <div class="atext rv">
   <div class="sh" style="margin-bottom:22px"><span class="kick" data-t="bio"></span><h2 data-t="abouth"></h2></div>
   <p class="big" data-t="about"></p>
@@ -869,8 +869,8 @@ const MD=[["v3","Kurdistan News röportajı","w"],["v7","Xani Agency röportajı
 const RL=[["v4","Ders anlatırken"],["avatar","Tanışalım"],["v5","Seminer · Vygotsky"],["v1","Ders zamanı"]];
 const IG=[["DhDE5_fNThw","ig1.jpg","Vize hizmeti"],["DhDG48jtzvL","ig2.jpg","Kitap hediyesi"],["DhKyelyx0as","ig3.jpg","Araştırma sunumu"],["DYmT_YlqCfS","ig4.jpg","TÖMER duyurusu"],["DZKJTvYNGeR","ig5.jpg","Yolculara uyarı"],["DXZPrW-CpuP","ig6.jpg","Öğrencilerimle"],["DUlIdE3ihWo","ig7.jpg","Kitap tanıtımı"],["DUk9eAZirjC","ig8.jpg","Duhok Üniversitesi paneli"],["DUgKr0UCidx","ig9.jpg","Hatıralardan"],["DQwq1Waiud_","ig10.jpg","Cihan Üniversitesi"],["DLSD5SOCCql","ig11.jpg","İlk makalem"],["DLXzOGRC52j","ig12.jpg","Turizm röportajı"],["DBJYjHgo3RT","ig13.jpg","Çalıştay sunumu"],["DBJR6MSBuHW","ig14.jpg","Cihan çalıştayı"],["DC4qMbnCVY1","ig15.jpg","Sky King ofisi"],["DBN6qAENDwg","ig16.jpg","Cihan'da seminer"],["C5wdhfnC94N","ig17.jpg","Seminer paneli"],["C5wdkEEi_BX","ig18.jpg","Seminer katılımcıları"],["C4_pUOSCOv2","ig19.jpg","Bölüm birinciliği"]];
 /* videolari bolumlere dagit */
-const FEAT=["DQwq1Waiud_","DUgKr0UCidx","DhKyelyx0as","DBJR6MSBuHW","DUlIdE3ihWo"];
-const BUB={career:["g3.jpg","v1"],media:["g7.jpg","v5"]};
+const FEAT=["DBJR6MSBuHW","DUgKr0UCidx","DUlIdE3ihWo","DQwq1Waiud_"];
+const BUB={career:["g3.jpg","v1"]};
 const GRP=[["books","Kitaplarım ekranda",["DhDG48jtzvL"]],
 ["career","Derslerden ve öğrencilerimle",["DXZPrW-CpuP","DBN6qAENDwg","DYmT_YlqCfS"]],
 ["media","Seminer ve konferanslar",["DBJYjHgo3RT","C5wdkEEi_BX","C5wdhfnC94N","DUk9eAZirjC"]],
