@@ -527,9 +527,13 @@
       <div id="locked">
         <div class="success-card">
           <div class="thanks-only">
-            <p class="thanks-line">سوپاس بو تژی کرنا فورمێ، فورماتە هاتە ڤرێکرن.</p>
+            <p class="thanks-line">تە ئەڤ فورمە بەری نوکە فرێکریە.</p>
             <p class="thanks-line">ئەگەر یا گونجایبوی بو کاری دێ پەیوەندی ب تە هێتە کرن.</p>
           </div>
+          <label class="q" for="f-note" style="text-align:start">ئەگەر تە تشتەک هەیە زێدە کەی، تێبینیەکێ بنڤێسە</label>
+          <textarea id="f-note" maxlength="500"></textarea>
+          <button type="button" class="btn-pdf" id="note-send">فرێکرنا تێبینیێ</button>
+          <p class="hint" id="note-msg" role="status"></p>
         </div>
       </div>
 
@@ -870,13 +874,40 @@
           return parts.reverse().join('');
         }
 
-        /* ---- Already submitted on this device? Lock the form. ---- */
-        var ls = store();
-        if (ls && ls.getItem(DONE_KEY) === '1') {
+        /* ---- Already submitted? Only a note can be added. (?deneme=1 is the owner's preview.) ---- */
+        var TOK_KEY = 'skf_tok_v2';
+        var TEST = /[?&]deneme=1/.test(location.search);
+        function showLocked() {
           form.style.display = 'none';
           submitBar.style.display = 'none';
+          success.classList.remove('show');
           locked.classList.add('show');
+          window.scrollTo(0, 0);
         }
+        var ls = store();
+        if (!TEST && ls && ls.getItem(DONE_KEY) === '1') showLocked();
+
+        document.getElementById('note-send').addEventListener('click', function () {
+          var box = document.getElementById('f-note');
+          var msg = document.getElementById('note-msg');
+          var note = box.value.trim();
+          var btn = this;
+          if (!note) return;
+          var tok = '', who = '';
+          try { tok = store().getItem(TOK_KEY) || ''; who = store().getItem('skf_who_v2') || ''; } catch (e) {}
+          function byWhatsApp() {
+            window.open('https://wa.me/' + destNumber() + '?text=' + encodeURIComponent('📝 تێبینی ل سەر فورما کارمەندان' + (who ? ' (' + who + ')' : '') + ':\n' + note), '_blank');
+          }
+          if (!SAVE_URL || !tok) return byWhatsApp();
+          btn.disabled = true;
+          fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ act: 'note', token: tok, note: note }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              btn.disabled = false;
+              if (j && j.ok) { box.value = ''; msg.textContent = 'تێبینیا تە هاتە فرێکرن.'; } else byWhatsApp();
+            })
+            .catch(function () { btn.disabled = false; msg.textContent = 'نەهاتە فرێکرن، دووبارە بکە.'; });
+        });
 
         /* ---- Sliders: show % only after the applicant chooses ---- */
         var SL = ['ar-understand', 'ar-speak', 'en-understand', 'en-write', 'tr-understand', 'tr-speak', 'computer'];
@@ -1027,7 +1058,9 @@
         /* The form counts as sent only after the applicant really sends it. */
         var sentHash = '';
         function markSent() {
+          if (TEST) return;
           try {
+            store().setItem('skf_who_v2', val('f-name') + ' - ' + phoneDigits());
             store().setItem(DONE_KEY, '1');
             store().setItem(PH_KEY, sentHash);
             store().removeItem(DRAFT_KEY);
@@ -1117,13 +1150,19 @@
           summaryEl.textContent = lastMessage;
 
           function save(blob) {
-            if (!SAVE_URL) return;
+            if (!SAVE_URL || TEST) return;
+            var tok = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(18)), function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
             function send(pdf64) {
               var data = {};
               buildPairs().forEach(function (p) { data[p[0]] = p[1]; });
-              fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ name: val('f-name'), phone: phoneDigits(), data: data, pdf: pdf64 }) })
+              fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ name: val('f-name'), phone: phoneDigits(), data: data, pdf: pdf64, token: tok }) })
                 .then(function (r) { return r.json(); })
-                .then(function (j) { if (j && j.ok) { markSent(); showThanks(); } })
+                .then(function (j) {
+                  if (!j || !j.ok) return;
+                  if (!j.already) { try { store().setItem(TOK_KEY, tok); } catch (e) {} }
+                  markSent();
+                  if (j.already) showLocked(); else showThanks();
+                })
                 .catch(function () {});
             }
             if (!blob) return send('');
