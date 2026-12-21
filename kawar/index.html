@@ -280,9 +280,8 @@ html[dir=rtl] .art h3,html[dir=rtl] .bk b{font-family:"Playfair Display",Georgia
 .vid{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
 .vid video{width:100%;background:#000;aspect-ratio:16/9;object-fit:contain}
 .vr .vid video{aspect-ratio:9/16;object-fit:cover}
-.vw .vid video{aspect-ratio:1/1;object-fit:cover;object-position:56% 30%}
+.vw .vid video{aspect-ratio:16/9;object-fit:contain}
 .vw .vid video:fullscreen{object-fit:contain}
-@media(min-width:900px){.vw .vid video{aspect-ratio:4/3}}
 .vid figcaption{padding:12px 14px;font-weight:700;color:var(--navy);font-size:14.5px;display:flex;align-items:center;gap:8px}
 .vid figcaption::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
 
@@ -434,8 +433,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 .reel .rc{position:absolute;inset-inline:0;bottom:0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(5,12,26,.9));color:#fff;font-weight:700;font-size:14px;text-align:start}
 .reel .rb{position:absolute;top:0;inset-inline:0;height:3px;background:rgba(255,255,255,.25)}
 .reel .rb i{display:block;height:100%;width:0;background:var(--gold2)}
-.reel.sq video{object-position:50% 20%}
-.vw .vid video{object-fit:cover}
+.reels{align-items:center}.reel.sq{aspect-ratio:1/1}
 .vid{position:relative}.vid .lv{position:absolute;top:12px;inset-inline-start:12px;z-index:2}
 .cfimg{grid-column:1/-1;margin:-16px -18px 4px;height:150px;border-radius:var(--r) var(--r) 0 0;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--navy3),var(--navy))}
 .cfimg img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
@@ -469,7 +467,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
  .stats{margin-top:-54px}.stat{padding:16px 8px}.stat b{font-size:30px}.stat small{font-size:12px}
  .sec{padding:56px 0}.sh{margin-bottom:26px}.sh h2{font-size:28px}
  .livesec{padding:52px 0 44px}
- .reel{flex-basis:58vw;border-radius:18px}
+ .reel{flex-basis:46vw;border-radius:16px}
  .lb{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
  .cfimg{height:130px}
