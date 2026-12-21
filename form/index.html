@@ -634,6 +634,16 @@
           </div>
 
           <div class="field" data-required>
+            <span class="q" id="q-duhok">تو ل ناڤ باژێرێ دهوکێ دژی؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-duhok">
+              <label class="radio-pill"><input type="radio" name="duhok" value="ئەرێ" />ئەرێ</label>
+              <label class="radio-pill"><input type="radio" name="duhok" value="نەخێر" />نەخێر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+            <div id="duhok-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل ناڤ باژێرێ دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
+          </div>
+
+          <div class="field" data-required>
             <label class="q" for="f-area">تو ل کیڤەیا دهوکێ دژی؟ ناڤێ تاخێ <span class="req">*</span></label>
             <input type="text" id="f-area" placeholder="ناڤێ تاخێ بنڤێسە" />
             <div class="err-msg">تکایە ناڤێ تاخێ خو بنڤێسە.</div>
@@ -977,7 +987,7 @@
         /* ---- Keep a half-filled form on this device ---- */
         var DRAFT_KEY = 'skf_draft_v2';
         var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-area', 'f-near', 'f-about', 'f-salary', 'f-work', 'f-phone-note'];
-        var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
+        var RADIOS = ['duhok', 'marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
         function saveDraft() {
           var d = { t: {}, r: {}, s: {} };
           TEXT_IDS.forEach(function (id) { d.t[id] = document.getElementById(id).value; });
@@ -1029,6 +1039,7 @@
             ['سالا ژدایکبوونێ', latin(val('f-birth'))],
             ['خواندن', radioVal('edu')],
             ['پشکا خواندنێ', val('f-major')],
+            ['ل ناڤ باژێرێ دهوکێ', radioVal('duhok')],
             ['تاخێ دهوکێ', val('f-area')],
             ['نێزیکی', val('f-near')],
             ['بەحسێ خو', val('f-about')],
@@ -1151,6 +1162,17 @@
 
         loadDraft();
 
+        /* ---- Only applicants living in Duhok city can send ---- */
+        function duhokGate() {
+          var no = radioVal('duhok') === 'نەخێر';
+          document.getElementById('duhok-no').style.display = no ? 'block' : 'none';
+          var b = submitBar.querySelector('.submit-btn');
+          b.disabled = no;
+          b.style.opacity = no ? '0.45' : '';
+        }
+        form.addEventListener('change', duhokGate);
+        duhokGate();
+
         /* ---- Submit ---- */
         form.addEventListener('submit', function (e) {
           e.preventDefault();
@@ -1167,6 +1189,7 @@
           var by = parseInt(latin(val('f-birth')), 10);
           check(form.querySelector('#f-birth').closest('.field'), !(by >= 1950 && by <= new Date().getFullYear() - 16));
           check(form.querySelector('input[name="edu"]').closest('.field'), radioVal('edu') === '');
+          check(form.querySelector('input[name="duhok"]').closest('.field'), radioVal('duhok') !== 'ئەرێ');
           check(form.querySelector('#f-area').closest('.field'), val('f-area') === '');
           check(form.querySelector('input[name="marital"]').closest('.field'), radioVal('marital') === '');
           check(form.querySelector('#f-work').closest('.field'), val('f-work') === '');
