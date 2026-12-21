@@ -100,7 +100,7 @@
       main {
         max-width: 640px;
         margin: -40px auto 0;
-        padding: 0 14px 250px;
+        padding: 0 14px 16px;
         position: relative;
         z-index: 1;
       }
@@ -408,10 +408,7 @@
 
       /* ---------- Sticky submit ---------- */
       .submit-bar {
-        position: fixed;
-        inset-inline: 0;
-        bottom: 0;
-        z-index: 10;
+        position: static;
         background: var(--card-bg);
         border-top: 1px solid var(--line);
         padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
@@ -501,13 +498,13 @@
       #pdf-sheet {
         position: fixed; left: -10000px; top: 0; width: 794px;
         background: #ffffff; color: #14213d; direction: rtl; text-align: right;
-        font-family: "Noto Naskh Arabic", serif; padding: 34px 42px 26px;
+        font-family: "Noto Naskh Arabic", serif; padding: 22px 34px 18px;
       }
-      #pdf-sheet .pdf-head { background: #0a1e46; color: #fff; border-radius: 14px; padding: 16px 22px; margin-bottom: 16px; }
+      #pdf-sheet .pdf-head { background: #0a1e46; color: #fff; border-radius: 14px; padding: 10px 20px; margin-bottom: 10px; }
       #pdf-sheet .pdf-head h1 { font-family: "Noto Kufi Arabic", sans-serif; font-size: 30px; margin: 0 0 4px; color: #f0c850; }
       #pdf-sheet .pdf-head p { margin: 0; font-size: 16px; color: #dbe4f5; }
-      #pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 16px; table-layout: fixed; }
-      #pdf-sheet td { border: 1px solid #d7deeb; padding: 6px 12px; vertical-align: top; }
+      #pdf-sheet table { width: 100%; border-collapse: collapse; line-height: 1.45; font-size: 14px; table-layout: fixed; }
+      #pdf-sheet td { border: 1px solid #d7deeb; padding: 3px 10px; vertical-align: top; }
       #pdf-sheet td.q { width: 44%; background: #eef2fa; font-weight: 700; color: #0a1e46; }
       #pdf-sheet .pdf-confirm { margin-top: 14px; font-size: 15px; background: #fdf6e0; border: 1px solid #e8d48a; border-radius: 10px; padding: 12px 16px; }
       #pdf-sheet .pdf-foot { margin-top: 14px; font-size: 14px; color: #5a6a8a; text-align: center; }
@@ -550,18 +547,17 @@
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
           <h2>بەرسڤێن تە ئامادە بوون</h2>
-          <p>فورما تە بوو PDF. نوکە ڤان پێنگاڤان بکە:</p>
+          <p>فورما تە هێشتا نەهاتیە ڤرێکرن. ڤان پێنگاڤان بکە:</p>
           <ol class="steps">
-            <li>پەنجەرا «ڤەکرنا واتساپێ» لێبدە.</li>
-            <li>ل واتساپێ، PDFێ بکە هەڤپێچ (📎) و فرێکە.</li>
-            <li>ئەگەر PDF نەهاتە داونلودکرن، پەنجەرا «داونلودکرنا PDFێ» لێبدە.</li>
+            <li>پەنجەرا «ڤرێکرنا بەرسڤان» لێبدە و ل واتساپێ فرێکە.</li>
+            <li>پاشی PDFێ ژی بو هەمان ژمارێ فرێکە.</li>
           </ol>
           <div class="summary" id="summary"></div>
           <a class="btn btn-wa" id="wa-again" href="#" target="_blank" rel="noopener">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.6-1-3.9-1.6-6.4-5.5-6.6-5.8-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.4-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7l1.3 3.1c.1.3.1.6-.1.9l-.6.8-.6.7c-.2.2-.4.4-.2.8.2.4.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.4.2.6.1.8-.1l1-1.2c.3-.3.5-.3.9-.1l3 1.4c.4.2.6.3.7.5 0 .1 0 .7-.2 1.3Z"/></svg>
-            ڤەکرنا واتساپێ
+            ١. ڤرێکرنا بەرسڤان ب واتساپێ
           </a>
-          <button type="button" class="btn-pdf" id="pdf-again">داونلودکرنا PDFێ</button>
+          <button type="button" class="btn-pdf" id="pdf-again">٢. PDFێ فرێکە</button>
           </div>
         </div>
       </div>
@@ -607,6 +603,29 @@
           </div>
 
           <div class="field" data-required>
+            <label class="q" for="f-birth">سالا ژدایکبوونا تە <span class="req">*</span></label>
+            <input type="text" id="f-birth" inputmode="numeric" maxlength="4" dir="ltr" style="text-align:left" placeholder="2000" />
+            <div class="err-msg">تکایە سالا ژدایکبوونێ ب دروستی بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-edu">خواندنا تە <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-edu">
+              <label class="radio-pill"><input type="radio" name="edu" value="ناڤنجی" />ناڤنجی</label>
+              <label class="radio-pill"><input type="radio" name="edu" value="ئامادەیی" />ئامادەیی</label>
+              <label class="radio-pill"><input type="radio" name="edu" value="پەیمانگەه" />پەیمانگەه</label>
+              <label class="radio-pill"><input type="radio" name="edu" value="زانکۆ" />زانکۆ</label>
+              <label class="radio-pill"><input type="radio" name="edu" value="ماستەر یان بلندتر" />ماستەر یان بلندتر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field">
+            <label class="q" for="f-major">پشکا خواندنا تە</label>
+            <input type="text" id="f-major" placeholder="ب ئارەزوویا تەیە" />
+          </div>
+
+          <div class="field" data-required>
             <label class="q" for="f-area">مالا تە ل کیژ تاخێ دهوکێ یە؟ <span class="req">*</span></label>
             <input type="text" id="f-area" placeholder="ناڤێ تاخێ بنڤێسە" />
             <div class="err-msg">تکایە ناڤێ تاخێ خو بنڤێسە.</div>
@@ -630,6 +649,16 @@
             <label class="q" for="f-work">تە بەری نوکە چ کار کرینە؟ ب کورتی بنڤێسە <span class="req">*</span></label>
             <textarea id="f-work" placeholder="کارێن خو یێن بەری نوکە ب کورتی بنڤێسە"></textarea>
             <div class="err-msg">تکایە ب کورتی کارێن خو یێن بەری نوکە بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-start">تو کەنگی دشێی دەست ب کاری بکەی؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-start">
+              <label class="radio-pill"><input type="radio" name="start" value="ئێکسەر" />ئێکسەر</label>
+              <label class="radio-pill"><input type="radio" name="start" value="پشتی دوو حەفتیان" />پشتی دوو حەفتیان</label>
+              <label class="radio-pill"><input type="radio" name="start" value="پشتی هەیڤەکێ یان پتر" />پشتی هەیڤەکێ یان پتر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
           </div>
 
           <div class="field" data-required>
@@ -695,51 +724,76 @@
         <!-- Section 3 -->
         <section class="card" aria-labelledby="s3">
           <h2 id="s3"><span class="num">٣</span> زمان و شارەزایی</h2>
-          <p class="hint" style="margin-top:-6px">هەر شارەزاییەکێ ژ ٠٪ تا ١٠٠٪ هەلبژێرە.</p>
+          <p class="hint" style="margin-top:-6px">هەر شارەزاییەکێ ژ ٠٪ تا ١٠٠٪ هەلبژێرە (ئەگەر نزانی، ٠٪ هەلبژێرە).</p>
 
-          <div class="slider-row">
+          <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-ar-understand">زمانێ عەربی – تێگەهشتن</label>
-              <span class="pct" id="v-ar-understand">50%</span>
+              <label class="q" for="s-ar-understand">زمانێ عەربی – تێگەهشتن <span class="req">*</span></label>
+              <span class="pct" id="v-ar-understand">—</span>
             </div>
-            <input type="range" id="s-ar-understand" min="0" max="100" step="5" value="50" />
+            <input type="range" id="s-ar-understand" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
           </div>
 
-          <div class="slider-row">
+          <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-ar-speak">زمانێ عەربی – ئاخفتن</label>
-              <span class="pct" id="v-ar-speak">50%</span>
+              <label class="q" for="s-ar-speak">زمانێ عەربی – ئاخفتن <span class="req">*</span></label>
+              <span class="pct" id="v-ar-speak">—</span>
             </div>
-            <input type="range" id="s-ar-speak" min="0" max="100" step="5" value="50" />
+            <input type="range" id="s-ar-speak" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
           </div>
 
-          <div class="slider-row">
+          <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-en-understand">زمانێ ئینگلیزی – تێگەهشتن</label>
-              <span class="pct" id="v-en-understand">50%</span>
+              <label class="q" for="s-en-understand">زمانێ ئینگلیزی – تێگەهشتن <span class="req">*</span></label>
+              <span class="pct" id="v-en-understand">—</span>
             </div>
-            <input type="range" id="s-en-understand" min="0" max="100" step="5" value="50" />
+            <input type="range" id="s-en-understand" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
           </div>
 
-          <div class="slider-row">
+          <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-en-write">زمانێ ئینگلیزی – نڤێسین</label>
-              <span class="pct" id="v-en-write">50%</span>
+              <label class="q" for="s-en-write">زمانێ ئینگلیزی – نڤێسین <span class="req">*</span></label>
+              <span class="pct" id="v-en-write">—</span>
             </div>
-            <input type="range" id="s-en-write" min="0" max="100" step="5" value="50" />
+            <input type="range" id="s-en-write" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
           </div>
 
-          <div class="slider-row">
+          <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-computer">بکارئینانا کومپیوتەری</label>
-              <span class="pct" id="v-computer">50%</span>
+              <label class="q" for="s-tr-understand">زمانێ تورکی – تێگەهشتن <span class="req">*</span></label>
+              <span class="pct" id="v-tr-understand">—</span>
             </div>
-            <input type="range" id="s-computer" min="0" max="100" step="5" value="50" />
+            <input type="range" id="s-tr-understand" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="slider-row field" data-required>
+            <div class="slider-head">
+              <label class="q" for="s-tr-speak">زمانێ تورکی – ئاخفتن <span class="req">*</span></label>
+              <span class="pct" id="v-tr-speak">—</span>
+            </div>
+            <input type="range" id="s-tr-speak" min="0" max="100" step="5" value="0" />
+            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="slider-row field" data-required>
+            <div class="slider-head">
+              <label class="q" for="s-computer">بکارئینانا کومپیوتەری <span class="req">*</span></label>
+              <span class="pct" id="v-computer">—</span>
+            </div>
+            <input type="range" id="s-computer" min="0" max="100" step="5" value="0" />
+            <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
+            <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
           </div>
         </section>
 
@@ -753,7 +807,6 @@
 
     <div class="submit-bar" id="submit-bar">
       <div class="inner">
-        <p class="bar-notice">هیڤییە زانیاریێن تو دنڤێسی پێدڤیە د راست و درستبن.</p>
         <div class="field confirm-field" id="confirm-field">
           <label class="confirm-pill" for="f-confirm">
             <input type="checkbox" id="f-confirm" form="apply-form" />
@@ -784,6 +837,8 @@
         var lastMessage = '';
         var lastWaUrl = '';
 
+        /* Address of the owner's own collector (Google Apps Script). Empty = WhatsApp only. */
+        var SAVE_URL = '';
         var DONE_KEY = 'skf_done_v1';
         var PH_KEY = 'skf_ph_v1';
 
@@ -801,8 +856,12 @@
           h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
           return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
         }
+        /* Arabic and Persian keyboard digits count as digits too */
+        function latin(t) {
+          return String(t).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) & 15); });
+        }
         function phoneDigits() {
-          return document.getElementById('f-phone').value.replace(/[^0-9]/g, '');
+          return latin(document.getElementById('f-phone').value).replace(/[^0-9]/g, '');
         }
 
         /* Destination assembled at runtime from fragments; never written whole. */
@@ -819,21 +878,44 @@
           locked.classList.add('show');
         }
 
-        /* ---- Sliders: live % labels ---- */
-        var sliders = [
-          ['s-ar-understand', 'v-ar-understand'],
-          ['s-ar-speak', 'v-ar-speak'],
-          ['s-en-understand', 'v-en-understand'],
-          ['s-en-write', 'v-en-write'],
-          ['s-computer', 'v-computer']
-        ];
-        sliders.forEach(function (pair) {
-          var input = document.getElementById(pair[0]);
-          var label = document.getElementById(pair[1]);
-          var update = function () { label.textContent = input.value + '%'; };
-          input.addEventListener('input', update);
-          update();
+        /* ---- Sliders: show % only after the applicant chooses ---- */
+        var SL = ['ar-understand', 'ar-speak', 'en-understand', 'en-write', 'tr-understand', 'tr-speak', 'computer'];
+        var chosen = {};
+        function pick(k) {
+          chosen[k] = true;
+          document.getElementById('v-' + k).textContent = document.getElementById('s-' + k).value + '%';
+        }
+        SL.forEach(function (k) {
+          var input = document.getElementById('s-' + k);
+          ['input', 'change', 'pointerup'].forEach(function (ev) {
+            input.addEventListener(ev, function () { pick(k); input.closest('.field').classList.remove('error'); saveDraft(); });
+          });
         });
+        function pct(k) { return chosen[k] ? document.getElementById('s-' + k).value + '٪' : '—'; }
+
+        /* ---- Keep a half-filled form on this device ---- */
+        var DRAFT_KEY = 'skf_draft_v2';
+        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-area', 'f-work', 'f-phone-note'];
+        var RADIOS = ['marital', 'edu', 'start', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
+        function saveDraft() {
+          var d = { t: {}, r: {}, s: {} };
+          TEXT_IDS.forEach(function (id) { d.t[id] = document.getElementById(id).value; });
+          RADIOS.forEach(function (n) { d.r[n] = radioVal(n); });
+          SL.forEach(function (k) { if (chosen[k]) d.s[k] = document.getElementById('s-' + k).value; });
+          try { store().setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {}
+        }
+        function loadDraft() {
+          var d;
+          try { d = JSON.parse(store().getItem(DRAFT_KEY)); } catch (e) {}
+          if (!d) return;
+          TEXT_IDS.forEach(function (id) { if (d.t[id]) document.getElementById(id).value = d.t[id]; });
+          RADIOS.forEach(function (n) {
+            Array.prototype.forEach.call(form.querySelectorAll('input[name="' + n + '"]'), function (el) { if (el.value === d.r[n]) el.checked = true; });
+          });
+          Object.keys(d.s).forEach(function (k) { document.getElementById('s-' + k).value = d.s[k]; pick(k); });
+        }
+        form.addEventListener('input', saveDraft);
+        form.addEventListener('change', saveDraft);
 
         /* ---- Helpers ---- */
         function val(id) { return document.getElementById(id).value.trim(); }
@@ -861,25 +943,31 @@
         /* ---- Answer pairs (for PDF + text) ---- */
         function buildPairs() {
           var pairs = [
-            ['ناڤێ سێ قولی', val('f-name') || '—'],
-            ['ژمارا واتساپێ', val('f-phone') || '—'],
-            ['تاخێ دهوکێ', val('f-area') || '—'],
-            ['شویکری / سینگل', radioVal('marital') || '—'],
-            ['کارێن بەری نوکە', val('f-work') || '—'],
-            ['پشتی کاری، تلەفونا شەریکێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone') || '—']
+            ['ناڤێ سێ قولی', val('f-name')],
+            ['ژمارا واتساپێ', val('f-phone')],
+            ['سالا ژدایکبوونێ', latin(val('f-birth'))],
+            ['خواندن', radioVal('edu')],
+            ['پشکا خواندنێ', val('f-major')],
+            ['تاخێ دهوکێ', val('f-area')],
+            ['شویکری / سینگل', radioVal('marital')],
+            ['کارێن بەری نوکە', val('f-work')],
+            ['دەستپێکرنا کاری', radioVal('start')],
+            ['پشتی کاری، تلەفونا شەریکێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone')]
           ];
           if (val('f-phone-note')) pairs.push(['تێبینی ل سەر تلەفونێ', val('f-phone-note')]);
-          pairs.push(['بەرسڤدانا تلەفونان تا ١٢ێ شەڤێ ل هاڤینێ', radioVal('night') || '—']);
-          pairs.push(['هاتنا کاری', radioVal('transport') || '—']);
-          pairs.push(['گیروبوون ١–٢ دەمژمێر ل هاڤینێ', radioVal('late') || '—']);
-          pairs.push(['ریکلام ب دەنگ', radioVal('adv_audio') || '—']);
-          pairs.push(['ریکلام ب دەنگ و رەنگ', radioVal('adv_video') || '—']);
-          pairs.push(['عەربی – تێگەهشتن', document.getElementById('s-ar-understand').value + '٪']);
-          pairs.push(['عەربی – ئاخفتن', document.getElementById('s-ar-speak').value + '٪']);
-          pairs.push(['ئینگلیزی – تێگەهشتن', document.getElementById('s-en-understand').value + '٪']);
-          pairs.push(['ئینگلیزی – نڤێسین', document.getElementById('s-en-write').value + '٪']);
-          pairs.push(['بکارئینانا کومپیوتەری', document.getElementById('s-computer').value + '٪']);
-          return pairs;
+          pairs.push(['بەرسڤدانا تلەفونان تا ١٢ێ شەڤێ ل هاڤینێ', radioVal('night')]);
+          pairs.push(['هاتنا کاری', radioVal('transport')]);
+          pairs.push(['گیروبوون ١–٢ دەمژمێر ل هاڤینێ', radioVal('late')]);
+          pairs.push(['ریکلام ب دەنگ', radioVal('adv_audio')]);
+          pairs.push(['ریکلام ب دەنگ و رەنگ', radioVal('adv_video')]);
+          pairs.push(['عەربی – تێگەهشتن', pct('ar-understand')]);
+          pairs.push(['عەربی – ئاخفتن', pct('ar-speak')]);
+          pairs.push(['ئینگلیزی – تێگەهشتن', pct('en-understand')]);
+          pairs.push(['ئینگلیزی – نڤێسین', pct('en-write')]);
+          pairs.push(['تورکی – تێگەهشتن', pct('tr-understand')]);
+          pairs.push(['تورکی – ئاخفتن', pct('tr-speak')]);
+          pairs.push(['بکارئینانا کومپیوتەری', pct('computer')]);
+          return pairs.map(function (p) { return [p[0], p[1] || '—']; });
         }
         function escHtml(t) {
           return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -935,41 +1023,44 @@
           a.click();
           a.remove();
         }
-        document.getElementById('pdf-again').addEventListener('click', downloadPdf);
+        /* The form counts as sent only after the applicant really sends it. */
+        var sentHash = '';
+        function markSent() {
+          try {
+            store().setItem(DONE_KEY, '1');
+            store().setItem(PH_KEY, sentHash);
+            store().removeItem(DRAFT_KEY);
+          } catch (e) {}
+        }
         function showThanks() {
           document.getElementById('success-actions').style.display = 'none';
           document.getElementById('success-thanks').classList.add('show');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        waAgain.addEventListener('click', function () { setTimeout(showThanks, 400); });
+        var pdfFile = null;
+        var sentText = false;
+        var sentPdf = false;
+        function done() { if (sentText && sentPdf) showThanks(); }
+        waAgain.addEventListener('click', function () { sentText = true; markSent(); setTimeout(done, 600); });
+        document.getElementById('pdf-again').addEventListener('click', function () {
+          if (pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            navigator.share({ files: [pdfFile] }).then(function () { sentPdf = true; markSent(); done(); }).catch(function (err) {
+              if (!err || err.name !== 'AbortError') downloadPdf();
+            });
+          } else {
+            downloadPdf();
+          }
+        });
 
         /* ---- Compose the answers text ---- */
         function buildMessage() {
-          var lines = [];
-          lines.push('📋 فورما وەرگرتنا کارمەندان');
-          lines.push('——————————');
-          lines.push('ناڤێ سێ قولی: ' + (val('f-name') || '—'));
-          lines.push('ژمارا واتساپێ: ' + (val('f-phone') || '—'));
-          lines.push('تاخێ دهوکێ: ' + (val('f-area') || '—'));
-          lines.push('شویکری / سینگل: ' + (radioVal('marital') || '—'));
-          lines.push('کارێن بەری نوکە: ' + (val('f-work') || '—'));
-          lines.push('پشتی کاری، تلەفونا شەریکێ ل مال ل دەف من بیت، ئاریشە نینە: ' + (radioVal('companyphone') || '—'));
-          if (val('f-phone-note')) lines.push('تێبینی ل سەر تلەفونێ: ' + val('f-phone-note'));
-          lines.push('بەرسڤدانا تلەفونان تا ١٢ێ شەڤێ ل هاڤینێ: ' + (radioVal('night') || '—'));
-          lines.push('هاتنا کاری: ' + (radioVal('transport') || '—'));
-          lines.push('گیروبوون ١–٢ دەمژمێر ل هاڤینێ: ' + (radioVal('late') || '—'));
-          lines.push('ریکلام ب دەنگ: ' + (radioVal('adv_audio') || '—'));
-          lines.push('ریکلام ب دەنگ و رەنگ: ' + (radioVal('adv_video') || '—'));
-          lines.push('عەربی – تێگەهشتن: ' + document.getElementById('s-ar-understand').value + '٪');
-          lines.push('عەربی – ئاخفتن: ' + document.getElementById('s-ar-speak').value + '٪');
-          lines.push('ئینگلیزی – تێگەهشتن: ' + document.getElementById('s-en-understand').value + '٪');
-          lines.push('ئینگلیزی – نڤێسین: ' + document.getElementById('s-en-write').value + '٪');
-          lines.push('بکارئینانا کومپیوتەری: ' + document.getElementById('s-computer').value + '٪');
+          var lines = ['📋 فورما وەرگرتنا کارمەندان', '——————————'];
+          buildPairs().forEach(function (p) { lines.push(p[0] + ': ' + p[1]); });
           lines.push('پشتڕاستکرن: ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.');
           return lines.join('\n');
         }
 
-
+        loadDraft();
 
         /* ---- Submit ---- */
         form.addEventListener('submit', function (e) {
@@ -983,16 +1074,21 @@
           }
 
           check(form.querySelector('#f-name').closest('.field'), val('f-name') === '');
-          check(form.querySelector('#f-phone').closest('.field'), phoneDigits().length < 7);
+          check(form.querySelector('#f-phone').closest('.field'), phoneDigits().length < 10 || phoneDigits().length > 14);
+          var by = parseInt(latin(val('f-birth')), 10);
+          check(form.querySelector('#f-birth').closest('.field'), !(by >= 1950 && by <= new Date().getFullYear() - 16));
+          check(form.querySelector('input[name="edu"]').closest('.field'), radioVal('edu') === '');
           check(form.querySelector('#f-area').closest('.field'), val('f-area') === '');
           check(form.querySelector('input[name="marital"]').closest('.field'), radioVal('marital') === '');
           check(form.querySelector('#f-work').closest('.field'), val('f-work') === '');
+          check(form.querySelector('input[name="start"]').closest('.field'), radioVal('start') === '');
           check(form.querySelector('input[name="companyphone"]').closest('.field'), radioVal('companyphone') === '');
           check(form.querySelector('input[name="night"]').closest('.field'), radioVal('night') === '');
           check(form.querySelector('input[name="transport"]').closest('.field'), radioVal('transport') === '');
           check(form.querySelector('input[name="late"]').closest('.field'), radioVal('late') === '');
           check(form.querySelector('input[name="adv_audio"]').closest('.field'), radioVal('adv_audio') === '');
           check(form.querySelector('input[name="adv_video"]').closest('.field'), radioVal('adv_video') === '');
+          SL.forEach(function (k) { check(document.getElementById('s-' + k).closest('.field'), !chosen[k]); });
           check(confirmField, !confirmBox.checked);
 
           if (!ok) {
@@ -1014,48 +1110,48 @@
           formError.classList.remove('show');
 
           lastMessage = buildMessage();
-          var shortMsg = 'سڵاو، فورما وەرگرتنا کارمەندان تژی کر. PDFێ وێ دگەل ڤێ نامێ فرێدکەم.';
-          lastWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(shortMsg);
-          var textWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(lastMessage);
+          sentHash = thisHash;
+          lastWaUrl = 'https://wa.me/' + destNumber() + '?text=' + encodeURIComponent(lastMessage);
+          waAgain.href = lastWaUrl;
+          summaryEl.textContent = lastMessage;
 
-          function finish(waUrl, openIt) {
-            if (lsNow) {
-              try {
-                lsNow.setItem(DONE_KEY, '1');
-                lsNow.setItem(PH_KEY, thisHash);
-              } catch (err) {}
-            }
-            summaryEl.textContent = lastMessage;
-            waAgain.href = waUrl;
+          function save(blob) {
+            if (!SAVE_URL) return;
+            var rd = new FileReader();
+            rd.onload = function () {
+              var data = {};
+              buildPairs().forEach(function (p) { data[p[0]] = p[1]; });
+              fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ name: val('f-name'), phone: phoneDigits(), data: data, pdf: String(rd.result).split(',')[1] }) })
+                .then(function (r) { return r.json(); })
+                .then(function (j) { if (j && j.ok) { markSent(); showThanks(); } })
+                .catch(function () {});
+            };
+            rd.readAsDataURL(blob);
+          }
+
+          function finish() {
             form.style.display = 'none';
             submitBar.style.display = 'none';
             success.classList.add('show');
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (openIt) window.open(waUrl, '_blank');
+          }
+
+          function noPdf() {
+            sentPdf = true;
+            document.getElementById('pdf-again').style.display = 'none';
+            finish();
           }
 
           if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) {
             pdfFileName = 'form-' + phoneDigits() + '.pdf';
             makePdf().then(function (blob) {
               pdfBlobUrl = URL.createObjectURL(blob);
-              var file = null;
-              try { file = new File([blob], pdfFileName, { type: 'application/pdf' }); } catch (err) {}
-              if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-                finish(lastWaUrl, false);
-                navigator.share({ files: [file], title: 'فورما وەرگرتنا کارمەندان' }).then(function () {
-                  showThanks();
-                }).catch(function () {
-                  downloadPdf();
-                });
-              } else {
-                downloadPdf();
-                finish(lastWaUrl, false);
-              }
-            }).catch(function () {
-              finish(textWaUrl, true);
-            });
+              try { pdfFile = new File([blob], pdfFileName, { type: 'application/pdf' }); } catch (err) {}
+              finish();
+              save(blob);
+            }).catch(noPdf);
           } else {
-            finish(textWaUrl, true);
+            noPdf();
           }
         });
       })();
