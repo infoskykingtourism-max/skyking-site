@@ -513,12 +513,14 @@
       <div id="locked">
         <div class="success-card">
           <div class="thanks-only">
-            <p class="thanks-line">تە ئەڤ فورمە بەری نوکە فرێکریە.</p>
+            <p class="thanks-line" id="locked-title">تە ئەڤ فورمە بەری نوکە فرێکریە.</p>
             <p class="thanks-line">ئەگەر یا گونجایبوی بو کاری دێ پەیوەندی ب تە هێتە کرن.</p>
           </div>
-          <label class="q" for="f-note" style="text-align:start">ئەگەر تە تشتەک هەیە زێدە کەی، تێبینیەکێ بنڤێسە</label>
+          <div id="note-box">
+          <label class="q" for="f-note" style="text-align:start">ئەگەر تشتەک مایە، تو دشێی هەتا ٢ تێبینیان بنڤێسی</label>
           <textarea id="f-note" maxlength="500"></textarea>
           <button type="button" class="btn-pdf" id="note-send">فرێکرنا تێبینیێ</button>
+          </div>
           <p class="hint" id="note-msg" role="status"></p>
         </div>
       </div>
@@ -851,7 +853,17 @@
           submitBar.style.display = 'none';
           success.classList.remove('show');
           locked.classList.add('show');
+          noteState();
           window.scrollTo(0, 0);
+        }
+        /* At most 2 notes per applicant */
+        var NOTES_KEY = 'skf_notes_v1';
+        var noteCount = 0;
+        try { noteCount = Number(store().getItem(NOTES_KEY)) || 0; } catch (e) {}
+        function noteState() {
+          var full = noteCount >= 2;
+          document.getElementById('note-box').style.display = full ? 'none' : '';
+          if (full) document.getElementById('note-msg').textContent = 'هەر ٢ تێبینیێن تە هاتنە فرێکرن.';
         }
         var ls = store();
         if (!TEST && ls && ls.getItem(DONE_KEY) === '1') showLocked();
@@ -871,7 +883,13 @@
             .then(function (r) { return r.json(); })
             .then(function (j) {
               btn.disabled = false;
-              if (j && j.ok) { box.value = ''; msg.textContent = 'تێبینیا تە هاتە فرێکرن.'; } else failed();
+              if (j && j.ok) {
+                box.value = '';
+                noteCount++;
+                try { store().setItem(NOTES_KEY, String(noteCount)); } catch (e) {}
+                msg.textContent = 'تێبینیا ' + (noteCount === 1 ? '١' : '٢') + ' هاتە فرێکرن.';
+                noteState();
+              } else failed();
             })
             .catch(failed);
         });
@@ -982,10 +1000,8 @@
           } catch (e) {}
         }
         function showThanks() {
-          form.style.display = 'none';
-          submitBar.style.display = 'none';
-          success.classList.add('show');
-          window.scrollTo(0, 0);
+          document.getElementById('locked-title').textContent = 'سوپاس بو تژی کرنا فورمێ، فورماتە هاتە ڤرێکرن.';
+          showLocked();
         }
 
         loadDraft();
