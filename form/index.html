@@ -996,8 +996,9 @@
             var imgW = pageW - margin * 2;
             var imgH = canvas.height * imgW / canvas.width;
             var imgData = canvas.toDataURL('image/jpeg', 0.92);
-            if (imgH <= pageH - margin * 2) {
-              pdf.addImage(imgData, 'JPEG', margin, margin, imgW, imgH);
+            if (imgH <= (pageH - margin * 2) * 1.5) {
+              var fit = Math.min(1, (pageH - margin * 2) / imgH);
+              pdf.addImage(imgData, 'JPEG', (pageW - imgW * fit) / 2, margin, imgW * fit, imgH * fit);
             } else {
               var pageCanvasH = Math.floor(canvas.width * (pageH - margin * 2) / imgW);
               var y = 0, first = true;
