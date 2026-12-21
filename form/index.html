@@ -600,9 +600,9 @@
             <label class="q" for="f-city">تو ل کیڤە دژی؟ <span class="req">*</span></label>
             <select id="f-city">
               <option value="دهوک" selected>دهوک</option>
-              <option value="جهەکێ دی">جهەکێ دی (ژ دەرڤەی دهوکێ)</option>
+              <option value="جهەکێ دی">جهەکێ دی (زاخو، دەوروبەرێن دهوکێ، ...)</option>
             </select>
-            <div id="duhok-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
+            <div id="duhok-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل ناڤ باژێرێ دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
           </div>
 
           <div class="field" data-required>
@@ -629,6 +629,7 @@
               <label class="radio-pill"><input type="radio" name="marital" value="سینگل" />سینگل</label>
             </div>
             <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+            <div id="marital-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، ئەڤ کارە بتنێ بو کەسێن سینگل یە.</div>
           </div>
         </section>
 
@@ -993,6 +994,9 @@
         function duhokGate() {
           var no = val('f-city') !== 'دهوک';
           document.getElementById('duhok-no').style.display = no ? 'block' : 'none';
+          var married = radioVal('marital') === 'شویکری';
+          document.getElementById('marital-no').style.display = married ? 'block' : 'none';
+          no = no || married;
           var b = submitBar.querySelector('.submit-btn');
           b.disabled = no;
           b.style.opacity = no ? '0.45' : '';
@@ -1018,7 +1022,7 @@
           check(form.querySelector('input[name="edu"]').closest('.field'), radioVal('edu') === '');
           check(form.querySelector('#f-city').closest('.field'), val('f-city') !== 'دهوک');
           check(form.querySelector('#f-area').closest('.field'), val('f-area') === '');
-          check(form.querySelector('input[name="marital"]').closest('.field'), radioVal('marital') === '');
+          check(form.querySelector('input[name="marital"]').closest('.field'), radioVal('marital') !== 'سینگل');
           check(form.querySelector('#f-work').closest('.field'), val('f-work') === '');
           check(form.querySelector('#f-about').closest('.field'), val('f-about') === '');
           check(form.querySelector('#f-salary').closest('.field'), !/[0-9]/.test(latin(val('f-salary'))));
