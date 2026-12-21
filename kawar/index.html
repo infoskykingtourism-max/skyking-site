@@ -537,6 +537,10 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 .mrow .reel img{width:100%;height:100%;object-fit:cover;display:block}
 .mrow .reel .rc{font-size:13px;padding:34px 12px 11px}
 #reels .reel.ig .rc{z-index:1}
+.reel.mine video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mrow .reel.wide{flex-basis:100%;aspect-ratio:16/9;max-width:720px}
+.mrow{align-items:flex-start}
+.mrow .reel.mine:not(.wide){aspect-ratio:9/16}
 /* buyuk foto kucuk video */
 #media .pv .pvb{inset-inline-start:auto;inset-inline-end:0}
 #media .pv>img{object-position:50% 20%}
@@ -876,7 +880,10 @@ const GRP=[["books","Kitaplarım ekranda",["DhDG48jtzvL"]],
 ["media","Seminer ve konferanslar",["DBJYjHgo3RT","C5wdkEEi_BX","C5wdhfnC94N","DUk9eAZirjC"]],
 ["skyking","Sky King ile",["DhDE5_fNThw","DZKJTvYNGeR","DC4qMbnCVY1"]]];
 const NOEMB=["DXZPrW-CpuP","DUk9eAZirjC","DBJYjHgo3RT"];
-function igCard(id){const [,img,cap]=IG.find(x=>x[0]===id);const b=el("button","reel ig");b.type="button";const m=el("img");m.src=img;m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>NOEMB.includes(id)?window.open("https://www.instagram.com/reel/"+id+"/","_blank","noopener"):openIG(id);return b}
+/* elimizde dosyasi olan videolar: kendiliginden sessiz oynar */
+const MINE={DhDE5_fNThw:"m1",DBJR6MSBuHW:"m2",DBJYjHgo3RT:"m3"};
+function mineCard(f,cap){const b=el("button","reel ig mine"+(f==="m3"?" wide":""));b.type="button";const vd=el("video");vd.preload="none";vd.poster=f+".jpg";vd.dataset.src=f+".mp4";vd.setAttribute("disablepictureinpicture","");b.appendChild(vd);vwatch(vd);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>openLB([{video:f+".mp4",poster:f+".jpg",cap:tc(cap)}],0);return b}
+function igCard(id){const [,img,cap]=IG.find(x=>x[0]===id);if(MINE[id])return mineCard(MINE[id],cap);const b=el("button","reel ig");b.type="button";const m=el("img");m.src=img;m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>NOEMB.includes(id)?window.open("https://www.instagram.com/reel/"+id+"/","_blank","noopener"):openIG(id);return b}
 function ownCard(v){const cap=(RL.find(x=>x[0]===v)||[v,""])[1];const b=el("button","reel");b.type="button";const m=el("img");m.src=v+".jpg";m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>openLB([{video:v+".mp4",poster:v+".jpg",cap:tc(cap)}],0);return b}
 function bubble(photo,v){const cap=(RL.find(x=>x[0]===v)||[v,""])[1];const f=el("figure","pv");const m=el("img");m.src=photo;m.alt="";m.loading="lazy";f.appendChild(m);
  const b=el("button","pvb");b.type="button";const vd=el("video");vd.preload="none";vd.poster=v+".jpg";vd.dataset.src=v+".mp4";vd.setAttribute("disablepictureinpicture","");b.appendChild(vd);if(v==="v1"){vd.poster="v1yuz.jpg";vd.dataset.src="v1yuz.mp4"}vwatch(vd);f.appendChild(b);
