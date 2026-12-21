@@ -630,9 +630,20 @@
           </div>
 
           <div class="field" data-required>
-            <label class="q" for="f-area">مالا تە ل کیژ تاخێ دهوکێ یە؟ <span class="req">*</span></label>
+            <label class="q" for="f-area">تو ل کیڤەیا دهوکێ دژی؟ ناڤێ تاخێ <span class="req">*</span></label>
             <input type="text" id="f-area" placeholder="ناڤێ تاخێ بنڤێسە" />
             <div class="err-msg">تکایە ناڤێ تاخێ خو بنڤێسە.</div>
+          </div>
+
+          <div class="field">
+            <label class="q" for="f-near">مالا تە نێزیکی چ جهەکێ یە؟</label>
+            <input type="text" id="f-near" placeholder="ب ئارەزوویا تەیە" />
+          </div>
+
+          <div class="field" data-required>
+            <label class="q" for="f-about">ب کورتی بەحسێ خو بکە <span class="req">*</span></label>
+            <textarea id="f-about" placeholder="تو کی یی، چ حەز دکەی…"></textarea>
+            <div class="err-msg">تکایە ب کورتی بەحسێ خو بکە.</div>
           </div>
 
           <div class="field" data-required>
@@ -653,6 +664,33 @@
             <label class="q" for="f-work">تە بەری نوکە چ کار کرینە؟ ب کورتی بنڤێسە <span class="req">*</span></label>
             <textarea id="f-work" placeholder="کارێن خو یێن بەری نوکە ب کورتی بنڤێسە"></textarea>
             <div class="err-msg">تکایە ب کورتی کارێن خو یێن بەری نوکە بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-exp">تە بەری نوکە کار دگەل مشتەریان کریە؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-exp">
+              <label class="radio-pill"><input type="radio" name="exp" value="نەخێر" />نەخێر</label>
+              <label class="radio-pill"><input type="radio" name="exp" value="کێمتر ژ سالەکێ" />کێمتر ژ سالەکێ</label>
+              <label class="radio-pill"><input type="radio" name="exp" value="پتر ژ سالەکێ" />پتر ژ سالەکێ</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <label class="q" for="f-salary">مووچەیێ مەهانە یێ تو چاڤەرێ دکەی چەندە؟ (دینار) <span class="req">*</span></label>
+            <input type="text" id="f-salary" inputmode="numeric" dir="ltr" style="text-align:left" />
+            <div class="err-msg">تکایە مووچەی بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-commute">ژ مالا تە هەتا ئۆفیسێ (گەلی / جادا دێرا) چەند دەم دڤێت؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-commute">
+              <label class="radio-pill"><input type="radio" name="commute" value="ب پیادە دهێم" />ب پیادە دهێم</label>
+              <label class="radio-pill"><input type="radio" name="commute" value="کێمتر ژ ١٥ خولەکان" />کێمتر ژ ١٥ خولەکان</label>
+              <label class="radio-pill"><input type="radio" name="commute" value="١٥ – ٣٠ خولەک" />١٥ – ٣٠ خولەک</label>
+              <label class="radio-pill"><input type="radio" name="commute" value="پتر ژ ٣٠ خولەکان" />پتر ژ ٣٠ خولەکان</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
           </div>
 
           <div class="field" data-required>
@@ -926,8 +964,8 @@
 
         /* ---- Keep a half-filled form on this device ---- */
         var DRAFT_KEY = 'skf_draft_v2';
-        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-area', 'f-work', 'f-phone-note'];
-        var RADIOS = ['marital', 'edu', 'start', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
+        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-area', 'f-near', 'f-about', 'f-salary', 'f-work', 'f-phone-note'];
+        var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
         function saveDraft() {
           var d = { t: {}, r: {}, s: {} };
           TEXT_IDS.forEach(function (id) { d.t[id] = document.getElementById(id).value; });
@@ -980,6 +1018,11 @@
             ['خواندن', radioVal('edu')],
             ['پشکا خواندنێ', val('f-major')],
             ['تاخێ دهوکێ', val('f-area')],
+            ['نێزیکی', val('f-near')],
+            ['بەحسێ خو', val('f-about')],
+            ['کار دگەل مشتەریان', radioVal('exp')],
+            ['مووچەیێ چاڤەرێکری (دینار)', latin(val('f-salary'))],
+            ['دەم هەتا ئۆفیسێ', radioVal('commute')],
             ['شویکری / سینگل', radioVal('marital')],
             ['کارێن بەری نوکە', val('f-work')],
             ['دەستپێکرنا کاری', radioVal('start')],
@@ -1115,6 +1158,10 @@
           check(form.querySelector('#f-area').closest('.field'), val('f-area') === '');
           check(form.querySelector('input[name="marital"]').closest('.field'), radioVal('marital') === '');
           check(form.querySelector('#f-work').closest('.field'), val('f-work') === '');
+          check(form.querySelector('#f-about').closest('.field'), val('f-about') === '');
+          check(form.querySelector('#f-salary').closest('.field'), !/[0-9]/.test(latin(val('f-salary'))));
+          check(form.querySelector('input[name="exp"]').closest('.field'), radioVal('exp') === '');
+          check(form.querySelector('input[name="commute"]').closest('.field'), radioVal('commute') === '');
           check(form.querySelector('input[name="start"]').closest('.field'), radioVal('start') === '');
           check(form.querySelector('input[name="companyphone"]').closest('.field'), radioVal('companyphone') === '');
           check(form.querySelector('input[name="night"]').closest('.field'), radioVal('night') === '');
