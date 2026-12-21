@@ -525,6 +525,18 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 .rdots{display:flex;justify-content:center;gap:7px}
 .rdots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);transition:width .25s}
 .rdots i.on{width:20px;background:var(--gold2)}
+/* bolum seritleri */
+.mstrip{margin-top:34px}
+#skyking .mh{color:#fff}
+.mstrip .mh{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:17px;font-weight:800;color:inherit}
+.mstrip .mh:before{content:"";width:26px;height:3px;border-radius:3px;background:var(--gold2)}
+.mrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 16px;scrollbar-width:none}
+.mrow::-webkit-scrollbar{display:none}
+.mrow .reel{flex:0 0 clamp(150px,44vw,220px);aspect-ratio:3/4;border-radius:16px;scroll-snap-align:start;box-shadow:0 10px 26px rgba(5,12,26,.22)}
+.mrow.n1 .reel{flex-basis:min(100%,320px);margin-inline:auto}
+.mrow .reel img{width:100%;height:100%;object-fit:cover;display:block}
+.mrow .reel .rc{font-size:13px;padding:34px 12px 11px}
+#reels .reel.ig .rc{z-index:1}
 </style>
 </head>
 <body>
@@ -829,7 +841,7 @@ const GC={
  "Kurdistan News röportajı":["Kurdistan News interview","هەڤپەیڤین د گەل Kurdistan News","مقابلة مع Kurdistan News","مصاحبه با Kurdistan News"],
  "Xani Agency röportajı":["Xani Agency interview","هەڤپەیڤین د گەل Xani Agency","مقابلة مع Xani Agency","مصاحبه با Xani Agency"],
  "Tanışalım":["Meet me","با یەکدو بناسین","لنتعارف","آشنا شویم"],
- "TÖMER duyurusu":["TÖMER announcement","ئاگەهداریا تۆمەر","إعلان تومر","اطلاعیه تومر"],"Yolculara uyarı":["A warning to travellers","ئاگەهداری بو گەشتیاران","تنبيه للمسافرين","هشدار به مسافران"],"Kitap tanıtımı":["About a book","ناساندنا پەرتوکێ","تعريف بكتاب","معرفی کتاب"],"Duhok Üniversitesi paneli":["Panel at Duhok University","پانێلەک ل زانکۆیا دهۆک","ندوة جامعة دهوك","نشست دانشگاه دهوک"],"Hatıralardan":["From memories","ژ بیرهاتنان","من الذكريات","از خاطرات"],"İlk makalem":["My first article","گۆتارا من یا ئێکێ","أول بحث لي","نخستین مقاله‌ام"],"Turizm röportajı":["Tourism interview","چاڤپێکەفتنا گەشت و گوزاری","مقابلة عن السياحة","مصاحبه گردشگری"],"Çalıştay sunumu":["Workshop talk","پێشکێشکرنا ۆرکشۆپێ","عرض في ورشة العمل","ارائه در کارگاه"],"Cihan çalıştayı":["Workshop at Cihan","ۆرکشۆپا زانکۆیا جیهان","ورشة جامعة جيهان","کارگاه دانشگاه جیهان"],"Sky King ofisi":["At the Sky King office","ل نڤیسینگەها سکای کینگ","في مكتب سكاي كينغ","در دفتر اسکای کینگ"],"Cihan'da seminer":["Seminar at Cihan","سیمینار ل زانکۆیا جیهان","ندوة في جامعة جيهان","سمینار در جیهان"],"Seminer paneli":["Seminar panel","پانێلا سیمینارێ","جلسة السيمينار","پنل سمینار"],"Seminer katılımcıları":["Seminar participants","پشکدارێن سیمینارێ","المشاركون في السيمينار","شرکت‌کنندگان سمینار"],"Bölüm birinciliği":["First in the department","ئێکێ ل سەر پشکێ","الأول على القسم","رتبه اول گروه"],"Vize hizmeti":["Visa service","خزمەتا ڤیزێ","خدمة التأشيرة","خدمات ویزا"],"Kitap hediyesi":["A book as a gift","پەرتوک دیاری","كتاب هدية","کتاب هدیه"],"Araştırma sunumu":["Research presentation","پێشکێشکرنا ڤەکۆلینان","تقديم البحوث","ارائه پژوهش"],"Seminer · Vygotsky":["Seminar · Vygotsky","سیمینار · ڤیگۆتسکی","ندوة · فيغوتسكي","سمینار · ویگوتسکی"]
+ "TÖMER duyurusu":["TÖMER announcement","ئاگەهداریا تۆمەر","إعلان تومر","اطلاعیه تومر"],"Yolculara uyarı":["A warning to travellers","ئاگەهداری بو گەشتیاران","تنبيه للمسافرين","هشدار به مسافران"],"Kitap tanıtımı":["About a book","ناساندنا پەرتوکێ","تعريف بكتاب","معرفی کتاب"],"Duhok Üniversitesi paneli":["Panel at Duhok University","پانێلەک ل زانکۆیا دهۆک","ندوة جامعة دهوك","نشست دانشگاه دهوک"],"Hatıralardan":["From memories","ژ بیرهاتنان","من الذكريات","از خاطرات"],"İlk makalem":["My first article","گۆتارا من یا ئێکێ","أول بحث لي","نخستین مقاله‌ام"],"Turizm röportajı":["Tourism interview","چاڤپێکەفتنا گەشت و گوزاری","مقابلة عن السياحة","مصاحبه گردشگری"],"Çalıştay sunumu":["Workshop talk","پێشکێشکرنا ۆرکشۆپێ","عرض في ورشة العمل","ارائه در کارگاه"],"Cihan çalıştayı":["Workshop at Cihan","ۆرکشۆپا زانکۆیا جیهان","ورشة جامعة جيهان","کارگاه دانشگاه جیهان"],"Sky King ofisi":["At the Sky King office","ل نڤیسینگەها سکای کینگ","في مكتب سكاي كينغ","در دفتر اسکای کینگ"],"Cihan'da seminer":["Seminar at Cihan","سیمینار ل زانکۆیا جیهان","ندوة في جامعة جيهان","سمینار در جیهان"],"Seminer paneli":["Seminar panel","پانێلا سیمینارێ","جلسة السيمينار","پنل سمینار"],"Seminer katılımcıları":["Seminar participants","پشکدارێن سیمینارێ","المشاركون في السيمينار","شرکت‌کنندگان سمینار"],"Bölüm birinciliği":["First in the department","ئێکێ ل سەر پشکێ","الأول على القسم","رتبه اول گروه"],"Araştırmalarım":["My research", "ڤەکۆلینێن من", "أبحاثي", "پژوهش‌های من"],"Kitaplarım ekranda":["My books on video", "پەرتوکێن من", "كتبي بالفيديو", "کتاب‌هایم"],"Derslerden ve öğrencilerimle":["Classes and students", "وانە و قوتابیێن من", "الدروس وطلابي", "درس‌ها و دانشجویان"],"Seminer ve konferanslar":["Seminars and conferences", "سیمینار و کۆنفرانس", "الندوات والمؤتمرات", "سمینارها و همایش‌ها"],"Güzel bir hatıra":["A fine memory", "بیرهاتنەکا خوش", "ذكرى جميلة", "خاطره‌ای زیبا"],"Sky King ile":["With Sky King", "دگەل سکای کینگ", "مع سكاي كينغ", "با اسکای کینگ"],"Vize hizmeti":["Visa service","خزمەتا ڤیزێ","خدمة التأشيرة","خدمات ویزا"],"Kitap hediyesi":["A book as a gift","پەرتوک دیاری","كتاب هدية","کتاب هدیه"],"Araştırma sunumu":["Research presentation","پێشکێشکرنا ڤەکۆلینان","تقديم البحوث","ارائه پژوهش"],"Seminer · Vygotsky":["Seminar · Vygotsky","سیمینار · ڤیگۆتسکی","ندوة · فيغوتسكي","سمینار · ویگوتسکی"]
 };
 const LI={en:0,ku:1,ar:2,fa:3};
 const tc=s=>L==="tr"||!GC[s]?s:GC[s][LI[L]];
@@ -839,6 +851,24 @@ const GN=12;
 const MD=[["v3","Kurdistan News röportajı","w"],["v7","Xani Agency röportajı","w"]];
 const RL=[["v4","Ders anlatırken"],["avatar","Tanışalım"],["v5","Seminer · Vygotsky"],["v1","Ders zamanı"],["v2","Makale videosu"]];
 const IG=[["DhDE5_fNThw","ig1.jpg","Vize hizmeti"],["DhDG48jtzvL","ig2.jpg","Kitap hediyesi"],["DhKyelyx0as","ig3.jpg","Araştırma sunumu"],["DYmT_YlqCfS","ig4.jpg","TÖMER duyurusu"],["DZKJTvYNGeR","ig5.jpg","Yolculara uyarı"],["DXZPrW-CpuP","ig6.jpg","Öğrencilerimle"],["DUlIdE3ihWo","ig7.jpg","Kitap tanıtımı"],["DUk9eAZirjC","ig8.jpg","Duhok Üniversitesi paneli"],["DUgKr0UCidx","ig9.jpg","Hatıralardan"],["DQwq1Waiud_","ig10.jpg","Cihan Üniversitesi"],["DLSD5SOCCql","ig11.jpg","İlk makalem"],["DLXzOGRC52j","ig12.jpg","Turizm röportajı"],["DBJYjHgo3RT","ig13.jpg","Çalıştay sunumu"],["DBJR6MSBuHW","ig14.jpg","Cihan çalıştayı"],["DC4qMbnCVY1","ig15.jpg","Sky King ofisi"],["DBN6qAENDwg","ig16.jpg","Cihan'da seminer"],["C5wdhfnC94N","ig17.jpg","Seminer paneli"],["C5wdkEEi_BX","ig18.jpg","Seminer katılımcıları"],["C4_pUOSCOv2","ig19.jpg","Bölüm birinciliği"]];
+/* videolari bolumlere dagit */
+const FEAT=["DQwq1Waiud_","DUgKr0UCidx","v4","DhKyelyx0as","v5","avatar"];
+const GRP=[["publications","Araştırmalarım",["DLSD5SOCCql","v2"]],
+["books","Kitaplarım ekranda",["DUlIdE3ihWo","DhDG48jtzvL"]],
+["career","Derslerden ve öğrencilerimle",["v1","DXZPrW-CpuP","DBN6qAENDwg","DYmT_YlqCfS"]],
+["media","Seminer ve konferanslar",["DBJR6MSBuHW","DBJYjHgo3RT","C5wdkEEi_BX","C5wdhfnC94N","DUk9eAZirjC"]],
+["honours","Güzel bir hatıra",["C4_pUOSCOv2"]],
+["skyking","Sky King ile",["DhDE5_fNThw","DZKJTvYNGeR","DC4qMbnCVY1"]]];
+const NOEMB=["DXZPrW-CpuP","DUk9eAZirjC","DBJYjHgo3RT"];
+function igCard(id){const [,img,cap]=IG.find(x=>x[0]===id);const b=el("button","reel ig");b.type="button";const m=el("img");m.src=img;m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>NOEMB.includes(id)?window.open("https://www.instagram.com/reel/"+id+"/","_blank","noopener"):openIG(id);return b}
+function ownCard(v){const cap=(RL.find(x=>x[0]===v)||[v,""])[1];const b=el("button","reel");b.type="button";const m=el("img");m.src=v+".jpg";m.alt="";m.loading="lazy";b.appendChild(m);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>openLB([{video:v+".mp4",poster:v+".jpg",cap:tc(cap)}],0);return b}
+function spread(rb){
+ const own=[...rb.querySelectorAll(".reel")];rb.textContent="";
+ FEAT.forEach(k=>{const j=RL.findIndex(x=>x[0]===k);rb.appendChild(j>=0?own[j]:igCard(k))});
+ GRP.forEach(([sec,title,list])=>{const sc=document.getElementById(sec);if(!sc||sc.querySelector(".mstrip"))return;
+  const box=el("div","wrap mstrip");const h=el("h3","mh");const t=el("span","rc-t");t.dataset.c=title;h.appendChild(t);box.appendChild(h);
+  const row=el("div","mrow n"+Math.min(list.length,3));list.forEach(k=>row.appendChild(k[0]==="v"?ownCard(k):igCard(k)));box.appendChild(row);sc.appendChild(box)})
+}
 function openIG(id){const o=document.createElement("div");o.id="igm";o.innerHTML='<button type="button" aria-label="×">×</button><iframe src="https://www.instagram.com/reel/'+id+'/embed/" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';o.onclick=e=>{if(e.target!==o.lastChild)o.remove()};document.body.appendChild(o)}
 const LG={jobs:["zakho","cihan"],crs:["zakho","zakho","zakho","cihan","zakho"],edu:["van","zakho"],trn:["duhok","duhok","van"]};
 const ICO={mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>',cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',medal:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="36" r="14"/><circle cx="32" cy="36" r="9" stroke-width="1.2"/><path d="M24 23 17 6h10l5 11 5-11h10l-7 17"/><path d="M32 30l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="currentColor" stroke="none"/></svg>'};
@@ -918,8 +948,8 @@ function renderMedia(){const w=$("vw");if(!w.childElementCount){MD.forEach(([v,c
  const rb=$("reels");if(!rb.childElementCount){RL.forEach(([v,cap],i)=>{const b=el("button","reel"+(v==="avatar"?" sq":""));b.type="button";const vd=el("video");vd.preload="none";vd.poster=v+".jpg";vd.dataset.src=v+".mp4";vd.setAttribute("disablepictureinpicture","");b.appendChild(vd);vwatch(vd);
    const pb=el("span","rb"),pi=el("i");pb.appendChild(pi);b.appendChild(pb);vd.addEventListener("timeupdate",()=>{if(vd.duration)pi.style.width=(vd.currentTime/vd.duration*100)+"%"});
    const lvb=el("span","lv");lvb.innerHTML="<i></i><span data-t=\"live\"></span>";b.appendChild(lvb);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);
-   b.onclick=()=>openLB(RL.map(([x,c])=>({video:x+".mp4",poster:x+".jpg",cap:tc(c)})),i);rb.appendChild(b)});IG.forEach(([id,img,cap])=>{const b=el("button","reel ig");b.type="button";const m=el("img");m.src=img;m.alt="";b.appendChild(m);const lv=el("span","lv");lv.textContent=["DC4qMbnCVY1","DBN6qAENDwg","C5wdhfnC94N","C5wdkEEi_BX","C4_pUOSCOv2"].includes(id)?"Instagram":"▶ Instagram";b.appendChild(lv);const rc=el("span","rc");rc.dataset.c=cap;b.appendChild(rc);b.onclick=()=>["DXZPrW-CpuP","DUk9eAZirjC","DBJYjHgo3RT"].includes(id)?window.open("https://www.instagram.com/reel/"+id+"/","_blank","noopener"):openIG(id);rb.appendChild(b)})}
- document.querySelectorAll(".reel .rc").forEach(x=>x.textContent=tc(x.dataset.c));
+   b.onclick=()=>openLB(RL.map(([x,c])=>({video:x+".mp4",poster:x+".jpg",cap:tc(c)})),i);rb.appendChild(b)});spread(rb)}
+ document.querySelectorAll(".reel .rc,.rc-t").forEach(x=>x.textContent=tc(x.dataset.c));
  document.querySelectorAll(".lv [data-t=live]").forEach(x=>x.textContent=T[L].live);
  document.querySelectorAll(".vid figcaption").forEach(fc=>fc.textContent=tc(fc.dataset.c))}
 
