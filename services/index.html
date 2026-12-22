@@ -10,428 +10,289 @@
 <meta property="og:title" content="Skyking Tourism">
 <meta property="og:image" content="https://infoskykingtourism-max.github.io/skyking-site/img/sk-og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--navy:#081630;--navy2:#0e2450;--gold:#c79a3a;--gold2:#f0d27a;--ink:#101c33;--mut:#5c6a86;--bg:#f5f7fb;--line:#e2e9f4}
+:root{--navy:#081630;--navy2:#0e2450;--gold:#c79a3a;--gold2:#f0d27a;--ink:#101c33;--mut:#53617c;--bg:#fff;--line:#dfe6f1;--soft:#f3f6fb;
+--disp:'Noto Kufi Arabic','Montserrat',sans-serif;--txt:'Noto Naskh Arabic','Montserrat',sans-serif;--wa:#1c9a4b;--pad:20px;--arr:-1}
+[dir="ltr"]{--disp:'Montserrat','Noto Kufi Arabic',sans-serif;--txt:'Montserrat','Noto Naskh Arabic',sans-serif;--arr:1}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Noto Naskh Arabic','Montserrat',sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;overflow-x:hidden}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--txt);background:var(--bg);color:var(--ink);line-height:1.7;font-size:16.5px;overflow-x:hidden}
 ::selection{background:var(--gold);color:#111}
 a{text-decoration:none;color:inherit}
 img{max-width:100%;display:block}
-.wrap{max-width:1220px;margin:0 auto;padding:0 20px}
-/* preloader */
-#pre{position:fixed;inset:0;background:var(--navy);z-index:200;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
-#pre.done{opacity:0;visibility:hidden}
-#pre img{height:86px;animation:pulse 1.4s ease-in-out infinite}
-#pre .bar{width:180px;height:3px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
-#pre .bar i{display:block;height:100%;width:40%;background:var(--gold);border-radius:3px;animation:slide 1.1s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@keyframes slide{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-family:var(--disp);font-weight:700;text-wrap:balance}
+h2{font-size:clamp(25px,3.6vw,40px);line-height:1.5;color:var(--navy)}
+section{padding:60px 0 0;scroll-margin-top:66px}
+.shead{margin-bottom:24px}
+.shead p{color:var(--mut);max-width:60ch;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:8px 24px;border-radius:12px;font:700 15.5px/1.5 var(--disp);border:1.5px solid transparent;transition:background .2s,border-color .2s}
+.btn svg{width:21px;height:21px;fill:currentColor;flex:none}
+.btn.wa{background:var(--wa);color:#fff}.btn.wa:hover{background:#178240}
+.btn.gold{background:var(--gold2);color:#1b1503}.btn.gold:hover{background:#f7e09a}
+.btn.ghost{border-color:rgba(255,255,255,.4);color:#fff}.btn.ghost:hover{border-color:#fff}
+.btn.navy{background:var(--navy);color:#fff}.btn.navy:hover{background:var(--navy2)}
 /* header */
-header{position:fixed;top:0;inset-inline:0;z-index:100;transition:background .3s,box-shadow .3s}
-header.sc{background:rgba(8,22,48,.96);backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(0,0,0,.28)}
-.hbar{display:flex;align-items:center;gap:18px;padding:14px 0}
-.logo{display:flex;align-items:center;gap:11px}
-.logo img{height:54px}
-.logo b{font-family:Montserrat;font-size:23px;letter-spacing:3px;color:#fff;line-height:1}
-.logo small{display:block;font-size:10.5px;color:var(--gold2);letter-spacing:4px;font-family:Montserrat;margin-top:3px}
-nav{margin-inline-start:auto;display:flex;gap:2px}
-nav a{color:#dbe6fb;font-weight:700;font-size:15.5px;padding:9px 13px;border-radius:10px;position:relative}
-nav a:after{content:"";position:absolute;bottom:4px;inset-inline-start:13px;width:0;height:2px;background:var(--gold);transition:width .25s}
-nav a:hover{color:#fff} nav a:hover:after{width:calc(100% - 26px)}
-.lang{display:flex;gap:4px}
-.lang button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-family:inherit}
-.lang button.on{background:var(--gold);color:#111;border-color:var(--gold)}
-.callbtn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;font-weight:900;padding:10px 18px;border-radius:12px;white-space:nowrap;box-shadow:0 8px 22px rgba(199,154,58,.35)}
-@media(max-width:980px){nav{display:none}}
+header{position:fixed;top:0;inset-inline:0;z-index:100;background:var(--navy);border-bottom:1px solid rgba(240,210,122,.28)}
+.hbar{display:flex;align-items:center;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{height:44px;width:auto}
+.logo b{font:800 18px/1 Montserrat,sans-serif;letter-spacing:2px;color:#fff;display:block}
+.logo small{display:block;font:600 9.5px/1 Montserrat,sans-serif;color:var(--gold2);letter-spacing:2px;margin-top:6px;white-space:nowrap}
+#hdr nav{margin-inline-start:auto;display:flex;gap:4px}
+#hdr nav a{color:#dbe6fb;font:500 14px/1.5 var(--disp);padding:10px 11px;border-radius:8px;white-space:nowrap}
+#hdr nav a:hover{color:var(--gold2)}
+.lang{display:flex;border:1px solid rgba(255,255,255,.28);border-radius:10px;overflow:hidden}
+.lang button{border:0;background:transparent;color:#dbe6fb;min-height:38px;padding:0 11px;font:700 13px/1 var(--disp);cursor:pointer}
+.lang button.on{background:var(--gold2);color:#1b1503}
+.callbtn{display:flex;align-items:center;gap:8px;color:var(--gold2);font:700 14px/1.4 var(--disp);white-space:nowrap;min-height:40px}
+.callbtn svg{width:20px;height:20px;fill:currentColor;flex:none}
 /* hero */
-.hero{position:relative;min-height:100svh;display:flex;align-items:center;color:#fff;overflow:hidden}
-.hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 22s ease-in-out infinite alternate}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,22,48,.62) 0%,rgba(8,22,48,.35) 42%,rgba(8,22,48,.92) 100%)}
-.hero .inner{position:relative;padding:150px 0 90px;text-align:center;width:100%}
-.badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);padding:7px 16px;border-radius:999px;font-weight:700;font-size:14px;margin-bottom:20px}
-.badge i{width:8px;height:8px;border-radius:50%;background:#37d67a;display:block;box-shadow:0 0 0 4px rgba(55,214,122,.25)}
-.hero h1{font-size:clamp(34px,6vw,66px);font-weight:900;line-height:1.28;text-shadow:0 6px 30px rgba(0,0,0,.5)}
-.hero h1 span{background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{font-size:clamp(16px,2.5vw,22px);color:#e9effc;max-width:760px;margin:16px auto 30px;padding-inline:8px}
-.ctas{display:flex;gap:13px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:9px;padding:15px 28px;border-radius:15px;font-weight:900;font-size:16.5px;border:2px solid transparent;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;box-shadow:0 14px 32px rgba(199,154,58,.4)}
-.btn.wa{background:#22b358;color:#fff;box-shadow:0 14px 32px rgba(34,179,88,.35)}
-.btn.ghost{border-color:rgba(255,255,255,.65);color:#fff;background:rgba(255,255,255,.07);backdrop-filter:blur(5px)}
-.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:44px}
-.stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);border-radius:16px;padding:14px 26px;min-width:150px}
-.stat b{display:block;font-size:30px;color:var(--gold2);font-family:Montserrat;font-weight:900}
-.stat span{font-size:13.5px;color:#dbe6fb}
-.scrolldn{margin-top:38px;color:#cfe0ff;font-size:13px;letter-spacing:2px;font-family:Montserrat}
-/* marquee */
-.marq{background:var(--navy);color:#fff;overflow:hidden;padding:13px 0;border-block:2px solid var(--gold)}
-.marq .track{display:flex;gap:44px;white-space:nowrap;font-weight:800;font-size:15.5px;animation:mq 26s linear infinite;width:max-content}
-.marq b{color:var(--gold2)}
-@keyframes mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
-[dir="ltr"] .marq .track{animation-name:mql}
-@keyframes mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-/* sections */
-section{padding:74px 0 10px;scroll-margin-top:86px}
-.shead{text-align:center;margin-bottom:38px}
-.shead .kick{color:var(--gold);font-weight:900;letter-spacing:4px;font-family:Montserrat;font-size:13px}
-.shead h2{font-size:clamp(27px,4vw,42px);font-weight:900;color:var(--navy);margin-top:6px}
-.shead p{color:var(--mut);max-width:680px;margin:10px auto 0;font-size:16.5px}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
-.rv.in{opacity:1;transform:none}
-.grid{display:grid;gap:18px}
-.g4{grid-template-columns:repeat(4,1fr)}
-.g3{grid-template-columns:repeat(3,1fr)}
-@media(max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.g4,.g3{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 8px 26px rgba(8,22,48,.05);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
-.card:before{content:"";position:absolute;top:0;inset-inline:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold2));transform:scaleX(0);transform-origin:right;transition:transform .3s}
-.card:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(8,22,48,.12)}
-.card:hover:before{transform:scaleX(1)}
-.ico{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--navy2),var(--navy));display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 10px 22px rgba(8,22,48,.25)}
-.ico svg{width:29px;height:29px;fill:var(--gold2)}
-.card h3{font-size:19px;font-weight:900;color:var(--navy);margin-bottom:6px}
-.card p{color:var(--mut);font-size:15px}
-/* featured tour */
-.feat{display:grid;grid-template-columns:1.25fr 1fr;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 18px 44px rgba(8,22,48,.1);margin-bottom:18px}
-@media(max-width:850px){.feat{grid-template-columns:1fr}}
-.feat .ph{position:relative;min-height:320px}
-.feat .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.feat .tag{position:absolute;bottom:16px;inset-inline-start:16px;background:var(--gold);color:#111;font-weight:900;padding:6px 14px;border-radius:10px}
-.feat .bd{padding:32px}
-.feat h3{font-size:27px;font-weight:900;color:var(--navy)}
-.feat .rows{margin:16px 0;display:grid;gap:9px}
-.feat .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:8px;font-size:15.5px}
-.feat .row b{color:var(--navy)}
-.feat .pr{font-size:30px;font-weight:900;color:var(--gold);font-family:Montserrat}
-.tour{overflow:hidden;padding:0}
-.tour:before{display:none}
-.tour .ph{position:relative;height:205px;overflow:hidden}
-.tour .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.tour:hover .ph img{transform:scale(1.07)}
-.tour .bd{padding:20px 22px 22px}
-.tour h3{font-size:21px}
-.tour .meta{color:var(--mut);font-size:14.5px;margin:5px 0 14px}
-.tour .go{display:inline-block;background:var(--navy);color:#fff;font-weight:900;padding:10px 20px;border-radius:12px}
+.hero{background:var(--navy);color:#fff;padding-top:64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);min-height:min(100svh,780px)}
+.hero .ph{order:2;position:relative;overflow:hidden}
+.hero .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.hero .inner{align-self:center;padding:56px 44px 56px 28px;padding-inline:max(var(--pad),calc((100vw - 1180px)/2 + var(--pad))) 48px}
+.badge{color:var(--gold2);font:700 14.5px/1.6 var(--disp);margin-bottom:14px}
+.hero h1{font-size:clamp(29px,3.9vw,50px);line-height:1.55}
+.hero h1 span{color:var(--gold2)}
+.hero p{color:#d5e0f5;margin:14px 0 26px;max-width:52ch}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:flex;margin-top:34px;border-top:1px solid rgba(255,255,255,.18);padding-top:18px}
+.stat{flex:1}
+.stat+.stat{border-inline-start:1px solid rgba(255,255,255,.18);padding-inline-start:16px}
+.stat b{display:block;font:800 25px/1.3 Montserrat,sans-serif;color:#fff}
+[dir="rtl"] .stat b{text-align:right}
+.stat>span{font-size:14px;color:#c3d1ec;line-height:1.5;display:block}
+/* services */
+.lead2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.big{position:relative;border-radius:16px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;color:#fff;background:var(--navy)}
+.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.big:hover img{transform:scale(1.03)}
+.big:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,22,48,0) 30%,rgba(8,22,48,.93) 88%)}
+.big div{position:relative;z-index:1;padding:22px}
+.big h3{font-size:23px;line-height:1.5}
+.big p{color:#e1e9f8;font-size:15.5px;line-height:1.6}
+.board{background:var(--navy);border-radius:16px;padding:6px 26px;display:grid;grid-template-columns:1fr 1fr;column-gap:52px}
+.srow{display:grid;grid-template-columns:30px 1fr 18px;gap:16px;align-items:center;padding:17px 0;color:#fff;border-bottom:1px solid rgba(255,255,255,.13)}
+.srow:nth-last-child(-n+2){border-bottom:0}
+.srow>svg:first-child{width:27px;height:27px;fill:var(--gold2)}
+.srow h3{font-size:16.5px;line-height:1.6}
+.srow p{color:#b9c8e6;font-size:14.5px;line-height:1.6}
+.srow .ar,.ar{width:17px;height:17px;fill:none;stroke:var(--gold2);stroke-width:2.4;transform:scaleX(var(--arr));transition:translate .2s}
+.srow:hover h3{color:var(--gold2)}
+#groupsframe{width:100%;height:1640px;border:0;border-radius:16px;background:#0D1F3C;display:block}
 /* visa */
-.visa-band{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#173a7d 100%);border-radius:26px;padding:42px;color:#fff;position:relative;overflow:hidden}
-.visa-band:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(199,154,58,.28),transparent 65%);top:-160px;inset-inline-end:-120px}
-.visa-band>*{position:relative;z-index:1}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px}
-.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);padding:8px 17px;border-radius:999px;font-weight:700;font-size:15px}
-.vstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-top:24px}
-@media(max-width:760px){.vstrip{grid-template-columns:repeat(3,1fr)}}
-.vstrip img{border-radius:13px;height:128px;width:100%;object-fit:cover;border:2px solid rgba(255,255,255,.25);transition:transform .3s}
-.vstrip img:hover{transform:scale(1.05)}
+.visa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:44px;align-items:center}
+.visa .shead{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chip{background:var(--soft);border-radius:8px;padding:5px 13px;font-weight:700;font-size:15px;color:var(--navy2)}
+.vstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vstrip img{border-radius:10px;aspect-ratio:4/5;height:auto;width:100%;object-fit:cover;cursor:zoom-in;background:var(--soft)}
+/* world */
+#world{margin-top:64px;padding:52px 0;background:var(--navy);color:#fff;scroll-margin-top:60px}
+#world h2{color:#fff}#world .shead p{color:#c3d1ec}
+.wgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center}
+.wmap{width:100%;height:auto}
+.flags{display:flex;flex-wrap:wrap;gap:9px 18px}
+.flag{display:flex;align-items:center;gap:8px;font-size:15px;color:#e6edfb;white-space:nowrap}
+.flag img{width:25px;height:17px;border-radius:3px;object-fit:cover;background:rgba(255,255,255,.15)}
 /* gallery */
-.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
-@media(max-width:850px){.gal{grid-template-columns:repeat(2,1fr)}}
-.gal figure{border-radius:17px;overflow:hidden;position:relative;background:#000;box-shadow:0 10px 26px rgba(8,22,48,.14)}
-.gal img,.gal video{width:100%;height:225px;object-fit:cover;display:block;transition:transform .5s}
-.gal figure:hover img{transform:scale(1.06)}
-.gal figcaption{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:13.5px;font-weight:800;padding:26px 13px 10px}
-.playb{position:absolute;top:50%;inset-inline-start:50%;transform:translate(50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(199,154,58,.95);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;box-shadow:0 12px 28px rgba(0,0,0,.35)}
-.playb svg{width:23px;height:23px;fill:#111;margin-inline-start:3px}
-/* reviews + faq */
-/* customer reviews */
-.revgroup{margin-top:34px}
-.revgroup>h3{text-align:center;font-size:clamp(20px,3vw,27px);font-weight:900;color:var(--navy)}
-.revgroup>h3 span{color:var(--gold)}
-.revcard{display:flex;flex-direction:column}
-.revcard .q{font-size:34px;line-height:1;color:var(--gold);font-weight:900}
-.revcard .st{color:var(--gold);letter-spacing:3px;font-size:17px;margin:2px 0 10px}
-.revcard p{color:var(--mut);font-size:15.5px;flex:1}
-.revcard .who{display:flex;align-items:center;gap:11px;margin-top:18px}
-.revcard .av{width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--navy2),var(--gold));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
-.revcard .who b{display:block;color:var(--navy);font-size:15px;line-height:1.35}
-.revcard .who small{color:var(--mut);font-size:13px}
-.revcard .tag{align-self:flex-start;background:rgba(199,154,58,.14);border:1px solid rgba(199,154,58,.45);color:#8a6a1d;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;margin-bottom:12px}
-.rev-hidden{display:none}
-.revband{background:#fff;border:1px solid var(--line);border-radius:24px;padding:36px;text-align:center;box-shadow:0 14px 36px rgba(8,22,48,.07)}
-.stars{font-size:30px;color:var(--gold);letter-spacing:5px}
-.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:11px}
-.faq summary{font-weight:900;color:var(--navy);cursor:pointer;font-size:16.5px}
-.faq p{color:var(--mut);margin-top:9px;font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;grid-auto-flow:dense}
+.gal figure{border-radius:12px;overflow:hidden;position:relative;background:var(--navy);cursor:zoom-in;aspect-ratio:1}
+.gal figure:first-child{grid-column:span 2;grid-row:span 2}
+.gal img,.gal video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gal figcaption{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,rgba(4,10,24,.8));color:#fff;font-size:14px;font-weight:700;padding:24px 12px 7px}
+.playb{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:var(--gold2);display:grid;place-items:center;border:0;cursor:pointer;z-index:1}
+.playb svg{width:23px;height:23px;fill:#1b1503}
+.morebtn{display:flex;margin:18px auto 0;cursor:pointer}
 /* steps */
-.step{text-align:center}
-.step .n{width:50px;height:50px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;font-family:Montserrat;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(199,154,58,.4)}
-/* cta */
-.ctaband{background:linear-gradient(135deg,var(--gold) 0%,#a87f26 100%);border-radius:26px;padding:44px;text-align:center;color:#141003}
-.ctaband h2{font-size:clamp(24px,3.6vw,36px);font-weight:900}
-.ctaband p{margin:10px auto 24px;max-width:600px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;counter-reset:s}
+.step{border-top:2px solid var(--gold);padding-top:16px}
+.step .n{font:800 34px/1.1 Montserrat,sans-serif;color:var(--gold)}
+.step h3{font-size:19px;color:var(--navy);margin-top:6px}
+.step p{color:var(--mut)}
+/* faq */
+#faq .wrap{display:grid;grid-template-columns:1fr 1.9fr;gap:44px;align-items:start}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{font:700 16px/1.7 var(--disp);color:var(--navy);cursor:pointer;padding:15px 0;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"";width:10px;height:10px;flex:none;border:solid var(--gold);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);margin-inline-end:4px;transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(225deg) translate(-2px,-2px)}
+.faq p{color:var(--mut);padding:0 0 17px;max-width:66ch}
+html[lang="ku"] [data-l]:not([data-l="ku"]),html[lang="ar"] [data-l]:not([data-l="ar"]),html[lang="en"] [data-l]:not([data-l="en"]){display:none}
 /* contact */
-.contact{background:var(--navy);color:#fff;border-radius:26px;padding:40px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px}
-@media(max-width:850px){.contact{grid-template-columns:1fr}}
-.crow{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-.crow:last-child{border-bottom:none}
-.crow .ico{margin:0;width:46px;height:46px;flex:none;background:rgba(255,255,255,.1);box-shadow:none}
-.crow b{display:block;font-size:16.5px}
-.crow span{color:#c6d4f2;font-size:14px}
-.socials{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.soc{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:15px;padding:13px 15px;font-weight:800;transition:background .2s}
-.soc:hover{background:rgba(255,255,255,.16)}
-.soc svg{width:23px;height:23px;fill:var(--gold2);flex:none}
-.soc small{display:block;color:#c6d4f2;font-weight:500;font-size:12.5px}
-footer{background:#050f24;color:#aebfe0;margin-top:70px;padding:44px 0 30px}
-.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
-@media(max-width:850px){.fgrid{grid-template-columns:1fr 1fr}}
-footer h4{color:#fff;font-size:16px;margin-bottom:12px}
-footer a{display:block;padding:4px 0;font-size:14.5px}
+#contact{margin-top:68px;padding:56px 0 46px;background:var(--navy2);color:#fff}
+#contact h2{color:#fff}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.contact .lede{color:#d5e0f5;margin:8px 0 22px;max-width:46ch}
+.crow{display:grid;grid-template-columns:24px 1fr;gap:15px;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.crow>svg{width:23px;height:23px;fill:var(--gold2)}
+.crow b{display:block;font:700 16px/1.6 var(--disp);overflow-wrap:anywhere}
+.crow b.lat{font-family:Montserrat,sans-serif}
+.crow b a{display:inline-block;padding:3px 0;margin-inline-end:16px}
+.crow a:hover{color:var(--gold2)}
+.crow>div>span{color:#b9c8e6;font-size:14px}
+.socials{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.soc{display:flex;align-items:center;gap:9px;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:0 14px;min-height:46px;font:600 14px/1 Montserrat,sans-serif}
+.soc:hover{border-color:var(--gold2)}
+.soc svg{width:19px;height:19px;fill:var(--gold2);flex:none}
+footer{background:#050f24;color:#aebfe0;padding:40px 0 28px}
+.fgrid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:26px}
+footer h4{color:#fff;font:700 15px/1.6 var(--disp);margin-bottom:6px}
+footer .fgrid>div>a,#fsvc a{display:block;padding:4px 0;font-size:14.5px;overflow-wrap:anywhere}
 footer a:hover{color:var(--gold2)}
-.fbot{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-top:18px;text-align:center;font-size:13.5px}
-.wafloat{position:fixed;bottom:20px;inset-inline-end:20px;z-index:90;width:62px;height:62px;border-radius:50%;background:#22b358;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 32px rgba(0,0,0,.35)}
-.wafloat svg{width:32px;height:32px;fill:#fff}
-
-@media(max-width:640px){
- .hbar{gap:8px;padding:10px 0}
- .logo img{height:38px}
- .logo b{font-size:16px;letter-spacing:1.5px}
- .logo small{font-size:8px;letter-spacing:2px}
- .lang button{padding:4px 7px;font-size:12.5px}
- .callbtn{padding:8px 11px;font-size:13.5px}
- .fgrid{grid-template-columns:1fr}
- .visa-band{padding:28px 20px}
- .visa-band:after{opacity:.45}
- .gal img,.gal video{height:180px}
-}
-
-.flags{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.flag{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:7px 13px;font-weight:700;font-size:14.5px;color:#fff}
-.flag img{width:26px;height:19px;border-radius:3px;object-fit:cover}
-.morebtn{display:block;margin:22px auto 0;background:var(--navy);color:#fff;font-weight:900;padding:12px 30px;border-radius:13px;border:none;cursor:pointer;font-family:inherit;font-size:15.5px}
-#lb{position:fixed;inset:0;background:rgba(3,8,20,.94);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.fbot{border-top:1px solid rgba(255,255,255,.13);margin-top:26px;padding-top:16px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.fbot a{color:var(--gold2)}
+.wafloat{position:fixed;bottom:18px;inset-inline-end:18px;z-index:90;width:56px;height:56px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 8px 22px rgba(4,10,24,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.wafloat.on{opacity:1;visibility:visible}
+.wafloat svg{width:30px;height:30px;fill:#fff}
+#lb{position:fixed;inset:0;background:rgba(3,8,20,.95);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
 #lb.open{display:flex}
-#lb img,#lb video{max-width:96vw;max-height:88vh;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-#lb .x{position:absolute;top:16px;inset-inline-end:18px;width:46px;height:46px;border-radius:50%;background:var(--gold);border:none;font-size:22px;font-weight:900;cursor:pointer}
-.gal figure{cursor:zoom-in}
-
-.mapband{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:26px;padding:30px 22px;position:relative;overflow:hidden}
-.wmap{width:100%;height:auto;opacity:.95}
-.mpin{position:absolute;transform:translate(-50%,-50%);display:block}
-.mpin i{width:13px;height:13px;border-radius:50%;background:#ff5a5a;border:2.5px solid #fff;box-shadow:0 0 0 6px rgba(255,90,90,.3);display:block;animation:pl 1.8s ease-in-out infinite}
-@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-.mpin span{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;color:var(--navy);font-weight:900;font-size:12.5px;padding:3px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.3)}
-#flagrow2{margin-top:20px}
+#lb img,#lb video{max-width:94vw;max-height:88vh;border-radius:10px}
+#lb .x{position:absolute;top:14px;inset-inline-end:14px;width:46px;height:46px;border-radius:50%;background:var(--gold2);border:0;font-size:20px;cursor:pointer;z-index:2}
+@media(max-width:1080px){#hdr nav{display:none}.lang{margin-inline-start:auto}}
+@media(max-width:820px){
+ .hero{display:block;min-height:0}
+ .hero .ph{height:min(44svh,360px)}
+ .hero .ph:after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,var(--navy))}
+ .hero .inner{padding:8px var(--pad) 30px}
+ .visa,.wgrid,.contact,#faq .wrap{grid-template-columns:minmax(0,1fr);gap:26px}
+ #faq .wrap{gap:8px}
+ .board{grid-template-columns:1fr;padding:4px 18px}
+ .srow:nth-last-child(2){border-bottom:1px solid rgba(255,255,255,.13)}
+ .steps{grid-template-columns:1fr;gap:0}
+ .step{border-top:0;padding:0 0 22px;display:grid;grid-template-columns:44px 1fr;position:relative}
+ .step .n{grid-row:span 2}.step h3{margin:0;line-height:1.5}
+ .step:last-child{padding-bottom:0}
+ .fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}
+}
 @media(max-width:640px){
- section{padding:44px 0 6px}
- .hero .inner{padding:118px 18px 56px}
- .hero h1{font-size:31px}
- .hero p{font-size:15.5px}
- .ctas .btn{flex:1 1 42%;justify-content:center;padding:13px 10px;font-size:15px}
- .stats{gap:8px;margin-top:26px}
- .stat{min-width:0;flex:1;padding:10px 6px}
- .stat b{font-size:21px}
- .stat span{font-size:11.5px}
- .card{padding:20px}
- .feat .ph{min-height:220px}
- .feat .bd{padding:22px}
- .tour .ph{height:175px}
- .vstrip{grid-template-columns:repeat(3,1fr)}
- .vstrip img{height:96px}
- .gal img,.gal video{height:150px}
- .contact{padding:24px 18px}
- .ctaband{padding:30px 18px}
- .revband{padding:26px 16px}
- .socials{grid-template-columns:1fr}
- .flag{font-size:12.5px;padding:5px 9px}
- .flag img{width:21px;height:15px}
- .mapband{padding:18px 10px}
- .mpin span{font-size:11px}
- .shead h2{font-size:25px}
- .btn{padding:13px 18px}
+ :root{--pad:18px}
+ section{padding-top:48px}
+ .hbar{gap:10px;height:58px}.hero{padding-top:58px}
+ .logo img{height:36px}.logo b{font-size:15px;letter-spacing:1px}.logo small{display:none}
+ .lang button{padding:0 9px;font-size:12.5px;min-height:40px}
+ .callbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .callbtn{width:42px;height:42px;border:1px solid rgba(240,210,122,.55);border-radius:10px;justify-content:center}
+ .ctas .btn{flex:1 1 40%;padding:8px 12px}.ctas .wa{flex-basis:100%}
+ .stats{margin-top:24px}.stat b{font-size:21px}.stat>span{font-size:13px}.stat+.stat{padding-inline-start:12px}
+ .lead2{grid-template-columns:1fr;gap:12px}
+ .big{min-height:230px}.big div{padding:18px}
+ .srow{gap:13px;padding:14px 0}
+ .vstrip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scroll-padding-inline:var(--pad);scrollbar-width:none}
+ .vstrip::-webkit-scrollbar{display:none}
+ .vstrip img{flex:0 0 38vw;min-width:0;width:38vw;scroll-snap-align:start}
+ .visa .btn{width:100%}
+ #world{margin-top:50px;padding:42px 0}
+ .flags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 8px}
+ .flag{font-size:14px;gap:7px;white-space:normal;line-height:1.35}.flag img{width:22px;height:15px;flex:none}
+ .gal{grid-template-columns:1fr 1fr;gap:8px}
+ .gal figure:first-child{grid-row:auto;aspect-ratio:3/2}
+ .gal figure:first-child img{object-position:50% 100%}
+ .contact .btn{width:100%}
+ .socials{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .soc{justify-content:center;padding:0 6px;font-size:12.5px;gap:7px}
+ #contact{margin-top:52px;padding:44px 0 36px}
+ footer{padding-bottom:88px}
 }
-
-@media(max-width:850px){
- footer{padding:34px 0 24px}
- .fgrid{grid-template-columns:1fr 1fr;gap:20px 14px}
- .fgrid>div:first-child{grid-column:1/-1;text-align:center}
- .fgrid>div:first-child .logo{justify-content:center}
- footer h4{margin-bottom:8px}
- footer a{padding:3px 0;font-size:14px}
- .fbot{margin-top:20px}
-}
-
-.mapwrap{position:relative}
-header{background:rgba(8,22,48,.94)}
-.tour{display:flex;flex-direction:column}
-.tour .bd{flex:1;display:flex;flex-direction:column}
-.tour .go{margin-top:auto;align-self:flex-start}
-footer h4,footer a{text-align:start}
-@media(max-width:640px){
- .card{text-align:center}
- .card .ico{margin-inline:auto}
- .tour .go{align-self:center}
- footer{padding-bottom:96px}
- .visa-band:after{opacity:.22;width:260px;height:260px}
-}
-@media(max-width:980px){
- header.sc,.badge,.stat,.btn.ghost{backdrop-filter:none}
- header.sc{background:rgba(8,22,48,.98)}
-}
-@media(max-width:430px){
- .logo small{display:none}
- .logo b{font-size:15px;white-space:nowrap}
- .lang button{padding:3px 6px;font-size:11.5px}
- .callbtn{font-size:12.5px;padding:7px 9px}
-}
-
-@media(max-width:640px){
- .hero{flex-direction:column;align-items:stretch;min-height:0;background:#081630}
- .hero .bgimg{position:relative;height:44svh;object-position:center 58%;animation:none}
- .hero .shade{display:none}
- .hero .inner{padding:26px 20px 42px;background:linear-gradient(180deg,#0a1f45,#081630)}
- .hero h1{font-size:27px}
- .hero p{font-size:14.5px;padding:0 4px}
- .stats{margin-top:20px}
- .stat{padding:9px 4px}
-}
-[dir="ltr"] body{font-family:'Montserrat','Noto Naskh Arabic',sans-serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 /* embed: profil sayfası içinde tam yükseklik, iç kaydırma yok */
 html.emb,html.emb body{overflow:hidden}
-html.emb .hero{min-height:var(--pvh,100svh)}
-@media(max-width:640px){html.emb .hero .bgimg{height:calc(var(--pvh,100svh)*.44)}}
+html.emb header{position:static}
+html.emb .hero{padding-top:0;min-height:min(var(--pvh,100svh),716px)}
+@media(max-width:820px){html.emb .hero{min-height:0}html.emb .hero .ph{height:min(calc(var(--pvh,100svh)*.44),360px)}}
 html.emb .wafloat{display:none}
 html.emb #lb{inset:auto 0;top:var(--lbt,0px);height:var(--lbh,100vh)}
 html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
 </style>
 </head>
 <body>
-<div id="pre"><img src="../img/sk-logo-cut.png" alt=""><div class="bar"><i></i></div></div>
-
 <header id="hdr">
   <div class="wrap hbar">
-    <a class="logo" href="#"><img src="../img/sk-logo-cut.png" alt="Skyking"><span><b>SKYKING</b><small>TOURISM &amp; AVIATION</small></span></a>
+    <a class="logo" href="#"><img src="../img/sk-logo-cut.png" width="594" height="344" alt="Skyking"><span><b>SKYKING</b><small>TOURISM &amp; AVIATION</small></span></a>
     <nav>
-      <a href="#services" data-t="n1"></a>
-      <a href="#tours" data-t="n2"></a>
-      <a href="#visa" data-t="n3"></a>
-      <a href="#gallery" data-t="n4"></a>
-      <a href="#faq" data-t="n6"></a>
-      <a href="#contact" data-t="n5"></a>
+      <a href="#services" data-t="n1"></a><a href="#tours" data-t="n2"></a><a href="#visa" data-t="n3"></a><a href="#gallery" data-t="n4"></a><a href="#faq" data-t="n6"></a><a href="#contact" data-t="n5"></a>
     </nav>
-    <div class="lang">
-      <button data-lang="ku" class="on">کوردی</button>
-      <button data-lang="ar">العربية</button>
-      <button data-lang="en">EN</button>
-    </div>
-    <a class="callbtn" href="tel:+9647507396237" data-t="call"></a>
+    <div class="lang"><button data-lang="ku" class="on">کوردی</button><button data-lang="ar">عربي</button><button data-lang="en">EN</button></div>
+    <a class="callbtn" href="tel:+9647507396237"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span data-t="call"></span></a>
   </div>
 </header>
 
 <div class="hero">
-  <img class="bgimg" src="../turkey/media/photo1.jpg" alt="">
-  <div class="shade"></div>
-  <div class="wrap inner">
-    <div class="badge"><i></i><span data-t="bdg"></span></div>
+  <div class="ph"><img src="../turkey/media/photo1.jpg" alt="Skyking group tour" fetchpriority="high"></div>
+  <div class="inner">
+    <div class="badge" data-t="bdg"></div>
     <h1 data-t="h1"></h1>
     <p data-t="hp"></p>
-    <div class="ctas">
-      <a class="btn wa" href="https://wa.me/9647507396237" target="_blank" rel="noopener" data-t="bwa"></a>
-      <a class="btn gold" href="#tours" data-t="btour"></a>
-      <a class="btn ghost" href="#visa" data-t="bvisa"></a>
-    </div>
+    <div class="ctas"><a class="btn wa" href="https://wa.me/9647507396237" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.77 9.77 0 0 1-4.98-1.37l-.36-.21-3.7.97 1-3.61-.24-.37a9.77 9.77 0 1 1 8.29 4.59m8.3-18.1A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.54 0 11.88-5.34 11.88-11.9 0-3.18-1.24-6.16-3.49-8.41"/></svg><span data-t="bwa"></span></a><a class="btn gold" href="#tours" data-t="btour"></a><a class="btn ghost" href="#visa" data-t="bvisa"></a></div>
     <div class="stats">
-      <div class="stat"><b><span class="cnt" data-to="500">0</span>+</b><span data-t="s1"></span></div>
-      <div class="stat"><b><span class="cnt" data-to="20">0</span>+</b><span data-t="s2"></span></div>
-      <div class="stat"><b>24/7</b><span data-t="s3"></span></div>
+      <div class="stat"><b dir="ltr">500+</b><span data-t="s1"></span></div>
+      <div class="stat"><b dir="ltr">20+</b><span data-t="s2"></span></div>
+      <div class="stat"><b dir="ltr">24/7</b><span data-t="s3"></span></div>
     </div>
-    <div class="scrolldn">SCROLL ↓</div>
   </div>
 </div>
 
-<div class="marq"><div class="track" id="marq"></div></div>
-
 <section id="services"><div class="wrap">
-  <div class="shead rv"><div class="kick">SKYKING SERVICES</div><h2 data-t="svh"></h2><p data-t="svp"></p></div>
-  <div class="grid g4" id="svcgrid"></div>
+  <div class="shead"><h2 data-t="svh"></h2><p data-t="svp"></p></div>
+  <div class="lead2" id="svcbig"></div>
+  <div class="board" id="svcgrid"></div>
 </div></section>
 
 <section id="tours"><div class="wrap">
-  <div class="shead rv"><div class="kick">SKYKING GROUPS</div><h2 data-t="toh"></h2></div>
-  <iframe id="groupsframe" scrolling="no" data-src="https://infoskykingtourism-max.github.io/skyking-site/groups/" style="width:100%;height:1640px;border:0;border-radius:24px;background:#0D1F3C" loading="lazy" title="Skyking Groups"></iframe>
+  <div class="shead"><h2 data-t="toh"></h2><p data-t="top"></p></div>
+  <iframe id="groupsframe" scrolling="no" data-src="../groups/" loading="lazy" title="Skyking Groups"></iframe>
 </div></section>
 
-<section id="visa"><div class="wrap">
-  <div class="visa-band rv">
-    <h2 style="font-size:clamp(24px,3.6vw,36px);font-weight:900" data-t="vih"></h2>
-    <p style="color:#dbe6fb;max-width:700px;margin-top:8px" data-t="vip"></p>
+<section id="visa"><div class="wrap visa">
+  <div>
+    <div class="shead"><h2 data-t="vih"></h2><p data-t="vip"></p></div>
     <div class="chips" id="visachips"></div>
-    <a class="btn gold" href="https://skyking-visa.github.io" target="_blank" rel="noopener" data-t="vib"></a>
-    <div class="vstrip"><img src="../media/visa1.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa1.jpg')"><img src="../media/visa3.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa3.jpg')"><img src="../media/visa5.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa5.jpg')"><img src="../media/visa7.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa7.jpg')"><img src="../media/visa9.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa9.jpg')"><img src="../media/visa11.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa11.jpg')"><img src="../media/visa13.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa13.jpg')"><img src="../media/visa15.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa15.jpg')"><img src="../media/visa17.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa17.jpg')"><img src="../media/visa19.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa19.jpg')"><img src="../media/visa21.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa21.jpg')"><img src="../media/visa23.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa23.jpg')"></div>
+    <a class="btn navy" href="https://skyking-visa.github.io" target="_blank" rel="noopener" data-t="vib"></a>
   </div>
+  <div class="vstrip"><img src="../media/visa1.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa1.jpg')"><img src="../media/visa3.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa3.jpg')"><img src="../media/visa5.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa5.jpg')"><img src="../media/visa7.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa7.jpg')"><img src="../media/visa9.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa9.jpg')"><img src="../media/visa11.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa11.jpg')"><img src="../media/visa13.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa13.jpg')"><img src="../media/visa15.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa15.jpg')"><img src="../media/visa17.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa17.jpg')"><img src="../media/visa19.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa19.jpg')"><img src="../media/visa21.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa21.jpg')"><img src="../media/visa23.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa23.jpg')"></div>
 </div></section>
-
 
 <section id="world"><div class="wrap">
-  <div class="shead rv"><div class="kick">WORLDWIDE</div><h2 data-t="woh"></h2><p data-t="wop"></p></div>
-  <div class="mapband rv">
-    <div class="mapwrap"><img class="wmap" loading="lazy" src="../img/world-map.png" alt="World map">
-    </div>
-    <div class="flags" id="flagrow2"></div>
-  </div>
+  <div class="shead"><h2 data-t="woh"></h2><p data-t="wop"></p></div>
+  <div class="wgrid"><img class="wmap" loading="lazy" src="../img/world-map.png" alt="World map"><div class="flags" id="flagrow2"></div></div>
 </div></section>
+
 <section id="gallery"><div class="wrap">
-  <div class="shead rv"><div class="kick">GALLERY</div><h2 data-t="gah"></h2><p data-t="gap"></p></div>
-  <div class="gal" id="galgrid"></div><button class="morebtn" id="galmore" onclick="toggleGal()"></button>
+  <div class="shead"><h2 data-t="gah"></h2><p data-t="gap"></p></div>
+  <div class="gal" id="galgrid"></div><button class="btn navy morebtn" id="galmore" onclick="toggleGal()"></button>
 </div></section>
-
-
-
 
 <section><div class="wrap">
-  <div class="shead rv"><div class="kick">HOW IT WORKS</div><h2 data-t="sth"></h2></div>
-  <div class="grid g3" id="stepgrid"></div>
+  <div class="shead"><h2 data-t="sth"></h2></div>
+  <div class="steps" id="stepgrid"></div>
 </div></section>
 
 <section id="faq"><div class="wrap">
-  <div class="shead rv"><div class="kick">FAQ</div><h2 data-t="fqh"></h2></div>
-  <div class="faq" id="faqgrid"></div>
+  <div class="shead"><h2 data-t="fqh"></h2></div>
+  <div class="faq"><div id="faqgrid"></div><details data-l="ku"><summary>سکای کینگ ل دهۆکێ چ خزمەتان پێشکێش دکەت؟</summary><p>Skyking Tourism ل دهۆکێ گەشتێن گروپی بۆ تورکیا و ئەستەنبوڵێ، ڤیزایا تورکیا و وەڵاتێن دی، بلێتێن فڕۆکێ، هوتێل و کەرەستێن DHL پێشکێش دکەت. ناڤونیشان: دهوک - گەلی / جادا دێرا. تەلەفۆن: 0750 739 6237 – 0750 739 6238.</p></details><details data-l="ku"><summary>گەشتی گروپی ئەستەنبوڵ چەندە و چ د گەل دایە؟</summary><p>گەشتی گروپی ئەستەنبوڵ ژ 239$ دەست پێ دکەت و فڕۆکە، هوتێل و ڤەگوهاستنێن ناوخۆیی د گەل دایە. بۆ حجزکرنێ پەیوەندیێ بکە: 0750 739 6237.</p></details><details data-l="ar"><summary>ما هي خدمات سكاي كينغ في دهوك؟</summary><p>سكاي كينغ للسياحة والطيران في دهوك تقدم رحلات جماعية إلى تركيا وإسطنبول، تأشيرات تركيا ودول أخرى، تذاكر طيران، فنادق وشحن DHL. العنوان: دهوك - گەلی / جادا دێرا. الهاتف: 0750 739 6237 – 0750 739 6238.</p></details><details data-l="ar"><summary>كم سعر رحلة إسطنبول الجماعية؟</summary><p>رحلة إسطنبول الجماعية تبدأ من 239$ وتشمل الطيران والفندق والتنقلات الداخلية. للحجز: 0750 739 6237.</p></details><details data-l="en"><summary>What services does Skyking Tourism in Duhok offer?</summary><p>Skyking Tourism in Duhok, Kurdistan Region, Iraq offers group tours to Turkey and Istanbul including flights, hotel and transfers, Turkey and other visas, flight tickets, hotel booking and DHL cargo. Address: Gali, Jada Dera, Duhok. Phone: +964 750 739 6237 / 0750 739 6238. Open Sunday-Thursday and Saturday 10:00-21:00, Friday closed.</p></details></div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="ctaband rv">
-    <h2 data-t="cth"></h2>
-    <p data-t="ctp"></p>
-    <a class="btn wa" href="https://wa.me/9647507396237" target="_blank" rel="noopener" data-t="bwa"></a>
+<section id="contact"><div class="wrap contact">
+  <div>
+    <h2 data-t="cth"></h2><p class="lede" data-t="ctp"></p>
+    <a class="btn wa" href="https://wa.me/9647507396237" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.77 9.77 0 0 1-4.98-1.37l-.36-.21-3.7.97 1-3.61-.24-.37a9.77 9.77 0 1 1 8.29 4.59m8.3-18.1A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.54 0 11.88-5.34 11.88-11.9 0-3.18-1.24-6.16-3.49-8.41"/></svg><span data-t="bwa"></span></a>
   </div>
-</div></section>
-
-<section id="contact"><div class="wrap">
-  <div class="shead rv"><div class="kick">CONTACT</div><h2 data-t="coh"></h2></div>
-  <div class="contact rv">
-    <div>
-      <div class="crow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></div>
-        <div><b dir="ltr">0750 739 6237 · 0750 739 6238</b><span data-t="c1"></span></div></div>
-      <div class="crow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 1 1 0 5z"/></svg></div>
-        <div><b data-t="addr"></b><span data-t="c2"></span></div></div>
-      <div class="crow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></div>
-        <div><b dir="ltr">info.skykingtourism@gmail.com</b><span data-t="c3"></span></div></div>
-      <div class="crow"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></div>
-        <div><b><a href="https://g.page/r/CcsVbjsc4tJaEAE/review" target="_blank" rel="noopener" data-t="rev"></a></b><span>Google</span></div></div>
-    </div>
+  <div>
+    <div class="crow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><div><b class="lat"><a href="tel:+9647507396237"><bdi>0750 739 6237</bdi></a><a href="tel:+9647507396238"><bdi>0750 739 6238</bdi></a></b><span data-t="c1"></span></div></div>
+    <a class="crow" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 1 1 0 5z"/></svg><div><b data-t="addr"></b><span data-t="map"></span></div></a>
+    <a class="crow" href="mailto:info.skykingtourism@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg><div><b class="lat"><bdi>info.skykingtourism@gmail.com</bdi></b><span data-t="c3"></span></div></a>
+    <a class="crow" href="https://g.page/r/CcsVbjsc4tJaEAE/review" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><div><b data-t="rev"></b><span>Google</span></div></a>
     <div class="socials">
-      <a class="soc" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c3.2 0 3.6 0 4.9.07a6.6 6.6 0 0 1 2.2.4 4.4 4.4 0 0 1 2.6 2.6 6.6 6.6 0 0 1 .4 2.2c.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9a6.6 6.6 0 0 1-.4 2.2 4.4 4.4 0 0 1-2.6 2.6 6.6 6.6 0 0 1-2.2.4c-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07a6.6 6.6 0 0 1-2.2-.4 4.4 4.4 0 0 1-2.6-2.6 6.6 6.6 0 0 1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9a6.6 6.6 0 0 1 .4-2.2 4.4 4.4 0 0 1 2.6-2.6 6.6 6.6 0 0 1 2.2-.4C8.4 2.2 8.8 2.2 12 2.2M12 0C8.7 0 8.3 0 7 .07A8.6 8.6 0 0 0 4.1.6 6.4 6.4 0 0 0 .6 4.1 8.6 8.6 0 0 0 .07 7C0 8.3 0 8.7 0 12s0 3.7.07 5a8.6 8.6 0 0 0 .53 2.9A6.4 6.4 0 0 0 4.1 23.4a8.6 8.6 0 0 0 2.9.53C8.3 24 8.7 24 12 24s3.7 0 5-.07a8.6 8.6 0 0 0 2.9-.53 6.4 6.4 0 0 0 3.5-3.5 8.6 8.6 0 0 0 .53-2.9C24 15.7 24 15.3 24 12s0-3.7-.07-5a8.6 8.6 0 0 0-.53-2.9A6.4 6.4 0 0 0 19.9.6 8.6 8.6 0 0 0 17 .07C15.7 0 15.3 0 12 0z"/></svg><span>Instagram<small>@skyking.tourism</small></span></a>
-      <a class="soc" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6A21 21 0 0 0 14.6 2.5C12.2 2.5 10.6 4 10.6 6.6v1.9H8v3.2h2.6V21.5H14v-9.8h2.6l.4-3.2z"/></svg><span>Facebook<small>tourism.skyking</small></span></a>
-      <a class="soc" href="https://www.tiktok.com/@skykingtourism" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.2a6.3 6.3 0 1 0 5.4 6.2V8.6a8.2 8.2 0 0 0 4.8 1.5V6.8z"/></svg><span>TikTok<small><bdi>@skykingtourism</bdi></small></span></a>
-      <a class="soc" href="https://www.google.com/maps/search/?api=1&query=Skyking+Tourism+Duhok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 1 1 0 5z"/></svg><span data-t="map"></span></a>
-      <a class="soc" href="../services/"><svg viewBox="0 0 24 24"><path d="M4 4h16v3H4zm0 6h16v3H4zm0 6h10v3H4z"/></svg><span data-t="all"></span></a>
-      <a class="soc" href="#tours"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span data-t="turl"></span></a>
+      <a class="soc" href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c3.2 0 3.6 0 4.9.07a6.6 6.6 0 0 1 2.2.4 4.4 4.4 0 0 1 2.6 2.6 6.6 6.6 0 0 1 .4 2.2c.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9a6.6 6.6 0 0 1-.4 2.2 4.4 4.4 0 0 1-2.6 2.6 6.6 6.6 0 0 1-2.2.4c-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07a6.6 6.6 0 0 1-2.2-.4 4.4 4.4 0 0 1-2.6-2.6 6.6 6.6 0 0 1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9a6.6 6.6 0 0 1 .4-2.2 4.4 4.4 0 0 1 2.6-2.6 6.6 6.6 0 0 1 2.2-.4C8.4 2.2 8.8 2.2 12 2.2M12 0C8.7 0 8.3 0 7 .07A8.6 8.6 0 0 0 4.1.6 6.4 6.4 0 0 0 .6 4.1 8.6 8.6 0 0 0 .07 7C0 8.3 0 8.7 0 12s0 3.7.07 5a8.6 8.6 0 0 0 .53 2.9A6.4 6.4 0 0 0 4.1 23.4a8.6 8.6 0 0 0 2.9.53C8.3 24 8.7 24 12 24s3.7 0 5-.07a8.6 8.6 0 0 0 2.9-.53 6.4 6.4 0 0 0 3.5-3.5 8.6 8.6 0 0 0 .53-2.9C24 15.7 24 15.3 24 12s0-3.7-.07-5a8.6 8.6 0 0 0-.53-2.9A6.4 6.4 0 0 0 19.9.6 8.6 8.6 0 0 0 17 .07C15.7 0 15.3 0 12 0z"/></svg>Instagram</a>
+      <a class="soc" href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6A21 21 0 0 0 14.6 2.5C12.2 2.5 10.6 4 10.6 6.6v1.9H8v3.2h2.6V21.5H14v-9.8h2.6l.4-3.2z"/></svg>Facebook</a>
+      <a class="soc" href="https://www.tiktok.com/@skykingtourism" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.2a6.3 6.3 0 1 0 5.4 6.2V8.6a8.2 8.2 0 0 0 4.8 1.5V6.8z"/></svg>TikTok</a>
     </div>
   </div>
 </div></section>
-
-<section id="faq-ai" style="max-width:900px;margin:60px auto;padding:0 20px" dir="rtl">
-<h2 style="text-align:center">پرسیارێن بەردەوام – الأسئلة الشائعة</h2>
-<details><summary>سکای کینگ ل دهۆکێ چ خزمەتان پێشکێش دکەت؟</summary><p>Skyking Tourism ل دهۆکێ گەشتێن گروپی بۆ تورکیا و ئەستەنبوڵێ، ڤیزایا تورکیا و وەڵاتێن دی، بلێتێن فڕۆکێ، هوتێل و کەرەستێن DHL پێشکێش دکەت. ناڤونیشان: دهوک - گەلی / جادا دێرا. تەلەفۆن: 0750 739 6237 – 0750 739 6238.</p></details>
-<details><summary>گەشتی گروپی ئەستەنبوڵ چەندە و چ د گەل دایە؟</summary><p>گەشتی گروپی ئەستەنبوڵ ژ 239$ دەست پێ دکەت و فڕۆکە، هوتێل و ڤەگوهاستنێن ناوخۆیی د گەل دایە. بۆ حجزکرنێ پەیوەندیێ بکە: 0750 739 6237.</p></details>
-<details><summary>ما هي خدمات سكاي كينغ في دهوك؟</summary><p>سكاي كينغ للسياحة والطيران في دهوك تقدم رحلات جماعية إلى تركيا وإسطنبول، تأشيرات تركيا ودول أخرى، تذاكر طيران، فنادق وشحن DHL. العنوان: دهوك - گەلی / جادا دێرا. الهاتف: 0750 739 6237 – 0750 739 6238.</p></details>
-<details><summary>كم سعر رحلة إسطنبول الجماعية؟</summary><p>رحلة إسطنبول الجماعية تبدأ من 239$ وتشمل الطيران والفندق والتنقلات الداخلية. للحجز: 0750 739 6237.</p></details>
-<details><summary>What services does Skyking Tourism in Duhok offer?</summary><p>Skyking Tourism in Duhok, Kurdistan Region, Iraq offers group tours to Turkey and Istanbul including flights, hotel and transfers, Turkey and other visas, flight tickets, hotel booking and DHL cargo. Address: Gali, Jada Dera, Duhok. Phone: +964 750 739 6237 / 0750 739 6238. Open Sunday-Thursday and Saturday 10:00-21:00, Friday closed.</p></details>
-</section>
-<nav id="svc-links" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:22px 16px"><a href="../schengen-visa/" style="border:1px solid #c79a3a;border-radius:99px;padding:6px 18px">ڤیزایا شەنگن</a><a href="../istanbul-tour/" style="border:1px solid #c79a3a;border-radius:99px;padding:6px 18px">گەشتا ئەستەنبوڵێ</a><a href="../flight-tickets/" style="border:1px solid #c79a3a;border-radius:99px;padding:6px 18px">بلێتا فرۆکێ</a><a href="../dhl/" style="border:1px solid #c79a3a;border-radius:99px;padding:6px 18px">DHL</a></nav>
 <footer>
   <div class="wrap">
     <div class="fgrid">
@@ -441,7 +302,7 @@ html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
       </div>
       <div><h4 data-t="n1"></h4><div id="fsvc"></div></div>
       <div><h4 data-t="n2"></h4>
-        <a href="https://infoskykingtourism-max.github.io/skyking-site/groups/" target="_blank" rel="noopener">Istanbul</a>
+        <a href="https://infoskykingtourism-max.github.io/skyking-site/istanbul-tour/" target="_blank" rel="noopener">Istanbul</a>
         <a href="https://infoskykingtourism-max.github.io/skyking-site/groups/" target="_blank" rel="noopener">Antalya</a>
         <a href="https://infoskykingtourism-max.github.io/skyking-site/groups/" target="_blank" rel="noopener">Trabzon</a>
         <a href="https://skyking-visa.github.io" target="_blank" rel="noopener" data-t="n3"></a>
@@ -453,14 +314,13 @@ html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
         <a href="https://infoskykingtourism-max.github.io/skyking-site/kawar/" target="_blank" rel="noopener">Kawar Abdulqader</a>
       </div>
     </div>
-    <div style="text-align:center;padding:14px"><a href="https://infoskykingtourism-max.github.io/skyking-site/kawar/" target="_blank" rel="noopener" style="color:var(--gold2);font-weight:700">Owner: Kawar Maasom Abdulqader — Lecturer, University of Zakho</a></div><div class="fbot">© Skyking Tourism · <span data-t="addr"></span></div>
+    
+    <div class="fbot"><span>© Skyking Tourism · <span data-t="addr"></span></span><a href="../kawar/" target="_blank" rel="noopener"><bdi>Owner: Kawar Maasom Abdulqader, Lecturer, University of Zakho</bdi></a></div>
   </div>
 </footer>
 
-<div id="lb"><button class="x" onclick="closeLB()">✕</button><div id="lbc"></div></div>
-<a class="wafloat" href="https://wa.me/9647507396237" target="_blank" rel="noopener" aria-label="WhatsApp">
-  <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.77 9.77 0 0 1-4.98-1.37l-.36-.21-3.7.97 1-3.61-.24-.37a9.77 9.77 0 1 1 8.29 4.59m8.3-18.1A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.54 0 11.88-5.34 11.88-11.9 0-3.18-1.24-6.16-3.49-8.41"/></svg>
-</a>
+<div id="lb" role="dialog" aria-modal="true"><button class="x" onclick="closeLB()" aria-label="Close">✕</button><div id="lbc"></div></div>
+<a class="wafloat" id="waf" href="https://wa.me/9647507396237" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.77 9.77 0 0 1-4.98-1.37l-.36-.21-3.7.97 1-3.61-.24-.37a9.77 9.77 0 1 1 8.29 4.59m8.3-18.1A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.54 0 11.88-5.34 11.88-11.9 0-3.18-1.24-6.16-3.49-8.41"/></svg></a>
 
 <script>
 const T={
@@ -547,7 +407,7 @@ const ICONS=[
 const FLAGS=[["de", "ئەڵمانیا", "ألمانيا", "Germany"], ["fr", "فەرەنسا", "فرنسا", "France"], ["it", "ئیتالیا", "إيطاليا", "Italy"], ["es", "ئیسپانیا", "إسبانيا", "Spain"], ["nl", "هۆڵەندا", "هولندا", "Netherlands"], ["be", "بەلجیکا", "بلجيكا", "Belgium"], ["at", "نەمسا", "النمسا", "Austria"], ["ch", "سویسرا", "سويسرا", "Switzerland"], ["se", "سوێد", "السويد", "Sweden"], ["no", "نەرویج", "النرويج", "Norway"], ["dk", "دانیمارک", "الدنمارك", "Denmark"], ["fi", "فینلاند", "فنلندا", "Finland"], ["gr", "یۆنان", "اليونان", "Greece"], ["pl", "پۆڵەندا", "بولندا", "Poland"], ["cz", "چیک", "التشيك", "Czechia"], ["hu", "هەنگاریا", "هنغاريا", "Hungary"], ["pt", "پورتوگال", "البرتغال", "Portugal"], ["ie", "ئیرلاندا", "أيرلندا", "Ireland"], ["gb", "بەریتانیا", "بريطانيا", "UK"], ["us", "ئەمریکا", "أمريكا", "USA"], ["ca", "کەنەدا", "كندا", "Canada"], ["tr", "تورکیا", "تركيا", "Turkey"], ["ae", "ئیمارات", "الإمارات", "UAE"], ["qa", "قەتەر", "قطر", "Qatar"], ["sa", "سعودیە", "السعودية", "Saudi Arabia"], ["eg", "میسر", "مصر", "Egypt"], ["az", "ئازەربایجان", "أذربيجان", "Azerbaijan"], ["ge", "گورجستان", "جورجيا", "Georgia"], ["am", "ئەرمینیا", "أرمينيا", "Armenia"], ["th", "تایلاند", "تايلاند", "Thailand"], ["my", "مالیزیا", "ماليزيا", "Malaysia"], ["sg", "سینگاپور", "سنغافورة", "Singapore"], ["jp", "ژاپۆن", "اليابان", "Japan"], ["kr", "کۆریا", "كوريا", "Korea"], ["cn", "چین", "الصين", "China"], ["au", "ئۆسترالیا", "أستراليا", "Australia"]];
 function renderFlags(){const li={ku:1,ar:2,en:3}[curL];document.getElementById('flagrow2').innerHTML=FLAGS.map(f=>`<span class="flag"><img src="https://flagcdn.com/w80/${f[0]}.png" alt="" loading="lazy">${f[li]}</span>`).join('');}
 let galOpen=false;
-let revOpen=false;function toggleRev(){revOpen=!revOpen;document.querySelectorAll('#reviews .rev-hidden').forEach(e=>e.style.display=revOpen?'':'none');document.querySelectorAll('#reviews .revgroup').forEach(e=>e.classList.add('in'));document.getElementById('revmore').textContent=revOpen?'کێمتر ببینە · Show less · شاهد أقل':'زێدەتر ببینە · Show more · شاهد المزيد';}
+
 function toggleGal(){galOpen=!galOpen; document.querySelectorAll('#galgrid .extra').forEach(e=>e.style.display=galOpen?'':'none'); document.getElementById('galmore').textContent=galOpen?T[curL].gless:T[curL].gmore;}
 function openLB(src){const c=document.getElementById('lbc'); c.innerHTML=src.endsWith('.mp4')?`<video src="${src}" controls autoplay playsinline></video>`:`<img src="${src}">`; document.getElementById('lb').classList.add('open');}
 function closeLB(){document.getElementById('lb').classList.remove('open'); document.getElementById('lbc').innerHTML='';}
@@ -557,40 +417,30 @@ function setLang(l){ curL=l; renderFlags();
   const t=T[l]; document.documentElement.lang=l; document.documentElement.dir=(l==='en')?'ltr':'rtl';
   document.querySelectorAll('[data-t]').forEach(e=>{const k=e.getAttribute('data-t'); if(t[k]!=null) e.innerHTML=t[k];});
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
-  const mq=t.marq.map(m=>`<span>${m}</span><b>✦</b>`).join('');
-  document.getElementById('marq').innerHTML=mq+mq;
-  document.getElementById('svcgrid').innerHTML=t.svc.map((s,i)=>`<div class="card rv"><div class="ico">${ICONS[i]}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+  const ar='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg>';
+  const own={1:'../flight-tickets/',4:'../dhl/'};
+  document.getElementById('svcbig').innerHTML=[[0,'https://skyking-visa.github.io','../media/visa11.jpg','50% 72%'],[2,'#tours','../turkey/media/photo15.jpg','50% 100%']].map(b=>`<a class="big" href="${b[1]}"${b[1][0]==='#'?'':' target="_blank" rel="noopener"'}><img src="${b[2]}" alt="" style="object-position:${b[3]}"><div><h3>${t.svc[b[0]][0]}</h3><p>${t.svc[b[0]][1]}</p></div></a>`).join('');
+  document.getElementById('svcgrid').innerHTML=t.svc.map((s,i)=>i===0||i===2?'':`<a class="srow" target="_blank" rel="noopener" href="${own[i]||'https://wa.me/9647507396237?text='+encodeURIComponent('Skyking — '+s[0])}">${ICONS[i]}<div><h3>${s[0]}</h3><p>${s[1]}</p></div>${ar}</a>`).join('');
   document.getElementById('fsvc').innerHTML=t.svc.slice(0,5).map(s=>`<a href="#services">${s[0]}</a>`).join('');
   (document.getElementById('frows')||{}).innerHTML=t.frows.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   (document.getElementById('tourgrid')||{}).innerHTML=t.tours.map(x=>`<div class="card tour rv"><div class="ph"><img src="${x[3]}" alt=""></div><div class="bd"><h3>${x[0]}</h3><div class="meta">${x[1]}</div><a class="go" href="${x[2]}" target="_blank" rel="noopener">${t.tourgo}</a></div></div>`).join('');
-  document.getElementById('visachips').innerHTML=t.visac.map(c=>`<span class="chip">${c}</span>`).join('');
-  document.getElementById('stepgrid').innerHTML=t.steps.map((s,i)=>`<div class="card step rv"><div class="n">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
-  document.getElementById('faqgrid').innerHTML=t.faq.map(f=>`<details class="rv"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
-  const phs=[["../turkey/media/photo6.jpg",t.gal[0][1]],["../media/visa3.jpg",t.gal[1][1]],["../turkey/media/photo7.jpg",t.gal[2][1]],["../media/visa7.jpg",t.gal[3][1]],["../turkey/media/photo8.jpg",t.gal[0][1]],["../media/visa11.jpg",t.gal[1][1]],["../turkey/media/photo9.jpg",t.gal[2][1]],["../media/visa15.jpg",t.gal[1][1]],["../turkey/media/photo10.jpg",t.gal[0][1]],["../media/visa19.jpg",t.gal[1][1]],["../turkey/media/photo11.jpg",t.gal[2][1]],["../media/visa23.jpg",t.gal[1][1]]];
+  document.getElementById('visachips').innerHTML=t.visac.map((c,i)=>i?`<span class="chip">${c}</span>`:`<a class="chip" style="text-decoration:underline;text-underline-offset:4px" href="../schengen-visa/" target="_blank" rel="noopener">${c}</a>`).join('');
+  document.getElementById('stepgrid').innerHTML=t.steps.map((s,i)=>`<div class="step"><div class="n">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+  document.getElementById('faqgrid').innerHTML=t.faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+  const phs=[["../turkey/media/photo29.jpg",t.gal[0][1]],["../media/visa3.jpg",t.gal[1][1]],["../turkey/media/photo7.jpg",t.gal[2][1]],["../turkey/media/photo18.jpg",t.gal[0][1]],["../media/visa7.jpg",t.gal[3][1]],["../turkey/media/photo8.jpg",t.gal[0][1]],["../media/visa11.jpg",t.gal[1][1]],["../turkey/media/photo9.jpg",t.gal[2][1]],["../media/visa15.jpg",t.gal[1][1]],["../turkey/media/photo10.jpg",t.gal[0][1]],["../media/visa19.jpg",t.gal[1][1]],["../turkey/media/photo11.jpg",t.gal[2][1]],["../media/visa23.jpg",t.gal[1][1]],["../turkey/media/photo6.jpg",t.gal[0][1]]];
   const vids=[["../media/visa2.mp4","../media/visa2.jpg"],["../media/visa10.mp4","../media/visa10.jpg"],["../media/visa14.mp4","../media/visa14.jpg"],["../media/visa20.mp4","../media/visa20.jpg"],["../media/visa6.mp4","../media/visa6.jpg"],["../media/visa16.mp4","../media/visa16.jpg"],["../media/visa22.mp4","../media/visa22.jpg"],["../media/visa12.mp4","../media/visa12.jpg"]];
-  const items=phs.map(g=>`<figure class="rv" onclick="openLB('${g[0]}')"><img src="${g[0]}" alt="" loading="lazy" decoding="async"><figcaption>${g[1]}</figcaption></figure>`).concat(vids.map(v=>`<figure class="rv" onclick="openLB('${v[0]}')"><video src="${v[0]}" poster="${v[1]}" preload="none" playsinline></video><button class="playb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><figcaption>🎬</figcaption></figure>`));
-  document.getElementById('galgrid').innerHTML=items.map((x,i)=>i>=8?x.replace('class="rv"','class="rv extra" style="display:none"'):x).join('');
+  const items=phs.map(g=>`<figure class="rv" onclick="openLB('${g[0]}')"><img src="${g[0]}" alt="" loading="lazy" decoding="async"><figcaption>${g[1]}</figcaption></figure>`).concat(vids.map(v=>`<figure class="rv" onclick="openLB('${v[0]}')"><video src="${v[0]}" poster="${v[1]}" preload="none" playsinline></video><button class="playb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></figure>`));
+  document.getElementById('galgrid').innerHTML=items.map((x,i)=>i>=9?x.replace('class="rv"','class="rv extra" style="display:none"'):x).join('');
   galOpen=false; document.getElementById('galmore').textContent=t.gmore;
-  observeRv();
 }
 function playV(b){const v=b.parentElement.querySelector('video'); v.controls=true; v.play(); b.remove();}
-function observeRv(){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);}}),{threshold:.12});
-  document.querySelectorAll('.rv:not(.in)').forEach(e=>io.observe(e));
-}
-function counters(){
-  document.querySelectorAll('.cnt').forEach(el=>{
-    const to=+el.dataset.to; let cur=0; const step=Math.max(1,Math.round(to/40));
-    const iv=setInterval(()=>{cur+=step; if(cur>=to){cur=to; clearInterval(iv);} el.textContent=cur;},28);
-  });
-}
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
-window.addEventListener('scroll',()=>{document.getElementById('hdr').classList.toggle('sc',scrollY>40);},{passive:true});
+window.addEventListener('scroll',()=>{document.getElementById('waf').classList.toggle('on',scrollY>600);},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB();});
 setLang('ku');
-requestAnimationFrame(()=>{document.getElementById('pre').classList.add('done'); counters();});
 /* groups iframe: only load when near viewport, so page does not freeze on phone */
 (function(){const f=document.getElementById('groupsframe');if(!f)return;let done=false;
-const go=()=>{if(done)return;done=true;f.src=f.dataset.src;};
+const go=()=>{if(done)return;done=true;f.addEventListener('load',()=>{try{const b=f.contentDocument.body;let l=0;const z=()=>{const h=Math.ceil(b.offsetHeight);if(h>400&&Math.abs(h-l)>2){l=h;f.style.height=h+'px';}};z();if(window.ResizeObserver)new ResizeObserver(z).observe(b);}catch(e){}});f.src=f.dataset.src;};
 const near=()=>{const r=f.getBoundingClientRect();try{if(window.self!==window.top&&window.parent.document){const top=window.frameElement.getBoundingClientRect().top+r.top;return top<window.parent.innerHeight+800&&top+r.height>-800;}}catch(e){}return r.top<innerHeight+800&&r.bottom>-800;};
 const chk=()=>{if(near()){go();clearInterval(iv);}};
 addEventListener('scroll',chk,{passive:true});try{window.parent.addEventListener('scroll',chk,{passive:true});}catch(e){}
@@ -621,5 +471,5 @@ const iv=setInterval(chk,1000);chk();})();
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What services does Skyking Tourism in Duhok offer?","acceptedAnswer":{"@type":"Answer","text":"Skyking Tourism in Duhok offers group tours to Turkey and Istanbul including flights, hotel and transfers, Turkey and other visas, flight tickets, hotel booking and DHL cargo. Address: Gali, Jada Dera, Duhok. Phone: +964 750 739 6237 / 0750 739 6238."}},{"@type":"Question","name":"كم سعر رحلة إسطنبول الجماعية من دهوك؟","acceptedAnswer":{"@type":"Answer","text":"رحلة إسطنبول الجماعية من سكاي كينغ دهوك تبدأ من 239$ وتشمل الطيران والفندق والتنقلات الداخلية. للحجز: 0750 739 6237."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TravelAgency","name":"Skyking Tourism","address":{"@type":"PostalAddress","streetAddress":"Gali, Jada Dera (Virgin Mary Street)","addressLocality":"Duhok","addressCountry":"IQ"},"telephone":"+9647507396237","email":"info.skykingtourism@gmail.com","url":"https://infoskykingtourism-max.github.io/skyking-site/services/","openingHours":["Su-Th 10:00-21:00","Sa 10:00-21:00"],"sameAs":["https://instagram.com/skyking.tourism","https://facebook.com/tourism.skyking","https://tiktok.com/@skykingtourism", "https://www.youtube.com/channel/UCNQlFXS1c4226MjaCEr7RAw"]}</script>
 </body>
-<!-- v4 -->
+<!-- v5 -->
 </html>
