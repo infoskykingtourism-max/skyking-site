@@ -2540,7 +2540,8 @@ function heroDest(v){ const im=document.getElementById("hdest"); let src="";
   const C=["#F5C04A","#FFE08A","#ffffff","#F5A11C","#7FD3F7","#FF7A9A"];
   function boom(){ const cx=c.width*(.12+Math.random()*.76), cy=c.height*(.12+Math.random()*.4), col=C[Math.random()*C.length|0], n=46;
     for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, v=(1.2+Math.random()*2.2)*devicePixelRatio; P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col}); } }
-  let last=0; (function loop(t){ if(document.hidden){ requestAnimationFrame(loop); return; }
+  let last=0, seen=true; if(window.IntersectionObserver) new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;}).observe(c);
+  (function loop(t){ if(document.hidden||!seen){ requestAnimationFrame(loop); return; }
     if(t-last>900){ boom(); last=t; }
     x.clearRect(0,0,c.width,c.height);
     P=P.filter(p=>p.l>0); for(const p of P){ p.x+=p.vx; p.y+=p.vy; p.vy+=.035*devicePixelRatio; p.vx*=.985; p.l-=.012; x.globalAlpha=Math.max(p.l,0); x.fillStyle=p.c; x.beginPath(); x.arc(p.x,p.y,1.8*devicePixelRatio,0,7); x.fill(); }
@@ -2855,6 +2856,37 @@ document.addEventListener('click',function(e){
 (function(){var base="vid/";
 var lists=[["video1.mp4","video2.mp4","video3.mp4","video4.mp4","video5.mp4","video6.mp4"],["video7.mp4","video8.mp4","video9.mp4","video10.mp4","video11.mp4","video12.mp4"],["video13.mp4","video14.mp4","video15.mp4","video16.mp4","video17.mp4","video18.mp4"]];
 document.querySelectorAll(".hv").forEach(function(v,i){var k=0;function play(){v.src=base+lists[i][k%lists[i].length];k++;v.play().catch(function(){});}v.addEventListener("ended",play);v.addEventListener("error",play);play();});})();
+</script>
+<script>
+/* videos and fireworks run only while they are on screen */
+(function(){
+  if(!window.IntersectionObserver)return;
+  document.querySelectorAll(".hv").forEach(function(v){
+    new IntersectionObserver(function(es){es.forEach(function(x){ if(x.isIntersecting){v.play().catch(function(){});} else v.pause(); });}).observe(v);
+  });
+})();
+/* shown inside the services page: grow to full height (no inner scroll) and open taps in the full page */
+(function(){
+  var F; try{F=window.frameElement;}catch(e){return;}
+  if(!F||F.id!=="groupsframe")return;
+  var st=document.createElement("style");
+  st.textContent="html,body{overflow:hidden}body{padding-bottom:0!important;min-height:0!important}#welcome{display:none!important}";
+  document.head.appendChild(st);
+  var last=0;
+  function fit(){var h=Math.ceil(document.body.offsetHeight);if(h>200&&Math.abs(h-last)>1){last=h;F.style.height=h+"px";}}
+  fit(); addEventListener("load",fit);
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
+  var full=location.href.split("#")[0];
+  window.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("a,button,[role=button],.photos"):null;
+    if(!t||t.closest(".lang"))return;
+    var h=t.tagName==="A"?t.getAttribute("href")||"":"";
+    if(h&&h.charAt(0)!=="#"&&(t.target==="_blank"||/^(tel|mailto):/.test(h)))return;
+    if(t.matches("button.price"))return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    window.top.location.href=h?(h.charAt(0)==="#"?full+h:t.href):full;
+  },true);
+})();
 </script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <meta property="og:title" content="Skyking Tourism">
 <meta property="og:image" content="https://infoskykingtourism-max.github.io/skyking-site/img/sk-og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--navy:#081630;--navy2:#0e2450;--gold:#c79a3a;--gold2:#f0d27a;--ink:#101c33;--mut:#5c6a86;--bg:#f5f7fb;--line:#e2e9f4}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -267,6 +267,10 @@ footer h4,footer a{text-align:start}
  footer{padding-bottom:96px}
  .visa-band:after{opacity:.22;width:260px;height:260px}
 }
+@media(max-width:980px){
+ header.sc,.badge,.stat,.btn.ghost{backdrop-filter:none}
+ header.sc{background:rgba(8,22,48,.98)}
+}
 @media(max-width:430px){
  .logo small{display:none}
  .logo b{font-size:15px;white-space:nowrap}
@@ -347,7 +351,7 @@ html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
 
 <section id="tours"><div class="wrap">
   <div class="shead rv"><div class="kick">SKYKING GROUPS</div><h2 data-t="toh"></h2></div>
-  <iframe id="groupsframe" data-src="https://infoskykingtourism-max.github.io/skyking-site/groups/" style="width:100%;height:1400px;border:0;border-radius:24px;background:#0D1F3C" loading="lazy" title="Skyking Groups"></iframe>
+  <iframe id="groupsframe" scrolling="no" data-src="https://infoskykingtourism-max.github.io/skyking-site/groups/" style="width:100%;height:1640px;border:0;border-radius:24px;background:#0D1F3C" loading="lazy" title="Skyking Groups"></iframe>
 </div></section>
 
 <section id="visa"><div class="wrap">
@@ -356,7 +360,7 @@ html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
     <p style="color:#dbe6fb;max-width:700px;margin-top:8px" data-t="vip"></p>
     <div class="chips" id="visachips"></div>
     <a class="btn gold" href="https://skyking-visa.github.io" target="_blank" rel="noopener" data-t="vib"></a>
-    <div class="vstrip"><img src="../media/visa1.jpg" alt="" onclick="openLB('../media/visa1.jpg')"><img src="../media/visa3.jpg" alt="" onclick="openLB('../media/visa3.jpg')"><img src="../media/visa5.jpg" alt="" onclick="openLB('../media/visa5.jpg')"><img src="../media/visa7.jpg" alt="" onclick="openLB('../media/visa7.jpg')"><img src="../media/visa9.jpg" alt="" onclick="openLB('../media/visa9.jpg')"><img src="../media/visa11.jpg" alt="" onclick="openLB('../media/visa11.jpg')"><img src="../media/visa13.jpg" alt="" onclick="openLB('../media/visa13.jpg')"><img src="../media/visa15.jpg" alt="" onclick="openLB('../media/visa15.jpg')"><img src="../media/visa17.jpg" alt="" onclick="openLB('../media/visa17.jpg')"><img src="../media/visa19.jpg" alt="" onclick="openLB('../media/visa19.jpg')"><img src="../media/visa21.jpg" alt="" onclick="openLB('../media/visa21.jpg')"><img src="../media/visa23.jpg" alt="" onclick="openLB('../media/visa23.jpg')"></div>
+    <div class="vstrip"><img src="../media/visa1.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa1.jpg')"><img src="../media/visa3.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa3.jpg')"><img src="../media/visa5.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa5.jpg')"><img src="../media/visa7.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa7.jpg')"><img src="../media/visa9.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa9.jpg')"><img src="../media/visa11.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa11.jpg')"><img src="../media/visa13.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa13.jpg')"><img src="../media/visa15.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa15.jpg')"><img src="../media/visa17.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa17.jpg')"><img src="../media/visa19.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa19.jpg')"><img src="../media/visa21.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa21.jpg')"><img src="../media/visa23.jpg" alt="" loading="lazy" decoding="async" onclick="openLB('../media/visa23.jpg')"></div>
   </div>
 </div></section>
 
@@ -364,7 +368,7 @@ html.emb #lb img,html.emb #lb video{max-height:calc(var(--lbh,100vh)*.88)}
 <section id="world"><div class="wrap">
   <div class="shead rv"><div class="kick">WORLDWIDE</div><h2 data-t="woh"></h2><p data-t="wop"></p></div>
   <div class="mapband rv">
-    <div class="mapwrap"><img class="wmap" src="../img/world-map.png" alt="World map">
+    <div class="mapwrap"><img class="wmap" loading="lazy" src="../img/world-map.png" alt="World map">
     </div>
     <div class="flags" id="flagrow2"></div>
   </div>
@@ -568,7 +572,7 @@ function setLang(l){ curL=l; renderFlags();
   document.getElementById('faqgrid').innerHTML=t.faq.map(f=>`<details class="rv"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
   const phs=[["../turkey/media/photo6.jpg",t.gal[0][1]],["../media/visa3.jpg",t.gal[1][1]],["../turkey/media/photo7.jpg",t.gal[2][1]],["../media/visa7.jpg",t.gal[3][1]],["../turkey/media/photo8.jpg",t.gal[0][1]],["../media/visa11.jpg",t.gal[1][1]],["../turkey/media/photo9.jpg",t.gal[2][1]],["../media/visa15.jpg",t.gal[1][1]],["../turkey/media/photo10.jpg",t.gal[0][1]],["../media/visa19.jpg",t.gal[1][1]],["../turkey/media/photo11.jpg",t.gal[2][1]],["../media/visa23.jpg",t.gal[1][1]]];
   const vids=[["../media/visa2.mp4","../media/visa2.jpg"],["../media/visa10.mp4","../media/visa10.jpg"],["../media/visa14.mp4","../media/visa14.jpg"],["../media/visa20.mp4","../media/visa20.jpg"],["../media/visa6.mp4","../media/visa6.jpg"],["../media/visa16.mp4","../media/visa16.jpg"],["../media/visa22.mp4","../media/visa22.jpg"],["../media/visa12.mp4","../media/visa12.jpg"]];
-  const items=phs.map(g=>`<figure class="rv" onclick="openLB('${g[0]}')"><img src="${g[0]}" alt=""><figcaption>${g[1]}</figcaption></figure>`).concat(vids.map(v=>`<figure class="rv" onclick="openLB('${v[0]}')"><video src="${v[0]}" poster="${v[1]}" preload="none" playsinline></video><button class="playb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><figcaption>🎬</figcaption></figure>`));
+  const items=phs.map(g=>`<figure class="rv" onclick="openLB('${g[0]}')"><img src="${g[0]}" alt="" loading="lazy" decoding="async"><figcaption>${g[1]}</figcaption></figure>`).concat(vids.map(v=>`<figure class="rv" onclick="openLB('${v[0]}')"><video src="${v[0]}" poster="${v[1]}" preload="none" playsinline></video><button class="playb"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><figcaption>🎬</figcaption></figure>`));
   document.getElementById('galgrid').innerHTML=items.map((x,i)=>i>=8?x.replace('class="rv"','class="rv extra" style="display:none"'):x).join('');
   galOpen=false; document.getElementById('galmore').textContent=t.gmore;
   observeRv();
@@ -586,9 +590,8 @@ function counters(){
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 window.addEventListener('scroll',()=>{document.getElementById('hdr').classList.toggle('sc',scrollY>40);},{passive:true});
-setTimeout(()=>{document.getElementById('pre').classList.add('done'); counters();},2600);
 setLang('ku');
-window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('pre').classList.add('done'); counters();},650);});
+requestAnimationFrame(()=>{document.getElementById('pre').classList.add('done'); counters();});
 /* groups iframe: only load when near viewport, so page does not freeze on phone */
 (function(){const f=document.getElementById('groupsframe');if(!f)return;let done=false;
 const go=()=>{if(done)return;done=true;f.src=f.dataset.src;};
