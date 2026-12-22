@@ -552,6 +552,98 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 .pv figcaption{position:absolute;bottom:16px;left:24px;right:24px;background:#fff;color:#0d1b36;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;box-shadow:0 12px 30px rgba(5,12,26,.25)}
 .art .acts.wv{display:flex;flex-wrap:wrap}
 .art .acts.wv>*{flex:1 1 42%;white-space:nowrap;justify-content:center;text-align:center}
+
+/* ===== v3: sade ve resmi duzen (Aralik 2026) ===== */
+.kick[data-n],.kick[data-t=bio],.kick[data-t=edk]{display:none}
+.sh h2{margin-top:0}.livesec .sh h2{margin-top:12px}
+/* giris */
+.hero::before{display:none}
+.hero .chips{gap:0;flex-direction:column;margin-top:30px;border-top:1px solid rgba(255,255,255,.16);max-width:460px}
+.hero .chips span{border:0;border-bottom:1px solid rgba(255,255,255,.16);border-radius:0;background:none;padding:10px 0;font-size:14.5px;font-weight:500}
+.portrait::before{display:none}
+@media(min-width:861px){
+ .hero .wrap{position:static;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);padding-block:76px 72px;min-height:640px}
+ .hero .wrap>div{position:relative;z-index:2}
+ .portrait{position:absolute;z-index:1;inset-block:0;inset-inline-end:0;width:48%;margin:0}
+ .portrait>img{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;object-position:50% 78%!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
+ html[dir=rtl] .portrait>img{-webkit-mask-image:linear-gradient(270deg,transparent,#000 34%);mask-image:linear-gradient(270deg,transparent,#000 34%)}
+ .portrait .livebub{inset-inline-end:36px;top:36px;width:150px;height:150px}
+ .portrait .plate{inset-inline:auto 36px;bottom:32px}
+}
+/* sayilar */
+.stats{margin-top:0;background:#07142a;border-top:1px solid rgba(228,199,125,.4)}
+.stats .box{background:none;border:0;border-radius:0;box-shadow:none}
+.stat{padding:26px 10px}.stat b{color:#fff}.stat small{color:#b5c1d8}
+.stat+.stat::before{background:rgba(255,255,255,.16)}
+/* hakkimda */
+.aphoto::before{display:none}
+/* gorevler, egitim, dersler: kutusuz */
+.ti .card,.sec.alt .ti .card{background:none;border:0;box-shadow:none;padding:4px 0 14px}
+.crs{gap:0;border-top:1px solid var(--line2)}
+.cr{background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;box-shadow:none;padding:14px 0}
+.cr .n{display:none}
+/* yayinlar */
+.wall{margin:0 0 26px}.wall img{width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;border-radius:14px}
+.wall figcaption{margin-top:10px;font-size:14.5px;color:var(--mut)}
+.arts{gap:0 56px}
+.art,.art:hover{border:0;border-top:1px solid var(--line2);border-radius:0;box-shadow:none;background:none;padding:24px 0;transform:none;align-content:start}
+.art{grid-template-columns:112px minmax(0,1fr)}.fp{width:112px}
+.art>.acts,.art .acts.wv{display:flex;flex-wrap:wrap;gap:8px}
+.art>.acts .ab,.art .acts.wv>*{flex:0 0 auto;overflow:visible;justify-content:center;min-height:40px}
+.pmore{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 24px;padding-top:24px;border-top:1px solid var(--line2)}
+.pmore button{font-weight:700;font-size:14.5px;color:var(--navy);border:1.5px solid var(--navy);border-radius:999px;padding:11px 24px;min-height:46px}
+.pmore button:hover{background:var(--navy);color:#fff}
+.pmore a{font-size:14.5px;font-weight:600;color:var(--navy);text-underline-offset:4px;padding:10px 0}
+/* yana kayan seritler */
+.cfl,.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:18px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;align-items:flex-start;-webkit-overflow-scrolling:touch}
+.cfl .cf{flex:0 0 350px;scroll-snap-align:start;align-content:start;box-shadow:none}
+.cf .ic{display:none}.cf{grid-template-columns:1fr}
+/* kitaplar */
+.bkhero{margin:0 0 34px}.bkhero img{width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;object-position:50% 34%;border-radius:14px}
+.books{grid-template-columns:repeat(6,1fr);gap:34px 22px}
+.bk,.bk:hover{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;transform:none}
+.bk .cv{background:none;aspect-ratio:3/4;padding:0}
+.bk .cv img{inset:0;width:100%;height:100%;object-position:50% 100%;filter:drop-shadow(0 10px 14px rgba(10,27,54,.25))}
+.bk .bi{border:0;padding:16px 0 0}
+/* belgeler */
+.hon,.hr{box-shadow:none}
+.hons{grid-template-columns:repeat(4,1fr)}
+.hr{background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:14px 0}
+.honl{gap:0 56px;margin-top:26px;border-top:1px solid var(--line2)}
+.lgr{background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:10px 0 14px}.lngs{gap:0}
+@media(max-width:1100px){.books{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:860px){
+ .hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-block:0 34px}
+ .portrait{order:-1;width:auto;margin:0 calc(-1*max(22px,env(safe-area-inset-left,0px)));justify-self:auto}
+ .portrait>img{border-radius:0;box-shadow:none;aspect-ratio:1/1;max-height:62vh;object-position:50% 90%!important;-webkit-mask-image:linear-gradient(#000 48%,transparent 88%);mask-image:linear-gradient(#000 48%,transparent 88%)}
+ .portrait .plate{display:none}
+ .portrait .livebub{width:104px;height:104px;top:18px;inset-inline-end:20px}
+ .hero .wrap>div{position:relative;z-index:2;margin-top:-64px}
+ .hero .eyebrow{font-size:12px;letter-spacing:1.4px}.hero .eyebrow::before{width:24px}
+ .stats .wrap{padding-inline:8px}
+ .stats .box{grid-template-columns:repeat(5,1fr)}
+ .stat:nth-child(n){border:0;padding:18px 4px;grid-column:auto}
+ .stat::before,.stat:nth-child(4)::before{display:block}
+ .stat b,.stats .stat b{font-size:26px}.stat small{font-size:11.5px;line-height:1.3;margin-top:6px}
+ .sec{padding:52px 0}
+ .facts{grid-template-columns:1fr 1fr;gap:0 18px}.facts dd{font-size:15px;line-height:1.4}
+ .cols2,.cols3{gap:36px}
+ .wall img{aspect-ratio:16/9}
+ .art{grid-template-columns:84px minmax(0,1fr);gap:16px;padding:22px 0}.fp{width:84px}
+ .art h3{font-size:17px}.sum{display:none}
+ .art>.acts,.art .acts.wv{display:grid;grid-template-columns:1fr 1fr}
+ .art>.acts .ab{min-height:44px;width:100%;font-size:13.5px;text-align:center}
+ .art>.acts .ab:last-child:nth-child(odd){grid-column:1/-1}
+ .cfl,.books,.hons{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-22px;padding:4px 22px 18px;scroll-padding-inline:22px;scrollbar-width:none}
+ .cfl::-webkit-scrollbar,.books::-webkit-scrollbar,.hons::-webkit-scrollbar{display:none}
+ .cfl .cf{flex:0 0 min(300px,80%);scroll-snap-align:start}
+ .books .bk{flex:0 0 142px;scroll-snap-align:start}
+ .hons .hon{flex:0 0 min(270px,74%);scroll-snap-align:start}
+ .bkhero{margin-bottom:24px}.bkhero img{aspect-ratio:4/3;object-position:60% 40%}
+ .ti{gap:14px}
+ .hero .ctas .btn{white-space:nowrap;padding-inline:12px;font-size:14px}
+ .wafab{transition:opacity .2s,visibility .2s}.wafab.off{opacity:0;visibility:hidden}
+}
 </style>
 </head>
 <body>
@@ -585,7 +677,6 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 
 <div class="stats"><div class="wrap"><div class="box" id="stats"></div></div></div>
 
-<section class="sec" id="works2026"><div class="wrap"><figure style="margin:0"><img src="works2026.jpg" alt="Kawar Maasom Abdulqader — Zaho Üniversitesi • 2026" loading="lazy" style="width:100%;border-radius:18px;display:block"><figcaption style="text-align:center;margin-top:12px">Öğrenmeye, öğretmeye ve yazmaya devam… 📚</figcaption></figure></div></section>
 <section class="livesec" id="live">
  <div class="wrap"><div class="sh rv"><span class="kick"><span class="lv" style="margin-inline-end:4px"><i></i><span data-t="live"></span></span></span><h2 data-t="lvh"></h2><p data-t="lvl"></p></div></div>
  <div class="reels" id="reels"></div>
@@ -615,6 +706,7 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
 
 <section class="sec" id="publications"><div class="wrap">
  <div class="sh rv"><span class="kick" data-n="2"></span><h2 id="pubh"></h2><p data-t="publ"></p></div>
+ <figure class="wall rv" id="works2026"><img src="works2026.jpg" alt="Kawar Maasom Abdulqader — Zaho Üniversitesi • 2026" loading="lazy" width="1640" height="924"><figcaption lang="tr" dir="auto">Öğrenmeye, öğretmeye ve yazmaya devam…</figcaption></figure>
  <div class="tools rv">
   <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off"></label>
   <div class="chips" id="yrs"></div>
@@ -622,12 +714,14 @@ html[dir=rtl] .lv{letter-spacing:0;font-size:12px}
   <span class="cnt" id="cnt" aria-live="polite"></span>
  </div>
  <div class="arts" id="pubs"></div>
+ <div class="pmore"><button type="button" id="pmore"></button><a href="yayin/">Yayınlar / Publications</a></div>
  <a href="sozluk/" dir="ltr" style="display:block;margin:22px 0;padding:20px 22px;border-radius:14px;background:#0a1b36;color:#fff;text-decoration:none;border:1px solid #c6a14b"><b style="display:block;font:700 20px/1.3 var(--serif);color:#e4c77d">Türkçe–Kürtçe Ortak Kelimeler →</b><span style="font-size:15px">45 kelime, anlamları ve ses farklarıyla · Turkish–Kurdish shared words</span></a>
  <div class="cfs"><h3 class="sub" data-t="cfh"></h3><div class="cfl" id="cfl"></div></div>
 </div></section>
 
 <section class="sec alt" id="books"><div class="wrap">
  <div class="sh rv"><span class="kick" data-n="3"></span><h2 id="bkh"></h2><p data-t="bkl"></p></div>
+ <figure class="bkhero rv"><img src="kutuphane.jpg" alt="Kawar Maasom Abdulqader" loading="lazy" width="1600" height="1066"></figure>
  <div class="books" id="bks"></div>
 </div></section>
 
@@ -816,7 +910,7 @@ T.ar.about+=" تخرجت الأول على قسم اللغة التركية في
 T.fa.about+=" رتبه اول گروه زبان ترکی دانشگاه زاخو شدم. همچنین مترجم رسمی سوگندخورده ترکی، عربی و کردی هستم.";T.fa.tags.splice(1,0,"مترجم رسمی (ترکی – عربی – کردی) ⚖️","رتبه اول گروه 🎓");T.fa.jobs.push(["2024–","مترجم رسمی و کارشناس سوگندخورده","شورای قضایی اقلیم کردستان · دادگاه‌های دهوک – زاخو"]);
 T.ku.tags=["مامۆستا ل زانکۆیا زاخۆ 📚","خودانێ کۆمپانیا سکای کینگ توریزم ✈️"];
 BK[9][3]=[14,7];
-const CFX={"ChatGPT ile Dil Öğrenimi: Öğrenciler İçin Bir Değerlendirme":{pdf:"KA-2025-Bildiri-ICOTFL-ChatGPT.pdf",doi:"10.5281/zenodo.25496098",pg:"icotfl-2025-chatgpt",docs:[["📩 Kabul / Acceptance","KA-2025-ICOTFL-Kabul-Mektubu.pdf"],["📅 Program","KA-2025-ICOTFL-Kongre-Programi.pdf"]]},"Türkiye Türkçesi ile Behdînî Kürtçesi Atasözlerinin Karşılaştırmalı Biçimde İncelenmesi":{pdf:"KA-2022-Bildiri-Turkce-Behdini-Atasozleri.pdf",doi:"10.5281/zenodo.25496121",pg:"kurdish-folklore-2022-atasozleri",cert:"cert-kurdish-folklore-2022.jpg"}};
+const CFX={"ChatGPT ile Dil Öğrenimi: Öğrenciler İçin Bir Değerlendirme":{pdf:"KA-2025-Bildiri-ICOTFL-ChatGPT.pdf",doi:"10.5281/zenodo.25496098",pg:"icotfl-2025-chatgpt",docs:[["Kabul / Acceptance","KA-2025-ICOTFL-Kabul-Mektubu.pdf"],["Program","KA-2025-ICOTFL-Kongre-Programi.pdf"]]},"Türkiye Türkçesi ile Behdînî Kürtçesi Atasözlerinin Karşılaştırmalı Biçimde İncelenmesi":{pdf:"KA-2022-Bildiri-Turkce-Behdini-Atasozleri.pdf",doi:"10.5281/zenodo.25496121",pg:"kurdish-folklore-2022-atasozleri",cert:"cert-kurdish-folklore-2022.jpg"}};
 const PSLUG=["lotus-2025", "kebd-2025", "jhed-2025-self-confidence", "jallr-2025", "dada-2024", "isss-2024-role-of-english", "jhed-2024-key-problems", "korkut-ata-2024", "bje-2024", "isss-2024-ev-odevleri", "turan-sam-2024"];
 const PDFS=["KA-2025-Lotus-Yabanci-Dil-Kaygisi.pdf","KA-2025-KEBD-Yazma-Egitimi.pdf","KA-2025-JHED-Self-Confidence.pdf","KA-2025-JALLR-Lexical-Transitions.pdf","KA-2024-DADA-Kod-Degistirme.pdf","KA-2024-ISSS-Role-of-English.pdf","KA-2024-JHED-Key-Problems.pdf","KA-2024-KorkutAta-Ingilizce-Bolumu-Zorluklar.pdf","KA-2024-BJE-Semantic-Shift.pdf","KA-2024-ISSS-Ev-Odevleri.pdf","KA-2024-TURANSAM-Yazma-Dinleme-Konusma.pdf"];
 const FP=P.map(()=>true); // articles with a real scanned first page
@@ -929,12 +1023,13 @@ function timeline(id,rows,logos){const box=$(id);box.innerHTML="";rows.forEach((
 
 function apaBtn(row,txt,wrap){const ref=el("span","ref",txt);ref.hidden=true;const b=el("button","ab",T[L].apa);b.type="button";b.onclick=()=>{copy(txt,b,()=>T[L].apa);ref.hidden=false};row.appendChild(b);return ref}
 
+let pAll=false;const PM={tr:["Tüm makaleleri göster","Daha az göster"],en:["Show all articles","Show fewer"],ku:["هەمی ڤەکۆلینان نیشان بدە","کێمتر نیشان بدە"],ar:["عرض كل المقالات","عرض أقل"],fa:["نمایش همهٔ مقاله‌ها","نمایش کمتر"]};
 function renderPubs(){const t=T[L],q=$("q").value.trim().toLocaleLowerCase("tr");
  const yrs=[...new Set(P.map(p=>p[0]))].sort().reverse();
  const yb=$("yrs");yb.innerHTML="";[["all",t.all]].concat(yrs.map(y=>[y,y])).forEach(([v,l])=>{const b=el("button","chip",l);b.type="button";b.setAttribute("aria-pressed",v===fy);b.onclick=()=>{fy=v;renderPubs()};yb.appendChild(b)});
  const lb=$("pl");lb.innerHTML="";[["all",t.all],["tr",t.ltr],["en",t.len]].forEach(([v,l])=>{const b=el("button","chip",l);b.type="button";b.setAttribute("aria-pressed",v===fl);b.onclick=()=>{fl=v;renderPubs()};lb.appendChild(b)});
  const box=$("pubs");box.innerHTML="";let n=0;
- P.forEach((p,i)=>{const [y,ti,j,u,lg]=p;if(fy!=="all"&&y!==fy)return;if(fl!=="all"&&lg!==fl)return;if(q&&!(ti+" "+j).toLocaleLowerCase("tr").includes(q))return;n++;
+ P.forEach((p,i)=>{const [y,ti,j,u,lg]=p;if(fy!=="all"&&y!==fy)return;if(fl!=="all"&&lg!==fl)return;if(q&&!(ti+" "+j).toLocaleLowerCase("tr").includes(q))return;n++;if(!pAll&&!q&&fy==="all"&&fl==="all"&&n>4)return;
   const a=el("article","art");
   const jn=j.split(",")[0].replace(/\s*\(.*?\)\s*$/,"").trim(),rest=j.slice(j.split(",")[0].length).replace(/^,\s*/,"");
   if(FP[i]){const f=el("button","fp");f.type="button";f.setAttribute("aria-label",t.first+": "+ti);const im=el("img");im.src="a"+(i+1)+".jpg?v=3";im.alt=t.first+" – "+ti;im.loading="lazy";f.appendChild(im);f.onclick=()=>openLB([{src:"a"+(i+1)+".jpg?v=3",cap:ti,link:u,linkText:t.open}],0);a.appendChild(f)}
@@ -944,11 +1039,12 @@ function renderPubs(){const t=T[L],q=$("q").value.trim().toLocaleLowerCase("tr")
   const h=el("h3",null,ti);h.lang=lg;bd.appendChild(h);
   const jr=el("p","jr");const em=el("em",null,jn);jr.appendChild(em);if(rest)jr.append(" · "+rest);bd.appendChild(jr);
   if(FPX[i]){const sm=el("p","sum",FPX[i].sum[L==="tr"?"tr":"en"]);sm.dir="auto";bd.appendChild(sm)}
-  const row=el("div","acts");if(u){const o=el("a","ab p",t.open);o.href=u;o.target="_blank";o.rel="noopener";row.appendChild(o)}if(PDFS[i]){const d=el("a","ab","PDF ⬇");d.href="pdf/"+PDFS[i];d.target="_blank";d.rel="noopener";d.setAttribute("download","");row.appendChild(d)}if(PSLUG[i]){const d=el("a","ab","📄 "+(t.absb||"Özet / Abstract"));d.href="yayin/"+PSLUG[i]+".html";row.appendChild(d)}
+  const row=el("div","acts");if(u){const o=el("a","ab p",t.open);o.href=u;o.target="_blank";o.rel="noopener";row.appendChild(o)}if(PDFS[i]){const d=el("a","ab","PDF ⬇");d.href="pdf/"+PDFS[i];d.target="_blank";d.rel="noopener";d.setAttribute("download","");row.appendChild(d)}if(PSLUG[i]){const d=el("a","ab",""+(t.absb||"Özet / Abstract"));d.href="yayin/"+PSLUG[i]+".html";row.appendChild(d)}
   if(u&&u.includes("Lotus.1620486")){const v=el("button","ab","▶ "+({tr:"Videosunu izle",en:"Watch the video",ku:"ڤیدیۆیێ ببینە",ar:"شاهد الفيديو",fa:"تماشای ویدیو"}[L]||"Video"));v.type="button";v.onclick=()=>openIG("DLSD5SOCCql");row.appendChild(v);row.classList.add("wv")}
   const ref=apaBtn(row,APA[i]);a.appendChild(bd);a.append(row,ref);box.appendChild(a)});
  if(!n)box.appendChild(el("p","empty",t.none));
- $("cnt").textContent=t.cnt(n)}
+ $("cnt").textContent=t.cnt(n);const pm=$("pmore");pm.hidden=!!q||fy!=="all"||fl!=="all"||n<5;pm.textContent=pAll?PM[L][1]:PM[L][0]+" ("+n+")"}
+$("pmore").onclick=()=>{pAll=!pAll;renderPubs();if(!pAll)$("publications").scrollIntoView()};
 
 function renderCF(){const t=T[L],box=$("cfl");box.innerHTML="";
  const apaOf=k=>k==="ICOTFL"?APA[P.length]:k==="FOLK"?APA[P.length+1]:"";
@@ -957,7 +1053,7 @@ function renderCF(){const t=T[L],box=$("cfl");box.innerHTML="";
   if(ci[0]==="ban"){const bn=el("div","ban");bn.appendChild(el("b",null,ci[1]));bn.appendChild(el("small",null,ci[2]));if(ci[3]&&IMG["logo_"+ci[3]]){const lg=el("img");lg.src=IMG["logo_"+ci[3]];lg.alt="";bn.appendChild(lg)}hd.appendChild(bn)}
   else if(ci[0]==="logo"){hd.classList.add("lgo");const im=el("img");im.src=IMG["logo_"+ci[1]];im.alt=t.uni;hd.appendChild(im);hd.appendChild(el("span","tagc",t.uni))}
   else{const im=el("img");im.src=ci[0]+".jpg";im.alt=ti;im.loading="lazy";if(ci[1])im.style.objectPosition=ci[1];hd.appendChild(im);const tg=el("span","tagc",t.uni);hd.appendChild(tg);hd.style.cursor="zoom-in";hd.onclick=()=>openLB([{src:ci[0]+".jpg",cap:ti}],0)}
-  c.appendChild(hd);const i=el("span","ic");i.innerHTML=ICO[ic];c.appendChild(i);const b=el("div");b.appendChild(el("span","yr",y));const h=el("b",null,ti);if(/[\u0600-\u06FF]/.test(ti))h.className="kk";h.dir="auto";b.appendChild(h);const sm=el("small",null,v);sm.dir="auto";b.appendChild(sm);const xt=CFX[ti]||{};if(ap||xt.pdf||xt.cert||xt.docs){const row=el("div","acts");row.style.marginTop="10px";if(xt.pdf){const d=el("a","ab p","PDF ⬇");d.href="pdf/"+xt.pdf;d.target="_blank";d.rel="noopener";row.appendChild(d)}if(xt.pg){const d=el("a","ab","📄 "+(t.absb||"Özet / Abstract"));d.href="yayin/"+xt.pg+".html";row.appendChild(d)}if(xt.doi){const d=el("a","ab","DOI ↗");d.href="https://doi.org/"+xt.doi;d.target="_blank";d.rel="noopener";d.title=xt.doi;row.appendChild(d)}if(xt.cert){const cb=el("button","ab","🏅 "+(t.certb||"Sertifika"));cb.type="button";cb.onclick=()=>openLB([{src:xt.cert,cap:ti}],0);row.appendChild(cb)}(xt.docs||[]).forEach(([lb,f])=>{const d=el("a","ab",lb);d.href="pdf/"+f;d.target="_blank";d.rel="noopener";row.appendChild(d)});const ref=ap?apaBtn(row,ap):null;b.append(row);if(ref)b.append(ref)}c.appendChild(b);box.appendChild(c)})}
+  c.appendChild(hd);const i=el("span","ic");i.innerHTML=ICO[ic];c.appendChild(i);const b=el("div");b.appendChild(el("span","yr",y));const h=el("b",null,ti);if(/[\u0600-\u06FF]/.test(ti))h.className="kk";h.dir="auto";b.appendChild(h);const sm=el("small",null,v);sm.dir="auto";b.appendChild(sm);const xt=CFX[ti]||{};if(ap||xt.pdf||xt.cert||xt.docs){const row=el("div","acts");row.style.marginTop="10px";if(xt.pdf){const d=el("a","ab p","PDF ⬇");d.href="pdf/"+xt.pdf;d.target="_blank";d.rel="noopener";row.appendChild(d)}if(xt.pg){const d=el("a","ab",""+(t.absb||"Özet / Abstract"));d.href="yayin/"+xt.pg+".html";row.appendChild(d)}if(xt.doi){const d=el("a","ab","DOI ↗");d.href="https://doi.org/"+xt.doi;d.target="_blank";d.rel="noopener";d.title=xt.doi;row.appendChild(d)}if(xt.cert){const cb=el("button","ab",""+(t.certb||"Sertifika"));cb.type="button";cb.onclick=()=>openLB([{src:xt.cert,cap:ti}],0);row.appendChild(cb)}(xt.docs||[]).forEach(([lb,f])=>{const d=el("a","ab",lb);d.href="pdf/"+f;d.target="_blank";d.rel="noopener";row.appendChild(d)});const ref=ap?apaBtn(row,ap):null;b.append(row);if(ref)b.append(ref)}c.appendChild(b);box.appendChild(c)})}
 
 function renderBooks(){const box=$("bks");box.innerHTML="";
  BK.forEach(([y,ti,ku,ims])=>{const c=el("div","bk");const cv=el("button","cv");cv.type="button";const im=el("img");im.src=IMG["th"+ims[0]];im.alt=ti;im.loading="lazy";cv.appendChild(im);
@@ -1003,7 +1099,7 @@ function setLang(l){L=l;const t=T[l],r=document.documentElement;r.lang=l;r.dir=t
  document.querySelectorAll(".langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
  $("altnm").textContent=l==="en"?"کاوار معصوم عبدالقادر":"Kawar Maasom Abdulqader";
  $("pubh").textContent=t.pubh.replace(/\s*\(.*\)\s*$/,"");$("bkh").textContent=t.bkh.replace(/\s*\(.*\)\s*$/,"");
- const tg=$("tg");tg.innerHTML="";t.tags.forEach(x=>tg.appendChild(el("span",null,x)));
+ const tg=$("tg");tg.innerHTML="";t.tags.forEach(x=>tg.appendChild(el("span",null,x.replace(/\p{Extended_Pictographic}|\uFE0F/gu,"").trim())));
  const sv=[P.length,CF.length,BK.length,new Date().getFullYear()-2019,5],st=$("stats");st.innerHTML="";sv.forEach((n,i)=>{const d=el("div","stat");const b=el("b",null,String(n));if(i===3){const s=el("sup",null,"+");b.appendChild(s)}d.append(b,el("small",null,t.st[i]));st.appendChild(d)});
  const fc=$("facts");fc.innerHTML="";[[t.fInst,t.uni],[t.fDep,t.fDepV],[t.fLoc,t.fLocV],[t.fExp,t.ints[0]]].forEach(([k,v])=>{const d=el("div");d.append(el("dt",null,k),el("dd",null,v));fc.appendChild(d)});
  timeline("jobs",t.jobs,LG.jobs);timeline("edu",t.edu,LG.edu);timeline("trn",t.trn,LG.trn);
@@ -1045,6 +1141,8 @@ $("liveBub").onclick=()=>openLB([{video:"v5.mp4",poster:"v5.jpg",cap:tc("Seminer
 document.querySelectorAll(".hbg,#liveBub video").forEach(v=>{v.muted=true;const q=v.play();q&&q.catch&&q.catch(()=>{})});
 /* mobile bar active */
 if("IntersectionObserver"in window){const mb=[...document.querySelectorAll("#mbar a")];const mo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==="top"?"top":e.target.id;mb.forEach(x=>x.classList.toggle("on",x.dataset.m===id))}}),{rootMargin:"-45% 0px -50% 0px"});["live","publications","books","contact"].forEach(id=>{const s=$(id);if(s)mo.observe(s)});const hs=document.querySelector(".hero");if(hs){hs.id=hs.id||"";new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)mb.forEach(x=>x.classList.toggle("on",x.dataset.m==="top"))}),{rootMargin:"-45% 0px -50% 0px"}).observe(hs)}}
+/* whatsapp dugmesi giris ekraninda gizli */
+if("IntersectionObserver"in window){const wf=document.querySelector(".wafab"),cs=[document.querySelector(".hero .ctas"),$("contact")],on=new Set;if(wf){const wo=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?on.add(e.target):on.delete(e.target));wf.classList.toggle("off",on.size>0)});cs.forEach(c=>c&&wo.observe(c))}}
 /* avatar video */
 (()=>{const v=$("avv");if(!v)return;v.muted=true;if(matchMedia("(prefers-reduced-motion:reduce)").matches){v.removeAttribute("autoplay");v.pause();return}const go=()=>{const q=v.play();q&&q.catch&&q.catch(()=>{})};go();document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})})();
 
@@ -1069,6 +1167,5 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(
 req();})();
 </script>
 <script>/* videolar hep sessiz */document.addEventListener("volumechange",e=>{const v=e.target;if(v.tagName==="VIDEO"&&!v.muted)v.muted=true},true);</script>
-<p style="text-align:center;font-size:13px;margin:18px 0"><a href="yayin/">Yayınlar / Publications – özetler ve PDF</a></p>
 </body>
 </html>
