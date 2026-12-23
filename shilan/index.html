@@ -293,7 +293,14 @@ function patients(){var m={};DB.tx.forEach(function(x){if(x.del)return;var n=(x.
 function patDebt(p){var d={USD:0,IQD:0};p.treats.forEach(function(tr){d[tr.cur]+=treatLeft(tr);});return d;}
 function labBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='lab'&&x.lab===name)b[x.cur]+= +x.cost||0;if(x.t==='labpay'&&x.lab===name)b[x.cur]-= +x.amt||0;});return b;}
 function supBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='sup'&&x.sup===name)b[x.cur]+= +x.amt||0;if(x.t==='suppay'&&x.sup===name)b[x.cur]-= +x.amt||0;});return b;}
-function names(field,type){var s={};DB.tx.forEach(function(x){if(!x.del&&x[field])s[x[field]]=1;});if(field==='lab'||field==='sup'){regList(field).forEach(function(n){s[n]=1;});}if(field==='lab'){regList('company').forEach(function(n){s[n]=1;});}return Object.keys(s);}
+function names(field,type){var s={};DB.tx.forEach(function(x){if(!x.del&&x[field])s[x[field]]=1;});if(field==='lab'||field==='sup'){regList(field).forEach(function(n){s[n]=1;});}if(field==='lab'){regList('company').forEach(function(n){s[n]=1;});}
+ if(field==='lab'||field==='sup'){var gone=regGone(field);if(field==='lab'){var gc=regGone('company');Object.keys(gc).forEach(function(n){gone[n]=1;});}Object.keys(gone).forEach(function(n){if(!s[n]||regList(field).indexOf(n)>=0||(field==='lab'&&regList('company').indexOf(n)>=0))return;var b=field==='lab'?labBal(n):supBal(n);if(Math.abs(b.USD)<0.005&&Math.abs(b.IQD)<0.5)delete s[n];});}
+ return Object.keys(s);}
+function regGone(kind){var g={};DB.tx.filter(function(x){return x.t==='reg'&&x.kind===kind&&x.name;}).sort(function(a,b){return (a.u||0)-(b.u||0);}).forEach(function(x){if(x.del)g[x.name]=1;else delete g[x.name];});return g;}
+/* ek çalışanlar (ana çalışan DB.set.emp'te kalır); maaşları da ortak giderdir */
+function emps(){var m={};DB.tx.filter(function(x){return x.t==='reg'&&x.kind==='emp'&&x.name;}).sort(function(a,b){return (a.u||0)-(b.u||0);}).forEach(function(x){if(x.del)delete m[x.name];else m[x.name]={name:x.name,amt:+x.amt||0,cur:x.cur||'IQD'};});return Object.keys(m).sort().map(function(k){return m[k];});}
+function isExtraSal(x){return !!x.emp2;}
+function empPaid(n,m){return DB.tx.some(function(x){return x.t==='salary'&&!x.del&&x.emp2&&x.desc===n&&inMonth(x,m);});}
 var DEFAULT_REG={lab:['Elite'],sup:['Profent','Imarat','Dream Dent','Exo Dent','CD','Rhadex Implant'],company:[]};
 // 15.12.2026: Rhadex Implant — implant borçla alınır, yavaş yavaş ödenir; ödemeler ortakla 50/50 (ortak masraf gibi kârdan düşer)
 function rhxName(){var n=names('sup').filter(isJointSup)[0];return n||'Rhadex Implant';}
@@ -313,7 +320,7 @@ function rangeCalc(from,to){var imp={USD:0,IQD:0},inc={USD:0,IQD:0},lab={USD:0,I
   if(x.t==='exp')cexp[x.cur]+= +x.amt||0;});
  var net={USD:inc.USD-lab.USD-imp.USD-jexp.USD-sal.USD,IQD:inc.IQD-lab.IQD-imp.IQD-jexp.IQD-sal.IQD};
  return {imp:imp,inc:inc,lab:lab,sup:sup,jexp:jexp,sal:sal,cexp:cexp,net:net};}
-function monthPaid(type,m){return DB.tx.some(function(x){return x.t===type&&!x.del&&inMonth(x,m);});}
+function monthPaid(type,m){return DB.tx.some(function(x){return x.t===type&&!x.del&&!isExtraSal(x)&&inMonth(x,m);});}
 function monthCalc(m){return rangeCalc(m+'-01',m+'-31');}
 function shiftDay(d,n){var p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);dt.setDate(dt.getDate()+n);return ym(dt)+'-'+String(dt.getDate()).padStart(2,'0');}
 function rangeDates(){var td=today();if(S.rgMode==='range')return [S.from||td,S.to||td];return [S.day||td,S.day||td];}
@@ -414,8 +421,9 @@ function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
  txs('exp',S.month).map(txRow).join('')+'<div class="kv"><span>'+t('total')+'</span><b>'+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</b></div></div>';
  h+='<div class="card"><h2>'+t('jointCosts')+'</h2><button class="btn" data-act="newJexp" style="margin-bottom:8px">🤝 '+t('newExp')+'</button>'+
  txs('jexp',S.month).map(txRow).join('')+'<div class="kv"><span>'+t('total')+'</span><b>'+fmt(mc.jexp.USD,'USD')+' · '+fmt(mc.jexp.IQD,'IQD')+'</b></div></div>';
- h+='<div class="card"><h2>'+t('salary')+' — '+esc(DB.set.emp)+'</h2><div class="kv"><span>'+t('amount')+'</span><b>'+fmt(DB.set.salary,DB.set.salaryCur)+'</b></div>'+
- (monthPaid('salary',S.month)?'<span class="badge ok">'+t('markSalary')+' ✓</span>':'<button class="btn pri" data-act="paySalary">'+t('markSalary')+'</button>')+
+ h+='<div class="card"><h2>'+t('salary')+(DB.set.emp?' — '+esc(DB.set.emp):'')+'</h2>'+(DB.set.emp||DB.set.salary?'<div class="kv"><span>'+t('amount')+'</span><b>'+fmt(DB.set.salary,DB.set.salaryCur)+'</b></div>'+
+ (monthPaid('salary',S.month)?'<span class="badge ok">'+t('markSalary')+' ✓</span>':'<button class="btn pri" data-act="paySalary">'+t('markSalary')+'</button>'):'')+
+ emps().map(function(e){return '<div class="kv"><span>'+esc(e.name)+'</span><b>'+fmt(e.amt,e.cur)+'</b></div>'+(empPaid(e.name,S.month)?'<span class="badge ok">'+t('markSalary')+' ✓</span>':(e.amt>0?'<button class="btn pri" data-act="payEmp" data-name="'+esc(e.name)+'">'+t('markSalary')+'</button>':''));}).join('')+
  '<div class="kv"><span>'+t('diploma')+'</span><b>'+fmt(DB.set.diploma,'USD')+'</b></div>'+
  (monthPaid('diploma',S.month)?'<span class="badge ok">'+t('markDiploma')+' ✓</span>':'<button class="btn pri" data-act="payDiploma">'+t('markDiploma')+'</button>')+
  '<div class="kv"><span>'+t('implantAmt')+'</span><b>'+fmt(DB.set.implant,'USD')+'</b></div>'+
@@ -447,9 +455,27 @@ function vJiyan(){var appts=DB.tx.filter(function(x){return x.t==='appt'&&!x.del
 
 
 
-function vRecords(){var secs=[['lab','🧪 '+t('lab')],['sup','📦 '+t('suppliers')],['company','🏢 '+t('companies')]];
- return secs.map(function(sc){var list=regList(sc[0]);return '<div class="card"><h2>'+sc[1]+'</h2>'+(list.length?list.map(function(n){return '<div class="row"><div class="main"><b>'+esc(n)+'</b></div><button class="btn sm" data-act="regEdit" data-kind="'+sc[0]+'" data-name="'+esc(n)+'">✏️</button><button class="btn sm danger" data-act="regDel" data-kind="'+sc[0]+'" data-name="'+esc(n)+'">🗑</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'<div class="acts"><button class="btn pri" data-act="regAdd" data-kind="'+sc[0]+'">➕ '+t('addNew')+'</button></div></div>';}).join('');}
-function formReg(kind,old){openModal('<h2>📇 '+t('records')+'</h2><div class="fld"><label>'+t('regName')+'</label><input id="fRegName" value="'+esc(old||'')+'"></div><div class="acts"><button class="btn" data-act="closeModal">'+t('cancel')+'</button><button class="btn pri" data-act="saveReg" data-kind="'+kind+'" data-old="'+esc(old||'')+'">'+t('save')+'</button></div>');}
+function recList(k){if(k!=='emp')return regList(k).map(function(n){var b=k==='sup'?supBal(n):labBal(n),o=Math.abs(b.USD)>0.004||Math.abs(b.IQD)>0.4;return {n:n,sub:o?L3('دەین','Debt','Borç')+': '+fmtPair(b.USD,b.IQD):''};});
+ return (DB.set.emp?[{n:DB.set.emp,main:1,sub:t('salary')+': '+fmt(DB.set.salary,DB.set.salaryCur||'IQD')}]:[]).concat(emps().map(function(e){return {n:e.name,sub:t('salary')+': '+fmt(e.amt,e.cur)};}));}
+function vRecords(){var secs=[['lab','🧪 '+t('lab')],['sup','📦 '+t('suppliers')],['emp','👩‍⚕️ '+L3('کارمەند','Staff','Çalışanlar')],['company','🏢 '+t('companies')]];
+ return secs.map(function(sc){var k=sc[0],list=recList(k);return '<div class="card" data-reccard="'+k+'"><h2>'+sc[1]+' <small>('+list.length+')</small></h2>'+(list.length?list.map(function(e){var at='data-kind="'+k+'" data-name="'+esc(e.n)+'"'+(e.main?' data-main="1"':'');return '<div class="row"><div class="main"><b>'+esc(e.n)+'</b>'+(e.sub?'<div class="sub">'+e.sub+'</div>':'')+'</div><button class="btn sm" data-act="regEdit" '+at+' aria-label="'+t('edit')+'">✏️</button><button class="btn sm danger" data-act="regDel" '+at+' aria-label="'+t('del')+'">🗑</button></div>';}).join(''):'<div class="empty">'+t('noData')+'</div>')+'<div class="acts"><button class="btn pri" data-act="regAdd" data-kind="'+k+'">➕ '+t('addNew')+'</button></div></div>';}).join('');}
+function formReg(kind,old,main){var e=kind==='emp'?(main?{amt:DB.set.salary,cur:DB.set.salaryCur}:emps().filter(function(q){return q.name===old;})[0]||{amt:'',cur:'IQD'}):null;
+ openModal('<h2>📇 '+(old?t('edit'):t('addNew'))+'</h2><div class="fld"><label>'+t('regName')+'</label><input id="fRegName" value="'+esc(old||'')+'" autocomplete="off"></div>'+(e?'<div class="frow"><div class="fld"><label>'+t('salary')+'</label><input id="fRegAmt" inputmode="decimal" value="'+(e.amt||'')+'"></div><div class="fld"><label>'+t('currency')+'</label>'+curSeg('fRegCur',e.cur||'IQD')+'</div></div>':'')+'<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveReg" data-kind="'+kind+'" data-old="'+esc(old||'')+'"'+(main?' data-main="1"':'')+'>'+t('save')+'</button></div>');wireSegs();}
+function saveReg(el){var nm=v('fRegName').replace(/\s+/g,' '),k=el.dataset.kind,od=el.dataset.old,main=!!el.dataset.main;if(!nm)return errT(t('regName'));
+ if(recList(k).some(function(e){return e.n!==od&&e.n.trim().toLowerCase()===nm.toLowerCase();}))return errT(L3('ئەڤ ناڤە یێ هەی','This name already exists','Bu ad zaten var'));
+ if(k==='sup'&&od&&isJointSup(od)!==isJointSup(nm))return errT(L3('ناڤێ Rhadex گرێدایی حسابا هەڤپشکە، نائێتە گوهۆڕین','The Rhadex name is tied to the joint account and cannot be changed','Rhadex adı ortak hesaba bağlı, değiştirilemez'));
+ var now=Date.now();
+ if(k==='emp'){var a=nOf(v('fRegAmt')),c=segVal('fRegCur')||'IQD';if(a<0)return errT(E_AMT());
+  if(od&&od!==nm)DB.tx.forEach(function(x){if(x.t==='salary'&&x.desc===od&&!!x.emp2===!main){x.desc=nm;x.u=now;}});
+  if(main||(!od&&!DB.set.emp)){DB.set.emp=nm;DB.set.salary=a;DB.set.salaryCur=c;DB.set.su=now;save();}
+  else{if(od&&od!==nm)regDel(k,od);addTx({t:'reg',kind:k,name:nm,amt:a,cur:c});}}
+ else if(od!==nm){if(od){var f=k==='sup'?'sup':'lab';DB.tx.forEach(function(x){if(x.t!=='reg'&&x[f]===od){x[f]=nm;x.u=now;}});regDel(k,od);}regAdd(k,nm);}
+ closeModal();toast(t('saved'));render();}
+function askRegDel(el){var k=el.dataset.kind,n=el.dataset.name,w='';if(k==='emp')w=L3('مووچێن بەری نوکە هاتینە دان د حسابان دا دمینن.','Salaries already paid stay in the accounts.','Daha önce ödenen maaşlar hesaplarda kalır.');
+ else{var b=k==='sup'?supBal(n):labBal(n);if(Math.abs(b.USD)>0.004||Math.abs(b.IQD)>0.4)return errT(L3('نائێتە ژێبرن، هێشتا دەین یێ هەی: ','Cannot delete, there is still a balance: ','Silinemez, hâlâ açık hesap var: ')+[b.IQD?fmt(b.IQD,'IQD'):'',b.USD?fmt(b.USD,'USD'):''].filter(Boolean).join(' · '));w=L3('تۆمارێن کەڤن د ڕاپۆرتان دا دمینن.','Old records stay in the reports.','Eski kayıtlar raporlarda kalır.');}
+ openModal('<h2>🗑 '+esc(n)+'</h2><p>'+t('confirmDel')+'</p><div class="hint">'+w+'</div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn danger" data-act="regDelYes" data-kind="'+k+'" data-name="'+esc(n)+'"'+(el.dataset.main?' data-main="1"':'')+'>'+t('del')+'</button></div>');}
+function payEmp(n){var e=emps().filter(function(q){return q.name===n;})[0],m=S.month;if(!e||empPaid(n,m))return;if((DB.set.closed||{})[m])return errT(L3('ئەڤ هەیڤە هاتیە داخستن','This month is closed','Bu ay kapatılmış'));
+ if(!confirm(t('salary')+': '+n+' '+fmt(e.amt,e.cur)+' · '+m+' ?'))return;addTx({t:'salary',emp2:1,desc:n,amt:e.amt,cur:e.cur,d:m+'-01'});toast(t('saved'));render();}
 function vReport(){var mc=monthCalc(S.month);var half=function(o){return {USD:Math.round(o.USD/2*100)/100,IQD:Math.round(o.IQD/2)};};var hs=half(mc.net);
  var r=function(lab,o,cls){return '<tr class="'+(cls||'')+'"><td>'+lab+'</td><td class="n">'+fmt(o.USD,'USD')+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td></tr>';};
  var h=monthBar()+'<div class="card"><h2>'+t('monthEnd')+'</h2><div class="hint">'+t('sharedNote')+'</div><table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+
@@ -948,10 +974,11 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='newRem')formRem();
  else if(a==='kurOpen')formKur();
  else if(a==='regAdd')formReg(el.dataset.kind,'');
- else if(a==='regEdit')formReg(el.dataset.kind,el.dataset.name);
- else if(a==='saveReg'){var nm=v('fRegName').trim();if(!nm)return toast(t('regName'));var kd=el.dataset.kind,od=el.dataset.old;if(od&&od!==nm)regDel(kd,od);regAdd(kd,nm);closeModal();toast(t('saved'));render();}
- else if(a==='regDel'){openModal('<h2>🗑 '+esc(el.dataset.name)+'</h2><p>'+t('confirmDel')+'</p><div class="acts"><button class="btn" data-act="closeModal">'+t('cancel')+'</button><button class="btn danger" data-act="regDelYes" data-kind="'+el.dataset.kind+'" data-name="'+esc(el.dataset.name)+'">'+t('del')+'</button></div>');}
- else if(a==='regDelYes'){regDel(el.dataset.kind,el.dataset.name);closeModal();toast(t('deletedMsg'));render();}
+ else if(a==='regEdit')formReg(el.dataset.kind,el.dataset.name,el.dataset.main);
+ else if(a==='payEmp')payEmp(el.dataset.name);
+ else if(a==='saveReg')saveReg(el);
+ else if(a==='regDel')askRegDel(el);
+ else if(a==='regDelYes'){if(el.dataset.main){DB.set.emp='';DB.set.salary=0;DB.set.su=Date.now();save();}else regDel(el.dataset.kind,el.dataset.name);closeModal();toast(t('deletedMsg'));render();}
  else if(a==='payChoice')payChoice();
  else if(a==='langCycle'){DB.set.lang=DB.set.lang==='ku'?'en':DB.set.lang==='en'?'tr':'ku';save();render();}
  else if(a==='refreshNow')refreshNow();
@@ -1524,12 +1551,12 @@ function hdrTools(){var r=document.querySelector('header .hrow');if(!r)return;va
 
 /* 3) Ayarlar: Kayıtlar ve dil burada */
 var _vSettings5=window.vSettings;
-window.vSettings=function(){return '<div class="card"><h2>📇 '+t('records')+'</h2><div class="hint" style="margin-bottom:8px">'+L('نەخۆش، مختەبەر، کۆمپانی و مەسرەف — ناڤ و تۆمار','Patients, labs, suppliers and expenses — names and records','Hastalar, laboratuvarlar, tedarikçiler ve giderler — adlar ve kayıtlar')+'</div><button class="btn pri" data-view="records" style="width:100%">📇 '+t('records')+' ›</button></div>'+_vSettings5();};
+window.vSettings=function(){return '<h2 style="margin:4px 4px 10px">📇 '+t('records')+'</h2>'+vRecords()+_vSettings5();};
 vSettings=window.vSettings;
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#setLang button');if(!b)return;var l=b.dataset.v;if(!l||l===DB.set.lang)return;
  setTimeout(function(){DB.set.lang=l;DB.set.su=Date.now();save();render();},0);});
 var _vRecords5=window.vRecords;
-window.vRecords=function(){return '<div class="phead"><button class="pbk" data-view="settings">‹ '+t('settings')+'</button><h1>📇 '+t('records')+'</h1></div>'+_vRecords5();};
+window.vRecords=function(){return _vRecords5();};
 vRecords=window.vRecords;
 
 /* 4) her kayıttan sonra "Geri al" */
@@ -2164,7 +2191,7 @@ function msCard(){var m=msPrev();if(msClosed(m))return '';
  return '<div class="card mcard"><h2>📊 حسابا هەیڤا '+ml+'</h2><div class="hint">هەیڤ بوری؛ بەری گرتنێ ڤان پشکنە. یاسا: پارێ هاتیە وەرگرتن/دان دچیتە د حسابێ دا، یێ مای دەینە.</div>'
   +'<table class="rep mst"><tr><th></th><th class="n">IQD</th><th class="n">USD</th></tr>'+r('داهات (هاتیە وەرگرتن)',mc.inc)+r('− مختەبەر (هاتیە دان)',mc.lab)+r('− ئیمپلانت Rhadex',mc.imp)+r('− مووچە',mc.sal)+r('− هەڤپشک / ئیمپلانت',mc.jexp)+r('= قازانجێ هەڤپشک',mc.net,'tot')+r('پشکا شیلانێ ½',hs)+r('پشکا هەڤپشکی ½',hs)+r('− مەسرەفێن کلینیکێ',mc.cexp)+r('− مەکتەب (هاتیە دان)',mc.sup)+r('= یا شیلانێ دمینیت',sh,'tot')+'</table>'
   +'<div class="msl">'
-  +ck(monthPaid('salary',m),'مووچێ هاریکاری ('+esc(DB.set.emp||'')+') هاتیە تۆمارکرن','<button class="btn sm" data-act="paySalary" data-pm="'+m+'">تۆمار بکە</button>')
+  +(!DB.set.emp&&!DB.set.salary?'':ck(monthPaid('salary',m),'مووچێ هاریکاری ('+esc(DB.set.emp||'')+') هاتیە تۆمارکرن','<button class="btn sm" data-act="paySalary" data-pm="'+m+'">تۆمار بکە</button>'))
   +ck(msImplant(m),'ئیمپلانت هاتیە تۆمارکرن','<button class="btn sm" data-act="payImplant" data-pm="'+m+'">تۆمار بکە</button>')
   +ck(monthPaid('diploma',m),'پارێ دیپلۆمێ ('+fmt(DB.set.diploma||0,'USD')+') ژ هەڤپشکی هاتە وەرگرتن (جودا)','<button class="btn sm" data-act="payDiploma" data-pm="'+m+'">هاتە وەرگرتن</button>')
   +ck(D.lab.USD<0.01&&D.lab.IQD<1,'دەینێ مختەبەری: '+(D.lab.USD<0.01&&D.lab.IQD<1?'نینە':fmt(D.lab.IQD,'IQD')+' · '+fmt(D.lab.USD,'USD')),'')
