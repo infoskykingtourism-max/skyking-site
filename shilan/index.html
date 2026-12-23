@@ -111,6 +111,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
 @media print{body{background:#fff}header,nav,.noprint{display:none!important}main{padding:0;max-width:none}.card{box-shadow:none;border:0}}
 @keyframes spin{to{transform:rotate(360deg)}}.spinning{display:inline-block;animation:spin .8s linear infinite}
 </style>
+<style>/* form açıkken bildirim üstte: Kaydet düğmesinin üstüne gelip 'Geri al'a bastırmasın */body:has(#modalBg) #toast .toast{bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important}</style>
 </head>
 <body>
 <header>
@@ -218,12 +219,21 @@ function mergeDB(remote){if(!remote||!remote.tx)return false;var byId={};DB.tx.f
  remote.tx.forEach(function(r){var l=byId[r.i];if(!l){DB.tx.push(r);changed=true;}else if((r.u||0)>(l.u||0)){Object.keys(l).forEach(function(k){delete l[k];});Object.assign(l,r);changed=true;}});
  if(remote.set&&(remote.set.su||0)>(DB.set.su||0)){var keep={syncKey:DB.set.syncKey};DB.set=Object.assign({},DB.set,remote.set,keep);changed=true;}
  return changed;}
+// 23.12.2026: "E Light" = Elite (tek laboratuvar). Eski adlı kayıtlar Elite'e taşınır; adsız siparişler yalnız tek laboratuvar varsa ve aynısı Elite'te yoksa Elite'e yazılır (çift borç olmasın)
+var OLD_LAB=/^\s*e[\s\-_.]*light\s*$/i;
+function fixLabs(){var n=0,now=Date.now();function set(x){var b=JSON.parse(JSON.stringify(x));delete b.pv;x.lab='Elite';x.pv=b;x.act='edit';x.u=now;n++;}
+ DB.tx.forEach(function(x){if(!x.del&&(x.t==='lab'||x.t==='labpay')&&x.lab!=='Elite'&&(OLD_LAB.test(x.lab||'')||/^\s*elite\s*$/i.test(x.lab||'')))set(x);});
+ if(names('lab').some(function(q){return q.trim()&&!/^\s*elite\s*$/i.test(q);}))return n;
+ var low=function(q){return String(q||'').trim().toLowerCase();};
+ DB.tx.forEach(function(x){if(x.del||x.t!=='lab'||String(x.lab||'').trim()||!(+x.cost>0))return;
+  if(DB.tx.some(function(y){return y!==x&&!y.del&&y.t==='lab'&&y.lab==='Elite'&&+y.cost===+x.cost&&(y.cur||'IQD')===(x.cur||'IQD')&&low(y.pat)===low(x.pat);}))return;set(x);});
+ return n;}
 var syncT=null,syncing=false;
 function queueSync(){if(!DB.set.syncKey||SYNC_URL.indexOf('http')!==0)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
 function syncNow(){if(syncing||!DB.set.syncKey||SYNC_URL.indexOf('http')!==0)return;syncing=true;
  fetch(SYNC_URL+'?key='+encodeURIComponent(DB.set.syncKey)).then(function(r){return r.json();}).then(function(remote){
   if(!remote||!Array.isArray(remote.tx))throw 'BADKEY';KEYBAD=0;
-  if(mergeDB(remote)){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}render();}
+  var _ch=mergeDB(remote);if(fixLabs())_ch=true;if(_ch){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}render();}
   return fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:DB.set.syncKey,db:dbOut()})});
  }).then(function(){syncing=false;try{localStorage.setItem('shilan_last_sync',String(Date.now()));}catch(e){}renderSyncStatus();}).catch(function(e){syncing=false;if(e==='BADKEY')keyFail();});}
 
@@ -252,7 +262,7 @@ function today(){var d=new Date();return ym(d)+'-'+String(d.getDate()).padStart(
 function uid(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*9999);}
 function t(k){return (STR[DB.set.lang]||STR.ku)[k]||STR.en[k]||k;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function nOf(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(n)?0:n;}
+function nOf(v){var n=parseFloat(String(v==null?'':v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/[,٬،]/g,'').replace(/٫/g,'.'));return isNaN(n)?0:n;}
 function fmt(v,c){v=Math.round((+v||0)*100)/100;var s=Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:c==='IQD'?0:2});return '\u2066'+(v<0?'-':'')+(c==='IQD'?s+' IQD':'$'+s)+'\u2069';}
 function fmtPair(u,i){var p=[];if(Math.abs(i)>0.4)p.push(fmt(i,'IQD'));if(Math.abs(u)>0.004)p.push(fmt(u,'USD'));if(!p.length)return fmt(0,'IQD');return p.length===2?p[0]+'<br><small>'+p[1]+'</small>':p[0];}
 function dshow(d){if(!d)return'';var p=d.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
@@ -284,12 +294,12 @@ function patDebt(p){var d={USD:0,IQD:0};p.treats.forEach(function(tr){d[tr.cur]+
 function labBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='lab'&&x.lab===name)b[x.cur]+= +x.cost||0;if(x.t==='labpay'&&x.lab===name)b[x.cur]-= +x.amt||0;});return b;}
 function supBal(name){var b={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.del)return;if(x.t==='sup'&&x.sup===name)b[x.cur]+= +x.amt||0;if(x.t==='suppay'&&x.sup===name)b[x.cur]-= +x.amt||0;});return b;}
 function names(field,type){var s={};DB.tx.forEach(function(x){if(!x.del&&x[field])s[x[field]]=1;});if(field==='lab'||field==='sup'){regList(field).forEach(function(n){s[n]=1;});}if(field==='lab'){regList('company').forEach(function(n){s[n]=1;});}return Object.keys(s);}
-var DEFAULT_REG={lab:['E Light'],sup:['Profent','Imarat','Dream Dent','Exo Dent','CD','Rhadex Implant'],company:[]};
+var DEFAULT_REG={lab:['Elite'],sup:['Profent','Imarat','Dream Dent','Exo Dent','CD','Rhadex Implant'],company:[]};
 // 15.12.2026: Rhadex Implant — implant borçla alınır, yavaş yavaş ödenir; ödemeler ortakla 50/50 (ortak masraf gibi kârdan düşer)
 function rhxName(){var n=names('sup').filter(isJointSup)[0];return n||'Rhadex Implant';}
 function rhxBal(){var o={USD:0,IQD:0};names('sup').filter(isJointSup).forEach(function(n){var b=supBal(n);o.USD+=b.USD;o.IQD+=b.IQD;});return o;}
 function isJointSup(n){return /^r?h?adex/i.test(String(n||'').trim())||/rhadex|radex/i.test(String(n||''));}
-function regList(kind){var s={};(DEFAULT_REG[kind]||[]).forEach(function(n){s[n]=1;});DB.tx.filter(function(x){return x.t==='reg'&&x.kind===kind;}).sort(function(a,b){return (a.u||0)-(b.u||0);}).forEach(function(x){if(x.del)delete s[x.name];else if(x.name)s[x.name]=1;});return Object.keys(s).sort();}
+function regList(kind){var s={};(DEFAULT_REG[kind]||[]).forEach(function(n){s[n]=1;});DB.tx.filter(function(x){return x.t==='reg'&&x.kind===kind&&!(kind==='lab'&&OLD_LAB.test(x.name||''));}).sort(function(a,b){return (a.u||0)-(b.u||0);}).forEach(function(x){if(x.del)delete s[x.name];else if(x.name)s[x.name]=1;});return Object.keys(s).sort();}
 function regAdd(kind,name){addTx({t:'reg',kind:kind,name:name});}
 function regDel(kind,name){addTx({t:'reg',kind:kind,name:name,del:true});}
 function rangeCalc(from,to){var imp={USD:0,IQD:0},inc={USD:0,IQD:0},lab={USD:0,IQD:0},sup={USD:0,IQD:0},jexp={USD:0,IQD:0},sal={USD:0,IQD:0},cexp={USD:0,IQD:0};
@@ -574,6 +584,10 @@ function jawRow(nums,upper){var h='';nums.forEach(function(n,idx){
  h+='<button type="button" class="tooth" data-tooth="'+n+'" style="padding-'+(upper?'top':'bottom')+':'+off+'px">'+toothSVG(n,upper)+'<span>'+n+'</span></button>';
  if(idx===7)h+='<div class="midline"></div>';});
  return '<div class="jaw'+(upper?'':' lo')+'">'+h+'</div>';}
+// 23.12.2026: laboratuvar/tedarikçi sayfasından açılan formda ad hazır gelir; adsız kayıt borca işlenmediği için kabul edilmez
+function prefillParty(id,n){var e=document.getElementById(id);if(e&&n)e.value=n;}
+function partyName(kind,n){var k=n.toLowerCase();var all=names(kind);if(all.indexOf(n)>=0)return n;return all.filter(function(q){return q.trim().toLowerCase()===k;})[0]||n;}
+var E_LABN=function(){return L3('ناڤێ مختەبەری هەلبژێرە','Choose the lab name','Laboratuvar adını seçin');},E_SUPN=function(){return L3('ناڤێ مەکتەبێ هەلبژێرە','Choose the supplier name','Tedarikçi adını seçin');};
 function formLab(){var up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],lo=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
  openModal('<h2>🧪 '+t('newLab')+'</h2>'+patFields('')+
  '<div class="fld"><label>'+t('labName')+'</label><input id="fLab" autocomplete="off"><div id="fLab-sg"></div></div>'+
@@ -904,20 +918,20 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='mPrev'||a==='mNext'){var p=S.month.split('-');var d=new Date(+p[0],+p[1]-1+(a==='mNext'?1:-1),1);S.month=ym(d);render();}
  else if(a==='newTreat')formTreat('');
  else if(a==='newTreatPat')formTreat(S.pat||'');
- else if(a==='newLab')formLab();
+ else if(a==='newLab'){formLab();prefillParty('fLab',el.dataset.name);}
  else if(a==='newExp')formExp('exp');
  else if(a==='newJexp')formExp('jexp');
- else if(a==='newSup')formSup();
+ else if(a==='newSup'){formSup();prefillParty('fSup',el.dataset.name);}
  else if(a==='backPats'){S.pat=null;render();}
  else if(a==='saveTreat'){var pat=v('fPat');if(!pat)return toast(t('patientName'));var total=nOf(v('fTotal'));var paid=segVal('fDebt')==='debt'?nOf(v('fPaid')):total;if(!(total>0))return errT(L3('بهایێ چارەسەریێ بنڤیسە','Enter the treatment price','Tedavi tutarını yazın'));if(paid<0||paid>total+0.004)return errT(L3('پارێ هاتیە دان ژ بهایێ چارەسەریێ زێدەترە','Paid is more than the treatment price','Ödenen, tedavi tutarından fazla'));
   addTx({t:'treat',pat:pat,g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),total:total,paid:paid,cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
  else if(a==='savePay'){var _tr=findTx(el.dataset.ref),_a=nOf(v('fAmt'));if(!(_a>0))return errT(E_AMT());if(_tr&&_a>treatLeft(_tr)+0.004)return errT(E_OVER(treatLeft(_tr),_tr.cur));addTx({t:'pay',ref:el.dataset.ref,amt:nOf(v('fAmt')),d:v('fDate')||today()});closeModal();toast(t('saved'));render();}
- else if(a==='saveLab'){var teeth=[];document.querySelectorAll('[data-tooth].on').forEach(function(b){teeth.push(+b.dataset.tooth);});
-  addTx({t:'lab',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),lab:v('fLab'),teeth:teeth,mat:v('fMat'),cost:nOf(v('fCost')),cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
+ else if(a==='saveLab'){if(!v('fLab'))return errT(E_LABN());var teeth=[];document.querySelectorAll('[data-tooth].on').forEach(function(b){teeth.push(+b.dataset.tooth);});
+  addTx({t:'lab',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),lab:partyName('lab',v('fLab')),teeth:teeth,mat:v('fMat'),cost:nOf(v('fCost')),cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
  else if(a==='saveLabPay'){var _la=nOf(v('fAmt')),_lc=segVal('fCur')||'IQD';if(!(_la>0))return errT(E_AMT());if(!overOk(labBal(el.dataset.name)[_lc],_lc,_la))return;addTx({t:'labpay',lab:el.dataset.name,amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today()});closeModal();toast(t('saved'));render();}
  else if(a==='saveSupPay'){var _sa=nOf(v('fAmt')),_sc=segVal('fCur')||'IQD';if(!(_sa>0))return errT(E_AMT());if(!overOk(supBal(el.dataset.name)[_sc],_sc,_sa))return;addTx({t:'suppay',sup:el.dataset.name,amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today()});closeModal();toast(t('saved'));render();}
  else if(a==='saveExp'||a==='saveJexp'){addTx({t:a==='saveExp'?'exp':'jexp',desc:v('fDesc'),amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
- else if(a==='saveSup'){addTx({t:'sup',sup:v('fSup'),item:v('fItem'),amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
+ else if(a==='saveSup'){if(!v('fSup'))return errT(E_SUPN());addTx({t:'sup',sup:partyName('sup',v('fSup')),item:v('fItem'),amt:nOf(v('fAmt')),cur:segVal('fCur')||'IQD',d:v('fDate')||today(),note:v('fNote')});closeModal();toast(t('saved'));render();}
  else if(a==='paySalary'){addTx({t:'salary',desc:DB.set.emp,amt:DB.set.salary,cur:DB.set.salaryCur,d:S.month+'-01'});toast(t('saved'));render();}
  else if(a==='payDiploma'){addTx({t:'diploma',desc:'Diploma',amt:DB.set.diploma,cur:'USD',d:S.month+'-01'});toast(t('saved'));render();}
  else if(a==='payImplant'){addTx({t:'jexp',desc:'Implant',amt:DB.set.implant,cur:'USD',d:S.month+'-01',implant:1});toast(t('saved'));render();}
@@ -1366,14 +1380,16 @@ function partyList(kind){var isL=kind==='lab',ns=names(kind),tot={USD:0,IQD:0};i
  var rows=ns.map(function(n){var b=isL?labBal(n):supBal(n);tot.USD+=b.USD;tot.IQD+=b.IQD;var owe=b.USD>0.004||b.IQD>0.4;
   return '<div class="row" data-'+(isL?'lab':'sup')+'="'+esc(n)+'" style="cursor:pointer"><div class="main"><b>'+(!isL&&isJointSup(n)?'🦷 ':'')+esc(n)+(!isL&&isJointSup(n)?' <span class="jtag">🤝 '+L('هەڤپشک ٥٠/٥٠','Joint 50/50','Ortak 50/50')+'</span>':'')+'</b><div class="sub">'+(owe?L('دەینێ کلینیکێ','Clinic owes','Kliniğin borcu'):L('چ دەین نینە','No debt','Borç yok'))+'</div></div><div class="amt '+(owe?'neg':'pos')+'">'+fmtPair(b.USD,b.IQD)+'</div><button class="btn sm sky" data-'+(isL?'labpay':'suppay')+'="'+esc(n)+'">💵 '+L('پارە بدە','Pay','Öde')+'</button></div>';}).join('');
  return head(isL?'🧪':'📦',isL?t('lab'):t('suppliers'))+'<div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="'+(isL?'newLab':'newSup')+'">➕ '+(isL?t('newLab'):t('buy'))+'</button></div>'
-  +'<div class="card"><h2>'+(isL?t('labDebt'):t('supDebt'))+' — <span class="neg">'+fmtPair(tot.USD,tot.IQD)+'</span></h2>'+(rows||'<div class="empty">'+t('noData')+'</div>')+'</div>';}
+  +'<div class="card"><h2>'+(isL?t('labDebt'):t('supDebt'))+' — <span class="neg">'+fmtPair(tot.USD,tot.IQD)+'</span></h2>'+(rows||'<div class="empty">'+t('noData')+'</div>')+'</div>'+noNameCard(kind);}
+function noNameCard(kind){var l=DB.tx.filter(function(x){return !x.del&&x.t===kind&&!String(x[kind]||'').trim();}).sort(sortNew);if(!l.length)return '';
+ return '<div class="card"><h2>⚠️ '+L('تۆمارێن بێ ناڤ — د دەینی دا نەهاتینە هژمارتن','Records with no name — not counted in the debt','Adsız kayıtlar — borca eklenmemiş')+'</h2><div class="sub" style="margin-bottom:8px">'+L('✏️ بکە و ناڤی هەلبژێرە','Tap ✏️ and choose the name','✏️ ile açıp adı seçin')+'</div>'+opsTable(l,{noTot:true})+'</div>';}
 function partyDetail(kind,n){var isL=kind==='lab',id=kind+'D',r=rgGet(id,'all');var b=isL?labBal(n):supBal(n);
  var list=DB.tx.filter(function(x){return !x.del&&inR(x,r)&&(isL?((x.t==='lab'||x.t==='labpay')&&x.lab===n):((x.t==='sup'||x.t==='suppay')&&x.sup===n));}).sort(sortNew);
  var B={USD:0,IQD:0},P={USD:0,IQD:0};list.forEach(function(x){var c=x.cur||'IQD';if(x.t==='lab')B[c]+= +x.cost||0;else if(x.t==='sup')B[c]+= +x.amt||0;else P[c]+= +x.amt||0;});
  return head(isL?'🧪':'📦',esc(n),'<button class="btn sm" data-sx3="lpdf" data-k="'+kind+'" data-n="'+esc(n)+'">📄 PDF</button>')
   +(!isL&&isJointSup(n)?'<div class="card jnote">🤝 '+L('ئیمپلانت ل ڤێرە دهێنە کڕین و پارە هێدی هێدی دهێتە دان. هەر پارەکا بدەی، نیڤا وێ ل سەر هەڤپشکی یە (٥٠/٥٠) و ژ قازانجێ هەڤپشک دهێتە دەرئێخستن.','Implants are bought here on credit and paid little by little. Every payment is shared 50/50 with the partner and comes out of the joint profit.','İmplantlar buradan borçla alınır, para yavaş yavaş ödenir. Her ödemenin yarısı ortağa aittir (50/50) ve ortak kârdan düşülür.')+'</div>':'')
   +'<div class="card"><div class="kv"><span>'+L('دەینێ کلینیکێ (هەمی)','Clinic owes (all time)','Kliniğin borcu (tümü)')+'</span><b class="'+(b.USD>0.004||b.IQD>0.4?'neg':'pos')+'">'+fmtPair(b.USD,b.IQD)+'</b></div>'
-  +'<div class="quick" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="btn sky" data-'+(isL?'labpay':'suppay')+'="'+esc(n)+'">💵 '+L('پارە بدە','Pay','Öde')+'</button><button class="btn" data-act="'+(isL?'newLab':'newSup')+'">➕ '+(isL?t('order'):t('buy'))+'</button></div></div>'
+  +'<div class="quick" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="btn sky" data-'+(isL?'labpay':'suppay')+'="'+esc(n)+'">💵 '+L('پارە بدە','Pay','Öde')+'</button><button class="btn" data-act="'+(isL?'newLab':'newSup')+'" data-name="'+esc(n)+'">➕ '+(isL?t('order'):t('buy'))+'</button></div></div>'
   +rgBar(id,'all')+'<div class="card"><h2>'+rTxt(r)+'</h2><div class="kv"><span>'+(isL?t('order'):t('buy'))+'</span><b>'+pairTxt(B)+'</b></div><div class="kv"><span>'+t('payments')+'</span><b class="pos">'+pairTxt(P)+'</b></div>'+opsTable(list,{noTot:true})+'</div>';}
 window.vLab=function(){return partyList('lab');};vLab=window.vLab;
 window.vLabDetail=function(){return partyDetail('lab',S.lab);};vLabDetail=window.vLabDetail;
