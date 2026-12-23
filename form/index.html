@@ -660,7 +660,7 @@
 
           <div class="field">
             <span class="q" id="q-photo">وێنەیێ تە <span style="font-weight:400">(ب ئارەزوویا تەیە)</span></span>
-            <input type="file" id="f-photo" accept="image/*" aria-labelledby="q-photo" />
+            <input type="file" id="f-photo" accept="image/*,.heic,.heif" aria-labelledby="q-photo" />
             <div class="photo-box">
               <div class="photo-prev" id="photo-prev" aria-hidden="true">📷</div>
               <div class="photo-btns">
@@ -792,6 +792,7 @@
             <input type="range" id="s-ku-speak" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
             <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
+            <div id="ku-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن زمانێ کوردی دزانن دشێن ڤێ فورمێ تژی بکەن.</div>
           </div>
 
           <div class="slider-row field" data-required>
@@ -822,6 +823,7 @@
             <input type="range" id="s-computer" min="0" max="100" step="5" value="0" />
             <div class="scale"><span>٠٪</span><span>١٠٠٪</span></div>
             <div class="err-msg">تکایە رێژەکێ هەلبژێرە.</div>
+            <div id="pc-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن کومپیوتەری دزانن دشێن ڤێ فورمێ تژی بکەن.</div>
           </div>
         </section>
 
@@ -852,6 +854,7 @@
           </label>
           <div class="err-msg">تکایە ڤێ پشتڕاستکرنێ هەلبژێرە.</div>
         </div>
+        <div id="gate-no" role="status" style="display:none;color:var(--danger);font-weight:700;text-align:center;margin-bottom:10px"></div>
         <button type="submit" form="apply-form" class="submit-btn">
           ڤرێکرن
         </button>
@@ -966,7 +969,19 @@
         var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
         /* ---- Optional photo: shrunk on the phone so it fits inside the application itself ----
            The collector keeps at most 40 answers of 1000 characters, so the photo travels as up to 12 pieces. */
-        var PHOTO_KEY = 'وێنە ', PHOTO_MAX = 12000, photo = '';
+        var PHOTO_KEY = 'وێنە ', PHOTO_BYTES = 20900, photo = '';
+        function photoBytes(u) { return Math.floor((u.length - u.indexOf(',') - 1) * 3 / 4); }
+        /* 14 bits per character, so twelve pieces hold about 21 KB: '2w<bytes>:' (webp) or '2j<bytes>:' (jpeg), then the data */
+        function packPhoto() {
+          var b = atob(photo.slice(photo.indexOf(',') + 1)), out = '', acc = 0, bits = 0;
+          for (var i = 0; i < b.length; i++) {
+            acc = (acc << 8) | b.charCodeAt(i);
+            bits += 8;
+            if (bits >= 14) { bits -= 14; out += String.fromCharCode(0x4e00 + (acc >> bits)); acc &= (1 << bits) - 1; }
+          }
+          if (bits) out += String.fromCharCode(0x4e00 + (acc << (14 - bits)));
+          return '2' + (photo.indexOf('data:image/webp') === 0 ? 'w' : 'j') + b.length + ':' + out;
+        }
         function paintPhoto() {
           var p = document.getElementById('photo-prev');
           p.textContent = photo ? '' : '📷';
@@ -974,7 +989,7 @@
           document.getElementById('photo-del').style.display = photo ? '' : 'none';
         }
         function shrink(img) {
-          var types = ['image/webp', 'image/jpeg'], sizes = [480, 420, 360, 300, 240, 180], qs = [0.75, 0.6, 0.45];
+          var types = ['image/webp', 'image/jpeg'], sizes = [900, 760, 640, 540, 440, 340, 260, 180], qs = [0.8, 0.7, 0.6];
           for (var a = 0; a < sizes.length; a++) {
             var k = Math.min(1, sizes[a] / Math.max(img.naturalWidth, img.naturalHeight));
             var c = document.createElement('canvas');
@@ -987,7 +1002,7 @@
             x.drawImage(img, 0, 0, c.width, c.height);
             for (var q = 0; q < qs.length; q++) for (var t = 0; t < types.length; t++) {
               var u = c.toDataURL(types[t], qs[q]);
-              if (u.indexOf('data:' + types[t]) === 0 && u.length <= PHOTO_MAX) return u;
+              if (u.indexOf('data:' + types[t]) === 0 && photoBytes(u) <= PHOTO_BYTES) return u;
             }
           }
           return '';
@@ -996,18 +1011,34 @@
           var file = this.files && this.files[0], input = this, msg = document.getElementById('photo-msg');
           if (!file) return;
           msg.textContent = '';
-          var url = URL.createObjectURL(file), img = new Image();
           function end(u) {
-            URL.revokeObjectURL(url);
             input.value = '';
             if (!u) { msg.textContent = 'ئەڤ وێنە ڤەنەبوو، ئێکێ دی هەلبژێرە.'; return; }
             photo = u;
             paintPhoto();
             saveDraft();
           }
-          img.onload = function () { var u = ''; try { u = shrink(img); } catch (e) {} end(u); };
-          img.onerror = function () { end(''); };
-          img.src = url;
+          function read(blob, fail) {
+            var url = URL.createObjectURL(blob), img = new Image();
+            img.onload = function () { var u = ''; try { u = shrink(img); } catch (e) {} URL.revokeObjectURL(url); end(u); };
+            img.onerror = function () { URL.revokeObjectURL(url); fail(); };
+            img.src = url;
+          }
+          /* iPhone HEIC photos open by themselves only on Apple devices; elsewhere the converter is loaded just for them */
+          read(file, function () {
+            msg.textContent = '…';
+            function convert() {
+              window.HeicTo({ blob: file, type: 'image/jpeg', quality: 0.9 })
+                .then(function (j) { msg.textContent = ''; read(j, function () { end(''); }); })
+                .catch(function () { end(''); });
+            }
+            if (window.HeicTo) return convert();
+            var s = document.createElement('script');
+            s.src = 'heic-to.js';
+            s.onload = convert;
+            s.onerror = function () { end(''); };
+            document.head.appendChild(s);
+          });
         });
         document.getElementById('photo-del').addEventListener('click', function () { photo = ''; paintPhoto(); saveDraft(); });
 
@@ -1123,18 +1154,26 @@
         ['input', 'change', 'pointerup'].forEach(function (ev) { form.addEventListener(ev, progress); });
         progress();
 
-        /* ---- Only applicants living in Duhok city can send ---- */
+        /* ---- Only single applicants in Duhok city who know Kurdish and computers can send ---- */
+        function zero(k) { return !!chosen[k] && document.getElementById('s-' + k).value === '0'; }
         function duhokGate() {
-          var no = val('f-city') !== 'دهوک';
-          document.getElementById('duhok-no').style.display = no ? 'block' : 'none';
-          var married = radioVal('marital') === 'شویکری';
-          document.getElementById('marital-no').style.display = married ? 'block' : 'none';
-          no = no || married;
+          var no = false, bar = document.getElementById('gate-no');
+          bar.textContent = '';
+          [['duhok-no', val('f-city') !== 'دهوک'], ['marital-no', radioVal('marital') === 'شویکری'], ['ku-no', zero('ku-speak')], ['pc-no', zero('computer')]].forEach(function (g) {
+            var el = document.getElementById(g[0]);
+            el.style.display = g[1] ? 'block' : 'none';
+            if (!g[1]) return;
+            no = true;
+            var line = document.createElement('div');
+            line.textContent = el.textContent;
+            bar.appendChild(line);
+          });
+          bar.style.display = no ? 'block' : 'none';
           var b = submitBar.querySelector('.submit-btn');
           b.disabled = no;
           b.style.opacity = no ? '0.45' : '';
         }
-        form.addEventListener('change', duhokGate);
+        ['input', 'change', 'pointerup'].forEach(function (ev) { form.addEventListener(ev, duhokGate); });
         duhokGate();
 
         /* ---- Submit ---- */
@@ -1169,6 +1208,7 @@
           check(form.querySelector('input[name="adv_audio"]').closest('.field'), radioVal('adv_audio') === '');
           check(form.querySelector('input[name="adv_video"]').closest('.field'), radioVal('adv_video') === '');
           SL.forEach(function (k) { check(document.getElementById('s-' + k).closest('.field'), !chosen[k]); });
+          ['ku-speak', 'computer'].forEach(function (k) { if (zero(k)) check(document.getElementById('s-' + k).closest('.field'), true); });
           check(confirmField, !confirmBox.checked);
 
           if (!ok) {
@@ -1205,7 +1245,8 @@
           }
           var data = {};
           buildPairs().forEach(function (p) { data[p[0]] = p[1]; });
-          for (var pi = 0; pi * 1000 < photo.length; pi++) data[PHOTO_KEY + (pi + 1)] = photo.substr(pi * 1000, 1000);
+          var pk = photo ? packPhoto() : '';
+          for (var pi = 0; pi * 1000 < pk.length; pi++) data[PHOTO_KEY + (pi + 1)] = pk.substr(pi * 1000, 1000);
           function failed() {
             btn.disabled = false;
             btn.textContent = label;
