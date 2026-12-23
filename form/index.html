@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="جهەکێ گەشت و گوزاریێ ل دهوکێ – فورمێ تژی بکە" />
+    <meta property="og:title" content="فورما وەرگرتنا کارمەندان" />
+    <meta property="og:description" content="جهەکێ گەشت و گوزاریێ ل دهوکێ – فورمێ تژی بکە" />
+    <meta property="og:type" content="website" />
     <title>فورما وەرگرتنا کارمەندان</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -207,6 +212,11 @@
         font-size: 16px;
         text-align: center;
       }
+
+      .prog { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 0 0 12px 12px; padding: 9px 14px; margin-bottom: 16px; box-shadow: 0 6px 16px rgba(10, 31, 61, 0.12); }
+      .prog-track { flex: 1; height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; }
+      .prog-fill { height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--gold-soft), var(--gold)); transition: width .25s; }
+      .prog b { font-family: "Noto Kufi Arabic", sans-serif; font-size: 14px; direction: ltr; min-width: 44px; text-align: center; }
 
       .field { margin-bottom: 18px; }
       label.q, .q {
@@ -501,8 +511,8 @@
         overflow-y: auto;
       }
       .thanks-only { text-align: center; padding: 18px 6px 8px; }
-      .thanks-line { font-size: 20px; font-weight: 700; color: #0a1e46; line-height: 1.9; margin: 0 0 6px; }
-      .btn-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: #0a1e46; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+      .thanks-line { font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.9; margin: 0 0 6px; }
+      .btn-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--gold); color: #0a1f3d; border: 0; border-radius: 12px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
     </style>
   </head>
   <body>
@@ -562,6 +572,8 @@
 
         <div id="form-error" role="alert">تکایە هەمی خانەیێن ب ئەستێرک (*) دیارکری تژی بکە.</div>
 
+        <div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div><b id="prog-n">0%</b></div>
+
         <!-- Section 1 -->
         <section class="card" aria-labelledby="s1">
           <h2 id="s1"><span class="num">١</span> زانیاریێن کەسی</h2>
@@ -607,7 +619,7 @@
               <option value="دهوک" selected>دهوک</option>
               <option value="جهەکێ دی">جهەکێ دی (زاخو، دەوروبەرێن دهوکێ، ...)</option>
             </select>
-            <div id="duhok-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل ناڤ باژێرێ دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
+            <div id="duhok-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل ناڤ باژێرێ دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
           </div>
 
           <div class="field" data-required>
@@ -634,7 +646,7 @@
               <label class="radio-pill"><input type="radio" name="marital" value="سینگل" />سینگل</label>
             </div>
             <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
-            <div id="marital-no" style="display:none;color:#c0392b;font-weight:700;margin-top:8px">ببورە، ئەڤ کارە بتنێ بو کەسێن سینگل یە.</div>
+            <div id="marital-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، ئەڤ کارە بتنێ بو کەسێن سینگل یە.</div>
           </div>
         </section>
 
@@ -857,7 +869,9 @@
           return String(t).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) & 15); });
         }
         function phoneDigits() {
-          return latin(document.getElementById('f-phone').value).replace(/[^0-9]/g, '');
+          /* +964 750…, 00964750… and 750… all become 0750… */
+          var n = latin(document.getElementById('f-phone').value).replace(/[^0-9]/g, '').replace(/^00/, '').replace(/^964/, '').replace(/^0+/, '');
+          return n ? '0' + n : '';
         }
 
         /* ---- Already submitted? Only a note can be added. (?deneme=1 is the owner's preview.) ---- */
@@ -975,7 +989,7 @@
         function buildPairs() {
           var pairs = [
             ['ناڤێ سێ قولی', val('f-name')],
-            ['ژمارا واتساپێ', val('f-phone')],
+            ['ژمارا واتساپێ', phoneDigits()],
             ['سالا ژدایکبوونێ', latin(val('f-birth'))],
             ['خواندن', radioVal('edu')],
             ['پشکا خواندنێ', val('f-major')],
@@ -1021,6 +1035,23 @@
 
         loadDraft();
 
+        /* ---- Progress and salary with thousands separators ---- */
+        function progress() {
+          var req = ['f-name', 'f-phone', 'f-birth', 'f-area', 'f-about', 'f-work', 'f-salary'];
+          var done = req.filter(function (id) { return val(id); }).length + RADIOS.filter(radioVal).length + SL.filter(function (k) { return chosen[k]; }).length;
+          var p = Math.round(done / (req.length + RADIOS.length + SL.length) * 100);
+          document.getElementById('prog-fill').style.width = p + '%';
+          document.getElementById('prog-n').textContent = p + '%';
+          document.getElementById('prog').setAttribute('aria-valuenow', p);
+        }
+        document.getElementById('f-salary').addEventListener('blur', function () {
+          var n = latin(this.value).replace(/[\s.,\u066c\u060c]/g, '');
+          if (/^[0-9]+$/.test(n)) this.value = n.replace(/\B(?=([0-9]{3})+$)/g, ',');
+          saveDraft();
+        });
+        ['input', 'change', 'pointerup'].forEach(function (ev) { form.addEventListener(ev, progress); });
+        progress();
+
         /* ---- Only applicants living in Duhok city can send ---- */
         function duhokGate() {
           var no = val('f-city') !== 'دهوک';
@@ -1046,8 +1077,8 @@
             if (bad) { ok = false; if (!firstBad) firstBad = field; }
           }
 
-          check(form.querySelector('#f-name').closest('.field'), val('f-name') === '');
-          check(form.querySelector('#f-phone').closest('.field'), phoneDigits().length < 10 || phoneDigits().length > 14);
+          check(form.querySelector('#f-name').closest('.field'), val('f-name').split(/\s+/).length < 3);
+          check(form.querySelector('#f-phone').closest('.field'), !/^07[0-9]{9}$/.test(phoneDigits()));
           var by = parseInt(latin(val('f-birth')), 10);
           check(form.querySelector('#f-birth').closest('.field'), !(by >= 1950 && by <= new Date().getFullYear() - 16));
           check(form.querySelector('input[name="edu"]').closest('.field'), radioVal('edu') === '');
