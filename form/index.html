@@ -1015,6 +1015,7 @@
           pairs.push(['عەربی – ئاخفتن', pct('ar-speak')]);
           pairs.push(['ئینگلیزی – ئاخفتن', pct('en-speak')]);
           pairs.push(['بکارئینانا کومپیوتەری', pct('computer')]);
+          pairs.push(['پشتڕاستکرنا زانیاریان', confirmBox.checked ? 'ئەرێ' : 'نەخێر']);
           return pairs.map(function (p) { return [p[0], p[1] || '—']; });
         }
         /* The form counts as sent only after the applicant really sends it. */
