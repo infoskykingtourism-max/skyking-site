@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1797368215"></script>
+<script src="common.js?v=1798113365"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -124,6 +124,10 @@ function start(){
         const sx = /taksim/.test(l) ? 'Taksim' : /vezneciler/.test(l) ? 'Vezneciler' : /aksaray/.test(l) ? 'Aksaray' : '';
         if (sx) { if (!h.site) h.site = 'Hotel Rayelin|' + h.loc; h.name = 'Rayelin ' + sx; } }); }
     A._mig10 = 1; dirty = true; }
+  // (bir defalık) 24.12.2026: Marmara Palace çıkarıldı → "Çıkarılan oteller" bölümünde durur, oradan geri eklenebilir
+  if (!A._mig11) { const ist = (A.dests||[]).find(d => d.id === 'istanbul');
+    ((ist && ist.hotels) || []).forEach(h => { if (/^marmara palace$/i.test((h.name||'').trim())) h.active = false; });
+    A._mig11 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
@@ -160,13 +164,20 @@ function seasonTable(d){
         <th class="g1">Single</th><th class="g1">Double</th><th class="g1">Triple</th><th class="g1">Family</th><th class="g1">Connection</th>
         <th class="g2">Ne zamana kadar?</th>
         <th class="g3">Pas</th><th class="g3">Transfer</th><th class="g3">Komisyon</th><th class="g3">Transfer<br>single</th></tr></thead>
-    <tbody>${d.hotels.map((h,i) => `<tr class="b${h.band||1}"${h.active===false?' style="opacity:.5"':''}>
+    <tbody>${d.hotels.map((h,i) => h.active===false ? '' : `<tr class="b${h.band||1}">
       <td class="l"><b>${esc(h.name||'')}</b></td><td class="l mut">${esc(h.loc||'')}</td>
       <td>${inp(`hotels.${i}.ny.sgl`,'number')}</td><td>${inp(`hotels.${i}.ny.dbl`,'number')}</td><td>${inp(`hotels.${i}.ny.tpl`,'number')}</td>
       <td>${inp(`hotels.${i}.ny.fam`,'text','m')}</td><td>${inp(`hotels.${i}.ny.con`,'text','m')}</td>
       <td>${inp(`hotels.${i}.ny.valid`,'text','m','list="dlValid" placeholder="örn. 05.01.2027"')}</td>
       <td>${inp(`hotels.${i}.ny.bus`,'number','',ph(h,'bus'))}</td><td>${inp(`hotels.${i}.ny.trD`,'number','',ph(h,'trD'))}</td><td>${inp(`hotels.${i}.ny.com`,'number','',ph(h,'com'))}</td><td>${inp(`hotels.${i}.ny.trS`,'number','',ph(h,'trS'))}</td></tr>`).join('')}</tbody></table></div>
-    <p class="mut" style="font-size:13px">Otel ekleme, silme, sıra ve "Göster" işareti normal fiyatlar sayfasından yapılır; Yılbaşı'nda da aynı oteller kullanılır.</p>`;
+    <p class="mut" style="font-size:13px">Otel ekleme ve çıkarma normal fiyatlar sayfasından yapılır; Yılbaşı'nda da aynı oteller kullanılır.</p>`;
+}
+// Çıkarılan oteller: silinmez, burada bekler; "Geri ekle" ile fiyatlarıyla birlikte listeye döner
+function outBox(d){
+  const L = d.hotels.map((h,i) => [h,i]).filter(([h]) => h.active === false);
+  return `<div class="sec card" id="outBox"><h2>📦 Çıkarılan oteller (${L.length})</h2>
+    <p class="mut" style="font-size:13px;margin:0 0 10px">Buradaki oteller çalışan sayfasında ve müşteride görünmez. "Geri ekle" deyince fiyatlarıyla birlikte listeye döner.</p>
+    ${L.length ? L.map(([h,i]) => `<div class="row" style="gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)"><span style="flex:1;min-width:170px"><b>${esc(h.name||'(isimsiz)')}</b> <span class="mut" style="font-size:13px">${esc(h.loc||'')}${SK.num(h.dbl)!=null?` · Double ${esc(String(h.dbl))}$`:''}</span></span><button class="btn sm" data-inh="${i}">↩ Geri ekle</button><button class="btn sm ghost" data-delh="${i}">Tamamen sil</button></div>`).join('') : '<p class="mut" style="margin:0">Çıkarılan otel yok.</p>'}</div>`;
 }
 let PROG = null;   // programlar (gezi fiyatları) ekranı: şehir adı
 function destBar(){ return `<div class="card" style="margin-bottom:10px"><b style="color:var(--gold)">Hangi grup?</b>
@@ -236,15 +247,15 @@ function render(){
     <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik soru sormadan kendiliğinden kaydedilir ve çalışan sayfasına yansır. Müşteriye daha önce gönderilen linkler eski fiyatla kalır.</p>
     <datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>
     <div class="scroll"><table class="tbl"><thead>
-      <tr><th colspan="4" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($)</th><th colspan="4" style="background:#c9a24a">Görünüm</th></tr>
-      <tr><th>Sıra</th><th>Göster</th><th>Otel adı</th><th>Bölge</th>
+      <tr><th colspan="4" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($)</th><th colspan="3" style="background:#c9a24a">Görünüm</th></tr>
+      <tr><th>Sıra</th><th>Çıkar</th><th>Otel adı</th><th>Bölge</th>
         <th class="g1">Single</th><th class="g1">Double</th><th class="g1">Triple</th><th class="g1">Family</th><th class="g1">Connection</th>
         <th class="g2">Ne zamana kadar?</th>
         <th class="g3">Pas</th><th class="g3">Transfer</th><th class="g3">Komisyon</th><th class="g3">Transfer<br>single</th>
-        <th>Yıldız</th><th>Havuz · Mutfak · Otopark</th><th>Satır rengi</th><th></th></tr></thead>
-    <tbody>${d.hotels.map((h,i) => `<tr class="b${h.band||1}">
-      <td>${i+1}</td>
-      <td>${chk(`hotels.${i}.active`)}</td>
+        <th>Yıldız</th><th>Havuz · Mutfak · Otopark</th><th>Satır rengi</th></tr></thead>
+    <tbody>${d.hotels.map((h,i) => h.active===false ? '' : `<tr class="b${h.band||1}">
+      <td>${d.hotels.slice(0,i+1).filter(x => x.active!==false).length}</td>
+      <td><button class="btn sm red" data-outh="${i}">Çıkar</button></td>
       <td>${inp(`hotels.${i}.name`,'text','w')}</td><td>${inp(`hotels.${i}.loc`,'text','w')}</td>
       <td>${inp(`hotels.${i}.sgl`,'number')}</td><td>${inp(`hotels.${i}.dbl`,'number')}</td><td>${inp(`hotels.${i}.tpl`,'number')}</td>
       <td>${inp(`hotels.${i}.fam`,'text','m')}</td><td>${inp(`hotels.${i}.con`,'text','m')}</td>
@@ -252,10 +263,10 @@ function render(){
       <td>${inp(`hotels.${i}.bus`,'number')}</td><td>${inp(`hotels.${i}.trD`,'number')}</td><td>${inp(`hotels.${i}.com`,'number')}</td><td>${inp(`hotels.${i}.trS`,'number')}</td>
       <td>${sel(`hotels.${i}.stars`,[['0','-'],['3','3★'],['4','4★'],['5','5★']])}</td>
       <td style="white-space:nowrap">${['pool','kitchen','park'].map(t => `<label class="cb" title="${({pool:'Havuz',kitchen:'Mutfak',park:'Otopark'})[t]}"><input type="checkbox" data-tag="${i}" value="${t}" ${(h.tags||[]).includes(t)?'checked':''}>${({pool:'🏊',kitchen:'🍳',park:'🅿️'})[t]}</label>`).join('')}</td>
-      <td>${sel(`hotels.${i}.band`,[['1','Mavi'],['2','Krem'],['3','Lacivert']])}</td>
-      <td><button class="btn sm red" data-delh="${i}">Sil</button></td></tr>`).join('')}</tbody></table></div>
+      <td>${sel(`hotels.${i}.band`,[['1','Mavi'],['2','Krem'],['3','Lacivert']])}</td></tr>`).join('')}</tbody></table></div>
     <button class="btn ghost" id="addHotel" style="margin-top:12px">+ Otel ekle</button>
-    <p class="mut" style="font-size:13px">Single ve Double fiyatı boş olan ya da "Göster" işareti kaldırılan oteller müşteriye görünmez. Triple, Family, Connection ve geçerlilik sadece sizin ve çalışanların bilgisi içindir. Fotoğraf ve video sitenizdeki aynı isimli otelden otomatik gelir.</p></div>
+    <p class="mut" style="font-size:13px">Single ve Double fiyatı boş olan ya da çıkarılan oteller müşteriye görünmez. Triple, Family, Connection ve geçerlilik sadece sizin ve çalışanların bilgisi içindir. Fotoğraf ve video sitenizdeki aynı isimli otelden otomatik gelir.</p></div>
+  ${outBox(d)}
 
   <details class="sec card"><summary><h2 style="display:inline">🧳 Gidiş şekilleri ve çocuk fiyatları</h2> <span class="mut">– nadiren değişir</span></summary>
     <p class="mut" style="font-size:13px;margin-top:10px">Çalışan gidiş şeklini ve gece sayısını (4–14, normalde 6) kendisi seçer; fiyat seçilen gece sayısına göre hesaplanır. Paket adı ve müşteriye yazılan "fiyata dahil" bilgileri otomatik oluşur.<br>Çocuk fiyatı: "Double'dan düş" = double fiyatından şu kadar düşülür · "Sabit" = her zaman bu fiyat · "+bilet" = bilet fiyatı da eklenir.</p>
@@ -298,6 +309,7 @@ function bind0(){
     if (el.dataset.k === 'active' && el.dataset.t !== 'b') v = v === 'true';
     if (/\.(band|stars)$/.test(el.dataset.k)) v = +v;
     set(D(), el.dataset.k, v); mark(); if (/\.(sgl|dbl|tpl)$/.test(el.dataset.k)) checkPrices();
+    if (/^hotels\.\d+\.active$/.test(el.dataset.k)) return render();
     if (el.tagName === 'SELECT' && el.type === 'select-one' && e_render(el)) render();
   });
   $$('[data-season]').forEach(b => b.onclick = () => { SEASON = b.dataset.season; render(); window.scrollTo({ top: 0 }); });
@@ -309,7 +321,10 @@ function bind(){
   bind0();
   $$('[data-tag]').forEach(el => el.onchange = () => { const h = D().hotels[+el.dataset.tag]; h.tags = h.tags||[]; h.tags = el.checked ? [...new Set([...h.tags, el.value])] : h.tags.filter(t => t !== el.value); mark(); });
   $('#addHotel').onclick = () => { const d = D(), last = d.hotels[d.hotels.length-1] || {}, c = d.costs || {}; d.hotels.push({ id: SK.uid(), active:true, band: last.band || 1, name:'', loc:'', stars:0, tags:[], sgl:null, dbl:null, tpl:null, fam:'', con:'', valid:'', bus: last.bus ?? c.bus, trD: last.trD ?? c.trD, com: last.com ?? c.com, trS: last.trS ?? c.trS }); mark(); render(); setTimeout(() => { const ins = $$(`[data-k="hotels.${d.hotels.length-1}.name"]`); ins[0]?.focus(); ins[0]?.scrollIntoView({block:'center'}); }, 50); };
-  $$('[data-delh]').forEach(b => b.onclick = () => { const h = D().hotels[+b.dataset.delh]; if (SK.ask(`"${h.name}" silinsin mi?`)) { D().hotels.splice(+b.dataset.delh,1); mark(); render(); } });
+  const inOut = (i, on) => { const h = D().hotels[i]; h.active = on; mark(); render(); SK.toast(`${h.name || 'Otel'} ${on ? 'geri eklendi ✓' : 'çıkarıldı ✓ (aşağıda "Çıkarılan oteller"de)'}`); };
+  $$('[data-outh]').forEach(b => b.onclick = () => inOut(+b.dataset.outh, false));
+  $$('[data-inh]').forEach(b => b.onclick = () => inOut(+b.dataset.inh, true));
+  $$('[data-delh]').forEach(b => b.onclick = () => { const h = D().hotels[+b.dataset.delh]; if (SK.ask(`"${h.name}" tamamen silinsin mi? (geri getirilemez)`)) { D().hotels.splice(+b.dataset.delh,1); mark(); render(); } });
   const mv = (i, j) => { const hs = D().hotels; if (j < 0 || j >= hs.length) return; [hs[i], hs[j]] = [hs[j], hs[i]]; mark(); render(); };
   $$('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up-1));
   $$('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn+1));

@@ -439,7 +439,13 @@
     try { const g = SK.CFG.gh, r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/${g.dir}/${path}?ref=${g.branch}&t=${Date.now()}`, { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
       return r.ok ? await r.json() : null; } catch (e) { return null; }
   };
-  SK.loadEmp = async function (code) {
+  // 24.12.2026: Marmara Palace çıkarıldı. Şifreli çalışan verisi yönetim sayfası açılınca kendiliğinden yenilenir (_mig11); o zamana kadar
+  // sadece 'ajgy' sürümünde otel burada ayıklanır (müşteri karşılığı: hist/b17w.json). Yeni sürümlerde bu kod hiçbir şey yapmaz.
+  const noMP = E => { if (!E || E.ver !== 'ajgy') return E; const ok = n => !/^marmara palace$/i.test(String(n || '').trim());
+    (E.dests || []).forEach(d => { if (d.hotels) d.hotels = d.hotels.filter(h => ok(h.name)); if (d.list) d.list = d.list.filter(x => ok(x.n)); });
+    E.ver = 'b17w'; return E; };
+  SK.loadEmp = async function (code) { return noMP(await loadEmp0(code)); };
+  const loadEmp0 = async function (code) {
     if (SK.DEMO) return SK.buildEmp(SK.DEMO.admin);
     const g = await SK.ghRaw(SK.CFG.empUrl); if (g) return SK.decrypt(g, code);
     const r = await fetch(SK.CFG.empUrl + '?v=' + Date.now(), { cache: 'no-store' });
