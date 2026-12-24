@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798113365"></script>
+<script src="common.js?v=1798113609"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -137,7 +137,7 @@ function start(){
     A._nyClean2 = 1; if (ch) dirty = true; }
   ['bSet','bBak'].forEach(id => $('#'+id).classList.remove('hide'));   // kayıt otomatik: Kaydet düğmesi gizli (03.12.2026)
   $('#state').textContent = 'Açık';
-  render();
+  render(); keyBox();
   if (dirty) { $('#state').textContent = 'Kaydediliyor…'; autoSave(); }   // yarım kalan değişiklik: sormadan yayınlanır
 }
 
@@ -178,6 +178,18 @@ function outBox(d){
   return `<div class="sec card" id="outBox"><h2>📦 Çıkarılan oteller (${L.length})</h2>
     <p class="mut" style="font-size:13px;margin:0 0 10px">Buradaki oteller çalışan sayfasında ve müşteride görünmez. "Geri ekle" deyince fiyatlarıyla birlikte listeye döner.</p>
     ${L.length ? L.map(([h,i]) => `<div class="row" style="gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)"><span style="flex:1;min-width:170px"><b>${esc(h.name||'(isimsiz)')}</b> <span class="mut" style="font-size:13px">${esc(h.loc||'')}${SK.num(h.dbl)!=null?` · Double ${esc(String(h.dbl))}$`:''}</span></span><button class="btn sm" data-inh="${i}">↩ Geri ekle</button><button class="btn sm ghost" data-delh="${i}">Tamamen sil</button></div>`).join('') : '<p class="mut" style="margin:0">Çıkarılan otel yok.</p>'}</div>`;
+}
+// Bu cihazda GitHub anahtarı yoksa en üstte tek kutu: bir defa yapıştırılır, sonra hiç sorulmaz
+const KEYURL = 'https://github.com/settings/personal-access-tokens/new?name=Skyking%20Fiyat&target_name=infoskykingtourism-max&expires_in=365&contents=write';
+function keyBox(){
+  const old = $('#keyBox'); if (SK.DEMO || gh().token) { if (old) old.remove(); return; } if (old) return;
+  const k = document.createElement('div'); k.id = 'keyBox'; k.className = 'card'; k.style.cssText = 'margin-bottom:12px;border:2px solid #e9c46a';
+  k.innerHTML = `<b style="color:var(--gold)">🔑 Bu cihazdan kaydetmek için GitHub anahtarını bir defa yapıştırın</b>
+    <p class="mut" style="font-size:13px;margin:6px 0 10px">Anahtar olmadan yaptığınız değişiklik çalışanlara ve müşteriye gitmez. Sadece bu cihazda saklanır, bir daha sorulmaz. Anahtarınız yoksa: <a href="${KEYURL}" target="_blank" rel="noopener" style="color:var(--gold)">yeni anahtar oluştur</a> → "Only select repositories" → skyking-site → "Generate token" → kopyalayın.</p>
+    <div class="row" style="gap:8px"><input id="keyT" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:200px"><button class="btn" id="keyOk">Kaydet</button></div>`;
+  app.before(k);
+  $('#keyOk').onclick = () => { const t = $('#keyT').value.trim(); if (!/^(github_pat_|ghp_)\w+$/.test(t)) return SK.toast('Anahtar github_pat_ ile başlamalı', 4000);
+    const c = gh(); c.token = t; SK.ls.set(LS_GH, JSON.stringify(c)); keyBox(); publish(true); };
 }
 let PROG = null;   // programlar (gezi fiyatları) ekranı: şehir adı
 function destBar(){ return `<div class="card" style="margin-bottom:10px"><b style="color:var(--gold)">Hangi grup?</b>
@@ -337,7 +349,7 @@ $('#bSave').onclick = () => publish(true);
 async function publish(manual){
   const c = gh();
   if (SK.DEMO) { SK.DEMO.admin = structuredClone(A); dirty = false; $('#bSave').classList.remove('dirty'); $('#state').textContent = 'Kaydedildi (önizleme)'; if (manual) SK.toast('Önizleme: kaydedildi ✓ (gerçek sitede GitHub\'a yazılır)'); return; }
-  if (!c.token) { $('#state').textContent = 'Kaydedilmedi'; SK.toast('Bu cihazda GitHub anahtarı yok: Ayarlar > Anahtar kutusuna bir defa yapıştırın, sonra hiç sorulmaz', 6000); return manual ? settings() : null; }
+  if (!c.token) { $('#state').textContent = 'Kaydedilmedi'; keyBox(); SK.toast('Kaydedilmedi: en üstteki kutuya GitHub anahtarını bir defa yapıştırın', 6000); if (manual) window.scrollTo({ top: 0 }); return null; }
   if (saving) { again = true; return; }
   saving = true; clearTimeout(autoSave._t);
   const b = $('#bSave'); b.disabled = true; b.textContent = 'Kaydediliyor…'; $('#state').textContent = 'Kaydediliyor…';
