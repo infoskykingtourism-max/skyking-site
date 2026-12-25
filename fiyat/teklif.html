@@ -127,7 +127,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1798205127"></script>
+<script src="common.js?v=1798205533"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -213,7 +213,7 @@ function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let don
 async function pickPage(){
   const PV = {}; PV[tok.v || ''] = Promise.resolve(pub);
   const its = (await Promise.all(BT.map(async (t, i) => { if (!t) return null; try { const p = await (PV[t.v || ''] = PV[t.v || ''] || loadPub(t)), d = destOf(p, t); if (!d || !SK.TYPES[t.y]) return null;
-    const q = quoteOf(p, d, t), pr = q.rows.map(r => Array.isArray(r.v) ? (r.v[0] != null ? r.v[0] : r.v[1]) : r.v).filter(v => v != null); return { i, t, q, min: pr.length ? Math.min(...pr) : null }; } catch (e) { return null; } }))).filter(Boolean);
+    const q = quoteOf(p, d, t), pr = q.rows.map(r => Array.isArray(r.v) ? (r.v[0] != null ? r.v[0] : r.v[1]) : r.v != null ? r.v : r.k[3]).filter(v => v != null); return { i, t, q, min: pr.length ? Math.min(...pr) : null }; } catch (e) { return null; } }))).filter(Boolean);
   const draw = () => { document.documentElement.lang = lang; document.title = L('pickT') + ' – Sky King';
     app.innerHTML = `<div class="tk-lang"><button data-lang>${lang === 'ar' ? 'کوردی' : 'عربي'}</button></div>
       <div class="center" style="text-align:center;padding:6px 16px 0"><img src="../img/sk-logo-cut.png?v=1" alt="Sky King" style="width:190px;max-width:55%"><h1 style="margin:10px 0 2px;font-size:26px;color:var(--gold)">${esc(L('pickT'))}</h1><p class="mut" style="margin:0 0 6px;font-size:14px">${esc(L('pickS'))}</p></div>
@@ -266,7 +266,7 @@ async function showImg(){
   ov.innerHTML = `<div class="ld">${ar ? '...جاري التحضير' : '...چاڤەڕێ بە'}</div>`;
   try {
     let Qd = Q;
-    if (MAN) { const idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
+    if (MAN) { const idx = { pp: 0, s_dbl: 0, s_inf: 1, s_c26: 2, s_c612: 3, s_sgl: 4 };
       Qd = { P: Q.P, cols: [1, 0, 0, 0, 0], lab: Q.lab.map(([k]) => [k, idx[k]]), rows: Q.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) }; }
     const day = pub.updated ? String(pub.updated).slice(0, 10).replace(/-/g, '') : SK.today();
     const b = await SK.toBlob(await SK.drawCard(pub, Qd, lang, day)); if (!b) throw 0;
@@ -514,7 +514,7 @@ function pricesM(){
     return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||(base && base.url ? new URL('../img/022b53c9e5380c02.jpg', base.url).href : ''))}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(SK.hname(h.name))}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
       <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map') || '📍'}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage') || 'Google'}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid') || '🎬'}</a>`:''}</div></div>`;
   };
-  const price = r => `<div class="skp" style="--n:${Q.lab.length}">${Q.lab.map(([k, j]) => `<div class="${j < 0 ? 'm' : ''}"><small>${lab(L(k))}</small><b class="en">${SK.money(j < 0 ? r.v : r.k[j])}</b></div>`).join('')}</div>` + want(r.hs.map(h => h.n), r.v, L('pp'));
+  const price = r => `<div class="skp" style="--n:${Q.lab.length}">${Q.lab.map(([k, j]) => `<div class="${j < 0 ? 'm' : ''}"><small>${lab(L(k))}</small><b class="en">${SK.money(j < 0 ? r.v : r.k[j])}</b></div>`).join('')}</div>` + want(r.hs.map(h => h.n), r.v != null ? r.v : r.k[3], L(r.v == null ? 's_sgl' : Q.lab[0][0]));
   const html = Q.multi
     ? `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2>` + Q.rows.map((r, i) => `<div class="mopt"><div class="mlab">${esc(L('opt'))} ${i + 1}</div><div class="mrow" style="--k:${r.hs.length}">${r.hs.map(card).join('')}</div>${price(r)}</div>`).join('')
     : `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2><div class="hotels">${Q.rows.map(r => card(r.hs[0]).replace(/<\/div>$/, price(r) + '</div>')).join('')}</div>`;

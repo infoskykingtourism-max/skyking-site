@@ -149,11 +149,12 @@
     const nd = SK.defND(dest, type), P = SK.pkgAuto(dest, type, +nights || nd[0], +days || (+nights ? +nights + 1 : nd[1]), bl, bt), t = +ticket || 0, L = dest.list || [];
     const rule = (dest.rules || []).find(r => r.type === type) || {};
     const kid = (r, D, minusOk) => { if (!r || !r.m || r.m === 'none') return null; if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0); return (SK.num(r.v) || 0) + (r.tk ? t : 0); };
-    const rows = (opts || []).map(o => { const D = +o.p + t; return { hs: (o.h || []).map(i => (i && typeof i === 'object') ? i : L[i]).filter(Boolean), p: +o.p, v: Math.ceil(D),
-      k: [kid(rule.inf, D, false), kid(rule.c26, D, true), kid(rule.c612, D, true)].map(x => x == null ? null : Math.ceil(x)) }; }).filter(r => r.hs.length && !isNaN(r.p));
+    const rows = (opts || []).map(o => { const D = o.p == null ? null : +o.p + t; return { hs: (o.h || []).map(i => (i && typeof i === 'object') ? i : L[i]).filter(Boolean), p: o.p == null ? null : +o.p, v: D == null ? null : Math.ceil(D),
+      k: [...(D == null ? [null, null, null] : [kid(rule.inf, D, false), kid(rule.c26, D, true), kid(rule.c612, D, true)]), o.s == null ? null : +o.s + t].map(x => x == null ? null : Math.ceil(x)) }; }).filter(r => r.hs.length && (r.p == null ? r.k[3] != null : !isNaN(r.p)));
+    const hasS = rows.some(r => r.k[3] != null), hasP = rows.some(r => r.v != null);
     // sütunlar: kişi başı + çocuklar (yönetici sayfasında açık olanlar)
-    const lab = [['pp', -1], ...[['s_inf', 0], ['s_c26', 1], ['s_c612', 2]].filter(([, j]) => { const r = [rule.inf, rule.c26, rule.c612][j]; return r && r.m && r.m !== 'none'; })];
-    return { P, rows: SK.byPrice(rows, r => r.v), lab, manual: true, multi: dest.mode === 'multi' };
+    const lab = [...(hasP || !hasS ? [[hasS ? 's_dbl' : 'pp', -1]] : []), ...(hasS ? [['s_sgl', 3]] : []), ...[['s_inf', 0], ['s_c26', 1], ['s_c612', 2]].filter(([, j]) => { const r = [rule.inf, rule.c26, rule.c612][j]; return r && r.m && r.m !== 'none'; })];
+    return { P, rows: SK.byPrice(rows, r => r.v != null ? r.v : r.k[3]), lab, manual: true, multi: dest.mode === 'multi' };
   };
   const arNights = n => n == 1 ? 'ليلة واحدة' : n == 2 ? 'ليلتان' : n >= 3 && n <= 10 ? `${SK.kuNum(n)} ليالٍ` : `${SK.kuNum(n)} ليلة`;
   const arDays = n => n >= 3 && n <= 10 ? `${SK.kuNum(n)} أيام` : `${SK.kuNum(n)} يوماً`;
@@ -388,7 +389,7 @@
       const key = k === '*' ? 'g' : (k.startsWith(code) && /^\d+$/.test(k.slice(code.length)) ? k.slice(code.length) : k);
       const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + (v[x] < 0 ? 'n' : '') + Math.abs(v[x])).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
     const MH = [];   // 05.12.2026: listede olmayan, elle yazılan oteller: m0, m1… (adları linkin sonunda ~~…)
-    const payload = o.opts ? o.opts.map(x => x.h.map(h => (h && typeof h === 'object') ? 'm' + (MH.push([h.c || '', String(h.n || '').trim().slice(0, 60)].concat(h.u ? [String(h.u).trim().slice(0, 400)] : [])) - 1) : h).join('x') + 'p' + (+x.p)).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
+    const payload = o.opts ? o.opts.map(x => x.h.map(h => (h && typeof h === 'object') ? 'm' + (MH.push([h.c || '', String(h.n || '').trim().slice(0, 60)].concat(h.u ? [String(h.u).trim().slice(0, 400)] : [])) - 1) : h).join('x') + (x.p != null ? 'p' + (+x.p) : '') + (x.s != null ? 's' + (+x.s) : '')).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
     const s = [code + String(o.y)[0] + o.n + (o.g ? 'g' + o.g : '') + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : '') + (o.bl ? 'b' + o.bl : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     const e = o.bl === 'cc' ? b64u(String(o.bt || '')) : null;   // kendi yazdığı otobüs yazısı linkin sonunda
     // 05.12.2026: ek bilgiler '.x…' (otobüs yazısı) ve '.y…' (elle yazılan oteller) ile; '~' WhatsApp'ta linki bölüyordu
@@ -429,7 +430,8 @@
       mm[2].replace(/([cbds])(n?)([\d.]+)/g, (_, f, neg, v) => { r[KF[f]] = neg ? -v : +v; }); o[id] = r; });
     const isV = m[7].length >= 4;
     const HM = h => h[0] === 'm' ? (ML[+h.slice(1)] ? { n: ML[+h.slice(1)][1], c: ML[+h.slice(1)][0] || undefined, l: '', man: 1, u: /^https?:\/\//i.test(ML[+h.slice(1)][2] || '') ? ML[+h.slice(1)][2] : '' } : null) : +h;
-    const opts = /^m?\d+(xm?\d+)*p[\d.]+(_m?\d+(xm?\d+)*p[\d.]+)*$/.test(m[8]) ? m[8].split('_').map(e => { const [hs, pr] = e.split('p'); return { h: hs.split('x').map(HM).filter(v => v != null), p: +pr }; }) : null;
+    const OE = /^(m?\d+(?:xm?\d+)*)(?:p([\d.]+))?(?:s([\d.]+))?$/, oe = m[8] ? m[8].split('_').map(e => e.match(OE)) : [];
+    const opts = oe.length && oe.every(q => q && (q[2] || q[3])) ? oe.map(q => ({ h: q[1].split('x').map(HM).filter(v => v != null), p: q[2] ? +q[2] : null, s: q[3] ? +q[3] : null })) : null;
     return { d: m[1], dc: 1, opts, y, n: +m[3], g: gd, t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], bl, bt, dt, i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
   };
   SK.parseToken = (tok) => {
@@ -633,7 +635,7 @@
       { k: 'dbl', w: 150, i: 0, h: 'h_dbl' }, { k: 'sgl', w: 125, i: 1 }, { k: 'inf', w: 110, i: 2, h: 'h_inf' }, { k: 'c26', w: 125, i: 3, h: 'h_c26' }, { k: 'c612', w: 125, i: 4, h: 'h_c612' }
     ].filter(c => !Q.lab && (c.i == null || cols[c.i]));
     // Q.lab (sadece otel / elle gruplar, 03.12.2026): sütunlar [anahtar, değer sırası]
-    if (Q.lab) { defs.push({ k: 'no', w: 60 }, { k: 'hotel', w: 330 }, { k: 'loc', w: 260 }); Q.lab.forEach(([k, i]) => defs.push({ k, i, w: 165, t: SK.L(lang, k, { n: Q.P.nTxt ? (Q.P.nTxt[lang] || Q.P.nTxt.ku || '') : '' }) })); }
+    if (Q.lab) { defs.push({ k: 'no', w: 60 }, { k: 'hotel', w: 330 }, { k: 'loc', w: 260 }); const H2 = Q.lab.some(([k]) => k === 's_sgl') ? { s_dbl: 'h_dbl', s_inf: 'h_inf', s_c26: 'h_c26', s_c612: 'h_c612' } : {}; Q.lab.forEach(([k, i]) => H2[k] ? defs.push({ k, i, w: 165, h: H2[k] }) : defs.push({ k, i, w: 165, t: SK.L(lang, k, { n: Q.P.nTxt ? (Q.P.nTxt[lang] || Q.P.nTxt.ku || '') : '' }) })); }
     // 04.12.2026: renk fiyata göre otomatik – en ucuz %20 uygun, sonraki %50 daha pahalı, en pahalı %30
     const pk = R => { const v = R.v || []; for (const c of defs) if (c.i != null && v[c.i] != null && v[c.i] !== '') return +String(v[c.i]).replace(/,/g, ''); const f = v.find(a => a != null && a !== ''); return f == null ? null : +String(f).replace(/,/g, ''); };
     rows = SK.byPrice(rows, pk);   // 04.12.2026: ucuzdan pahalıya, renkler karışmasın
