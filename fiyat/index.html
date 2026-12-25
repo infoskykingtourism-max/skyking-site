@@ -63,6 +63,7 @@
  .brk{margin-top:8px;border:1px dashed rgba(233,196,106,.5);border-radius:10px;padding:8px 10px;font-size:13px;background:rgba(233,196,106,.05);line-height:1.6}
  .brk .ln{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
  .brk .ln b{font-weight:700;white-space:nowrap}
+ .edt .ln{align-items:center;min-height:34px;flex-wrap:wrap}.edt .ln input{width:82px!important;padding:6px 8px;min-height:36px;text-align:center;font-weight:700;background:#fff!important;color:#111!important;border:1px solid var(--gold)!important;border-radius:9px}.edt .tot .sm{font-weight:400;color:var(--mut);font-size:12.5px}
  .brk .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:800;color:var(--gold2)}
  .brk .kd{color:var(--mut);font-size:12.5px;margin-top:4px}
  .brk .eq{padding:1px 0} .brk .eq b{color:var(--gold2);white-space:nowrap}
@@ -79,7 +80,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798207428"></script>
+<script src="common.js?v=1798218155"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -238,7 +239,14 @@ function main(){
    Gece / gün: gidiş şekline göre hazır gelir, çalışan değiştirebilir (fiyatı etkilemez). En çok 120 otel. */
 const MAXH = 120;
 const slot = c => ({ c, h: '', p: '' });
-const comOf = d => { S.mc = S.mc || {}; return S.mc[d.id] != null ? S.mc[d.id] : (SK.num(d.com) || 100); };   // 05.12.2026: kendi otelleri: komisyon varsayılan 100$, çalışan değiştirebilir
+// 25.12.2026: elle yazılan oteller: teklifteki ilk otel 50$, sonrakiler 100$ (yönetimde değişir); çalışan sadece bu teklif için değiştirir
+const comD = d => Object.assign({}, SK.mcom(pub.settings), (S.mc || {})[d.id] || {});
+const comO = (d, M, i) => { const x = M.opts[i], n = M.opts.slice(0, i).filter(o => o.s.some(z => String(z.h || '').trim())).length, c = comD(d); return x.com != null ? x.com : n ? c.b : c.a; };
+// yazarken imleç kaybolmasın: yazılan satır kalır, diğer satırlar yenilenir
+function putB(b, html){ const a = document.activeElement, n = document.createElement('div'); n.innerHTML = html;
+  if (b.contains(a)) { const o = [...b.querySelectorAll('[data-r]')], w = [...n.querySelectorAll('[data-r]')];
+    if (o.length === w.length && o.every((x, i) => x.dataset.r === w[i].dataset.r)) { o.forEach((x, i) => { if (!x.contains(a)) x.replaceWith(w[i]); }); return; } }
+  b.innerHTML = html; }
 // 05.12.2026: otel linkini kısalt (reklam/izleme parametreleri atılır; Booking'de sadece otel sayfası)
 const cleanU = u => { u = String(u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u) && /^[\w.-]+\.[a-z]{2,}/i.test(u)) u = 'https://' + u; if (!/^https?:\/\//i.test(u)) return '';
   try { const U = new URL(u), keep = ['q', 'query', 'cid', 'id', 'hotel_id', 'place_id', 'query_place_id', 'ftid', 'api']; U.hash = ''; if (/\/aclk|doubleclick|googleadservices/i.test(U.hostname + U.pathname)) return u.slice(0, 300);
@@ -273,7 +281,7 @@ const exOf = d => { S.ex = S.ex || {}; const k = d.id + ':' + S.y; return S.ex[k
 const trDef = (d, sg) => d.base && !(SK.TYPES[S.y] || {}).useTr ? 0 : SK.trM(d, sg);
 const trOf = (d, sg) => { const e = exOf(d); if (!sg) return e.tr != null ? e.tr : trDef(d, false);
   return e.trS != null ? e.trS : (e.tr != null && trDef(d, true) === trDef(d, false) ? e.tr : trDef(d, true)); };
-const busOf = (d, bl, bc) => { if (bl === 'cc') return SK.num(bc && bc.p) || 0; if (bl) return SK.busM(LX(d), S.y, bl); if (MARD()) return marV() || 0; const e = exOf(d); return e.bus != null ? e.bus : SK.busM(d, S.y, null); };
+const busOf = (d, bl, bc) => { if (bl === 'cc') return SK.num(bc && bc.p) || 0; if (bl && exOf(d).busT != null) return exOf(d).busT; if (bl) return SK.busM(LX(d), S.y, bl); if (MARD()) return marV() || 0; const e = exOf(d); return e.bus != null ? e.bus : SK.busM(d, S.y, null); };
 function bcOf(d){ S.bc = S.bc || {}; const k = d.id + ':' + S.y; return S.bc[k] = S.bc[k] || { t: '', p: '', last: SK.legDef(d, S.y) }; }
 const LEGN = (d, w, k) => { const c = cityKu(d.mode === 'multi' ? (w === 'g' ? d.cities[0] : d.cities[d.cities.length - 1]) : d.base || d.id);
   return k === 'x' ? 'بێ پاس' : w === 'g' ? 'دهۆک ← ' + ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] : ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] + ' ← دهۆک'; };
@@ -323,7 +331,7 @@ function mainM(d){
       ${marBox()}${dtBox()}
       <div class="mut" style="font-size:13px;margin:12px 0 4px">➕ ل سەر بهایێ هوتێلێ زێدە دبیت (بۆ ئێک کەسی $) – دشێی بگوهۆڕی:</div>
       <div class="row" style="gap:12px;flex-wrap:wrap">
-        <label style="margin:0;display:flex;gap:6px;align-items:center">کۆمیسیۆن <input id="mc" type="number" inputmode="decimal" value="${esc(String(comOf(d)))}" style="width:90px"></label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center">کۆمیسیۆن: ${multi ? 'بژاردا' : 'هوتێلا'} ئێکێ <input data-mc="a" type="number" inputmode="decimal" value="${esc(String(comD(d).a))}" style="width:80px"></label><label style="margin:0;display:flex;gap:6px;align-items:center">یێن دی <input data-mc="b" type="number" inputmode="decimal" value="${esc(String(comD(d).b))}" style="width:80px"></label>
         <label style="margin:0;display:${BM ? 'none' : 'flex'};gap:6px;align-items:center">ترانسفێر <input id="xtr" type="number" inputmode="decimal" value="${trOf(d, false)}" style="width:90px"></label>
         ${trDef(d, true) !== trDef(d, false) || exOf(d).trS != null ? `<label style="margin:0;display:flex;gap:6px;align-items:center">ترانسفێر سینگل <input id="xtrS" type="number" inputmode="decimal" value="${trOf(d, true)}" style="width:90px"></label>` : ''}
         ${!bl && SK.busM(d, S.y, null) ? `<label style="margin:0;display:flex;gap:6px;align-items:center">${S.y === 'diyarbakir' ? 'پاسا دیاربەکرێ' : 'پاسا شرناخێ'} <input id="xbus" type="number" inputmode="decimal" value="${busOf(d, null)}" style="width:90px"></label>` : ''}
@@ -347,15 +355,24 @@ function mainM(d){
   $('#legT') && ($('#legT').onclick = () => { S.legOpen = S.legOpen || {}; const k = d.id + ':' + S.y; S.legOpen[k] = !(S.legOpen[k] != null ? S.legOpen[k] : true); main(); });
   if ($('#legC')) $('#legC').onclick = () => { const k = d.id + ':' + S.y, c = bcOf(d); if (S.bl[k] === 'cc') S.bl[k] = c.last || SK.legDef(d, S.y); else { c.last = S.bl[k]; if (!c.t) c.t = SK.pkgAuto(d, S.y, nd[0], nd[1], S.bl[k]).includes.ku.filter(x => /پاس/.test(x)).join('\n'); if (c.p === '') c.p = String(SK.busM(d, S.y, S.bl[k])); S.bl[k] = 'cc'; } main(); };
   if ($('#bcT')) { $('#bcT').oninput = e => { bcOf(d).t = e.target.value; outM(d); }; $('#bcP').oninput = e => { bcOf(d).p = e.target.value; outM(d); }; }
-  $$('[data-lgs]').forEach(b => b.onclick = () => { S.bl[d.id + ':' + S.y] = b.dataset.lgs; main(); });
-  $$('[data-leg]').forEach(b => b.onclick = () => { const j = +b.dataset.leg[0], k = b.dataset.leg[1], cur = blOf(d).split(''); cur[j] = k; S.bl[d.id + ':' + S.y] = cur.join(''); main(); });
+  $$('[data-lgs]').forEach(b => b.onclick = () => { delete exOf(d).busT; S.bl[d.id + ':' + S.y] = b.dataset.lgs; main(); });
+  $$('[data-leg]').forEach(b => b.onclick = () => { delete exOf(d).busT; const j = +b.dataset.leg[0], k = b.dataset.leg[1], cur = blOf(d).split(''); cur[j] = k; S.bl[d.id + ':' + S.y] = cur.join(''); main(); });
   $('#mN').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[0] = v; outM(d); } };
   $('#mG').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[1] = v; outM(d); } };
   $('#t').oninput = e => { S.t = e.target.value; outM(d); };
   dtWire(() => outM(d)); marWire(() => outM(d));
-  if ($('#mc')) $('#mc').oninput = e => { S.mc = S.mc || {}; S.mc[d.id] = SK.num(e.target.value) || 0; outM(d); };
+  $$('[data-mc]').forEach(el => el.oninput = () => { S.mc = S.mc || {}; (S.mc[d.id] = S.mc[d.id] || {})[el.dataset.mc] = SK.num(el.value) || 0; outM(d); });
+  { const box = $('#mopts'), same = (q, v) => { const n = $(q); if (n) n.value = v; };
+    box.addEventListener('input', e => { const el = e.target.closest('[data-e]'); if (!el) return; const k = el.dataset.e, v = SK.num(el.value) || 0;
+      if (k === 'com') M.opts[+el.dataset.o].com = v;
+      else if (k === 'tk') { S.t = el.value; same('#t', el.value); }
+      else if (k === 'bus') { if (blOf(d) === 'cc') { bcOf(d).p = el.value; same('#bcP', el.value); } else if (blOf(d)) exOf(d).busT = v; else if (MARD()) { S.mb = v; same('#mbus', el.value); } else { exOf(d).bus = v; same('#xbus', el.value); } }
+      else { exOf(d)[k] = v; same(k === 'tr' ? '#xtr' : '#xtrS', el.value); }
+      outM(d); });
+    box.addEventListener('focusout', e => { if (e.target.closest('[data-e]')) setTimeout(() => { if ($('#mopts') === box) outM(d); }, 250); });
+    box.addEventListener('click', e => { const r = e.target.closest('[data-er]'); if (r) { delete M.opts[+r.dataset.er].com; outM(d); } }); }
   [['xtr','tr'],['xtrS','trS'],['xbus','bus']].forEach(([id, k]) => { if ($('#' + id)) $('#' + id).oninput = e => { const v = SK.num(e.target.value); exOf(d)[k] = v == null ? 0 : v; outM(d); }; });
-  $$('[data-lp]').forEach(el => el.oninput = () => { S.lo = S.lo || {}; const o = S.lo[d.id] = S.lo[d.id] || {}; const v = SK.num(el.value); o[el.dataset.lp] = v == null ? 0 : v; outM(d); });
+  $$('[data-lp]').forEach(el => el.oninput = () => { delete exOf(d).busT; S.lo = S.lo || {}; const o = S.lo[d.id] = S.lo[d.id] || {}; const v = SK.num(el.value); o[el.dataset.lp] = v == null ? 0 : v; outM(d); });
   if ($('#xReset')) $('#xReset').onclick = () => { delete (S.ex || {})[d.id + ':' + S.y]; delete (S.mc || {})[d.id]; delete (S.lo || {})[d.id]; main(); };
   $$('[data-sg]').forEach(el => el.onchange = () => { M.opts[+el.dataset.sg].sg = el.checked; outM(d); });
   $$('.mcs').forEach(el => el.onchange = () => { X(el).c = el.value; main(); });
@@ -376,7 +393,7 @@ function mainM(d){
 }
 function outM(d){
   const M = mstate(d), t = SK.num(S.t), o = $('#out'), nd = ndOf(d);
-  const bl = blOf(d), bc = bl === 'cc' ? bcOf(d) : null, com = comOf(d), add = sg => trOf(d, sg) + busOf(d, bl, bc) + com;
+  const bl = blOf(d), bc = bl === 'cc' ? bcOf(d) : null, add = (sg, c) => trOf(d, sg) + busOf(d, bl, bc) + c;
   const busS = busOf(d, bl, bc);
   const busN = bl ? 'پاس' : MARD() ? 'پاسا ماردینێ' : S.y === 'diyarbakir' ? 'پاسا دیاربەکرێ' : 'پاسا شرناخێ', tk = S.y === 'bus' ? 'پاس' : 'پلێت';
   // her seçenek: geçerli oteller + fiyatlarının toplamı + pas + transfer → linke toplam yazılır, müşteri sayfası bileti ekler
@@ -386,26 +403,28 @@ function outM(d){
   const sumT = (x, k, one) => okS(x).length > 1 ? '(' + okS(x).map(z => nf(k === 'ps' ? PS(z) : SK.num(z[k]))).join(' + ') + ')' : nf(one);
   // çok otelli seçenekte fiyatın biri bazı otellerde yazılıp bazısında unutulursa uyar (yoksa o fiyat müşteriye sessizce çıkmaz)
   const warnS = x => [['p', 'دەبل'], ['ps', 'سینگل']].map(([k, lb]) => { const v = okS(x), m = v.filter(z => (k === 'ps' ? PS(z) : SK.num(z[k])) == null); return m.length && m.length < v.length ? `<div class="banner" style="margin-top:8px;font-size:13px">⚠️ بهایێ ${lb} بۆ ${m.map(z => esc(String(z.h).trim())).join('، ')} نەهاتیە نڤیسین – بهایێ ${lb} ل دەف گەشتیاری دەرناکەڤیت</div>` : ''; }).join('');
-  const opts = M.opts.map(x => Object.assign(calc(x), { hs: sOf(x) })).filter(x => x.h.length && (x.hp != null || x.hs != null)).map(x => Object.assign({ h: x.h, p: x.hp != null ? x.hp + add(x.sg) : null }, x.hs != null ? { s: x.hs + add(true) } : {}));
+  const opts = M.opts.map((x, i) => Object.assign(calc(x), { hs: sOf(x), cm: comO(d, M, i) })).filter(x => x.h.length && (x.hp != null || x.hs != null)).map(x => Object.assign({ h: x.h, p: x.hp != null ? x.hp + add(false, x.cm) : null }, x.hs != null ? { s: x.hs + add(true, x.cm) } : {}));
+  const cms = M.opts.map((x, i) => x.s.some(z => String(z.h || '').trim()) ? comO(d, M, i) : null).filter(v => v != null), com = cms.length ? Math.min(...cms) : comD(d).a;   // ajenta payı: en düşük komisyona göre
   const rule = (d.rules || []).find(r => r.type === S.y) || {}, tkL = S.y === 'bus' ? '🚌 پلێتا پاسێ' : '✈️ پلێتا فرۆکێ';
   M.opts.forEach((x, i) => { const f = $(`[data-f="${i}"]`), b = $(`[data-b="${i}"]`); if (!f) return; const c = calc(x);
-    const D = c.hp != null ? c.hp + add(c.sg) + (t || 0) : null;
-    if (DS) { const hs1 = sOf(x), S1 = hs1 != null && c.h.length ? hs1 + add(true) + (t || 0) : null, nt = t == null ? ' <small class="mut" style="font-weight:400">(بێ پلێت)</small>' : '';
-      f.innerHTML = [D != null ? `👥 <b>${SK.money(Math.ceil(D))}</b>` : '', S1 != null ? `👤 <b>${SK.money(Math.ceil(S1))}</b>` : ''].filter(Boolean).join(' · ') + (D != null || S1 != null ? nt : '');
-      const parts = sg => [busS ? `${nf(busS)} ${busN}` : '', trOf(d, sg) ? `${nf(trOf(d, sg))} ترانسفێر` : '', `${nf(com)} کۆمیسیۆن`, t == null ? '? ' + tk : `${nf(t)} ${tk}`].filter(Boolean).join(' + ');
-      if (b) b.innerHTML = (warnS(x) || '') + (D == null && S1 == null ? '' : `<div class="brk">${D != null ? `<div class="eq">👥 ژورا دو نەفەری (بۆ ئێک کەسی): ${nf(c.hp)} هوتێل <small class="mut" dir="ltr">(${sumT(x, 'p', c.hp * 2)} ÷ 2)</small> + ${parts(false)} = <b>${mny(Math.ceil(D))}</b></div>` : ''}${S1 != null ? `<div class="eq">👤 سینگل: ${nf(hs1)} هوتێل${okS(x).length > 1 ? ` <small class="mut" dir="ltr">${sumT(x, 'ps', hs1)}</small>` : ''} + ${parts(true)} = <b>${mny(Math.ceil(S1))}</b></div>` : ''}${D != null && t != null ? kidsH(rule, Math.ceil(D), t, tk) : ''}</div>`);
-      return; }
-    f.innerHTML = c.hp != null ? `→ <b>${SK.money(Math.ceil(D))}</b>${t == null ? ' <small class="mut" style="font-weight:400">(بێ پلێت)</small>' : ''}` : '';
+    const D = c.hp != null ? c.hp + add(false, comO(d, M, i)) + (t || 0) : null;
+    const cm = comO(d, M, i), hs1 = sOf(x), S1 = hs1 != null && c.h.length ? hs1 + add(true, cm) + (t || 0) : null, nt = t == null ? ' <small class="mut" style="font-weight:400">(بێ ' + tk + ')</small>' : '';
+    f.innerHTML = [D != null ? `👥 <b>${SK.money(Math.ceil(D))}</b>` : '', S1 != null ? `👤 <b>${SK.money(Math.ceil(S1))}</b>` : ''].filter(Boolean).join(' · ') + (D != null || S1 != null ? nt : '');
     if (!b) return;
-    // 09.12.2026: döküm – her otel ayrı satır, sonra eklenenler, toplam ve çocuklar
-    const hs = x.s.filter(z => String(z.h || '').trim());
-    b.innerHTML = c.hp == null ? '' : brkH([
-      ...hs.map(z => [`🏨 ${esc(SK.hname(String(z.h).trim()))}${d.mode === 'multi' ? ' – ' + esc(cityKu(z.c)) : ''} <small class="mut">(${c.sg ? 'ژورا سینگل' : 'ژورا دو کەسی ÷ 2'})</small>`, c.sg ? '$' + nf(SK.num(z.p)) : nf(SK.num(z.p)) + ' ÷ 2 = $' + nf(SK.num(z.p) / 2) ]),
-      busS ? [`🚌 ${busN}`, '+ $' + nf(busS)] : null,
-      [`🚐 ترانسفێر${c.sg ? ' سینگل' : ''}`, '+ $' + nf(trOf(d, c.sg))],
-      [`💼 کۆمیسیۆن`, '+ $' + nf(com)],
-      [tkL, t == null ? '+ ?' : '+ $' + nf(t)]
-    ], `= بها بۆ ئێک کەسی${c.sg ? ' (سینگل)' : ''}${t == null ? ' – بێ پلێت' : ''}`, SK.money(Math.ceil(D)), t == null ? '' : kidsH(rule, Math.ceil(D), t, tk)); });
+    // 25.12.2026: "ne + ne": hepsi her zaman altta görünür ve oradan değişir (komisyon sadece o otel; pas, transfer ve bilet hepsi için)
+    const ed = (k, v) => `<b dir="ltr">+ $ <input type="number" inputmode="decimal" data-e="${k}" data-o="${i}" value="${v == null ? '' : esc(String(Math.round(v * 100) / 100))}" placeholder="?"></b>`, ln = (k, lb, v, cl) => `<div class="ln ${cl || ''}" data-r="${k}"><span>${lb}</span>${v}</div>`;
+    const BB = !!d.base && S.y === 'bus', hasB = S.y !== 'bus' && (S.y !== 'erbil' || busS), tr = trOf(d, false), trs = trOf(d, true);
+    const sum = (hp, sg, tot) => `<bdi dir="ltr" class="sm">${[nf(hp), hasB ? nf(busS) : null, BB ? null : nf(sg ? trs : tr), nf(cm), t == null ? '?' : nf(t)].filter(v => v != null).join(' + ')}</bdi> = <b>${mny(Math.ceil(tot))}</b>`;
+    const html = D == null && S1 == null ? `<div data-r="w">${warnS(x)}</div>` : `<div data-r="w">${warnS(x)}</div><div class="brk edt">`
+      + ln('h', `🏨 هوتێل`, `<b dir="ltr">${[c.hp != null ? `👥 ${sumT(x, 'p', c.hp * 2)} ÷ 2 = $${nf(c.hp)}` : '', hs1 != null ? `👤 ${okS(x).length > 1 ? sumT(x, 'ps', hs1) + ' = ' : ''}$${nf(hs1)}` : ''].filter(Boolean).join('<br>')}</b>`)
+      + (hasB ? ln('b', `🚌 ${busN}`, ed('bus', busS)) : '')
+      + (BB ? '' : ln('t', '🚐 ترانسفێر 👥', ed('tr', tr)) + ln('ts', '🚐 ترانسفێر 👤 سینگل', ed('trS', trs)))
+      + ln('c', `💼 کۆمیسیۆن <small class="mut">(تنێ ڤی هوتێلی)</small>${x.com != null ? ` <button type="button" class="btn sm ghost" data-er="${i}" style="padding:2px 8px">↺</button>` : ''}`, ed('com', cm))
+      + ln('k', tkL, ed('tk', t))
+      + (D != null ? `<div class="ln tot" data-r="D"><span>👥 دەبل – ئێک کەس</span><span>${sum(c.hp, false, D)}</span></div>` : '')
+      + (S1 != null ? `<div class="ln tot" data-r="S"><span>👤 سینگل</span><span>${sum(hs1, true, S1)}</span></div>` : '')
+      + `<div data-r="kd">${D != null && t != null ? kidsH(rule, Math.ceil(D), t, tk) : ''}</div></div>`;
+    putB(b, html); });
   const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku'), { dt, err: dErr } = dtSync(nd[1], n => { nd[0] = n; nd[1] = n + 1; });
   const miss = [dErr, MARD() && marV() == null ? MARMISS : '', bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
   const tO = { d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null, dt }, url = miss ? '' : SK.teklifUrl(tO);

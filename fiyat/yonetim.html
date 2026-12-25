@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798207428"></script>
+<script src="common.js?v=1798218155"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -226,19 +226,23 @@ function renderM(d){
     <h3 style="color:var(--gold);margin-top:18px">Fiyata eklenenler (kişi başı $)</h3>
     <p class="mut" style="font-size:13px;margin:0 0 8px">Müşteri fiyatı = çalışanın yazdığı otel fiyatı + bilet (otobüste otobüs fiyatı) + transfer (gidiş-dönüş) + Şırnak/Diyarbakır'dan gidişte seçilen otobüs (gidiş ve/veya dönüş).${one ? '' : ' Çok şehirli grupta her şehrin transferi toplanır.'}</p>
     <div class="row" style="gap:16px">${(d.cities||[]).map(c => c === 'istanbul' ? `<span class="mut" style="font-size:13px">İstanbul: transfer ${esc(String(((A.dests.find(x=>x.id==='istanbul')||{}).costs||{}).trD ?? ''))}$ (İstanbul grubundan)</span>` : `<label style="margin:0">${esc((SK.CITY[c]||{}).tr||c)} – transfer kişi başı <input type="number" data-cc="${c}.tr" value="${esc(String(((A.cityCosts||{})[c]||{}).tr ?? ''))}" style="width:80px"></label><label style="margin:0">single <input type="number" data-cc="${c}.trS" value="${esc(String(((A.cityCosts||{})[c]||{}).trS ?? ''))}" style="width:80px"></label>`).join('')}</div>
-    ${true ? `<div class="row" style="gap:16px;margin-top:10px"><label style="margin:0">Komisyon (kişi başı, varsayılan) $ ${inp('com','number','','style="width:90px"')}</label><span class="mut" style="font-size:12px">– çalışan sayfasında görünür, çalışan değiştirebilir</span></div>` : ''}
     ${`<h3 style="color:var(--gold);margin-top:18px">🚌 Otobüs fiyatları – kişi başı $ <span class="mut" style="font-size:13px">${d.id === 'trabzon' ? '(sadece tek Trabzon grubu için)' : d.id === 'antalya' ? '(sadece tek Antalya grubu için)' : '(tek yer: bütün çok şehirli gruplar)'}</span></h3>
       <div class="row" style="gap:16px">${[['sg','Duhok → Şırnak (gidiş)'],['sr','Şırnak → Duhok (dönüş)'],['dg','Duhok → Diyarbakır (gidiş)'],['dr','Diyarbakır → Duhok (dönüş)']].map(([k,lb]) => `<label style="margin:0">${lb} <input type="number" data-leg="${k}" value="${esc(String(SK.legsFor(A, d.id)[k] ?? ''))}" style="width:80px"></label>`).join('')}</div>
       <p class="mut" style="font-size:12px">Çalışan Şırnak/Diyarbakır'dan gidişte gidiş ve dönüşü ayrı seçer (Şırnak, Diyarbakır veya otobüs yok); seçtiği kadar fiyata eklenir. Otobüs grubunda da gidiş/dönüş seçilir (fiyatı otobüs biletinde). İstanbul grubu eskisi gibi.</p>`}
     ${(d.cities||[]).filter(c => c !== 'istanbul').map(c => `<h3 style="color:var(--gold);margin-top:18px">${esc((SK.CITY[c]||{}).tr||c)} otel isimleri <span class="mut" style="font-size:13px">– çalışana hatırlatma listesi (her satıra bir otel: İsim | Bölge)</span></h3>
       <textarea data-list="${c}" rows="10" style="width:100%;font-family:inherit">${esc((lists[c]||[]).map(x => typeof x === 'string' ? x : (x.n + (x.l ? ' | ' + x.l : ''))).join('\n'))}</textarea>
       ${one ? '' : '<p class="mut" style="font-size:12px">Bu liste aynı şehrin tek şehir grubunda da kullanılır.</p>'}`).join('')}
-    ${(d.cities||[]).includes('istanbul') ? '<p class="mut" style="font-size:13px">İstanbul otelleri İstanbul grubundaki otel listesinden gelir.</p>' : ''}</div>`;
-  bind0();
+    ${(d.cities||[]).includes('istanbul') ? '<p class="mut" style="font-size:13px">İstanbul otelleri İstanbul grubundaki otel listesinden gelir.</p>' : ''}</div>` + mcBox();
+  bind0(); mcWire();
   $$('[data-cc]').forEach(el => el.oninput = () => { const [c, k] = el.dataset.cc.split('.'); A.cityCosts = A.cityCosts || {}; A.cityCosts[c] = A.cityCosts[c] || {}; A.cityCosts[c][k] = el.value === '' ? null : +el.value; mark(); });
   $$('[data-leg]').forEach(el => el.oninput = () => { const K = d.id === 'trabzon' ? 'busLegsT' : d.id === 'antalya' ? 'busLegsA' : 'busLegs'; A[K] = Object.assign({}, d.id === 'trabzon' ? SK.traLegs(A) : d.id === 'antalya' ? {} : SK.LEG_DEF, A[K] || {}); A[K][el.dataset.leg] = el.value === '' ? null : +el.value; mark(); });
   $$('[data-list]').forEach(t => t.oninput = () => { lists[t.dataset.list] = t.value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [n, l] = x.split('|').map(y => (y||'').trim()); return { n, l: l || '' }; }); mark(); });
 }
+/* 25.12.2026: elle yazılan otellerin komisyonu – bütün gruplar için tek yer */
+const mcBox = () => { const m = SK.mcom(A.settings); return `<div class="sec card" id="mcBox"><h2>💼 Elle yazılan oteller – komisyon <span class="mut" style="font-size:14px;font-weight:400">– kişi başı $</span></h2>
+    <div class="row" style="gap:18px"><label style="margin:0">İlk otel $ <input type="number" data-mcom="a" value="${esc(String(m.a))}" style="width:100px;font-size:17px;font-weight:700;text-align:center"></label><label style="margin:0">Sonraki oteller $ <input type="number" data-mcom="b" value="${esc(String(m.b))}" style="width:100px;font-size:17px;font-weight:700;text-align:center"></label></div>
+    <p class="mut" style="font-size:13px">Bütün gruplarda (İstanbul elle, Trabzon, Antalya, çok şehirli) geçerlidir; çok şehirlide "otel" yerine seçenek sayılır. Değişiklik kalıcıdır. Çalışan sadece o teklif için değiştirebilir. Listedeki İstanbul otellerinin komisyonunu etkilemez.</p></div>`; };
+const mcWire = () => $$('[data-mcom]').forEach(el => el.oninput = () => { if (el.value === '') return; A.settings.mcom = Object.assign(SK.mcom(A.settings), { [el.dataset.mcom]: +el.value }); mark(); });
 /* 25.12.2026: bütün otobüs fiyatları tek yerde, hep açık (İstanbul sayfasının altında) */
 const legSet = k => k === 'busLegsT' ? SK.traLegs(A) : k === 'busLegsA' ? SK.legsFor(A, 'antalya') : SK.legsFor(A, '');
 function busBox(d){ if (d.id !== 'istanbul') return '';
@@ -275,7 +279,7 @@ function render(){
   <div class="sec card" ${SEASON?'hidden':''}><h2>🏨 ${esc(d.name.tr||'')} – oteller ve fiyatlar</h2>
     <div class="row" style="gap:14px;margin:0 0 12px;align-items:center"><b style="color:var(--gold)">Genel masraflar (kişi başı $):</b>
       ${[['bus','Pas'],['trD','Transfer'],['trS','Transfer single'],['com','Komisyon']].map(([k,l]) => `<label style="margin:0">${l} ${inp(`costs.${k}`,'number','','style="width:80px"')}</label>`).join('')}
-      <span class="mut" style="font-size:12px">– yeni eklenen otele ve "✍️ elle" tekliflere gelir</span></div>
+      <span class="mut" style="font-size:12px">– yeni eklenen otele gelir; pas ve transfer "✍️ elle" tekliflere de (onların komisyonu aşağıda)</span></div>
     <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik soru sormadan kendiliğinden kaydedilir ve çalışan sayfasına yansır. Müşteriye daha önce gönderilen linkler eski fiyatla kalır.</p>
     <datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>
     <div class="scroll"><table class="tbl"><thead>
@@ -308,8 +312,9 @@ function render(){
       <td class="l mut" style="font-size:12px">${r.type==='hotel'?'Oda fiyatı (1 gece) + oda başı komisyon · program ve bilet yok':r.type==='nyhotel'?'Yılbaşı oda fiyatı (1 gece) + oda başı komisyon · sadece Yılbaşı fiyatı yazılan oteller':r.type==='yilbasi'?'Yılbaşı otel fiyatları + seçilen gidiş şeklinin masrafları':r.type==='bus'?'Bilet (otobüs) + oda + komisyon':r.type==='erbil'?'Bilet + oda + komisyon + transfer':'Bilet + oda + komisyon + transfer + pas'}</td>
       ${SK.TYPES[r.type].roomOnly ? `<td colspan="3" class="l">Oda başı komisyon (1 gece, varsayılan) $ ${inp(`rules.${i}.com`,'number')} <span class="mut" style="font-size:12px">– çalışan isterse değiştirir</span></td>` : `<td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td>`}</tr>${r.type==='sirnak'?`<tr><td>✅</td><td class="l"><b>${esc(SK.TYPES.mardin.tr)}</b></td><td class="l mut" style="font-size:12px">Bilet + oda + komisyon + transfer + Mardin otobüsü</td><td colspan="3" class="l mut" style="font-size:12px">Çocuk fiyatları ve açık/kapalı Şırnak ile aynı · otobüs fiyatı aşağıda</td></tr>`:''}`).join('')}</tbody></table></div>
   </details>
+  ${mcBox()}
   ${busBox(d)}`;
-  bind(); busWire(d);
+  bind(); busWire(d); mcWire();
 }
 
 const e_render = el => /\.(band)$/.test(el.dataset.k);

@@ -258,10 +258,12 @@
   };
 
   /* Çalışan ve müşteri sayfasının okuduğu veri */
+  /* 25.12.2026: elle yazılan otellerin komisyonu (kişi başı): teklifteki ilk otel a, sonrakiler b. Yönetimde kalıcı, çalışan teklifte geçici değiştirir. Müşteri verisine girmez. */
+  SK.mcom = s => { const m = (s && s.mcom) || {}, a = SK.num(m.a), b = SK.num(m.b); return { a: a != null ? a : 50, b: b != null ? b : 100 }; };
   SK.buildPublic = function (A) {
     return {
       updated: new Date().toISOString(), ver: SK.stampNow(), progPrices: A.progPrices || {},
-      settings: { logo: A.settings.logo, wa: A.settings.wa, pinHash: A.settings.pinHash, adminHash: A.settings.adminHash, siteBase: A.settings.siteBase || SK.CFG.siteBase },
+      settings: { logo: A.settings.logo, wa: A.settings.wa, pinHash: A.settings.pinHash, adminHash: A.settings.adminHash, siteBase: A.settings.siteBase || SK.CFG.siteBase, mcom: SK.mcom(A.settings) },
       dests: A.dests.filter(d => d.active !== false).map(d => SK.isManual(d) ? SK.manualPub(A, d) : ({
         id: d.id, name: d.name, page: d.page, costs: d.costs,
         rules: (d.rules || []).filter(r => r.active !== false),
