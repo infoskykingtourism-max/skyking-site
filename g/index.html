@@ -224,9 +224,9 @@ async function pickPage(){
   draw();
 }
 function dates(tok, Q){
-  if (Q.P.roomOnly || !tok.dt) return ''; const l = SK.dtList(tok.dt, lang), ar = lang === 'ar'; if (!l.length) return '';
+  if (!tok.dt) return ''; const l = SK.dtList(tok.dt, lang), ar = lang === 'ar'; if (!l.length) return '';
   const box = x => `<div><small>${x.k === 'a' ? '🛫' : '🛬'} ${esc(x.lab)}</small><b dir="ltr">${x.date}</b><i>${esc(x.wd)}</i></div>`;
-  const n = Q.P.nights, g = Q.P.days || n + 1, mid = `<div class="dn">${ar ? `${n} ليالٍ<br>${g} أيام` : `${n} شەڤ<br>${g} ڕۆژ`}</div>`;
+  const n = Q.P.nights, g = Q.P.days || n + 1, mid = `<div class="dn">${Q.P.roomOnly ? esc(tx(Q.P.nTxt, lang)) : ar ? `${n} ليالٍ<br>${g} أيام` : `${n} شەڤ<br>${g} ڕۆژ`}</div>`;
   return `<div class="dtc">${l.length > 1 ? box(l[0]) + mid + box(l[1]) : box(l[0])}</div>`;
 }
 function render(){

@@ -12,9 +12,16 @@
  #bk .hd{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold)} #bk .hd span{flex:1}
  #bk .its{max-height:19vh;overflow:auto;margin:8px 0}
  #bk .it{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px} #bk .it>div{flex:1;min-width:0} #bk .it small{display:block;color:var(--mut)}
- .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
- .dts>div{min-width:0} .dts label{margin:0 0 6px;font-size:13px}
- .dts input{width:100%;min-width:0;min-height:46px;box-sizing:border-box;background:#fff;color:#111;color-scheme:light;border:1px solid var(--gold);border-radius:10px;padding:10px;font:inherit;font-weight:700;direction:ltr;text-align:center}
+ #bk .em{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#bk .em span{flex:1 1 150px;font-size:13px;font-weight:700;color:var(--gold)}
+ .dtB{display:flex;gap:10px;justify-content:center;width:100%;margin-top:14px;padding:14px 10px;border-radius:14px;border:2px dashed var(--gold);background:rgba(233,196,106,.08);color:var(--gold);font:inherit;font-weight:800;cursor:pointer}
+ .dtB small{font-weight:500;opacity:.85}.dtB.on{border-style:solid;background:#fff;color:#111;padding:8px}.dtB.on span{flex:1}.dtB.on b{display:block;font-size:19px}.dtB.on small{font-size:12.5px}
+ #cal{position:fixed;inset:0;z-index:100;background:rgba(3,8,22,.75);display:grid;place-items:center;padding:12px}
+ #cal .cb{width:100%;max-width:420px;height:min(620px,88vh);display:flex;flex-direction:column;background:#101d40;border:1px solid var(--gold);border-radius:18px;padding:12px}
+ #cal .ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}#cal .ch b{flex:1;font-size:17px;color:var(--gold)}
+ #cal .cs{overflow:auto;flex:1;overscroll-behavior:contain}#cal h4{margin:12px 4px 6px;color:#fff;font-size:15px}
+ #cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}#cal .cw{border-bottom:1px solid var(--line);padding-bottom:6px;text-align:center;font-size:12px;color:var(--mut)}
+ #cal .cg button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;height:44px;border-radius:10px;cursor:pointer;padding:0}
+ #cal .cg button:disabled{opacity:.25;cursor:default}#cal .cg button.in{background:rgba(233,196,106,.22);border-radius:0}#cal .cg button.sa,#cal .cg button.sb{background:var(--gold);color:var(--navy);opacity:1}
  .dtI{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-top:8px}.dtI .w{color:#ffb4a2}
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -73,7 +80,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
 <div id="bk"></div>
-<script src="common.js?v=1798201288"></script>
+<script src="common.js?v=1798201763"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -116,22 +123,37 @@ let IM = null;
 const imOf = d => { if (!IM || IM.v !== pub.ver) IM = { v: pub.ver, d: SK.istMan(d) }; return IM.d; };
 const IMCHIP = '✍️ ب دەستێ خۆ';
 /* 25.12.2026: gidiş / dönüş tarihi – isteğe bağlı, bilet girilen her grupta. Gidiş seçilince dönüş gün sayısına göre kendiliğinden gelir (değiştirilebilir). */
-const y2i = y => y ? y.slice(0, 4) + '-' + y.slice(4, 6) + '-' + y.slice(6, 8) : '';
 const dtS = () => S.dt = S.dt || { a: '', b: '', own: false };
-function dtBox(){ const D = dtS();
-  return `<div class="dts"><div><label>🛫 ڕۆژا چوونێ (ئەگەر تە بڤێت)</label><input type="date" id="dA" min="${y2i(SK.today())}" value="${y2i(D.a)}"></div><div><label>🛬 ڕۆژا زڤڕینێ (ئەگەر تە بڤێت)</label><input type="date" id="dB" value="${y2i(D.b)}"></div></div><div class="dtI" id="dtI"></div>`; }
-function dtWire(re){ const D = dtS(), rd = el => { const v = el.value.replace(/-/g, ''); return SK.dtOK(v) ? v : ''; };
-  if (!$('#dA')) return;
-  $('#dA').onchange = e => { D.a = rd(e.target); if (!D.a && !D.own) D.b = ''; re(); };
-  $('#dB').onchange = e => { D.b = rd(e.target); D.own = !!D.b || !!D.a; re(); }; }
-// g = gün sayısı; döner: { dt, err }
-function dtSync(g){ const D = dtS(), I = $('#dtI'); if (!$('#dA')) return { dt: null, err: '' };
-  if (D.a && !D.own) { D.b = SK.dtAdd(D.a, g - 1); $('#dB').value = y2i(D.b); } else if (!D.a && !D.b && !$('#dB').matches(':focus')) $('#dB').value = '';
-  $('#dB').min = y2i(D.a || SK.today());
-  const err = D.a && D.b && D.b < D.a ? 'ڕۆژا زڤڕینێ بەری ڕۆژا چوونێ یە' : '', dt = D.a || D.b ? { a: D.a, b: D.b } : null, k = D.a && D.b && !err ? SK.dtDiff(D.a, D.b) + 1 : null;
-  I.innerHTML = !dt ? '' : err ? `<span class="w">⚠️ ${err}</span>` : `<span>${SK.dtList(dt, 'ku').map(x => `${x.lab}: <bdi dir="ltr">${x.date}</bdi> ${x.wd}`).join(' · ')}</span>${k && k !== g ? `<span class="w">⚠️ ڕۆژێن تە هەلبژارتین ${k} ڕۆژن، لێ گروپ ${g} ڕۆژە</span>` : ''}`;
-  if (dt) { I.insertAdjacentHTML('beforeend', '<button class="btn sm ghost" id="dX">✕ ژێبرنا ڕۆژان</button>'); $('#dX').onclick = () => { S.dt = null; main(); }; }
-  return { dt, err }; }
+const dtBox = () => `<button type="button" class="dtB" id="dtB"></button><div class="dtI" id="dtI"></div>`;
+function dtWire(re){ if ($('#dtB')) $('#dtB').onclick = () => calOpen(re); }
+/* Tek takvim: önce gidiş, takvim açık kalır, dönüşe basınca kapanır. Dönüş seçilmeden kapatılırsa dönüş gün sayısına göre gelir. */
+const CWD = ['ش', 'ئێک', 'دوو', 'سێ', 'چار', 'پێنج', 'ئەینی'];
+function calOpen(re){
+  let a = '', el = document.createElement('div'); const D = dtS(), t0 = SK.today(), Y = +t0.slice(0, 4), M = +t0.slice(4, 6) - 1, two = x => String(x).padStart(2, '0');
+  el.id = 'cal'; let ms = '';
+  for (let k = 0; k < 15; k++) { const f = new Date(Date.UTC(Y, M + k, 1)), y = f.getUTCFullYear(), m = f.getUTCMonth(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), sp = (f.getUTCDay() + 1) % 7;   // hafta cumartesi başlar
+    ms += `<div class="cm" data-m="${y}${two(m + 1)}"><h4>هەیڤا ${m + 1} – ${y}</h4><div class="cg">${'<i></i>'.repeat(sp)}${Array.from({ length: n }, (_, q) => { const d = `${y}${two(m + 1)}${two(q + 1)}`; return `<button type="button" data-c="${d}" ${d < t0 ? 'disabled' : ''}>${q + 1}</button>`; }).join('')}</div></div>`; }
+  el.innerHTML = `<div class="cb"><div class="ch"><b id="cT"></b><button type="button" class="btn sm ghost" id="cX">✕</button></div><div class="cg cw">${CWD.map(x => `<span>${x}</span>`).join('')}</div><div class="cs">${ms}</div></div>`;
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  const paint = () => { const A = a || D.a, B = a ? '' : D.b; el.querySelector('#cT').textContent = a ? '🛬 نوکە ڕۆژا زڤڕینێ هەلبژێرە' : '🛫 ڕۆژا چوونێ هەلبژێرە';
+    el.querySelectorAll('[data-c]').forEach(b => { const d = b.dataset.c; b.className = d === A ? 'sa' : d === B ? 'sb' : A && B && d > A && d < B ? 'in' : ''; if (a) b.disabled = d < a || d < t0; }); };
+  const close = () => { document.removeEventListener('keydown', esc1); el.remove(); document.body.style.overflow = ''; re(); };
+  const esc1 = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esc1);
+  el.onclick = e => { if (e.target === el || e.target.closest('#cX')) return close(); const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; const d = b.dataset.c;
+    if (!a) { a = D.a = d; D.b = ''; D.own = false; return paint(); }
+    if (d === a) return; D.b = d; D.own = true; paint(); close(); };
+  paint(); if (D.a) { const m = el.querySelector(`[data-m="${D.a.slice(0, 6)}"]`); if (m) el.querySelector('.cs').scrollTop = m.offsetTop - el.querySelector('.cs').offsetTop; }
+}
+// g = gün sayısı; setN: gece sayısını seçilen tarihe göre değiştirir; döner: { dt, err }
+function dtSync(g, setN){ const D = dtS(), I = $('#dtI'), B = $('#dtB'); if (!B) return { dt: null, err: '' };
+  if (D.a && !D.own) D.b = SK.dtAdd(D.a, g - 1);
+  const dt = D.a ? { a: D.a, b: D.b } : null, k = dt ? SK.dtDiff(D.a, D.b) + 1 : null;
+  B.classList.toggle('on', !!dt);
+  B.innerHTML = dt ? SK.dtList(dt, 'ku').map(x => `<span><small>${x.k === 'a' ? '🛫' : '🛬'} ${x.lab}</small><b dir="ltr">${x.date}</b><small>${x.wd}</small></span>`).join('') : '<span>📅 ڕۆژێن چوون و زڤڕینێ هەلبژێرە <small>(ئەگەر تە بڤێت)</small></span>';
+  I.innerHTML = !dt ? '' : (k !== g ? `<span class="w">⚠️ ڕۆژێن تە هەلبژارتین ${k - 1} شەڤن، لێ گروپ ${g - 1} شەڤە</span>${setN && k >= 3 && k <= 15 ? `<button class="btn sm" id="dN">بکە ${k - 1} شەڤ</button>` : ''}` : '') + '<button class="btn sm ghost" id="dX">✕ ژێبرنا ڕۆژان</button>';
+  if ($('#dX')) $('#dX').onclick = () => { S.dt = null; main(); };
+  if ($('#dN')) $('#dN').onclick = () => { setN(k - 1); main(); };
+  return { dt, err: '' }; }
 /* 25.12.2026: Mardin – Duhok–Mardin otobüs fiyatını (kişi başı, gidiş-dönüş) hazır 40$ gelir; çalışan sadece o teklif için değiştirebilir */
 const MARD = () => S.y === 'mardin', marV = () => S.mb === undefined ? 40 : S.mb;   // Kawar 25.12.2026: Duhok–Mardin–Duhok kişi başı 40$
 const MARMISS = 'بهایێ پاسا ماردینێ بنڤیسە';
@@ -144,11 +166,15 @@ const bkKey = o => SK.mkShort(o);
 function bkAdd(o, name, dt){ const k = bkKey(o); if (BK.some(x => x.k === k)) return SK.toast('ئەڤە یا د لیستێ دا');
   if (BK.length >= SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گەشتان د ئێک لینکێ دا');
   BK.push({ k, o, name, dt }); bkShow(); SK.toast(BK.length < 2 ? 'هاتە زێدەکرن ✓ نوکە گروپ یان ڕۆژێن دی هەلبژێرە و زێدە بکە' : 'هاتە زێدەکرن ✓'); }
-function bkShow(){ const el = $('#bk'); if (!BK.length) { el.innerHTML = ''; return; }
+let CUR = { miss: '', add: () => {} };   // ekrandaki teklif: listeye eklenebilir mi
+const setCur = (miss, add) => { CUR = { miss, add }; if (!$('#bkA')) bkShow(); };
+const BKB = '<button class="btn" id="bkA" style="justify-content:center">➕ ڤی گروپی زێدە بکە</button>';
+const bkWire = () => { $('#bkA').onclick = () => { if (!CUR.miss) return CUR.add(); SK.toast(CUR.miss); const f = $('#t'); if (f && !f.value) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus({ preventScroll: true }); } }; };
+function bkShow(){ const el = $('#bk'); if (!BK.length) { el.innerHTML = `<div class="bx em"><span>📋 2 یان پتر گروپ / ڕۆژ د ئێک لینکێ دا</span>${BKB}</div>`; return bkWire(); }
   const ok = BK.length > 1, lang = S.lang;
   el.innerHTML = `<div class="bx"><div class="hd"><span>📋 لیستا گەشتیاری (${BK.length})</span><button class="btn sm ghost" id="bkX">✕ ڤالا بکە</button></div>
     <div class="its">${BK.map((x, i) => `<div class="it"><b>${i + 1}</b><div>${esc(tx(x.name, 'ku'))}<small>${SK.dtList(x.dt, 'ku').map(z => `${z.lab}: <bdi dir="ltr">${z.date}</bdi>`).join(' · ')}${x.o.t ? `${x.dt ? ' · ' : ''}پلێت: <bdi dir="ltr">$${x.o.t}</bdi>` : ''}</small></div><button class="btn sm ghost" data-bkd="${i}" aria-label="ژێبرن">✕</button></div>`).join('')}</div>
-    ${ok ? `<div class="row" style="gap:8px"><a class="btn sm wa" id="bkWa" target="_blank" style="flex:1;justify-content:center">💬 هەمیان ب ئێک لینک ڤرێکە</a><button class="btn sm ghost" id="bkCp">🔗 لینک</button></div>` : '<div class="mut" style="font-size:13px">گروپەکێ دی یان ڕۆژێن دی هەلبژێرە، پاشی دیسا «➕ زێدە بکە» بکە.</div>'}</div>`;
+    ${ok ? `<div class="row" style="gap:8px"><a class="btn sm wa" id="bkWa" target="_blank" style="flex:1;justify-content:center">💬 هەمیان ب ئێک لینک ڤرێکە</a><button class="btn sm ghost" id="bkCp">🔗 لینک</button></div>` : '<div class="mut" style="font-size:13px">نوکە گروپەکێ دی یان ڕۆژێن دی هەلبژێرە، پاشی دیسا «➕» بکە.</div>'}<div style="display:grid;margin-top:8px">${BKB}</div></div>`; bkWire();
   $('#bkX').onclick = () => { BK.length = 0; bkShow(); };
   $$('[data-bkd]').forEach(b => b.onclick = () => { BK.splice(+b.dataset.bkd, 1); bkShow(); });
   if (!ok) return;
@@ -158,7 +184,6 @@ function bkShow(){ const el = $('#bk'); if (!BK.length) { el.innerHTML = ''; ret
   a.onclick = async e => { if (U) return; e.preventDefault(); const w = window.open('', '_blank'), h = wa(await SK.shorten(url)); if (w) w.location.href = h; else location.href = h; };
   $('#bkCp').onclick = async () => { const u = U || await SK.shorten(url); SK.toast(await SK.copy(u) ? 'لینک هاتە کۆپیکرن ✓' : u); };
 }
-const ADDB = off => `<button class="btn sm ${off ? 'off' : ''}" id="bAdd">➕ زێدە بکە بۆ لیستێ</button>`;
 const pDt = (name, dt, lang) => dt ? name + '\n' + SK.dtText(dt, lang) : name;
 function main(){
   const d = dest();
@@ -176,7 +201,7 @@ function main(){
       ${ROOM() && types.includes('hotel') && types.includes('nyhotel') ? `<div class="chips" style="margin-top:10px">${[['hotel','🏨 بهایێن ئاسایی'],['nyhotel','🎄 بهایێن سەرێ ساڵێ']].map(([y,lb]) => `<button class="chip ${y===S.y?'on':''}" data-y="${y}" style="flex:1">${lb}</button>`).join('')}</div>` : ''}</div>
     ${ROOM() ? `<div class="card"><div class="step"><i>3</i>کۆمیسیۆنێ بدانە بۆ هەر شەڤەکێ ($)</div>
       <input id="rc" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.o['*'] && S.o['*'].com != null ? S.o['*'].com : '')}">
-      <p class="mut" style="font-size:13px;margin:8px 0 0">ل سەر هەمی هوتێلان دهێتە زێدەکرن. بۆ هوتێلەکێ تنێ، + ل تەنشت هوتێلێ بکار بینە.</p></div>
+      ${dtBox()}<p class="mut" style="font-size:13px;margin:8px 0 0">ل سەر هەمی هوتێلان دهێتە زێدەکرن. بۆ هوتێلەکێ تنێ، + ل تەنشت هوتێلێ بکار بینە.</p></div>
     <div class="card"><div class="step"><i>4</i>چەند شەڤ؟</div>
       <div class="nights">${[1,2,3,...SK.CFG.nights].map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>` : `
     <div class="card"><div class="step"><i>3</i>چەند شەڤ؟</div>
@@ -351,17 +376,18 @@ function outM(d){
       [`💼 کۆمیسیۆن`, '+ $' + nf(com)],
       [tkL, t == null ? '+ ?' : '+ $' + nf(t)]
     ], `= بها بۆ ئێک کەسی${c.sg ? ' (سینگل)' : ''}${t == null ? ' – بێ پلێت' : ''}`, SK.money(Math.ceil(D)), t == null ? '' : kidsH(rule, Math.ceil(D), t, tk)); });
-  const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku'), { dt, err: dErr } = dtSync(nd[1]);
+  const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku'), { dt, err: dErr } = dtSync(nd[1], n => { nd[0] = n; nd[1] = n + 1; });
   const miss = [dErr, MARD() && marV() == null ? MARMISS : '', bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
   const tO = { d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null, dt }, url = miss ? '' : SK.teklifUrl(tO);
+  setCur(miss, () => bkAdd(tO, PK.name, dt));
   const msg = SK.L(S.lang, 'share', { p: pDt(name, dt, S.lang), u: url });
   if (SK.DEMO && url) SK.DEMO.lastUrl = url;
   o.innerHTML = `<div style="margin-bottom:10px"><b style="font-size:17px">${esc(name)}</b> <span class="mut">· ${opts.length} ${d.mode === 'multi' ? 'بژاردە' : 'هوتێل'}</span></div>
-    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button>${ADDB(miss)}</div>
+    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button></div>
     ${miss ? `<div class="banner" style="margin-top:10px">${esc(miss)}</div>` : ''}
     <details style="margin-top:10px"><summary class="mut" style="cursor:pointer;font-size:13px">✅ بها پێکدهێت ژ (گەشتیار دبینیت)</summary><ul class="minc">${(PK.includes.ku||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
-  if (miss) { $('#bWa').onclick = e => { e.preventDefault(); SK.toast(miss); }; $('#bCopy').onclick = $('#bImg').onclick = $('#bAdd').onclick = () => SK.toast(miss); return; }
-  $('#bAdd').onclick = () => bkAdd(tO, PK.name, dt);
+  if (miss) { $('#bWa').onclick = e => { e.preventDefault(); SK.toast(miss); }; $('#bCopy').onclick = $('#bImg').onclick = () => SK.toast(miss); return; }
+
   SK.wireShare(url, u => SK.L(S.lang, 'share', { p: pDt(name, dt, S.lang), u }), async msg => {   // 10.12.2026: link otomatik kısaltılır
     const QM = SK.quoteM(d, S.y, t, opts, nd[0], nd[1], bl, bc && bc.t); QM.P.dt = dt; const idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
     const Qd = { P: QM.P, cols: [1, 0, 0, 0, 0], lab: QM.lab.map(([k]) => [k, idx[k]]), rows: QM.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) };
@@ -386,7 +412,7 @@ function brkT(d, Q, R, t){
 }
 function out(){
   const o = $('#out'), d = dest(), noM = MARD() && marV() == null, t = ROOM() ? 0 : noM ? null : SK.num(S.t);
-  const Q = SK.quote(d, S.y, S.n, t || 0, ovO()), { dt, err: dErr } = dtSync(S.n + 1); Q.P.dt = dt;
+  const Q = SK.quote(d, S.y, S.n, t || 0, ovO()), { dt, err: dErr } = dtSync(S.n + 1, n => { S.n = n; }); Q.P.dt = dt;
   const heads = Q.lab || [['dbl',0],['sgl',1],['inf',2],['c26',3],['c612',4]].filter(([k,i]) => Q.cols[i]);
   const TT = SK.TYPES[SK.viaOf(d, S.y)] || {};   // Erbil / otobüs: pas yok → pas kutusu görünmez
   const CF = ROOM() ? [['com','کۆمیسیۆن بۆ ژوورێ $']] : COSTF.filter(([k]) => k !== 'bus' || (TT.useBus && !MARD()));
@@ -397,7 +423,6 @@ function out(){
       <a class="btn sm wa" id="bWa" target="_blank">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a>
       <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
       <button class="btn sm ghost" id="bImg">🖼️ وێنە</button>
-      ${ADDB(false)}
     </div>`}
     ${!ROOM() && S.o['*'] && CF.some(([k]) => S.o['*'][k] != null) ? `<div class="banner" style="margin-bottom:10px">بۆ هەمی هوتێلان: ${CF.filter(([k]) => S.o['*'][k] != null).map(([k,lb]) => lb.replace(' $','') + ': $' + S.o['*'][k]).join(' · ')} <button class="btn sm ghost" id="allReset" style="margin-inline-start:8px">↺ وەک بەرێ</button></div>` : ''}
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k,{ n: Q.P.nTxt ? Q.P.nTxt.ku : '' })}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
@@ -423,10 +448,11 @@ function out(){
   if ($('#comOk')) { $('#comOk').onclick = setCom; $$('[data-ck]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') setCom(); }); }
   if ($('#allReset')) $('#allReset').onclick = () => { delete S.o['*']; out(); };
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
+  setCur(!Q.rows.length ? 'بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین' : noM ? MARMISS : 'بهایێ پلێتێ بنڤیسە', () => {});
   if (t == null || !Q.rows.length || dErr) return;
   // link: bugünkü fiyat sürümü (v) + çalışanın değişiklikleri sadece FARK olarak (dm) – müşteri net fiyatı görmez
-  const tO = { d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, ovO()), dm: 1, v: pub.ver, dt: ROOM() ? null : dt }, url = SK.teklifUrl(tO);
-  $('#bAdd').onclick = () => bkAdd(tO, Q.P.name, tO.dt);
+  const tO = { d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, ovO()), dm: 1, v: pub.ver, dt }, url = SK.teklifUrl(tO);
+  setCur('', () => bkAdd(tO, Q.P.name, dt));
   const msg = SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: pDt(tx(Q.P.name, S.lang), dt, S.lang), u: url });
   if (SK.DEMO) SK.DEMO.lastUrl = url;
   // 10.12.2026: link otomatik kısaltılır; WhatsApp'a sadece yazı + kısa link gider
