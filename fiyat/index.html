@@ -132,11 +132,11 @@ function dtSync(g){ const D = dtS(), I = $('#dtI'); if (!$('#dA')) return { dt: 
   I.innerHTML = !dt ? '' : err ? `<span class="w">⚠️ ${err}</span>` : `<span>${SK.dtList(dt, 'ku').map(x => `${x.lab}: <bdi dir="ltr">${x.date}</bdi> ${x.wd}`).join(' · ')}</span>${k && k !== g ? `<span class="w">⚠️ ڕۆژێن تە هەلبژارتین ${k} ڕۆژن، لێ گروپ ${g} ڕۆژە</span>` : ''}`;
   if (dt) { I.insertAdjacentHTML('beforeend', '<button class="btn sm ghost" id="dX">✕ ژێبرنا ڕۆژان</button>'); $('#dX').onclick = () => { S.dt = null; main(); }; }
   return { dt, err }; }
-/* 25.12.2026: Mardin – Duhok–Mardin otobüs fiyatını (kişi başı, gidiş-dönüş) çalışan yazar; bu cihazda hatırlanır */
-const MARD = () => S.y === 'mardin', marV = () => SK.num(SK.ls.get('sk_mbus'));
+/* 25.12.2026: Mardin – Duhok–Mardin otobüs fiyatını (kişi başı, gidiş-dönüş) hazır 40$ gelir; çalışan sadece o teklif için değiştirebilir */
+const MARD = () => S.y === 'mardin', marV = () => S.mb === undefined ? 40 : S.mb;   // Kawar 25.12.2026: Duhok–Mardin–Duhok kişi başı 40$
 const MARMISS = 'بهایێ پاسا ماردینێ بنڤیسە';
 const marBox = () => MARD() ? `<label style="margin:12px 0 6px">🚌 بهایێ پاسێ دهۆک – ماردین بۆ ئێک کەسی، چوون و هاتن ($)</label><input id="mbus" type="number" inputmode="decimal" value="${esc(marV() ?? '')}" placeholder="0" style="background:#fff;color:#111;font-weight:700;text-align:center">` : '';
-const marWire = re => { if ($('#mbus')) $('#mbus').oninput = e => { const v = SK.num(e.target.value); if (v == null) SK.ls.del('sk_mbus'); else SK.ls.set('sk_mbus', String(v)); re(); }; };
+const marWire = re => { if ($('#mbus')) $('#mbus').oninput = e => { const v = SK.num(e.target.value); S.mb = v; re(); }; };
 const ovO = () => MARD() && marV() != null ? Object.assign({}, S.o, { '*': Object.assign({}, S.o['*'] || {}, { bus: marV() }) }) : S.o;
 /* 25.12.2026: liste – birden fazla grup / tarih tek linkte; müşteri önce seçenekleri görür */
 const BK = [];
