@@ -132,7 +132,7 @@
      fiyatlar yönetimde tek yerde (kişi başı): sg/sr Şırnak gidiş/dönüş, dg/dr Diyarbakır gidiş/dönüş */
   SK.MBUS = 40;   // Duhok–Mardin–Duhok kişi başı (yönetimde değişir: İstanbul costs.mbus)
   SK.LEG_DEF = { sg: 10, sr: 15, dg: 20, dr: 25 };
-  SK.legOK = (d, type) => SK.isManual(d) && !d.base && (type === 'sirnak' || type === 'diyarbakir' || type === 'bus');   // İstanbul hariç hepsi
+  SK.legOK = (d, type) => SK.isManual(d) && (type === 'bus' || (!d.base && (type === 'sirnak' || type === 'diyarbakir')));   // İstanbul (elle): sadece otobüs grubunda gidiş / dönüş seçilir
   SK.legDef = (d, type) => type === 'diyarbakir' ? 'dd' : type === 'bus' ? 'bb' : 'ss';
   SK.legOpts = (d, type) => type === 'bus' ? ['b', 'x'] : ['s', 'd', 'x'];   // b = Duhok ↔ şehir otobüsle (fiyatı otobüs biletinde)
   SK.legsOf = (d, type, bl) => { if (!SK.legOK(d, type)) return null; const o = SK.legOpts(d, type), b = String(bl || '');
