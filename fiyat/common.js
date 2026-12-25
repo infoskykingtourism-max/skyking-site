@@ -681,6 +681,11 @@
 
   SK.ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
   // 15.12.2026: kod/şifre bu cihazda kalıcı: sadece şifre gerçekten yanlışsa (çözülemezse) silinir, internet hatasında silinmez
+  /* 25.12.2026: rakam kutuları sadece yazarak değişir – fare tekerleği / trackpad, ok tuşları ve küçük oklar rakamı değiştirmez */
+  const numEl = el => el && el.tagName === 'INPUT' && el.type === 'number';
+  document.addEventListener('wheel', () => { if (numEl(document.activeElement)) document.activeElement.blur(); }, { capture: true, passive: true });
+  document.addEventListener('keydown', e => { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && numEl(e.target)) e.preventDefault(); }, true);
+  { const st = document.createElement('style'); st.textContent = 'input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}'; document.head.appendChild(st); }
   SK.badKey = e => !!e && (e.name === 'OperationError' || e.message === 'pw');
   SK.sleep = ms => new Promise(r => setTimeout(r, ms));
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { }
