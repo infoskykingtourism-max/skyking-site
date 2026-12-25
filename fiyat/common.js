@@ -41,7 +41,7 @@
   /* ---------- Dil metinleri (müşteri ve çalışan) ---------- */
   SK.T = {
     ku: {
-      pickT: 'گەشتا خۆ هەلبژێرە', pickS: 'ل سەر ئێکێ کلیک بکە دا هەمی زانیاریان ببینی', from: 'بها ژ', more: 'هەمی زانیاریان ببینە', back: 'هەمی گەشت', shareM: '✈️ *Skyking Tourism*\n{p}\n\nل سەر لینکی کلیک بکە و گەشتا خۆ هەلبژێرە 👇\n{u}', dep: 'چوون', ret: 'زڤڕین', pp: 'بها بۆ ئێک کەسی', opt: 'بژاردە',
+      pickT: 'گەشتا خۆ هەلبژێرە', pickS: 'ل سەر ئێکێ کلیک بکە دا هەمی زانیاریان ببینی', from: 'بها ژ', more: 'هەمی زانیاریان ببینە', back: 'هەمی گەشت', shareM: '✈️ *Skyking Tourism*\n{p}\n\nل سەر لینکی کلیک بکە و گەشتا خۆ هەلبژێرە 👇\n{u}', want: 'من ئەڤە دڤێت', wantM: 'سلاڤ، من ئەڤ هوتێلە دڤێت 👇', dep: 'چوون', ret: 'زڤڕین', pp: 'بها بۆ ئێک کەسی', opt: 'بژاردە',
       r_dbl: 'ژورا دو نەفەری – {n}', r_sgl: 'ژورا سینگل – {n}', r_tpl: 'ژورا سێ نەفەری – {n}', share_h: '✈️ *Skyking Tourism*\n{p}\n\nبۆ دیتنا هوتێلان و بهایێن وان ل سەر لینکی کلیک بکە 👇\n{u}',
       dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', sgl: 'ژورا سینگل', inf: 'زاروک 0-2 سالی', c26: 'زاروک 2-6 سالی', c26s: '(بێ تەخت)',
       c612: 'زاروک 6-12 سالی', c612s: '(ب تەخت)', s_dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', h_dbl: 'بهایێ ئێک کەس|د ژورا دو نەفەریڤە', s_sgl: 'ژورا سینگل', s_inf: 'زاروک 0-2', s_c26: 'زاروک 2-6', s_c612: 'زاروک 6-12', incTitle: 'بها پێکدهێت ژ',
@@ -56,7 +56,7 @@
       share: '✈️ *Skyking Tourism*\n{p}\n\nبۆ دیتنا بها، هوتێل و پرۆگرامێ گەشتێ ل سەر لینکی کلیک بکە 👇\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
     ar: {
-      pickT: 'اختر رحلتك', pickS: 'اضغط على إحداها لمشاهدة كل المعلومات', from: 'السعر من', more: 'شاهد كل المعلومات', back: 'كل الرحلات', shareM: '✈️ *Skyking Tourism*\n{p}\n\nاضغط على الرابط واختر رحلتك 👇\n{u}', dep: 'الذهاب', ret: 'العودة', pp: 'السعر للشخص الواحد', opt: 'الخيار',
+      pickT: 'اختر رحلتك', pickS: 'اضغط على إحداها لمشاهدة كل المعلومات', from: 'السعر من', more: 'شاهد كل المعلومات', back: 'كل الرحلات', shareM: '✈️ *Skyking Tourism*\n{p}\n\nاضغط على الرابط واختر رحلتك 👇\n{u}', want: 'أريد هذا', wantM: 'مرحباً، أريد هذا الفندق 👇', dep: 'الذهاب', ret: 'العودة', pp: 'السعر للشخص الواحد', opt: 'الخيار',
       r_dbl: 'غرفة لشخصين – {n}', r_sgl: 'غرفة سنغل – {n}', r_tpl: 'غرفة ثلاثية – {n}', share_h: '✈️ *Skyking Tourism*\n{p}\n\nاضغط على الرابط لمشاهدة الفنادق وأسعارها 👇\n{u}',
       dbl: 'سعر الشخص في غرفة لشخصين', sgl: 'غرفة سنغل', inf: 'طفل 0-2 سنة', c26: 'طفل 2-6 سنوات', c26s: '(بدون سرير)',
       c612: 'طفل 6-12 سنة', c612s: '(مع سرير)', s_dbl: 'سعر الشخص في غرفة لشخصين', h_dbl: 'سعر الشخص|في غرفة لشخصين', s_sgl: 'غرفة سنغل', s_inf: 'طفل 0-2', s_c26: 'طفل 2-6', s_c612: 'طفل 6-12', incTitle: 'السعر يشمل',
@@ -130,6 +130,7 @@
   /* Otobüs gidiş / dönüş (Antalya + çok şehirli gruplar; İstanbul ve Trabzon eskisi gibi):
      gidiş: s = Duhok→Şırnak, d = Duhok→Diyarbakır, x = yok · dönüş: s = Şırnak→Duhok, d = Diyarbakır→Duhok, x = yok
      fiyatlar yönetimde tek yerde (kişi başı): sg/sr Şırnak gidiş/dönüş, dg/dr Diyarbakır gidiş/dönüş */
+  SK.MBUS = 40;   // Duhok–Mardin–Duhok kişi başı (yönetimde değişir: İstanbul costs.mbus)
   SK.LEG_DEF = { sg: 10, sr: 15, dg: 20, dr: 25 };
   SK.legOK = (d, type) => SK.isManual(d) && !d.base && (type === 'sirnak' || type === 'diyarbakir' || type === 'bus');   // İstanbul hariç hepsi
   SK.legDef = (d, type) => type === 'diyarbakir' ? 'dd' : type === 'bus' ? 'bb' : 'ss';

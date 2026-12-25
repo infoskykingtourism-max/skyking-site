@@ -81,7 +81,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798201763"></script>
+<script src="common.js?v=1798204513"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -156,7 +156,7 @@ function dtSync(g, setN){ const D = dtS(), I = $('#dtI'), B = $('#dtB'); if (!B)
   if ($('#dN')) $('#dN').onclick = () => { setN(k - 1); main(); };
   return { dt, err: '' }; }
 /* 25.12.2026: Mardin – Duhok–Mardin otobüs fiyatını (kişi başı, gidiş-dönüş) hazır 40$ gelir; çalışan sadece o teklif için değiştirebilir */
-const MARD = () => S.y === 'mardin', marV = () => S.mb === undefined ? 40 : S.mb;   // Kawar 25.12.2026: Duhok–Mardin–Duhok kişi başı 40$
+const MARD = () => S.y === 'mardin', marDef = () => { const c = (pub.dests.find(x => x.id === 'istanbul') || {}).costs || {}; return SK.num(c.mbus) != null ? SK.num(c.mbus) : SK.MBUS; }, marV = () => S.mb === undefined ? marDef() : S.mb;   // yönetimdeki fiyat
 const MARMISS = 'بهایێ پاسا ماردینێ بنڤیسە';
 const marBox = () => MARD() ? `<label style="margin:12px 0 6px">🚌 بهایێ پاسێ دهۆک – ماردین بۆ ئێک کەسی، چوون و هاتن ($)</label><input id="mbus" type="number" inputmode="decimal" value="${esc(marV() ?? '')}" placeholder="0" style="background:#fff;color:#111;font-weight:700;text-align:center">` : '';
 const marWire = re => { if ($('#mbus')) $('#mbus').oninput = e => { const v = SK.num(e.target.value); S.mb = v; re(); }; };
@@ -168,12 +168,17 @@ const newS = (d, y, im) => ({ d, y, n: SK.CFG.defNights, t: '', lang: S ? S.lang
 const gCur = () => G.find(x => x.S === S);
 const gName = x => x.name ? tx(x.name, 'ku') : (SK.CITY[x.S.d] || {}).ku0 || '';
 const goMiss = m => { SK.toast(m); const f = $('#t'); if (f && !f.value) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus({ preventScroll: true }); } };
-function setCur(miss, o, name, dt){ const x = gCur(); if (!x) return; Object.assign(x, { miss, o, name, dt }); bar(); const b = $('#bMore'); if (b) b.onclick = gAdd; }
+function setCur(miss, o, name, dt){ const x = gCur(); if (!x) return; Object.assign(x, { miss, o, name, dt }); bar(); }
+document.addEventListener('click', e => { if (e.target.closest('#bMore')) gAdd(); else if (e.target.closest('#bCpy')) gCopy(gCur()); });   // satır her yazışta yeniden çizilir
 const gGo = x => { S = x.S; main(); window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60); };   // liste hep en üstte: basınca oraya çıkılır
 const gDel = x => { const i = G.indexOf(x); G.splice(i, 1); if (x.S === S) gGo(G[Math.max(0, i - 1)]); else main(); };
 function gAdd(){ const x = gCur(); if (x.miss) return goMiss(x.miss);
   if (G.length >= SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گروپان د ئێک لینکێ دا');
   const n = { S: newS('istanbul', null) }; G.push(n); gGo(n); SK.toast(`گروپێ ${G.length}: هەر تشتی ژ نوی هەلبژێرە`); }
+// aynı grubun kopyası: her şey aynı kalır, sadece bilet ve tarih boşalır
+function gCopy(x){ if (x.miss) { if (x.S !== S) gGo(x); return goMiss(x.miss); }
+  if (G.length >= SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گروپان د ئێک لینکێ دا');
+  const n = { S: Object.assign(structuredClone(x.S), { t: '', dt: null, open: null }) }; G.push(n); gGo(n); SK.toast('📑 هاتە کۆپیکرن: تنێ پلێت و ڕۆژان بنڤیسە', 3500); }
 // hepsini tek linkte gönder (eksik grup varsa önce o açılır)
 function wireAll(a, cp){ const bad = G.find(x => x.miss || !x.o);
   if (bad) { const f = e => { e.preventDefault(); if (bad.S !== S) gGo(bad); goMiss(`${G.indexOf(bad) + 1}) ${bad.miss || ''}`); }; if (a) { a.removeAttribute('target'); a.href = '#'; a.onclick = f; } if (cp) cp.onclick = f; return; }
@@ -186,10 +191,10 @@ const allTx = () => `💬 هەر ${G.length} گروپان ب ئێک لینک ڤ�
 // en üstte bütün gruplar: hazır olanlar küçük kart (✏️ ile tekrar açılır), açık olan sarı
 function bar(){ const el = $('#gTop'); if (G.length < 2) { el.innerHTML = ''; return; } const k = G.indexOf(gCur());
   el.innerHTML = `<div class="gl"><h3>📋 گروپێن ڤی گەشتیاری (${G.length})</h3>${G.map((x, i) => { const on = i === k, inf = [SK.dtList(x.dt, 'ku').map(z => `${z.lab} <bdi dir="ltr">${z.date}</bdi>`).join(' · '), x.o && x.o.t ? `پلێت <bdi dir="ltr">$${x.o.t}</bdi>` : ''].filter(Boolean).join(' · ');
-    return `<div class="it ${on ? 'on' : x.miss ? 'ms' : 'ok'}" data-g="${i}"><b class="no">${i + 1}</b><div>${esc(on && x.miss ? 'گروپێ نوی' : gName(x))}<small>${on ? '👇 نوکە ئەڤە ڤەکری یە' : x.miss ? '⚠️ ' + esc(x.miss) : '✅ ئامادەیە'}${inf && !(on && x.miss) ? ' · ' + inf : ''}</small></div>${on ? '' : `<button class="btn sm" data-ge="${i}">✏️ ڕاست بکە</button>`}<button class="btn sm ghost" data-gx="${i}" aria-label="ژێبرن">✕</button></div>`; }).join('')}</div>
+    return `<div class="it ${on ? 'on' : x.miss ? 'ms' : 'ok'}" data-g="${i}"><b class="no">${i + 1}</b><div>${esc(on && x.miss ? 'گروپێ نوی' : gName(x))}<small>${on ? '👇 نوکە ئەڤە ڤەکری یە' : x.miss ? '⚠️ ' + esc(x.miss) : '✅ ئامادەیە'}${inf && !(on && x.miss) ? ' · ' + inf : ''}</small></div>${on ? '' : `<button class="btn sm" data-ge="${i}">✏️ ڕاست بکە</button><button class="btn sm ghost" data-gc="${i}">📑 کۆپی</button>`}<button class="btn sm ghost" data-gx="${i}" aria-label="ژێبرن">✕</button></div>`; }).join('')}</div>
     <h2 id="gH"><b class="no">${k + 1}</b><span>گروپێ ${k + 1}</span></h2>`;
-  $$('[data-g]').forEach(b => b.onclick = e => { const x = G[+b.dataset.g]; if (e.target.closest('[data-gx]')) return gDel(x); if (x.S !== S) gGo(x); }); }
-const MOREB = () => '<button class="btn sm" id="bMore">➕ گروپەکێ دی زێدە بکە</button>';
+  $$('[data-g]').forEach(b => b.onclick = e => { const x = G[+b.dataset.g]; if (e.target.closest('[data-gx]')) return gDel(x); if (e.target.closest('[data-gc]')) return gCopy(x); if (x.S !== S) gGo(x); }); }
+const MOREB = () => '<button class="btn sm" id="bMore">➕ گروپەکێ دی زێدە بکە</button><button class="btn sm ghost" id="bCpy" title="هەمان گروپ ب ڕۆژێن دی">📑 هەمان گروپ، ڕۆژێن دی</button>';
 const pDt = (name, dt, lang) => dt ? name + '\n' + SK.dtText(dt, lang) : name;
 function main(){
   const d = dest();

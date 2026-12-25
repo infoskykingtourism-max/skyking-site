@@ -239,6 +239,26 @@ function renderM(d){
   $$('[data-leg]').forEach(el => el.oninput = () => { const K = d.id === 'trabzon' ? 'busLegsT' : d.id === 'antalya' ? 'busLegsA' : 'busLegs'; A[K] = Object.assign({}, d.id === 'trabzon' ? SK.traLegs(A) : d.id === 'antalya' ? {} : SK.LEG_DEF, A[K] || {}); A[K][el.dataset.leg] = el.value === '' ? null : +el.value; mark(); });
   $$('[data-list]').forEach(t => t.oninput = () => { lists[t.dataset.list] = t.value.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [n, l] = x.split('|').map(y => (y||'').trim()); return { n, l: l || '' }; }); mark(); });
 }
+/* 25.12.2026: bütün otobüs fiyatları tek yerde, hep açık (İstanbul sayfasının altında) */
+const legSet = k => k === 'busLegsT' ? SK.traLegs(A) : k === 'busLegsA' ? SK.legsFor(A, 'antalya') : SK.legsFor(A, '');
+function busBox(d){ if (d.id !== 'istanbul') return '';
+  const hs = (d.hotels || []).filter(h => h.active !== false && h.name), eff = h => SK.num(h.bus) != null ? SK.num(h.bus) : (SK.num((d.costs || {}).bus) || 0), vs = [...new Set(hs.map(eff))].sort((a, b) => a - b), ny = hs.filter(h => SK.num((h.ny || {}).bus) != null).length;
+  const box = (k, v, ph) => `<input type="number" data-bus="${k}" value="${esc(String(v ?? ''))}" ${ph ? `placeholder="${esc(ph)}"` : ''} style="width:110px;font-size:17px;font-weight:700;text-align:center">`;
+  const leg = (K, g, a, b, nm) => { const L = legSet(K); return `<tr><td class="l"><b>🚌 ${nm}</b></td><td class="l mut">${g}</td><td>${box(K + '.' + a, L[a])}</td><td>${box(K + '.' + b, L[b])}</td><td><b data-bt="${K}.${a}.${b}">$${(SK.num(L[a]) || 0) + (SK.num(L[b]) || 0)}</b></td></tr>`; };
+  return `<div class="sec card" id="busBox"><h2>🚌 Otobüs fiyatları <span class="mut" style="font-size:14px;font-weight:400">– kişi başı $</span></h2>
+    <p class="mut" style="font-size:13px">Değiştirdiğiniz fiyat kendiliğinden kaydedilir ve yeni tekliflere girer. Daha önce gönderilen linkler eski fiyatla kalır.</p>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Otobüs</th><th>Hangi grupta</th><th>Gidiş</th><th>Dönüş</th><th>Gidiş + dönüş</th></tr></thead><tbody>
+      <tr><td class="l"><b>🚌 Duhok – Şırnak – Duhok</b></td><td class="l mut">İstanbul (Şırnak'tan)</td><td class="mut">–</td><td class="mut">–</td><td>${box('ist.s', vs.length === 1 ? vs[0] : '', vs.length > 1 ? vs.join(' / ') : '')}</td></tr>
+      <tr><td class="l"><b>🚌 Duhok – Mardin – Duhok</b></td><td class="l mut">İstanbul (Mardin'den)</td><td class="mut">–</td><td class="mut">–</td><td>${box('ist.m', SK.num((d.costs || {}).mbus) != null ? d.costs.mbus : SK.MBUS)}</td></tr>
+      ${leg('busLegs', 'Çok şehirli gruplar', 'sg', 'sr', 'Duhok – Şırnak')}${leg('busLegs', 'Çok şehirli gruplar', 'dg', 'dr', 'Duhok – Diyarbakır')}
+      ${leg('busLegsT', 'Trabzon', 'sg', 'sr', 'Duhok – Şırnak')}${leg('busLegsT', 'Trabzon', 'dg', 'dr', 'Duhok – Diyarbakır')}
+      ${leg('busLegsA', 'Antalya', 'sg', 'sr', 'Duhok – Şırnak')}${leg('busLegsA', 'Antalya', 'dg', 'dr', 'Duhok – Diyarbakır')}
+    </tbody></table></div>
+    <p class="mut" style="font-size:13px">İstanbul Şırnak fiyatını buradan değiştirince <b>bütün İstanbul otellerinin "Pas" sütunu</b> aynı fiyat olur.${vs.length > 1 ? ` Şu an oteller farklı: ${vs.map(v => '$' + v).join(', ')}; yazana kadar öyle kalır.` : ''}${ny ? ` Yılbaşı tablosunda ${ny} otelin kendi pas fiyatı var, o değişmez.` : ''}<br>Duhok – İstanbul otobüsünün (uçaksız grup) fiyatını çalışan her teklifte bilet yerine yazar.</p></div>`; }
+function busWire(d){ $$('[data-bus]').forEach(el => { el.oninput = () => { const [K, k] = el.dataset.bus.split('.'), v = el.value === '' ? null : +el.value; d.costs = d.costs || {};
+    if (K === 'ist') { if (v == null) return; if (k === 'm') d.costs.mbus = v; else { d.costs.bus = v; (d.hotels || []).forEach(h => { h.bus = v; }); $$('[data-k]').forEach(x => { if (x.dataset.k === 'costs.bus' || /^hotels\.\d+\.bus$/.test(x.dataset.k)) x.value = v; }); } }
+    else { A[K] = Object.assign({}, legSet(K), A[K] || {}); A[K][k] = v; const L = legSet(K); $$('[data-bt]').forEach(b => { const [q, a, c] = b.dataset.bt.split('.'); if (q === K) b.textContent = '$' + ((SK.num(L[a]) || 0) + (SK.num(L[c]) || 0)); }); }
+    mark(); }; }); }
 function render(){
   if (PROG) return renderP();
   const d = D();
@@ -286,9 +306,10 @@ function render(){
     <tbody>${(d.rules||[]).map((r,i) => `<tr>
       <td>${chk(`rules.${i}.active`)}</td><td class="l"><b>${esc(SK.TYPES[r.type].tr)}</b>${r.type==='yilbasi'?`<div style="margin-top:4px;font-size:12px">Gidiş: ${sel(`rules.${i}.via`,[['sirnak',"Şırnak'tan"],['erbil',"Erbil'den"],['bus','Otobüsle']])}</div>`:''}</td>
       <td class="l mut" style="font-size:12px">${r.type==='hotel'?'Oda fiyatı (1 gece) + oda başı komisyon · program ve bilet yok':r.type==='nyhotel'?'Yılbaşı oda fiyatı (1 gece) + oda başı komisyon · sadece Yılbaşı fiyatı yazılan oteller':r.type==='yilbasi'?'Yılbaşı otel fiyatları + seçilen gidiş şeklinin masrafları':r.type==='bus'?'Bilet (otobüs) + oda + komisyon':r.type==='erbil'?'Bilet + oda + komisyon + transfer':'Bilet + oda + komisyon + transfer + pas'}</td>
-      ${SK.TYPES[r.type].roomOnly ? `<td colspan="3" class="l">Oda başı komisyon (1 gece, varsayılan) $ ${inp(`rules.${i}.com`,'number')} <span class="mut" style="font-size:12px">– çalışan isterse değiştirir</span></td>` : `<td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td>`}</tr>`).join('')}</tbody></table></div>
-  </details>`;
-  bind();
+      ${SK.TYPES[r.type].roomOnly ? `<td colspan="3" class="l">Oda başı komisyon (1 gece, varsayılan) $ ${inp(`rules.${i}.com`,'number')} <span class="mut" style="font-size:12px">– çalışan isterse değiştirir</span></td>` : `<td>${childCell(`rules.${i}.inf`, false)}</td><td>${childCell(`rules.${i}.c26`)}</td><td>${childCell(`rules.${i}.c612`)}</td>`}</tr>${r.type==='sirnak'?`<tr><td>✅</td><td class="l"><b>${esc(SK.TYPES.mardin.tr)}</b></td><td class="l mut" style="font-size:12px">Bilet + oda + komisyon + transfer + Mardin otobüsü</td><td colspan="3" class="l mut" style="font-size:12px">Çocuk fiyatları ve açık/kapalı Şırnak ile aynı · otobüs fiyatı aşağıda</td></tr>`:''}`).join('')}</tbody></table></div>
+  </details>
+  ${busBox(d)}`;
+  bind(); busWire(d);
 }
 
 const e_render = el => /\.(band)$/.test(el.dataset.k);

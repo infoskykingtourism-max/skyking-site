@@ -128,7 +128,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1798201288"></script>
+<script src="common.js?v=1798204513"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -425,7 +425,7 @@ function prices(){
   const cards = Q.rows.map(R => {
     const m = SK.matchSite(site, R.h) || {};
     const h = Object.assign({ name: R.h.name, loc: R.h.loc, real: 1 }, m, { name: R.h.name || m.name, loc: m.loc || R.h.loc, vip: 0 });
-    const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>`;
+    const pr = `<div class="skp" style="--n:${labels.length}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b class="en">${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}</div>` + (() => { const j = R.v[0] != null ? 0 : 1; return want([R.h.name], R.v[j], ROOM ? L(j ? 'r_sgl' : 'r_dbl', { n: tx(Q.P.nTxt, lang) }) : L(j ? 'sgl' : 'dbl')); })();
     if (!m.name) return manCard(R.h.name, (SK.CITY[dest.base || dest.id] || {}).tr || (dest.name && dest.name.tr) || '', '', T('map'), T('gpage'), pr);   // 05.12.2026: elle yazılan otel: sadece isim + fiyat
     return card(h, pr);
   }).join('');
@@ -436,12 +436,17 @@ function prices(){
   const root = $('#hotHost').attachShadow({ mode: 'open' });
   const css = (site.css || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
   root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}
+   .want{display:block;margin:0 12px 12px;padding:11px;border-radius:12px;background:#25d366;color:#05301a!important;font-weight:800;text-align:center;text-decoration:none;font-size:15px}.mopt .want{margin:10px 0 0}
    .skp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;padding:4px 12px 12px}
    .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
    .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
    .skp b{display:block;font-size:16px;color:#fff;line-height:1.4}
    .hm .hph{position:relative;height:84px;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,rgba(233,196,106,.25),transparent 60%),linear-gradient(135deg,#1c3577,#0b1636);border-bottom:1px solid var(--line)}.hm .hph span{font-size:38px}.hm .hph b{position:absolute;bottom:8px;left:10px;font-size:12px;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:999px;color:#fff;font-weight:600}.hm .hl{display:block;margin:0 12px 12px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#f6dc8c,#e9c46a);color:#0d1b3e;font-weight:800;text-align:center;text-decoration:none;font-size:14px}.hm .hrow{padding:12px 14px 4px}.hm .nm{font-size:17px}.skp .m{border-color:var(--gold)}.skp .m b{color:var(--gold2)}</style><div dir="rtl" lang="${lang}">${html}</div>`;
 }
+// 25.12.2026: "bunu istiyorum" – WhatsApp'a grup, tarih, otel ve fiyat hazır yazılı gider
+function want(names, price, lb){ if (!wa[0] || price == null) return '';
+  const m = [L('wantM'), '✈️ ' + tx(Q.P.name, lang), SK.dtText(tok.dt, lang), '🏨 ' + names.map(SK.hname).join(' + '), `💵 ${lb}: ${SK.money(price)}`].filter(Boolean).join('\n');
+  return `<a class="want" target="_blank" rel="noopener" href="${esc(waLink(m))}">💬 ${esc(L('want'))}</a>`; }
 function pricesSimple(labels){
   const used = new Set();
   const rows = Q.rows.map((R,i) => {
@@ -510,7 +515,7 @@ function pricesM(){
     return `<div class="h"><div class="hi"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(h.img||(base && base.url ? new URL('../img/022b53c9e5380c02.jpg', base.url).href : ''))}" alt="">${(Q.multi) ? `<span>${esc((SK.CITY[x.c]||{})[lang==='ar'?'ar':'ku0'] || '')}</span>` : ''}</div><div class="hrow en"><div class="nm">${esc(SK.hname(h.name))}</div><div class="ar">📍 ${esc(h.loc||'')}</div></div>
       <div class="acts">${h.map?`<a href="${esc(h.map)}" target="_blank" rel="noopener">${T('map') || '📍'}</a>`:''}${h.web?`<a href="${esc(h.web)}" target="_blank" rel="noopener">${T('gpage') || 'Google'}</a>`:''}${h.v?`<a class="vd" href="${esc(h.v)}" target="_blank" rel="noopener">${T('vid') || '🎬'}</a>`:''}</div></div>`;
   };
-  const price = r => `<div class="skp" style="--n:${Q.lab.length}">${Q.lab.map(([k, j]) => `<div class="${j < 0 ? 'm' : ''}"><small>${lab(L(k))}</small><b class="en">${SK.money(j < 0 ? r.v : r.k[j])}</b></div>`).join('')}</div>`;
+  const price = r => `<div class="skp" style="--n:${Q.lab.length}">${Q.lab.map(([k, j]) => `<div class="${j < 0 ? 'm' : ''}"><small>${lab(L(k))}</small><b class="en">${SK.money(j < 0 ? r.v : r.k[j])}</b></div>`).join('')}</div>` + want(r.hs.map(h => h.n), r.v, L('pp'));
   const html = Q.multi
     ? `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2>` + Q.rows.map((r, i) => `<div class="mopt"><div class="mlab">${esc(L('opt'))} ${i + 1}</div><div class="mrow" style="--k:${r.hs.length}">${r.hs.map(card).join('')}</div>${price(r)}</div>`).join('')
     : `<h2>🏨 ${esc(T('hotels') || L('prices'))} <small>${Q.rows.length}</small></h2><div class="hotels">${Q.rows.map(r => card(r.hs[0]).replace(/<\/div>$/, price(r) + '</div>')).join('')}</div>`;
@@ -518,6 +523,7 @@ function pricesM(){
   const root = $('#hotHost').attachShadow({ mode: 'open' });
   const css = ((base && base.css) || '').replace(/:root/g, ':host').replace(/(^|[},\s])(html|body)(?=[\s,{.:#\[])/g, '$1:host');
   root.innerHTML = `<style>${css}:host{display:block;background:transparent!important}
+   .want{display:block;margin:0 12px 12px;padding:11px;border-radius:12px;background:#25d366;color:#05301a!important;font-weight:800;text-align:center;text-decoration:none;font-size:15px}.mopt .want{margin:10px 0 0}
    .skp{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;padding:4px 12px 12px}
    .skp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:5px 2px;min-width:0}
    .skp small{display:block;font-size:11px;color:var(--mu);line-height:1.3}.skp small bdi{display:block;white-space:nowrap}
