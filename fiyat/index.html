@@ -72,6 +72,7 @@
  .legT span{flex:1;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .legT b{color:var(--gold);font-size:12.5px;white-space:nowrap;border:1px solid var(--gold);border-radius:999px;padding:3px 10px}
  .mleg{margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:12px} .mleg .chip{flex:1 1 auto;font-size:13px;padding:7px 10px} .mleg small{opacity:.75}
  .minc{margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.7}
+ .snd{margin-top:12px;padding:12px;border:1.5px dashed var(--gold);border-radius:14px}.snd>b{display:block;font-size:15px;color:var(--gold)}.snd input{width:100%;margin:10px 0;background:#fff!important;color:#111!important;font-size:15px;font-weight:700;text-align:left}
  .mrem{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
  .mrem .chip{font-size:12.5px;padding:6px 10px}
 </style>
@@ -80,7 +81,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798218155"></script>
+<script src="common.js?v=1798219113"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -205,19 +206,22 @@ function ajOpen(){ let mode = gCur().missA === '' && gCur().miss ? 2 : 1; const 
   draw(); document.body.appendChild(el); document.body.style.overflow = 'hidden'; }
 const AJB = () => '<button class="btn sm ghost" id="bAj" style="border-color:var(--gold);color:var(--gold)">🤝 ئەژێنت</button>';
 // hepsini tek linkte gönder (eksik grup varsa önce o açılır)
-function wireAll(a, cp){ clearTimeout(SK._shT); SK._cur = null;   // tek grubun gecikmeli kısa linki bütün grupların linkinin üstüne yazmasın
+function wireAll(){ clearTimeout(SK._shT); SK._cur = null;   // tek grubun gecikmeli kısa linki bütün grupların linkinin üstüne yazmasın
+  const as = [$('#bWa'), $('#bWa2')].filter(Boolean), cps = [$('#bCopy'), $('#bCopy2')].filter(Boolean), box = $('#lnkAll');
   const bad = G.find(x => x.miss || !x.o);
-  if (bad) { const f = e => { e.preventDefault(); if (bad.S !== S) gGo(bad); goMiss(`${G.indexOf(bad) + 1}) ${bad.miss || ''}`); }; if (a) { a.removeAttribute('target'); a.href = '#'; a.onclick = f; } if (cp) cp.onclick = f; return; }
+  if (bad) { const f = e => { e.preventDefault(); if (bad.S !== S) gGo(bad); goMiss(`${G.indexOf(bad) + 1}) ${bad.miss || ''}`); }; as.forEach(a => { a.removeAttribute('target'); a.href = '#'; a.onclick = f; }); cps.forEach(c => c.onclick = f); return; }
   const lang = G[0].S.lang, url = SK.bundleUrl(G.map(x => x.o)), p = G.map((x, i) => `\n${i + 1}) ${pDt(tx(x.name, lang), x.dt, lang)}`).join('\n');
   const wa = u => 'https://wa.me/?text=' + encodeURIComponent(SK.L(lang, 'shareM', { p, u })); let U = null;
-  if (a) { a.target = '_blank'; a.href = wa(url); a.onclick = async e => { if (U) return; e.preventDefault(); const w = window.open('', '_blank'), h = wa(await SK.shorten(url)); if (w) w.location.href = h; else location.href = h; }; }
-  if (cp) cp.onclick = async () => { const u = U || await SK.shorten(url); SK.toast(await SK.copy(u) ? 'لینک هاتە کۆپیکرن ✓' : u); };
-  clearTimeout(wireAll.t); wireAll.t = setTimeout(() => SK.shorten(url).then(u => { [$('#bWa')].forEach(el => { if (el && el.href === wa(url)) el.href = wa(u); }); U = u; }), 600); }
+  const show = u => { if (box && box.isConnected) box.value = u; }; show(url);
+  as.forEach(a => { a.target = '_blank'; a.href = wa(url); a.onclick = async e => { if (U) return; e.preventDefault(); const w = window.open('', '_blank'), h = wa(await SK.shorten(url)); if (w) w.location.href = h; else location.href = h; }; });
+  cps.forEach(c => c.onclick = async () => { const u = U || await SK.shorten(url); show(u); SK.toast((await SK.copy(u) ? 'لینک هاتە کۆپیکرن ✓ ' : '🔗 ') + u, 8000); });
+  clearTimeout(wireAll.t); wireAll.t = setTimeout(() => SK.shorten(url).then(u => { as.forEach(el => { if (el.isConnected && el.href === wa(url)) el.href = wa(u); }); if (box && box.isConnected && box.value === url) show(u); U = u; }), 600); }
 const allTx = () => `💬 هەر ${G.length} گروپان ب ئێک لینک ڤرێکە`;
 // en üstte bütün gruplar: hazır olanlar küçük kart (✏️ ile tekrar açılır), açık olan sarı
 function bar(){ const el = $('#gTop'); if (G.length < 2) { el.innerHTML = ''; return; } const k = G.indexOf(gCur());
   el.innerHTML = `<div class="gl"><h3>📋 گروپێن ڤی گەشتیاری (${G.length})</h3>${G.map((x, i) => { const on = i === k, inf = [SK.dtList(x.dt, 'ku').map(z => `${z.lab} <bdi dir="ltr">${z.date}</bdi>`).join(' · '), x.o && x.o.t ? `پلێت <bdi dir="ltr">$${x.o.t}</bdi>` : ''].filter(Boolean).join(' · ');
-    return `<div class="it ${on ? 'on' : x.miss ? 'ms' : 'ok'}" data-g="${i}"><b class="no">${i + 1}</b><div>${esc(on && x.miss ? 'گروپێ نوی' : gName(x))}<small>${on ? '👇 نوکە ئەڤە ڤەکری یە' : x.miss ? '⚠️ ' + esc(x.miss) : '✅ ئامادەیە'}${inf && !(on && x.miss) ? ' · ' + inf : ''}</small></div>${on ? '' : `<button class="btn sm" data-ge="${i}">✏️ ڕاست بکە</button><button class="btn sm ghost" data-gc="${i}">📑 کۆپی</button>`}<button class="btn sm ghost" data-gx="${i}" aria-label="ژێبرن">✕</button></div>`; }).join('')}</div>
+    return `<div class="it ${on ? 'on' : x.miss ? 'ms' : 'ok'}" data-g="${i}"><b class="no">${i + 1}</b><div>${esc(on && x.miss ? 'گروپێ نوی' : gName(x))}<small>${on ? '👇 نوکە ئەڤە ڤەکری یە' : x.miss ? '⚠️ ' + esc(x.miss) : '✅ ئامادەیە'}${inf && !(on && x.miss) ? ' · ' + inf : ''}</small></div>${on ? '' : `<button class="btn sm" data-ge="${i}">✏️ ڕاست بکە</button><button class="btn sm ghost" data-gc="${i}">📑 کۆپی</button>`}<button class="btn sm ghost" data-gx="${i}" aria-label="ژێبرن">✕</button></div>`; }).join('')}${G.some(x => x.miss || !x.o) ? '' : `
+      <div class="snd"><b>${allTx()}</b><input id="lnkAll" readonly dir="ltr" onclick="this.select()"><div class="row" style="gap:8px"><a class="btn wa" id="bWa2" target="_blank" style="flex:1;justify-content:center">💬 واتسئاپ</a><button type="button" class="btn ghost" id="bCopy2">🔗 کۆپیکرنا لینکێ</button></div></div>`}</div>
     <h2 id="gH"><b class="no">${k + 1}</b><span>گروپێ ${k + 1}</span></h2>`;
   $$('[data-g]').forEach(b => b.onclick = e => { const x = G[+b.dataset.g]; if (e.target.closest('[data-gx]')) return gDel(x); if (e.target.closest('[data-gc]')) return gCopy(x); if (x.S !== S) gGo(x); }); }
 const MOREB = () => '<button class="btn sm" id="bMore">➕ گروپەکێ دی زێدە بکە</button><button class="btn sm ghost" id="bCpy" title="هەمان گروپ ب ڕۆژێن دی">📑 هەمان گروپ، ڕۆژێن دی</button>';
@@ -466,7 +470,7 @@ function outM(d){
     const QM = SK.quoteM(d, S.y, t, opts, nd[0], nd[1], bl, bc && bc.t); QM.P.dt = dt; const idx = { pp: 0, s_dbl: 0, s_inf: 1, s_c26: 2, s_c612: 3, s_sgl: 4 };
     const Qd = { P: QM.P, cols: [1, 0, 0, 0, 0], lab: QM.lab.map(([k]) => [k, idx[k]]), rows: QM.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) };
     await SK.imgSend(pub, Qd, `SkyKing-${d.id}-${S.y}-${nd[0]}-${SK.today()}`, msg); });
-  if (G.length > 1) wireAll($('#bWa'), $('#bCopy'));
+  if (G.length > 1) wireAll();
 }
 const COSTF = [['com','کۆمیسیۆن $'],['bus','پاس $'],['trD','ترانسفێر $'],['trS','ترانسفێر سینگل $']];
 const ALLK = ['bus','trD','trS'];
@@ -537,7 +541,7 @@ function out(){
   if (SK.DEMO) SK.DEMO.lastUrl = url;
   // 10.12.2026: link otomatik kısaltılır; WhatsApp'a sadece yazı + kısa link gider
   SK.wireShare(url, u => SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: pDt(tx(Q.P.name, S.lang), dt, S.lang), u }), m => SK.imgSend(pub, Q, `SkyKing-${d.id}-${S.y}-${S.n}-${SK.today()}`, m));
-  if (G.length > 1) wireAll($('#bWa'), $('#bCopy'));
+  if (G.length > 1) wireAll();
 
 }
 gate();

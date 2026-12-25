@@ -410,14 +410,17 @@
   };
   /* 25.12.2026: tek linkte birden fazla teklif: '#kod1/kod2/…' → müşteri önce seçenekleri görür; '#kod1/kod2/1' = 1. seçenek açık */
   SK.BKMAX = 8;
-  SK.bundleUrl = list => { const m0 = SK.LINKMAX; SK.LINKMAX = Math.min(m0, Math.floor(900 / list.length)); try { return new URL(SK.CFG.shortPage, location.href.split('#')[0]).href + '#' + list.map(SK.mkShort).join('/'); } finally { SK.LINKMAX = m0; } };
+  SK.bundleUrl = list => { const m0 = SK.LINKMAX; SK.LINKMAX = Math.min(m0, Math.floor(900 / list.length)); try { return new URL(SK.CFG.shortPage, location.href.split('#')[0]).href + '#' + SK.packB(list.map(SK.mkShort)).join('/'); } finally { SK.LINKMAX = m0; } };
+  // aynı elle yazılan oteller birleşik linkte bir kez yazılır: '.z<k>' = k. grubun otel adları ('.n…')
+  SK.packB = t => { const seen = []; return t.map(x => { const m = x.match(/\.n[^.]+/); const i = m ? seen.indexOf(m[0]) : -1; seen.push(i >= 0 ? null : m && m[0]); return i >= 0 ? x.replace(m[0], '.z' + (i + 1)) : x; }); };
+  SK.unpackB = t => t.map(x => x.replace(/\.z(\d)/, (z, k) => ((t[k - 1] || '').match(/\.n[^.]+/) || [z])[0]));
   /* 25.12.2026: ajenta. Ajenta linki: ajenta/#m<1|2>c<pay_pay…>x<kontrol>/<kod>/<kod>… (m1: bilet ve tarih bizden, m2: ajenta yazar). Yolcu linki: tur/#<kod>.a… */
   const pg = (p, h) => new URL(p, location.href.split('#')[0]).href + '#' + h;
   SK.ajUrl = (list, mode, shares) => { const t = list.map(SK.mkShort), c = shares.map(x => +(+x || 0).toFixed(2)).join('_'), a = `m${mode}c${c}`; return pg('../ajenta/', a + 'x' + SK.ck('aj' + a + t.join('/')).slice(0, 4) + '/' + t.join('/')); };
   SK.parseAj = h => { const p = String(h || '').split('/'), a = p.shift(), m = String(a).match(/^(m([12])c([\d._]+))x([0-9a-z]{1,4})$/); if (!m || !p.length || SK.ck('aj' + m[1] + p.join('/')).slice(0, 4) !== m[4]) return null;
     const t = p.map(SK.parseShort), c = m[3].split('_').map(Number); return t.every(Boolean) && c.length === t.length ? { mode: +m[2], toks: t, shares: c, key: m[4] + m[1] } : null; };
   SK.turUrl = list => pg('../tur/', list.map(SK.mkShort).join('/'));
-  SK.parseBundle = h => { const p = String(h || '').split('/'); let i = 0; if (p.length > 1 && /^\d$/.test(p[p.length - 1])) i = +p.pop(); return p.length > 1 ? { base: p.join('/'), pick: p[i - 1] && i > 0 ? i : 0, toks: p } : null; };
+  SK.parseBundle = h => { const p = String(h || '').split('/'); let i = 0; if (p.length > 1 && /^\d$/.test(p[p.length - 1])) i = +p.pop(); return p.length > 1 ? { base: p.join('/'), pick: p[i - 1] && i > 0 ? i : 0, toks: SK.unpackB(p) } : null; };
   SK.LINKMAX = 380;   // linkin '#'den sonraki kısmı en fazla bu kadar harf (site adresi bu sınıra göre eklenir)
   SK.parseShort = (tok0) => {
     let tok = String(tok0), enc = null, me = null, mn = null, td = null, ae = null; const di = tok.search(/\.[xynta]/);
@@ -770,7 +773,7 @@
     clearTimeout(SK._shT); SK._shT = setTimeout(() => SK.shorten(url).then(setU), 500);
     const get = async () => { if (U !== url) return U; const u = await SK.shorten(url); setU(u); return u; };
     if (wa) wa.onclick = async e => { if (U !== url) return; e.preventDefault(); const w = window.open('', '_blank'); const h = waOf(await get()); if (w) w.location.href = h; else location.href = h; };
-    if (cp) cp.onclick = async () => { const u = await get(); SK.toast(await SK.copy(u) ? 'لینک هاتە کۆپیکرن ✓' : u); };
+    if (cp) cp.onclick = async () => { const u = await get(); SK.toast((await SK.copy(u) ? 'لینک هاتە کۆپیکرن ✓ ' : '🔗 ') + u, 8000); };
     if (im) im.onclick = async () => imgFn(mkMsg(await get()));
   };
   SK.imgSend = async function (pub, Q, name, msg) {
