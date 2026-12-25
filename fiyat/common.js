@@ -196,7 +196,7 @@
       : [`ژ باژێرەکی بۆ باژێرەکێ دی ژی ب فڕۆکێیە (${cn(l)})`, 'ل هەمی باژێران: ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت'];
     const list = l => { const i = inc[l]; return type === 'bus' ? [...(lg ? busL(l) : [i.busI]), ...mid(l), i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide] : [...busL(l), i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide]; };
     return {
-      type: type0, via: type, nights: n, days: g, useBus: T.useBus, useTr: T.useTr,
+      type: type0, via: type, nights: n, days: g, lg, useBus: T.useBus, useTr: T.useTr,
       name: ny
         ? { tr: `${c.tr} Yılbaşı ${n} gece ${g} gün`, ku: `گروپێ سەرێ ساڵێ ${c.ku}${kuMid} ${k(n)} شەڤ و ${k(g)} روژ`, ar: `مجموعة رأس السنة ${c.ar}${arMid} ${arNights(n)} و${arDays(g)}` }
         : { tr: `${c.tr}${trMid} ${n} gece ${g} gün`, ku: `گروپێ ${c.ku}${kuMid} ${k(n)} شەڤ و ${k(g)} روژ`, ar: `مجموعة ${c.ar}${arMid} ${arNights(n)} و${arDays(g)}` },
@@ -465,6 +465,13 @@
     return new URL(SK.CFG.shortPage + sub, location.href.split('#')[0]).href + '#' + tok;
   };
 
+  /* 26.12.2026: Duhok'tan otobüsle Şırnak / Mardin havalimanına giden gruplarda görselin altına ikinci not (özel araba).
+     Gidiş ve dönüş havalimanı farklıysa havalimanı adı yazılmaz; otobüs yoksa not çıkmaz. */
+  SK.carNote = (P, lang) => { if (!P || P.roomOnly) return ''; const y = P.via || P.type, g = P.lg; if (y !== 'sirnak' && y !== 'mardin') return ''; if (g && g !== 'cc' && g.includes('x')) return '';
+    const own = !g || g === 'ss', ar = lang === 'ar', c = !own ? '' : y === 'mardin' ? (ar ? 'ماردين' : 'ماردینێ') : (ar ? 'شرناخ' : 'شرنەخێ');
+    return ar ? `ملاحظة: يمكنكم حجز سيارة خاصة معنا من باب المنزل إلى ${c ? 'مطار ' + c : 'المطار'} ذهاباً وإياباً بدلاً من الباص وبسعر مناسب.`
+      : `تێبینی: هوین دشێن ترومبێلا تایبەت ژ بەر دەروکێ مالێ تا ${c ? 'فروکەخانا ' + c : 'فروکەخانێ'} چون و هاتن د گەل مە حجز بکەن ل جهێ پاسێ ب بهایەکێ گونجای.`; };
+
   /* ---------- Veri yükleme ---------- */
   // çalışan sayfası: şifreli tam veri (kod: çalışan kodu)
   // Yönetimde kaydedilen dosya hemen: önce GitHub'daki en son hali (site yayını 1-2 dk gecikir), olmazsa sitedeki
@@ -614,7 +621,10 @@
     incl.forEach(t => { const w = mc.measureText(t).width + 58; if (cl.length && cw0 + w > incW) { chipL.push(cl); cl = []; cw0 = 0; } cl.push([t, w]); cw0 += w + 10; }); if (cl.length) chipL.push(cl);
     const pOff = pills.length ? 0 : 56;   // 07.12.2026: grupta başlık altındaki çipler kaldırıldı (bilgi başlıkta)
     const headH = Math.max(305, 200 - pOff + (chipL.length ? 34 + chipL.length * 50 : 0) + 40);
-    const rowH = 58, legH = 0, thH = 74, footH = 100;
+    const rowH = 58, legH = 0, thH = 74;
+    const cnT = ag ? '' : SK.carNote(P, lang), cnL = []; mc.font = `700 27px ${F}`;   // özel araba notu, satırlara bölünür
+    if (cnT) { let l = ''; cnT.split(' ').forEach(w => { const q = l ? l + ' ' + w : w; if (l && mc.measureText(q).width > W - 80) { cnL.push(l); l = w; } else l = q; }); cnL.push(l); }
+    const footH = 100 + (cnL.length ? cnL.length * 42 + 8 : 0);
     const H = headH + legH + thH + rows.length * rowH + footH;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
@@ -689,6 +699,7 @@
     x.fillStyle = NAVY; x.fillRect(0, y + 18, W, H - y - 18);
     x.fillStyle = gl; x.fillRect(0, y + 18, W, 4);
     x.textAlign = 'right'; x.direction = 'rtl'; x.fillStyle = '#ffd6d6'; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'note'), W - 40, y + 58);
+    x.fillStyle = GOLD; x.font = `700 27px ${F}`; cnL.forEach((l, i) => x.fillText(l, W - 40, y + 106 + i * 42));
     // 07.12.2026: altta sadece not kalır (tarih, Sky King yazısı ve WhatsApp numaraları kaldırıldı)
     return cv;
     function fitT(ctx, s, w) { s = String(s); if (ctx.measureText(s).width <= w) return s; while (s.length > 3 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
