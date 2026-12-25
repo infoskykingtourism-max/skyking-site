@@ -23,6 +23,8 @@
   SK.$$ = (s, r) => [...(r || document).querySelectorAll(s)];
   SK.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   SK.num = v => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+  SK.telTx = p => String(p || '').replace(/^964(\d{3})(\d{3})(\d{4})$/, '0$1 $2 $3');
+  SK.tel = v => { let d = String(v || '').replace(/\D/g, '').replace(/^00/, ''); if (/^07\d{9}$/.test(d)) d = '964' + d.slice(1); else if (/^7\d{9}$/.test(d)) d = '964' + d; return d.length >= 11 && d.length <= 15 ? d : ''; };
   SK.uid = () => Math.random().toString(36).slice(2, 9);
   // Otel adı: "Hotel/Otel" kelimesi çıkar, her kelimenin baş harfi büyük (yönetici nasıl yazarsa yazsın)
   SK.hname = s => { const o = String(s == null ? '' : s).trim(); if (!o) return o;
@@ -390,7 +392,7 @@
       const f = SK.COSTK.filter(x => v[x] != null).map(x => FK[x] + (v[x] < 0 ? 'n' : '') + Math.abs(v[x])).join(''); return f ? key + f : ''; }).filter(Boolean).join('_');
     const MH = [];   // 05.12.2026: listede olmayan, elle yazılan oteller: m0, m1… (adları linkin sonunda ~~…)
     const payload = o.opts ? o.opts.map(x => x.h.map(h => (h && typeof h === 'object') ? 'm' + (MH.push([h.c || '', String(h.n || '').trim().slice(0, 60)].concat(h.u ? [String(h.u).trim().slice(0, 400)] : [])) - 1) : h).join('x') + (x.p != null ? 'p' + (+x.p) : '') + (x.s != null ? 's' + (+x.s) : '')).join('_') : ov;   // çalışanın yazdığı oteller + fiyatlar
-    const s = [code + String(o.y)[0] + o.n + (o.g ? 'g' + o.g : '') + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : '') + (o.bl ? 'b' + o.bl : ''), o.t, o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
+    const s = [code + String(o.y)[0] + o.n + (o.g ? 'g' + o.g : '') + (o.l === 'ar' ? 'a' : '') + (o.dm ? 'd' : '') + (o.bl ? 'b' + o.bl : ''), +(+o.t).toFixed(2), o.v || day36(o.i || SK.today()), payload].join('-');   // o.v: o anki fiyat sürümü (link hep o fiyatları gösterir)
     const e = o.bl === 'cc' ? b64u(String(o.bt || '')) : null;   // kendi yazdığı otobüs yazısı linkin sonunda
     // 05.12.2026: ek bilgiler '.x…' (otobüs yazısı) ve '.y…' (elle yazılan oteller) ile; '~' WhatsApp'ta linki bölüyordu
     // 10.12.2026: elle yazılan oteller artık '.n' ile ve kısa: satır başına şehir⇥ad(⇥site). Uzun JSON+site adresleri linki ~1000 harfe çıkarıyordu,
@@ -401,24 +403,31 @@
     MH.forEach((x, i) => { if (!x[2]) return; const u = String(x[2]).replace(/^https?:\/\//i, '').replace(/\/+$/, ''); if (!u) return;
       const r2 = rows.slice(); r2[i] = ln(x) + '\t' + u; if (fit(r2)) rows = r2; });
     const mn = rows.length ? b64u(rows.join('\n')) : '';
-    const dt = dtTok(o.dt);
-    return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (mn ? '#n' + mn : '') + (dt ? '#t' + dt : '')).slice(0, 4) + (e != null ? '.x' + e : '') + (mn ? '.n' + mn : '') + (dt ? '.t' + dt : '');
+    const dt = dtTok(o.dt), ag = o.ag ? b64u(String(o.ag.n || '').replace(/[\t\n]/g, ' ').trim().slice(0, 40) + '\t' + String(o.ag.p || '').replace(/\D/g, '')) : '';
+    return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (mn ? '#n' + mn : '') + (dt ? '#t' + dt : '') + (ag ? '#a' + ag : '')).slice(0, 4) + (e != null ? '.x' + e : '') + (mn ? '.n' + mn : '') + (dt ? '.t' + dt : '') + (ag ? '.a' + ag : '');
   };
   /* 25.12.2026: tek linkte birden fazla teklif: '#kod1/kod2/…' → müşteri önce seçenekleri görür; '#kod1/kod2/1' = 1. seçenek açık */
   SK.BKMAX = 8;
   SK.bundleUrl = list => { const m0 = SK.LINKMAX; SK.LINKMAX = Math.min(m0, Math.floor(900 / list.length)); try { return new URL(SK.CFG.shortPage, location.href.split('#')[0]).href + '#' + list.map(SK.mkShort).join('/'); } finally { SK.LINKMAX = m0; } };
+  /* 25.12.2026: ajenta. Ajenta linki: ajenta/#m<1|2>c<pay_pay…>x<kontrol>/<kod>/<kod>… (m1: bilet ve tarih bizden, m2: ajenta yazar). Yolcu linki: tur/#<kod>.a… */
+  const pg = (p, h) => new URL(p, location.href.split('#')[0]).href + '#' + h;
+  SK.ajUrl = (list, mode, shares) => { const t = list.map(SK.mkShort), c = shares.map(x => +(+x || 0).toFixed(2)).join('_'), a = `m${mode}c${c}`; return pg('../ajenta/', a + 'x' + SK.ck('aj' + a + t.join('/')).slice(0, 4) + '/' + t.join('/')); };
+  SK.parseAj = h => { const p = String(h || '').split('/'), a = p.shift(), m = String(a).match(/^(m([12])c([\d._]+))x([0-9a-z]{1,4})$/); if (!m || !p.length || SK.ck('aj' + m[1] + p.join('/')).slice(0, 4) !== m[4]) return null;
+    const t = p.map(SK.parseShort), c = m[3].split('_').map(Number); return t.every(Boolean) && c.length === t.length ? { mode: +m[2], toks: t, shares: c, key: m[4] + m[1] } : null; };
+  SK.turUrl = list => pg('../tur/', list.map(SK.mkShort).join('/'));
   SK.parseBundle = h => { const p = String(h || '').split('/'); let i = 0; if (p.length > 1 && /^\d$/.test(p[p.length - 1])) i = +p.pop(); return p.length > 1 ? { base: p.join('/'), pick: p[i - 1] && i > 0 ? i : 0, toks: p } : null; };
   SK.LINKMAX = 380;   // linkin '#'den sonraki kısmı en fazla bu kadar harf (site adresi bu sınıra göre eklenir)
   SK.parseShort = (tok0) => {
-    let tok = String(tok0), enc = null, me = null, mn = null, td = null; const di = tok.search(/\.[xynt]/);
-    if (di > 0) { tok.slice(di + 1).split('.').forEach(p => { if (p[0] === 'x') enc = p.slice(1); else if (p[0] === 'y') me = p.slice(1) || null; else if (p[0] === 'n') mn = p.slice(1) || null; else if (p[0] === 't') td = p.slice(1) || null; }); tok = tok.slice(0, di); }
+    let tok = String(tok0), enc = null, me = null, mn = null, td = null, ae = null; const di = tok.search(/\.[xynta]/);
+    if (di > 0) { tok.slice(di + 1).split('.').forEach(p => { if (p[0] === 'x') enc = p.slice(1); else if (p[0] === 'y') me = p.slice(1) || null; else if (p[0] === 'n') mn = p.slice(1) || null; else if (p[0] === 't') td = p.slice(1) || null; else if (p[0] === 'a') ae = p.slice(1) || null; }); tok = tok.slice(0, di); }
     else { const tp = tok.split('~'); if (tp.length > 1) { tok = tp[0]; enc = tp[1] ? tp[1] : (tp.length > 2 ? null : ''); me = tp[2] || null; } }   // eski linkler (~)
     const m0 = String(tok).match(/^([a-z]{3})([a-z])(\d+)(?:g(\d+))?(a?)(d?)(?:b([sdxb]{2}|cc))?-([\d.]+)-([0-9a-z]+)-([0-9a-z._]*)-([0-9a-z]{1,4})$/);
     if (!m0) return null;
     const m = [m0[0], m0[1], m0[2], m0[3], m0[5], m0[6], m0[8], m0[9], m0[10], m0[11]], bl = m0[7] || null, gd = m0[4] ? +m0[4] : null;   // gd: gün sayısı (yoksa gece+1)
     if (!m) return null;
     const s = String(tok).slice(0, String(tok).lastIndexOf('-'));
-    if (SK.ck(s + (enc != null ? '~' + enc : '') + (me ? '#' + me : '') + (mn ? '#n' + mn : '') + (td ? '#t' + td : '')).slice(0, 4) !== m[9]) return null;
+    if (SK.ck(s + (enc != null ? '~' + enc : '') + (me ? '#' + me : '') + (mn ? '#n' + mn : '') + (td ? '#t' + td : '') + (ae ? '#a' + ae : '')).slice(0, 4) !== m[9]) return null;
+    let ag = null; if (ae) { try { const f = ub64u(ae).split('\t'); ag = { n: f[0] || '', p: f[1] || '' }; } catch (e) { return null; } }
     const tm = td && td.match(/^([0-9a-z]*)-([0-9a-z]*)$/), dt = tm && (tm[1] || tm[2]) ? { a: tm[1] ? ymdOf(tm[1]) : '', b: tm[2] ? ymdOf(tm[2]) : '' } : null;
     let ML = []; if (me) { try { ML = JSON.parse(SK.FIXURL(ub64u(me))) || []; } catch (e) { return null; } }
     if (mn) { try { ML = ub64u(mn).split('\n').map(r => { const f = r.split('\t'); return [f[0] || '', f[1] || '', f[2] ? 'https://' + SK.FIXURL(f[2]) : '']; }); } catch (e) { return null; } }
@@ -432,7 +441,7 @@
     const HM = h => h[0] === 'm' ? (ML[+h.slice(1)] ? { n: ML[+h.slice(1)][1], c: ML[+h.slice(1)][0] || undefined, l: '', man: 1, u: /^https?:\/\//i.test(ML[+h.slice(1)][2] || '') ? ML[+h.slice(1)][2] : '' } : null) : +h;
     const OE = /^(m?\d+(?:xm?\d+)*)(?:p([\d.]+))?(?:s([\d.]+))?$/, oe = m[8] ? m[8].split('_').map(e => e.match(OE)) : [];
     const opts = oe.length && oe.every(q => q && (q[2] || q[3])) ? oe.map(q => ({ h: q[1].split('x').map(HM).filter(v => v != null), p: q[2] ? +q[2] : null, s: q[3] ? +q[3] : null })) : null;
-    return { d: m[1], dc: 1, opts, y, n: +m[3], g: gd, t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], bl, bt, dt, i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
+    return { d: m[1], dc: 1, opts, y, n: +m[3], g: gd, t: +m[6], l: m[4] ? 'ar' : 'ku', dm: !!m[5], bl, bt, dt, ag, i: isV ? ymdOfStamp(m[7]) : ymdOf(m[7]), v: isV ? m[7] : null, o };
   };
   SK.parseToken = (tok) => {
     const sh = SK.parseShort(tok); if (sh) return sh;
@@ -580,7 +589,7 @@
 
   /* ---------- Fiyat görseli (WhatsApp için PNG) ---------- */
   SK.loadImg = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-  SK.drawCard = async function (pub, Q, lang, date) {
+  SK.drawCard = async function (pub, Q, lang, date, ag) {   // ag: ajenta (Sky King logosu yok, varsa ajentanın adı)
     const F = "'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif";
     try { await Promise.all([document.fonts.load(`700 30px 'Noto Sans Arabic'`), document.fonts.load(`500 22px 'Noto Sans Arabic'`)]); } catch (e) { }
     const cols = Q.cols; let rows = Q.rows;
@@ -614,7 +623,8 @@
     const gl = x.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, '#b8892c'); gl.addColorStop(.5, '#f6dc8c'); gl.addColorStop(1, '#b8892c');
     x.fillStyle = gl; x.fillRect(0, headH - 6, W, 6);
     // logo: Sky King kanatlı logo (04.12.2026)
-    try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-cut.png?v=1', ME).href; await im.decode();
+    if (ag) { if (ag.n) { let fs = 44; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = GOLD; x.font = `700 ${fs}px ${F}`; while (fs > 18 && x.measureText(ag.n).width > 290) { fs -= 2; x.font = `700 ${fs}px ${F}`; } x.fillText(ag.n, 178, headH / 2 - (ag.p ? 18 : 6)); if (ag.p) { x.direction = 'ltr'; x.fillStyle = '#fff'; x.font = `600 26px ${F}`; x.fillText(SK.telTx(ag.p), 178, headH / 2 + 34); } } }
+    else try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-cut.png?v=1', ME).href; await im.decode();
       const lw = 300, lh = Math.round(lw * im.naturalHeight / im.naturalWidth), lx = 28, ly = Math.max(24, Math.round((headH - lh) / 2) - 6);
       x.drawImage(im, lx, ly, lw, lh);   // 07.12.2026: lacivert logo (siyah yerine)
     } catch (e) { }
@@ -686,6 +696,23 @@
   document.addEventListener('wheel', () => { if (numEl(document.activeElement)) document.activeElement.blur(); }, { capture: true, passive: true });
   document.addEventListener('keydown', e => { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && numEl(e.target)) e.preventDefault(); }, true);
   { const st = document.createElement('style'); st.textContent = 'input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}'; document.head.appendChild(st); }
+  const CWD = ['ش', 'ئێک', 'دوو', 'سێ', 'چار', 'پێنج', 'ئەینی'];
+  SK.calOpen = function(D, re){
+    let a = '', el = document.createElement('div'); const t0 = SK.today(), Y = +t0.slice(0, 4), M = +t0.slice(4, 6) - 1, two = x => String(x).padStart(2, '0');
+    el.id = 'cal'; let ms = '';
+    for (let k = 0; k < 15; k++) { const f = new Date(Date.UTC(Y, M + k, 1)), y = f.getUTCFullYear(), m = f.getUTCMonth(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), sp = (f.getUTCDay() + 1) % 7;   // hafta cumartesi başlar
+      ms += `<div class="cm" data-m="${y}${two(m + 1)}"><h4>هەیڤا ${m + 1} – ${y}</h4><div class="cg">${'<i></i>'.repeat(sp)}${Array.from({ length: n }, (_, q) => { const d = `${y}${two(m + 1)}${two(q + 1)}`; return `<button type="button" data-c="${d}" ${d < t0 ? 'disabled' : ''}>${q + 1}</button>`; }).join('')}</div></div>`; }
+    el.innerHTML = `<div class="cb"><div class="ch"><b id="cT"></b><button type="button" class="btn sm ghost" id="cX">✕</button></div><div class="cg cw">${CWD.map(x => `<span>${x}</span>`).join('')}</div><div class="cs">${ms}</div></div>`;
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    const paint = () => { const A = a || D.a, B = a ? '' : D.b; el.querySelector('#cT').textContent = a ? '🛬 نوکە ڕۆژا زڤڕینێ هەلبژێرە' : '🛫 ڕۆژا چوونێ هەلبژێرە';
+      el.querySelectorAll('[data-c]').forEach(b => { const d = b.dataset.c; b.className = d === A ? 'sa' : d === B ? 'sb' : A && B && d > A && d < B ? 'in' : ''; if (a) b.disabled = d < a || d < t0; }); };
+    const close = () => { document.removeEventListener('keydown', esc1); el.remove(); document.body.style.overflow = ''; re(); };
+    const esc1 = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esc1);
+    el.onclick = e => { if (e.target === el || e.target.closest('#cX')) return close(); const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; const d = b.dataset.c;
+      if (!a) { a = D.a = d; D.b = ''; D.own = false; return paint(); }
+      if (d === a) return; D.b = d; D.own = true; paint(); close(); };
+    paint(); if (D.a) { const m = el.querySelector(`[data-m="${D.a.slice(0, 6)}"]`); if (m) el.querySelector('.cs').scrollTop = m.offsetTop - el.querySelector('.cs').offsetTop; }
+  };
   SK.badKey = e => !!e && (e.name === 'OperationError' || e.message === 'pw');
   SK.sleep = ms => new Promise(r => setTimeout(r, ms));
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { }

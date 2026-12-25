@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – ئامادەکرنا بهایی</title>
-<link rel="stylesheet" href="style.css?v=1796162344">
+<link rel="stylesheet" href="style.css?v=1798207428">
 <style>
  #gTop{max-width:1100px;margin:0 auto;padding:0 16px} #gTop:not(:empty){padding-top:14px}
  .gl{border:2px solid var(--gold);border-radius:18px;padding:12px;background:#0b1636} .gl h3{margin:0 4px 10px;font-size:17px;color:var(--gold)}
@@ -14,15 +14,11 @@
  @media(max-width:560px){.it{flex-wrap:wrap}.it>div{flex:1 1 70%}.it .btn[data-ge]{flex:1;justify-content:center}}
  .no{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:14px}
  #gH{display:flex;gap:10px;align-items:center;margin:14px 0 0;color:var(--gold);font-size:20px;scroll-margin-top:84px} #gH span{flex:1}
+ #ajD{position:fixed;inset:0;z-index:90;background:rgba(3,8,22,.78);display:grid;place-items:center;padding:12px}#ajD .cb{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#101d40;border:1px solid var(--gold);border-radius:18px;padding:14px}#ajD .ch{display:flex;align-items:center;margin-bottom:10px}#ajD .ch b{flex:1;font-size:18px;color:var(--gold)}
+ .am{display:block;width:100%;text-align:start;font:inherit;color:#fff;background:#0b1636;border:1.5px solid var(--line);border-radius:14px;padding:13px;margin-bottom:8px;cursor:pointer}.am b{display:block;font-size:15.5px}.am small{color:var(--mut)}.am.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}.am.on small{color:#3a3316}
+ .as{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:4px}.as>b{color:var(--gold);font-size:14.5px}.as label{display:flex;gap:10px;align-items:center;margin:10px 0 0;color:#fff;font-size:14px}.as label span{flex:1}.as small{display:block;color:var(--mut)}.as input{width:90px!important;background:#fff!important;color:#111!important;text-align:center;font-weight:800;font-size:18px}
  .dtB{display:flex;gap:10px;justify-content:center;width:100%;margin-top:14px;padding:14px 10px;border-radius:14px;border:2px dashed var(--gold);background:rgba(233,196,106,.08);color:var(--gold);font:inherit;font-weight:800;cursor:pointer}
  .dtB small{font-weight:500;opacity:.85}.dtB.on{border-style:solid;background:#fff;color:#111;padding:8px}.dtB.on span{flex:1}.dtB.on b{display:block;font-size:19px}.dtB.on small{font-size:12.5px}
- #cal{position:fixed;inset:0;z-index:100;background:rgba(3,8,22,.75);display:grid;place-items:center;padding:12px}
- #cal .cb{width:100%;max-width:420px;height:min(620px,88vh);display:flex;flex-direction:column;background:#101d40;border:1px solid var(--gold);border-radius:18px;padding:12px}
- #cal .ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}#cal .ch b{flex:1;font-size:17px;color:var(--gold)}
- #cal .cs{overflow:auto;flex:1;overscroll-behavior:contain}#cal h4{margin:12px 4px 6px;color:#fff;font-size:15px}
- #cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}#cal .cw{border-bottom:1px solid var(--line);padding-bottom:6px;text-align:center;font-size:12px;color:var(--mut)}
- #cal .cg button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;height:44px;border-radius:10px;cursor:pointer;padding:0}
- #cal .cg button:disabled{opacity:.25;cursor:default}#cal .cg button.in{background:rgba(233,196,106,.22);border-radius:0}#cal .cg button.sa,#cal .cg button.sb{background:var(--gold);color:var(--navy);opacity:1}
  .dtI{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-top:8px}.dtI .w{color:#ffb4a2}
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
@@ -82,7 +78,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798205775"></script>
+<script src="common.js?v=1798207428"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -129,23 +125,7 @@ const dtS = () => S.dt = S.dt || { a: '', b: '', own: false };
 const dtBox = () => `<button type="button" class="dtB" id="dtB"></button><div class="dtI" id="dtI"></div>`;
 function dtWire(re){ if ($('#dtB')) $('#dtB').onclick = () => calOpen(re); }
 /* Tek takvim: önce gidiş, takvim açık kalır, dönüşe basınca kapanır. Dönüş seçilmeden kapatılırsa dönüş gün sayısına göre gelir. */
-const CWD = ['ش', 'ئێک', 'دوو', 'سێ', 'چار', 'پێنج', 'ئەینی'];
-function calOpen(re){
-  let a = '', el = document.createElement('div'); const D = dtS(), t0 = SK.today(), Y = +t0.slice(0, 4), M = +t0.slice(4, 6) - 1, two = x => String(x).padStart(2, '0');
-  el.id = 'cal'; let ms = '';
-  for (let k = 0; k < 15; k++) { const f = new Date(Date.UTC(Y, M + k, 1)), y = f.getUTCFullYear(), m = f.getUTCMonth(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), sp = (f.getUTCDay() + 1) % 7;   // hafta cumartesi başlar
-    ms += `<div class="cm" data-m="${y}${two(m + 1)}"><h4>هەیڤا ${m + 1} – ${y}</h4><div class="cg">${'<i></i>'.repeat(sp)}${Array.from({ length: n }, (_, q) => { const d = `${y}${two(m + 1)}${two(q + 1)}`; return `<button type="button" data-c="${d}" ${d < t0 ? 'disabled' : ''}>${q + 1}</button>`; }).join('')}</div></div>`; }
-  el.innerHTML = `<div class="cb"><div class="ch"><b id="cT"></b><button type="button" class="btn sm ghost" id="cX">✕</button></div><div class="cg cw">${CWD.map(x => `<span>${x}</span>`).join('')}</div><div class="cs">${ms}</div></div>`;
-  document.body.appendChild(el); document.body.style.overflow = 'hidden';
-  const paint = () => { const A = a || D.a, B = a ? '' : D.b; el.querySelector('#cT').textContent = a ? '🛬 نوکە ڕۆژا زڤڕینێ هەلبژێرە' : '🛫 ڕۆژا چوونێ هەلبژێرە';
-    el.querySelectorAll('[data-c]').forEach(b => { const d = b.dataset.c; b.className = d === A ? 'sa' : d === B ? 'sb' : A && B && d > A && d < B ? 'in' : ''; if (a) b.disabled = d < a || d < t0; }); };
-  const close = () => { document.removeEventListener('keydown', esc1); el.remove(); document.body.style.overflow = ''; re(); };
-  const esc1 = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', esc1);
-  el.onclick = e => { if (e.target === el || e.target.closest('#cX')) return close(); const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; const d = b.dataset.c;
-    if (!a) { a = D.a = d; D.b = ''; D.own = false; return paint(); }
-    if (d === a) return; D.b = d; D.own = true; paint(); close(); };
-  paint(); if (D.a) { const m = el.querySelector(`[data-m="${D.a.slice(0, 6)}"]`); if (m) el.querySelector('.cs').scrollTop = m.offsetTop - el.querySelector('.cs').offsetTop; }
-}
+const calOpen = re => SK.calOpen(dtS(), re);
 // g = gün sayısı; setN: gece sayısını seçilen tarihe göre değiştirir; döner: { dt, err }
 function dtSync(g, setN){ const D = dtS(), I = $('#dtI'), B = $('#dtB'); if (!B) return { dt: null, err: '' };
   if (D.a && !D.own) D.b = SK.dtAdd(D.a, g - 1);
@@ -169,8 +149,8 @@ const newS = (d, y, im) => ({ d, y, n: SK.CFG.defNights, t: '', lang: S ? S.lang
 const gCur = () => G.find(x => x.S === S);
 const gName = x => x.name ? tx(x.name, 'ku') : (SK.CITY[x.S.d] || {}).ku0 || '';
 const goMiss = m => { SK.toast(m); const f = $('#t'); if (f && !f.value) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus({ preventScroll: true }); } };
-function setCur(miss, o, name, dt){ const x = gCur(); if (!x) return; Object.assign(x, { miss, o, name, dt }); bar(); }
-document.addEventListener('click', e => { if (e.target.closest('#bMore')) gAdd(); else if (e.target.closest('#bCpy')) gCopy(gCur()); });   // satır her yazışta yeniden çizilir
+function setCur(miss, o, name, dt, com, oA, missA){ const x = gCur(); if (!x) return; Object.assign(x, { miss, o, name, dt, com, oA, missA, room: ROOM() }); bar(); }   // oA/missA: ajenta bileti kendisi yazacaksa bilet eksik sayılmaz
+document.addEventListener('click', e => { if (e.target.closest('#bMore')) gAdd(); else if (e.target.closest('#bCpy')) gCopy(gCur()); else if (e.target.closest('#bAj')) ajOpen(); });   // satır her yazışta yeniden çizilir
 const gGo = x => { S = x.S; main(); window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60); };   // liste hep en üstte: basınca oraya çıkılır
 const gDel = x => { const i = G.indexOf(x); G.splice(i, 1); if (x.S === S) gGo(G[Math.max(0, i - 1)]); else main(); };
 function gAdd(){ const x = gCur(); if (x.miss) return goMiss(x.miss);
@@ -180,6 +160,25 @@ function gAdd(){ const x = gCur(); if (x.miss) return goMiss(x.miss);
 function gCopy(x){ if (x.miss) { if (x.S !== S) gGo(x); return goMiss(x.miss); }
   if (G.length >= SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گروپان د ئێک لینکێ دا');
   const n = { S: Object.assign(structuredClone(x.S), { t: '', dt: null, open: null }) }; G.push(n); gGo(n); SK.toast('📑 هاتە کۆپیکرن: تنێ پلێت و ڕۆژان بنڤیسە', 3500); }
+/* 25.12.2026: 🤝 ajenta – 1) ajenta sadece komisyon ekler (bilet ve tarih bizden) 2) bilet, tarih ve komisyonu ajenta yazar. Yolcu linkini ajenta kendi sayfasından gönderir. */
+function ajOpen(){ let mode = gCur().missA === '' && gCur().miss ? 2 : 1; const el = document.createElement('div'); el.id = 'ajD'; const sh = G.map(x => Math.round((SK.num(x.com) || 0) / 2 * 100) / 100);
+  const close = () => { el.remove(); document.body.style.overflow = ''; };
+  const draw = () => { el.innerHTML = `<div class="cb"><div class="ch"><b>🤝 بۆ ئەژێنتی ڤرێکە</b><button type="button" class="btn sm ghost" data-x="1">✕</button></div>
+      <button type="button" class="am ${mode === 1 ? 'on' : ''}" data-m="1"><b>1) ئەژێنت تنێ کۆمیسیۆنێ زێدە دکەت</b><small>پلێت و ڕۆژ یێن مە نە</small></button>
+      <button type="button" class="am ${mode === 2 ? 'on' : ''}" data-m="2"><b>2) ئەژێنت پلێت، ڕۆژ و کۆمیسیۆنێ دنڤیسیت</b><small>تو تنێ گروپ و هوتێلان هەلبژێرە</small></button>
+      <div class="as"><b>💼 پشکا ئەژێنتی ژ کۆمیسیۆنا مە ($)</b>${G.map((x, i) => `<label><span>${G.length > 1 ? (i + 1) + ') ' : ''}${esc(gName(x))}<small>کۆمیسیۆن $${SK.num(x.com) || 0}${x.room ? ' بۆ ژوورێ / شەڤ' : ' بۆ ئێک کەسی'} – نیڤ</small></span><input type="number" inputmode="decimal" data-s="${i}" value="${sh[i]}"></label>`).join('')}</div>
+      <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn wa" data-go="wa" style="flex:1;justify-content:center">💬 بۆ ئەژێنتی ڤرێکە</button><button type="button" class="btn ghost" data-go="cp">🔗 لینک</button></div></div>`;
+    el.querySelectorAll('[data-s]').forEach(n => n.oninput = () => { sh[+n.dataset.s] = SK.num(n.value) || 0; }); };
+  el.onclick = async e => { if (e.target === el || e.target.closest('[data-x]')) return close(); const m = e.target.closest('[data-m]'); if (m) { mode = +m.dataset.m; return draw(); }
+    const g = e.target.closest('[data-go]'); if (!g) return;
+    const ms = x => mode === 2 ? x.missA : x.miss, bad = G.find(x => ms(x) || !(mode === 2 ? x.oA : x.o)); if (bad) { close(); if (bad.S !== S) gGo(bad); return goMiss((G.length > 1 ? `${G.indexOf(bad) + 1}) ` : '') + (ms(bad) || '')); }
+    const over = G.findIndex((x, i) => sh[i] < 0 || sh[i] > (SK.num(x.com) || 0)); if (over >= 0) return SK.toast('پشکا ئەژێنتی ژ کۆمیسیۆنا مە پترە');
+    const url = SK.ajUrl(G.map(x => mode === 2 ? x.oA : x.o), mode, sh), p = G.map((x, i) => (G.length > 1 ? `\n${i + 1}) ` : '') + pDt(tx(x.name, 'ku'), x.dt, 'ku')).join('\n');
+    const msg = u => `🤝 *Skyking Tourism – ئەژێنت*\n${p}\n\n${mode === 2 ? 'پلێت، ڕۆژ و کۆمیسیۆنا خۆ بنڤیسە' : 'کۆمیسیۆنا خۆ زێدە بکە'} و بۆ گەشتیارێ خۆ ڤرێکە 👇\n${u}\n\n⚠️ ئەڤ لینکە تنێ بۆ تە یە، بۆ گەشتیاری نەفرێکە.`;
+    if (g.dataset.go === 'cp') { const u = await SK.shorten(url); return SK.toast(await SK.copy(u) ? 'لینکا ئەژێنتی هاتە کۆپیکرن ✓' : u); }
+    const w = window.open('', '_blank'), h = 'https://wa.me/?text=' + encodeURIComponent(msg(await SK.shorten(url))); if (w) w.location.href = h; else location.href = h; close(); };
+  draw(); document.body.appendChild(el); document.body.style.overflow = 'hidden'; }
+const AJB = () => '<button class="btn sm ghost" id="bAj" style="border-color:var(--gold);color:var(--gold)">🤝 ئەژێنت</button>';
 // hepsini tek linkte gönder (eksik grup varsa önce o açılır)
 function wireAll(a, cp){ const bad = G.find(x => x.miss || !x.o);
   if (bad) { const f = e => { e.preventDefault(); if (bad.S !== S) gGo(bad); goMiss(`${G.indexOf(bad) + 1}) ${bad.miss || ''}`); }; if (a) { a.removeAttribute('target'); a.href = '#'; a.onclick = f; } if (cp) cp.onclick = f; return; }
@@ -404,11 +403,12 @@ function outM(d){
   const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku'), { dt, err: dErr } = dtSync(nd[1], n => { nd[0] = n; nd[1] = n + 1; });
   const miss = [dErr, MARD() && marV() == null ? MARMISS : '', bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
   const tO = { d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null, dt }, url = miss ? '' : SK.teklifUrl(tO);
-  setCur(miss, tO, PK.name, dt);
+  const tkM = 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە', missA = miss.split(' · ').filter(x => x && x !== tkM).join(' · ');
+  setCur(miss, tO, PK.name, dt, com, Object.assign({}, tO, { t: t || 0 }), missA);
   const msg = SK.L(S.lang, 'share', { p: pDt(name, dt, S.lang), u: url });
   if (SK.DEMO && url) SK.DEMO.lastUrl = url;
   o.innerHTML = `<div style="margin-bottom:10px"><b style="font-size:17px">${esc(name)}</b> <span class="mut">· ${opts.length} ${d.mode === 'multi' ? 'بژاردە' : 'هوتێل'}</span></div>
-    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">${G.length > 1 ? allTx() : '💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە'}</a>${MOREB()}<button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button></div>
+    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">${G.length > 1 ? allTx() : '💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە'}</a>${AJB()}${MOREB()}<button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button></div>
     ${miss ? `<div class="banner" style="margin-top:10px">${esc(miss)}</div>` : ''}
     <details style="margin-top:10px"><summary class="mut" style="cursor:pointer;font-size:13px">✅ بها پێکدهێت ژ (گەشتیار دبینیت)</summary><ul class="minc">${(PK.includes.ku||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
   if (miss) { $('#bWa').onclick = e => { e.preventDefault(); SK.toast(miss); }; $('#bCopy').onclick = $('#bImg').onclick = () => SK.toast(miss); return; }
@@ -448,6 +448,7 @@ function out(){
     ${!Q.rows.length ? '<div class="banner">بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین (ژ لایێ ڕێڤەبەری ڤە).</div>' : (bad ? `<div class="banner" style="margin-bottom:12px">${bad}، پاشی دێ شێی بهنێری.</div>` : '') + `
     <div class="row" style="gap:8px;margin-bottom:12px">
       <a class="btn sm wa ${bad?'off':''}" id="bWa" target="_blank">${G.length > 1 ? allTx() : '💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە'}</a>
+      ${AJB()}
       ${MOREB()}
       <button class="btn sm ghost ${bad?'off':''}" id="bCopy">🔗 لینک</button>
       <button class="btn sm ghost ${bad?'off':''}" id="bImg">🖼️ وێنە</button>
@@ -476,11 +477,13 @@ function out(){
   if ($('#comOk')) { $('#comOk').onclick = setCom; $$('[data-ck]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') setCom(); }); }
   if ($('#allReset')) $('#allReset').onclick = () => { delete S.o['*']; out(); };
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
-  setCur(bad, null, Q.P.name, dt);
+  const cs = Q.rows.map(R => SK.num(R.cost.com) || 0), comV = cs.length ? [...new Set(cs)].sort((a, b) => cs.filter(v => v === b).length - cs.filter(v => v === a).length)[0] : 0;   // otellerin çoğundaki komisyon
+  const noT = bad && Q.rows.length && !noM;   // sadece bilet eksik
+  setCur(bad, null, Q.P.name, dt, comV, noT ? { d: d.id, y: S.y, n: S.n, t: 0, l: S.lang, o: SK.toDeltas(d, S.y, ovO()), dm: 1, v: pub.ver, dt } : null, noT ? '' : bad);
   if (bad) { ['#bWa', '#bCopy', '#bImg'].forEach(k => { if ($(k)) $(k).onclick = e => { e.preventDefault(); goMiss(bad); }; }); return; }
   // link: bugünkü fiyat sürümü (v) + çalışanın değişiklikleri sadece FARK olarak (dm) – müşteri net fiyatı görmez
   const tO = { d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, ovO()), dm: 1, v: pub.ver, dt }, url = SK.teklifUrl(tO);
-  setCur('', tO, Q.P.name, dt);
+  setCur('', tO, Q.P.name, dt, comV, tO, '');
   const msg = SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: pDt(tx(Q.P.name, S.lang), dt, S.lang), u: url });
   if (SK.DEMO) SK.DEMO.lastUrl = url;
   // 10.12.2026: link otomatik kısaltılır; WhatsApp'a sadece yazı + kısa link gider

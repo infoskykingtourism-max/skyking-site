@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<base href="../fiyat/">
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/sk-icon-32.png?v=2">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>🤝 لاپەڕێ ئەژێنتی</title>
+<meta property="og:title" content="🤝 لاپەڕێ ئەژێنتی"><meta property="og:description" content="تنێ بۆ ئەژێنتی – بۆ گەشتیاری نەفرێکە">
+<link rel="stylesheet" href="style.css?v=1798207428">
+<style>
+ .wrap{max-width:720px}
+ .priv{background:#5a1f2a;color:#ffe3e3;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14.5px;margin-bottom:14px}
+ h2{margin:0 0 4px;font-size:18px;color:var(--gold);line-height:1.5}
+ .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f2 input{min-height:46px}
+ .in{width:100%;background:#fff!important;color:#111!important;border:1px solid var(--gold)!important;border-radius:10px;padding:10px 12px;font-weight:700}
+ .in.big{font-size:26px;text-align:center}
+ .gain{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1d7a43,#2e9e5b);color:#fff;border-radius:16px;padding:14px 16px;margin:12px 0}.gain span{flex:1;font-weight:700}.gain small{display:block;font-weight:500;opacity:.9}.gain b{font-size:30px;direction:ltr}
+ .dtB{display:flex;gap:10px;justify-content:center;width:100%;margin-top:10px;padding:14px 10px;border-radius:14px;border:2px dashed var(--gold);background:rgba(233,196,106,.08);color:var(--gold);font:inherit;font-weight:800;cursor:pointer}.dtB.on{border-style:solid;background:#fff;color:#111;padding:8px}.dtB span{flex:1}.dtB b{display:block;font-size:18px}.dtB small{font-size:12.5px;font-weight:500}
+ .dt0{color:var(--mut);font-size:14px;margin:4px 0 0}
+ .tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.tb th{color:var(--gold);font-size:12.5px;padding:6px 4px;border-bottom:1px solid var(--gold2)}.tb td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}.tb td:first-child{text-align:left;direction:ltr;font-weight:700;white-space:normal}.tb td b{color:#fff;font-size:15.5px}.tb i{font-style:normal;color:#7ee2a0;font-weight:700}
+ .send{position:sticky;bottom:0;z-index:20;background:#0a1530;border-top:2px solid var(--gold);margin:14px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}.send .wa{flex:1;justify-content:center;min-height:50px;font-size:16px}
+ .w{color:#ffb4a2;font-size:13.5px;margin-top:8px;font-weight:700}
+ .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px;margin-inline-end:6px}
+</style>
+</head>
+<body>
+<div class="top"><h1>🤝 لاپەڕێ ئەژێنتی</h1></div>
+<div class="wrap" id="app"><p class="mut" style="text-align:center">...چاڤەڕێ بە</p></div>
+<script src="common.js?v=1798207428"></script>
+<script>
+(async function(){
+const {$,$$,esc,tx} = SK, app = $('#app');
+window.addEventListener('hashchange', () => location.reload());
+const A = SK.parseAj(location.hash.slice(1));
+if (!A) { app.innerHTML = '<div class="card">ئەڤ لینکە نە دروستە. پەیوەندیێ ب Skyking Tourism بکە.</div>'; return; }
+const K = 'aj_' + A.key; let sv = {}; try { sv = JSON.parse(SK.ls.get(K) || '{}'); } catch(e){}
+let me = {}; try { me = JSON.parse(SK.ls.get('aj_me') || '{}'); } catch(e){}
+const PC = {}, load = v => PC[v || ''] = PC[v || ''] || (async () => { if (v) { try { const r = await fetch('hist/' + v + '.json'); if (r.ok) return SK.withMar(JSON.parse(SK.FIXURL(await r.text()))); } catch(e){} const g = await SK.ghRaw('hist/' + v + '.json'); if (g) return SK.withMar(g); } return SK.loadPublic(); })();
+let X; try { X = await Promise.all(A.toks.map(async (t, i) => { const pub = await load(t.v), d = SK.findDest(pub.dests, t.d); if (!d) throw 0; const s = (sv.g || [])[i] || {};
+  return { t, pub, d, man: SK.isManual(d), room: !!(SK.TYPES[t.y] || {}).roomOnly, share: A.shares[i], ex: s.ex ?? '', tk: s.tk ?? (t.t || ''), D: s.D || { a: (t.dt || {}).a || '', b: (t.dt || {}).b || '', own: !!t.dt } }; })); }
+catch(e) { app.innerHTML = '<div class="card">بها نەهاتنە بارکرن، دیسا لاپەڕی ڤەکە.</div>'; return; }
+let lang = sv.lang || A.toks[0].l || 'ku';
+const save = () => { SK.ls.set(K, JSON.stringify({ lang, g: X.map(x => ({ ex: x.ex, tk: x.tk, D: x.D })) })); SK.ls.set('aj_me', JSON.stringify(me)); };
+// yolcuya giden teklif: ajentanın eklediği, bilet fiyatının içine katılır (linkte ve sayfada ayrı görünmez)
+function tokOf(x, ex){ const o = Object.assign({}, x.t, { l: lang, o: Object.assign({}, x.t.o) }); let miss = '';
+  if (A.mode === 2) { if (!x.room) { const v = SK.num(x.tk); if (v == null || v <= 0) miss = x.t.y === 'bus' ? 'بهایێ پاسێ بنڤیسە' : 'بهایێ پلێتێ بنڤیسە'; o.t = v || 0; }
+    const g0 = x.t.g || x.t.n + 1;
+    if (x.D.a) { if (!x.D.own || !x.D.b) x.D.b = SK.dtAdd(x.D.a, g0 - 1); const k = SK.dtDiff(x.D.a, x.D.b);
+      if (k !== g0 - 1) { if (x.man) miss = miss || `ئەڤ گروپە ${g0 - 1} شەڤە – ڕۆژان وەسا هەلبژێرە`; else if (k < 2 || k > 14) miss = miss || 'شەڤ دڤێت ژ 2 هەتا 14 بن'; else { o.n = k; o.g = null; } }
+      o.dt = { a: x.D.a, b: x.D.b }; } else o.dt = null; }
+  const e = ex == null ? Math.max(0, SK.num(x.ex) || 0) : ex;
+  if (x.room) { const s = Object.assign({}, o.o['*'] || {}); s.com = (SK.num(s.com) || 0) + e; if (s.com) o.o['*'] = s; } else o.t = (SK.num(o.t) || 0) + e;
+  const n = (me.n || '').trim(), p = SK.tel(me.p); o.ag = { n, p };
+  return { o, miss, e }; }
+const quote = (x, o) => x.man ? SK.quoteM(x.d, o.y, o.t, o.opts, o.n, o.g, o.bl, o.bt) : SK.quoteC(x.d, o.y, o.n, o.t, o.dm ? o.o : {});
+const rowsOf = (x, Q) => Q.rows.map(r => x.man ? { nm: r.hs.map(h => SK.hname(h.n)).join(' + '), D: r.v, S: r.k[3], K: r.k.slice(0, 3) } : { nm: SK.hname(r.h.name), D: r.v[0], S: r.v[1], K: r.v.slice(2, 5) });
+const m$ = v => v == null ? '—' : SK.money(v);
+function body(x, i){ const { o, miss, e } = tokOf(x), Q = quote(x, o), R = rowsOf(x, Q), mul = x.room ? Q.P.nights : 1, gain = (x.share + e) * mul, hasS = R.some(r => r.S != null), hasD = R.some(r => r.D != null);
+  const R0 = e && !x.room ? rowsOf(x, quote(x, tokOf(x, 0).o)) : null, kd = R0 ? ['0-2', '2-6', '6-12'].filter((_, k) => R.some((r, j) => r.K[k] != null && r.K[k] !== R0[j].K[k])) : [];
+  const el = $(`[data-c="${i}"]`); el.querySelector('.nm').textContent = tx(Q.P.name, 'ku');
+  const db = el.querySelector('.dtB'), dt = o.dt; if (db) { db.classList.toggle('on', !!dt); db.innerHTML = dt ? SK.dtList(dt, 'ku').map(z => `<span><small>${z.k === 'a' ? '🛫' : '🛬'} ${z.lab}</small><b dir="ltr">${z.date}</b><small>${z.wd}</small></span>`).join('') : '📅 ڕۆژێن چوون و زڤڕینێ هەلبژێرە'; }
+  el.querySelector('.res').innerHTML = `${miss ? `<div class="w">⚠️ ${esc(miss)}</div>` : ''}
+    <div class="gain"><span>💰 کۆمیسیۆنا تە ${x.room ? `بۆ ئێک ژوورێ (${mul} شەڤ)` : 'بۆ ئێک کەسی'}<small>${m$(x.share * mul)} پشکا تە${e ? ` + ${m$(e * mul)} یا تە زێدەکری` : ''}</small></span><b>${m$(gain)}</b></div>
+    ${miss && !x.room && !(SK.num(x.tk) > 0) && A.mode === 2 ? '' : `<table class="tb"><thead><tr><th>هوتێل</th>${hasD ? '<th>👥 گەشتیار ددەت</th><th>👥 بۆ Sky King</th>' : ''}${hasS ? '<th>👤 سینگل</th><th>👤 بۆ Sky King</th>' : ''}</tr></thead><tbody>${R.map(r => `<tr><td>${esc(r.nm)}</td>${hasD ? `<td><b>${m$(r.D)}</b></td><td><i>${r.D == null ? '—' : m$(r.D - gain)}</i></td>` : ''}${hasS ? `<td><b>${m$(r.S)}</b></td><td><i>${r.S == null ? '—' : m$(r.S - gain)}</i></td>` : ''}</tr>`).join('')}</tbody></table>`}
+    ${x.room ? '' : `<p class="mut" style="font-size:12.5px;margin:8px 0 0">پشکا تە تنێ بۆ مەزنانە (دەبل و سینگل). زاروک بێ کۆمیسیۆنن${kd.length ? `، بەلێ زێدەیا تە ($${e}) ل سەر زاروکێن ${kd.join(' و ')} ژی هەیە و یا تە یە` : ''}.</p>`}`;
+  return { o, miss, Q }; }
+function all(){ save(); const r = X.map(body), bad = r.findIndex(z => z.miss), pt = $('#mp').value.trim(); $('#mw').textContent = pt && !SK.tel(pt) ? '⚠️ ژمارە نە دروستە، وەک: 0750 123 4567' : '';
+  const nm = (me.n || '').trim(), url = bad < 0 ? SK.turUrl(r.map(z => z.o)) : '';
+  const p = r.map((z, i) => (r.length > 1 ? `\n${i + 1}) ` : '') + tx(z.Q.P.name, lang) + (z.o.dt ? '\n' + SK.dtText(z.o.dt, lang) : '')).join('\n');
+  const msg = u => SK.L(lang, r.length > 1 ? 'shareM' : X[0].room ? 'share_h' : 'share', { p, u }).replace('Skyking Tourism', nm || (lang === 'ar' ? 'رحلات تركيا' : 'گەشتێن تورکیا'));
+  const stop = () => { if (bad >= 0) { SK.toast('⚠️ ' + (r.length > 1 ? (bad + 1) + ') ' : '') + r[bad].miss); $(`[data-c="${bad}"]`).scrollIntoView({ behavior: 'smooth' }); return true; } if (pt && !SK.tel(pt)) { SK.toast('ژمارا واتسئاپێ نە دروستە'); $('#mp').focus(); return true; } };
+  $('#go').onclick = async () => { if (stop()) return; const w = window.open('', '_blank'), h = 'https://wa.me/?text=' + encodeURIComponent(msg(await SK.shorten(url))); if (w) w.location.href = h; else location.href = h; };
+  $('#cp').onclick = async () => { if (stop()) return; const u = await SK.shorten(url); SK.toast(await SK.copy(u) ? 'لینکا گەشتیاری هاتە کۆپیکرن ✓' : u); };
+  $('#see').onclick = () => { if (stop()) return; window.open(url, '_blank'); }; window.__url = url; window.__msg = msg(url); }
+function draw(){
+  app.innerHTML = `<div class="priv">🔒 ئەڤ لاپەڕە تنێ بۆ تە یە. بۆ گەشتیاری نەفرێکە – دوگمەیا کەسک ل خوارێ لینکەکا دی بێ کۆمیسیۆن بۆ وی دڤرێکیت.</div>
+  <div class="card" style="margin-bottom:14px"><h2>👤 ناڤ و ژمارا تە</h2><p class="dt0" style="margin-bottom:10px">گەشتیار دێ ڤان بینیت، نە یێن Sky King. ئەگەر ڤالا بن، لاپەڕ بێ ناڤ دبیت.</p>
+    <div class="f2"><div><label>ناڤێ ئۆفیسا تە</label><input type="text" class="in" id="mn" maxlength="40" value="${esc(me.n || '')}"></div><div><label>واتسئاپ</label><input type="tel" class="in" id="mp" dir="ltr" placeholder="0750 123 4567" value="${esc(me.p || '')}"></div></div><div class="w" id="mw"></div>
+    <label style="margin-top:12px">زمانێ گەشتیاری</label><div class="chips">${[['ku','کوردی'],['ar','عربي']].map(([k, l]) => `<button class="chip ${lang === k ? 'on' : ''}" data-l="${k}" style="flex:1">${l}</button>`).join('')}</div></div>
+  ${X.map((x, i) => `<div class="card" data-c="${i}" style="margin-bottom:14px;scroll-margin-top:80px"><h2>${X.length > 1 ? `<span class="no">${i + 1}</span>` : ''}<span class="nm"></span></h2>
+    ${A.mode === 1 && x.t.dt ? `<p class="dt0">${SK.dtList(x.t.dt, 'ku').map(z => `${z.k === 'a' ? '🛫' : '🛬'} ${z.lab}: <bdi dir="ltr">${z.date}</bdi> ${z.wd}`).join(' · ')}</p>` : ''}
+    ${A.mode === 2 ? `${x.room ? '' : `<label style="margin-top:10px">${x.t.y === 'bus' ? '🚌 بهایێ پلێتا پاسێ' : '✈️ بهایێ پلێتا فڕۆکێ'} ب دانە ($)</label><input type="number" inputmode="decimal" class="in big" data-tk="${i}" value="${esc(x.tk)}" placeholder="0">`}<button type="button" class="dtB" data-dt="${i}"></button>` : ''}
+    <label style="margin-top:12px">➕ ئەگەر تە بڤێت، کۆمیسیۆنا زێدە یا خۆ ($ ${x.room ? 'بۆ ژوورێ / شەڤ' : 'بۆ ئێک کەسی'})</label><input type="number" inputmode="decimal" min="0" class="in big" data-ex="${i}" value="${esc(x.ex)}" placeholder="0">
+    <div class="res"></div></div>`).join('')}
+  ${A.mode === 2 ? '<p class="mut" style="font-size:13px">ℹ️ بهایێ پلێتێ و جه ب پشتڕاستکرنا Skyking Tourism دروست دبن.</p>' : ''}
+  <div class="send"><button class="btn wa" id="go">💬 بۆ گەشتیاری ڤرێکە</button><button class="btn ghost" id="cp">🔗</button><button class="btn ghost" id="see">👁️</button></div>`;
+  $('#mn').oninput = e => { me.n = e.target.value; all(); }; $('#mp').oninput = e => { me.p = e.target.value; all(); };
+  $$('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; draw(); });
+  $$('[data-tk]').forEach(el => el.oninput = () => { X[+el.dataset.tk].tk = el.value; all(); });
+  $$('[data-ex]').forEach(el => el.oninput = () => { X[+el.dataset.ex].ex = el.value; all(); });
+  $$('[data-dt]').forEach(b => b.onclick = () => SK.calOpen(X[+b.dataset.dt].D, all));
+  all(); }
+draw();
+})();
+</script>
+</body>
+</html>

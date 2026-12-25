@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Skyking Tourism</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Skyking Tourism"><meta property="og:title" content="Skyking Tourism ✈️ گەشتێن تورکیا – رحلات تركيا"><meta property="og:description" content="بها، هوتێل و پرۆگرامێ گەشتێ ل ڤێرێ ببینە | الأسعار والفنادق وبرنامج الرحلة"><meta name="description" content="بها، هوتێل و پرۆگرامێ گەشتێ ل ڤێرێ ببینە | الأسعار والفنادق وبرنامج الرحلة"><meta property="og:image" content="https://infoskykingtourism-max.github.io/skyking-site/img/sk-og.jpg"><meta property="og:image:secure_url" content="https://infoskykingtourism-max.github.io/skyking-site/img/sk-og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Skyking Tourism"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="https://infoskykingtourism-max.github.io/skyking-site/fiyat/teklif.html">
-<link rel="stylesheet" href="style.css?v=1796162344">
+<link rel="stylesheet" href="style.css?v=1798207428">
 <style>
  .tk-hero{position:relative;padding:14px 16px 16px;text-align:center;background:linear-gradient(180deg,#0d1b3e 0%,#14285c 100%);border-bottom:3px solid var(--gold)}
  .tk-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 220px at 50% 0,rgba(233,196,106,.22),transparent 70%);pointer-events:none}
@@ -127,7 +127,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1798205775"></script>
+<script src="common.js?v=1798207428"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -152,13 +152,14 @@ const MAN = SK.isManual(dest);   // Antalya / Trabzon / çok şehirli: oteller v
 const MP = MAN && !dest.base;     // program ve sesler: İstanbul – elle'de İstanbul'un kendi programı
 const BV = ((document.querySelector('script[src*="common.js"]') || {}).src || '').split('v=')[1] || '';   // her yayında yenilensin
 const SITES = {};                 // şehir → eski sitedeki otel kartları (fotoğraf, video…)
-const wa = pub.settings.wa || [];
+const AG = (tok && tok.ag) || null, NEU = !!AG || /\/tur\//.test(location.pathname);   // ajentanın yolcusu: logo, numara ve Sky King adı yok
+const wa = NEU ? (AG && AG.p ? [AG.p] : []) : pub.settings.wa || [], TS = NEU ? (AG && AG.n ? ' – ' + AG.n : '') : ' – Sky King';
 const NAVY = s => String(s || '').split('skyking-tours/img/ccfd13b652f12043.jpg').join('skyking-site/img/ccfd13b652f12043.jpg').split('skyking-site/img/ccfd13b652f12043.jpg').join('skyking-site/img/sk-hero-navy.jpg');   // 05.12.2026: lacivert logo
-const logo = pub.settings.logo ? `<img src="${esc(NAVY(pub.settings.logo))}" alt="Sky King" onerror="this.remove()">` : '';
+const logo = !NEU && pub.settings.logo ? `<img src="${esc(NAVY(pub.settings.logo))}" alt="Sky King" onerror="this.remove()">` : '';
 const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
 
 if (!tok || !dest || !SK.TYPES[tok.y]) {
-  app.innerHTML = `<div class="tk-hero">${logo}<h1>Skyking Tourism</h1></div><div class="tk-wrap"><div class="card tk-msg"><p style="font-size:17px">${esc(L('invalid'))}</p>${wa[0]?`<a class="btn wa" target="_blank" href="${waLink('')}">💬 ${esc(L('book'))}</a>`:''}</div></div>`;
+  app.innerHTML = `<div class="tk-hero">${logo}<h1>${NEU ? '✈️' : 'Skyking Tourism'}</h1></div><div class="tk-wrap"><div class="card tk-msg"><p style="font-size:17px">${esc(L('invalid'))}</p>${wa[0]?`<a class="btn wa" target="_blank" href="${waLink('')}">💬 ${esc(L('book'))}</a>`:''}</div></div>`;
   return;
 }
 // müşteri verisi sadece satış fiyatlarıdır (pub.kind === 'c'); eski biçim dosyalar için eski hesap
@@ -167,7 +168,7 @@ if (PICK) return pickPage();
 const Q = quoteOf(pub, dest, tok);
 const ROOM = !!Q.P.roomOnly;   // sadece otel: program yok, ses yok, oda başı gecelik fiyat
 let pname = tx(Q.P.name, lang);
-document.title = pname + ' – Sky King';
+document.title = pname + TS;
 
 /* ---------- ses kaydı: her sekmenin kendi oynatıcısı var, önceden yüklenir; sekmeye girince hemen çalar ----------
    Önce fiyat/voice/<şehir>-prices.mp3 / -program.mp3 dosyası denenir (küçük, hemen gelir);
@@ -177,6 +178,7 @@ const AU = {}, STOP = { prices: 1, program: 1 }, VBAD = {}; let pend = false;   
 const vfile = k => new URL('voice/' + (MP ? dest.prog + '-' + ((dest.voice || {})[k] || 'VOICE') : (dest.base || dest.id) + '-' + k) + '.mp3', document.baseURI).href;
 const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
 function au(k){
+  if (NEU) return null;   // ses kayıtları Sky King'in
   if (ROOM && k !== 'prices') return null;   // sadece otel: otellerin sesi çalar
   if (MP && k !== 'prices') return null;    // program sesi: programın kendi düğmesi (eski linkteki gibi)
   if (AU[k]) return AU[k];
@@ -187,7 +189,7 @@ function au(k){
   try { a.load(); } catch(e){}
   return AU[k] = a;
 }
-const has = k => (MP && k === 'program') ? !!$('#progFrame') : (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
+const has = k => !NEU && (MP && k === 'program') ? !!$('#progFrame') : (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
 function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
 const progWin = () => { const f = $('#progFrame'); try { return f && f.contentWindow && f.contentWindow.skProg ? f.contentWindow : null; } catch(e){ return null; } };
 function playView(){
@@ -214,9 +216,9 @@ async function pickPage(){
   const PV = {}; PV[tok.v || ''] = Promise.resolve(pub);
   const its = (await Promise.all(BT.map(async (t, i) => { if (!t) return null; try { const p = await (PV[t.v || ''] = PV[t.v || ''] || loadPub(t)), d = destOf(p, t); if (!d || !SK.TYPES[t.y]) return null;
     const q = quoteOf(p, d, t), pr = q.rows.map(r => Array.isArray(r.v) ? (r.v[0] != null ? r.v[0] : r.v[1]) : r.v != null ? r.v : r.k[3]).filter(v => v != null); return { i, t, q, min: pr.length ? Math.min(...pr) : null }; } catch (e) { return null; } }))).filter(Boolean);
-  const draw = () => { document.documentElement.lang = lang; document.title = L('pickT') + ' – Sky King';
+  const draw = () => { document.documentElement.lang = lang; document.title = L('pickT') + TS;
     app.innerHTML = `<div class="tk-lang"><button data-lang>${lang === 'ar' ? 'کوردی' : 'عربي'}</button></div>
-      <div class="center" style="text-align:center;padding:6px 16px 0"><img src="../img/sk-logo-cut.png?v=1" alt="Sky King" style="width:190px;max-width:55%"><h1 style="margin:10px 0 2px;font-size:26px;color:var(--gold)">${esc(L('pickT'))}</h1><p class="mut" style="margin:0 0 6px;font-size:14px">${esc(L('pickS'))}</p></div>
+      <div class="center" style="text-align:center;padding:6px 16px 0">${NEU ? (AG && AG.n ? `<div style="font-size:24px;font-weight:800;color:#fff;padding-top:10px">${esc(AG.n)}</div>` : '') : '<img src="../img/sk-logo-cut.png?v=1" alt="Sky King" style="width:190px;max-width:55%">'}<h1 style="margin:10px 0 2px;font-size:26px;color:var(--gold)">${esc(L('pickT'))}</h1><p class="mut" style="margin:0 0 6px;font-size:14px">${esc(L('pickS'))}</p></div>
       <div class="tk-wrap" style="max-width:620px">${its.map((x, n) => `<button class="pk" data-pick="${x.i + 1}"><h2><i>${n + 1}</i><span>${esc(tx(x.q.P.name, lang))}</span></h2>${dates(x.t, x.q)}<div class="ft"><span>${x.min != null ? `${esc(L('from'))} <b dir="ltr">${SK.money(x.min)}</b>` : ''}</span><span class="go">${esc(L('more'))} ‹</span></div></button>`).join('')}</div>`;
     $('[data-lang]').onclick = () => { lang = lang === 'ar' ? 'ku' : 'ar'; SK.ss.set('sk_lang', lang); draw(); };
     $$('[data-pick]').forEach(b => b.onclick = () => { location.hash = BN.base + '/' + b.dataset.pick; }); };
@@ -234,7 +236,7 @@ function render(){
 
   <div class="tk-wrap">
     <div class="tk-tabs${ROOM ? ' one' : ''}">
-      <button class="vbtn" id="vbtn" style="display:none"></button>
+      ${NEU ? '' : '<button class="vbtn" id="vbtn" style="display:none"></button>'}
       ${ROOM ? '' : `<button class="pbtn" id="pbtn"></button>`}
     </div>
     ${dates(tok, Q)}
@@ -248,7 +250,7 @@ function render(){
   hero(); fitTitle(); footer();
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
   if ($('#pbtn')) $('#pbtn').onclick = () => { view = view === 'program' ? 'prices' : 'program'; playView(); showView(); window.scrollTo({ top: 0 }); };
-  $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
+  $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + TS; render(); });
   if ($('#bkb')) $('#bkb').onclick = () => { location.hash = BN.base; };
   showImg();
   if ($('#vbtn')) $('#vbtn').onclick = () => {
@@ -269,11 +271,11 @@ async function showImg(){
     if (MAN) { const idx = { pp: 0, s_dbl: 0, s_inf: 1, s_c26: 2, s_c612: 3, s_sgl: 4 };
       Qd = { P: Q.P, cols: [1, 0, 0, 0, 0], lab: Q.lab.map(([k]) => [k, idx[k]]), rows: Q.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) }; }
     const day = pub.updated ? String(pub.updated).slice(0, 10).replace(/-/g, '') : SK.today();
-    const b = await SK.toBlob(await SK.drawCard(pub, Qd, lang, day)); if (!b) throw 0;
+    const b = await SK.toBlob(await SK.drawCard(pub, Qd, lang, day, NEU ? AG || {} : null)); if (!b) throw 0;
     const url = URL.createObjectURL(b), im = new Image(); im.src = url; im.alt = pname;
     ov.querySelector('.ld').replaceWith(im);
     if (ov.querySelector('.sv')) ov.querySelector('.sv').onclick = async () => {
-      const file = new File([b], 'SkyKing-' + (dest.id || 'group') + '.png', { type: 'image/png' });
+      const file = new File([b], (NEU ? 'Turkey-' : 'SkyKing-') + (dest.id || 'group') + '.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
       const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
     };
@@ -333,6 +335,7 @@ const shell = h => { const m = String(h || '').match(/^<section[^>]*>/); return 
 const inner = h => String(h || '').replace(/^<section[^>]*>/, '').replace(/<\/section>\s*$/, '');
 async function footer(){
   const host = $('#footHost'); if (!host) return;
+  if (NEU) { host.innerHTML = wa[0] ? `<a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink(''))}" style="display:flex;justify-content:center;margin:20px 0;min-height:50px">💬 ${esc(AG.n || '')} <span dir="ltr">${SK.telTx(wa[0])}</span></a>` : ''; return; }
   const F = await loadFoot(); if (!$('#footHost')) return;
   const SL = (site && site.L && (site.L[lang] || site.L.ku)) || {};
   const waN = n => '0' + String(n).replace(/^964/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
@@ -428,7 +431,7 @@ function prices(){
     if (!m.name) return manCard(R.h.name, (SK.CITY[dest.base || dest.id] || {}).tr || (dest.name && dest.name.tr) || '', '', T('map'), T('gpage'), pr);   // 05.12.2026: elle yazılan otel: sadece isim + fiyat
     return card(h, pr);
   }).join('');
-  const vips = (site.hotels || []).filter(h => h.vip).slice(0, SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
+  const vips = (site.hotels || []).filter(h => h.vip).slice(0, NEU && !wa[0] ? 0 : SK.CFG.vipMax || 15);   // VIP: sadece 15 tane
   const html = `<h2>🏨 ${T('hotels')} <small>${Q.rows.length}</small></h2><div class="hotels">${cards}</div>
     ${vips.length?`<div class="viph"><h2>👑 ${T('vipT')} <small>${vips.length}</small></h2><p>${esc(L('vipSub'))}</p></div><div class="hotels">${vips.map(h => card(h)).join('')}</div>`:''}`;
   $('#bodyP').innerHTML = '<div id="hotHost"></div>';
@@ -456,7 +459,7 @@ function pricesSimple(labels){
       <div class="info"><div class="nm">${esc(SK.hname(h.name))}</div><div class="lc">📍 ${esc(h.loc)}</div>${tags?`<div class="lc">${tags}</div>`:''}</div></div>
       <div class="pr" style="--n:${labels.length};--k:${(m.v?1:0)+(m.map?1:0)}">${labels.map(([k,j]) => `<div class="${j===0?'m':''}"><small>${lab(L(k, { n: Q.P.nTxt ? Q.P.nTxt[lang] || Q.P.nTxt.ku : '' }))}</small><b>${R.v[j]==null?'—':'$'+R.v[j]}</b></div>`).join('')}${m.v?`<a class="lk vd" href="${esc(m.v)}" target="_blank" data-vid="${esc(m.v)}" data-nm="${esc(SK.hname(h.name))}"><small>${esc(L('s_vid'))}</small><b>🎬</b></a>`:''}${m.map?`<a class="lk" href="${esc(m.map)}" target="_blank"><small>${esc(L('s_map'))}</small><b>📍</b></a>`:''}</div>
     </article>`; }).join('');
-  const vips = (site && site.hotels || []).filter(h => h.vip === 1).slice(0, SK.CFG.vipMax || 15);
+  const vips = (site && site.hotels || []).filter(h => h.vip === 1).slice(0, NEU && !wa[0] ? 0 : SK.CFG.vipMax || 15);
   $('#bodyP').innerHTML = rows + (vips.length ? `<h3 class="vipH">👑 ${esc(L('vip'))}</h3><p class="vipS">${esc(L('vipSub'))}</p>` + vips.map(h => `<article class="hr vip">
       <div class="side"><div class="ph" style="${h.img?`background-image:url('${esc(h.img)}')`:''}"></div>
       <div class="info"><div class="nm">${esc(SK.hname(h.name))}</div><div class="lc">📍 ${esc(h.loc)}</div></div></div>
