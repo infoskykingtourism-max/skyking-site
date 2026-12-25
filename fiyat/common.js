@@ -41,7 +41,7 @@
   /* ---------- Dil metinleri (müşteri ve çalışan) ---------- */
   SK.T = {
     ku: {
-      dep: 'چوون', ret: 'زڤڕین', pp: 'بها بۆ ئێک کەسی', opt: 'بژاردە',
+      pickT: 'گەشتا خۆ هەلبژێرە', pickS: 'ل سەر ئێکێ کلیک بکە دا هەمی زانیاریان ببینی', from: 'بها ژ', more: 'هەمی زانیاریان ببینە', back: 'هەمی گەشت', shareM: '✈️ *Skyking Tourism*\n{p}\n\nل سەر لینکی کلیک بکە و گەشتا خۆ هەلبژێرە 👇\n{u}', dep: 'چوون', ret: 'زڤڕین', pp: 'بها بۆ ئێک کەسی', opt: 'بژاردە',
       r_dbl: 'ژورا دو نەفەری – {n}', r_sgl: 'ژورا سینگل – {n}', r_tpl: 'ژورا سێ نەفەری – {n}', share_h: '✈️ *Skyking Tourism*\n{p}\n\nبۆ دیتنا هوتێلان و بهایێن وان ل سەر لینکی کلیک بکە 👇\n{u}',
       dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', sgl: 'ژورا سینگل', inf: 'زاروک 0-2 سالی', c26: 'زاروک 2-6 سالی', c26s: '(بێ تەخت)',
       c612: 'زاروک 6-12 سالی', c612s: '(ب تەخت)', s_dbl: 'بهایێ ئێک کەس د ژورا دو نەفەریڤە', h_dbl: 'بهایێ ئێک کەس|د ژورا دو نەفەریڤە', s_sgl: 'ژورا سینگل', s_inf: 'زاروک 0-2', s_c26: 'زاروک 2-6', s_c612: 'زاروک 6-12', incTitle: 'بها پێکدهێت ژ',
@@ -56,7 +56,7 @@
       share: '✈️ *Skyking Tourism*\n{p}\n\nبۆ دیتنا بها، هوتێل و پرۆگرامێ گەشتێ ل سەر لینکی کلیک بکە 👇\n{u}', bookMsg: 'سلاڤ، من دڤێت جهی بگرم: {p} – {h}'
     },
     ar: {
-      dep: 'الذهاب', ret: 'العودة', pp: 'السعر للشخص الواحد', opt: 'الخيار',
+      pickT: 'اختر رحلتك', pickS: 'اضغط على إحداها لمشاهدة كل المعلومات', from: 'السعر من', more: 'شاهد كل المعلومات', back: 'كل الرحلات', shareM: '✈️ *Skyking Tourism*\n{p}\n\nاضغط على الرابط واختر رحلتك 👇\n{u}', dep: 'الذهاب', ret: 'العودة', pp: 'السعر للشخص الواحد', opt: 'الخيار',
       r_dbl: 'غرفة لشخصين – {n}', r_sgl: 'غرفة سنغل – {n}', r_tpl: 'غرفة ثلاثية – {n}', share_h: '✈️ *Skyking Tourism*\n{p}\n\nاضغط على الرابط لمشاهدة الفنادق وأسعارها 👇\n{u}',
       dbl: 'سعر الشخص في غرفة لشخصين', sgl: 'غرفة سنغل', inf: 'طفل 0-2 سنة', c26: 'طفل 2-6 سنوات', c26s: '(بدون سرير)',
       c612: 'طفل 6-12 سنة', c612s: '(مع سرير)', s_dbl: 'سعر الشخص في غرفة لشخصين', h_dbl: 'سعر الشخص|في غرفة لشخصين', s_sgl: 'غرفة سنغل', s_inf: 'طفل 0-2', s_c26: 'طفل 2-6', s_c612: 'طفل 6-12', incTitle: 'السعر يشمل',
@@ -78,6 +78,8 @@
   SK.TYPES = {
     sirnak: { tr: 'Şırnak\'tan (uçak + Duhok–Şırnak otobüs)', ku: '✈️ ژ شرناخێ', useBus: true, useTr: true },
     erbil: { tr: 'Erbil\'den (uçak)', ku: '✈️ ژ هەولێرێ', useBus: false, useTr: true },
+    // 25.12.2026: Mardin – İstanbul grubunda; oteller Şırnak ile aynı, Duhok–Mardin otobüs fiyatını çalışan yazar
+    mardin: { tr: 'Mardin\'den (uçak + Duhok–Mardin otobüs)', ku: '✈️ ژ ماردینێ', useBus: true, useTr: true },
     bus: { tr: 'Otobüsle (Duhok–İstanbul)', ku: '🚌 ب پاسێ', useBus: false, useTr: false },
     // Yılbaşı: kendi otel fiyatları var (otel.ny), gidiş şekli yönetici sayfasından seçilir (rule.via)
     yilbasi: { tr: '🎄 Yılbaşı', ku: '🎄 سەرێ ساڵێ', season: 'ny', useBus: true, useTr: true },
@@ -88,6 +90,8 @@
     // Antalya: Diyarbakır'dan uçak + Duhok–Diyarbakır otobüsü
     diyarbakir: { tr: 'Diyarbakır\'dan (uçak + Duhok–Diyarbakır otobüs)', ku: '✈️ ژ دیاربەکرێ', useBus: true, useTr: true }
   };
+  SK.withMar = pub => { ((pub && pub.dests) || []).forEach(d => { if (d.id !== 'istanbul' || !d.rules) return; const i = d.rules.findIndex(r => r.type === 'sirnak' && r.active !== false);
+    if (i < 0 || d.rules.some(r => r.type === 'mardin')) return; d.rules.splice(i + 1, 0, Object.assign({}, d.rules[i], { type: 'mardin' })); if (d.pt && d.pt.sirnak) d.pt.mardin = d.pt.sirnak; }); return pub; };
   SK.viaOf = (dest, type) => { if (!(SK.TYPES[type] || {}).season) return type; if (SK.TYPES[type].roomOnly) return 'hotel'; const r = ((dest && dest.rules) || []).find(x => x.type === type) || {}; return SK.TYPES[r.via] && !SK.TYPES[r.via].season ? r.via : 'sirnak'; };
   // Yılbaşı için otelin o sezona ait fiyatları; boş masraflar normal rakamdan gelir
   SK.SEASONK = ['sgl', 'dbl', 'tpl', 'fam', 'con', 'valid', 'bus', 'trD', 'com', 'trS'];
@@ -112,7 +116,7 @@
   SK.istMan = d => { if (!d || SK.isManual(d)) return null; const c = d.costs, nm = SK.num;
     return { id: 'istanbul-m', code: 'ism', base: 'istanbul', mode: 'manual', name: d.name, page: d.page, cities: ['istanbul'],
       ...(c ? { costs: [{ tr: nm(c.trD) || 0, trS: nm(c.trS), bus: nm(c.bus) || 0 }], com: nm(c.com) || 0, legs: {} } : {}),
-      rules: (d.rules || []).filter(r => ['sirnak', 'erbil', 'bus'].includes(r.type) && r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
+      rules: (d.rules || []).filter(r => ['sirnak', 'mardin', 'erbil', 'bus'].includes(r.type) && r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
       list: (d.hotels || []).filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '', c: 'istanbul' })) }; };
   SK.findDest = (dests, code) => (dests || []).find(d => d.id === code) || (dests || []).find(d => SK.destCode(d) === code)
     || (code === 'ism' ? SK.istMan((dests || []).find(d => d.id === 'istanbul')) : null);
@@ -156,12 +160,12 @@
     const n = +nights || SK.CFG.defNights, g = +days || n + 1, k = SK.kuNum, ny = !!(SK.TYPES[type] || {}).season, type0 = type;
     type = SK.viaOf(dest, type); const T = SK.TYPES[type] || SK.TYPES.sirnak;
     const c = SK.CITY[dest.id] || SK.CITY[dest.base] || { tr: dest.name.tr, ku: dest.name.ku || dest.name.tr, ku0: dest.name.ku || dest.name.tr, ar: dest.name.ar || dest.name.tr };
-    const kuMid = type === 'bus' ? ' ب پاسێ' : type === 'erbil' ? ' ژ هەولێرێ' : type === 'diyarbakir' ? ' ژ دیاربەکرێ' : ' ژ شرناخێ';   // 07.12.2026: nereden gittiği hep başlıkta
-    const arMid = type === 'bus' ? ' بالباص' : type === 'erbil' ? ' من أربيل' : type === 'diyarbakir' ? ' من ديار بكر' : ' من شرناخ';
-    const trMid = type === 'bus' ? ' otobüsle' : type === 'erbil' ? ' Erbil\'den' : type === 'diyarbakir' ? ' Diyarbakır\'dan' : ' Şırnak\'tan';
+    const kuMid = type === 'bus' ? ' ب پاسێ' : type === 'mardin' ? ' ژ ماردینێ' : type === 'erbil' ? ' ژ هەولێرێ' : type === 'diyarbakir' ? ' ژ دیاربەکرێ' : ' ژ شرناخێ';   // 07.12.2026: nereden gittiği hep başlıkta
+    const arMid = type === 'bus' ? ' بالباص' : type === 'mardin' ? ' من ماردين' : type === 'erbil' ? ' من أربيل' : type === 'diyarbakir' ? ' من ديار بكر' : ' من شرناخ';
+    const trMid = type === 'bus' ? ' otobüsle' : type === 'mardin' ? ' Mardin\'den' : type === 'erbil' ? ' Erbil\'den' : type === 'diyarbakir' ? ' Diyarbakır\'dan' : ' Şırnak\'tan';
     const inc = {
-      ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(g)} ڕۆژ`, hotel: 'هوتێل دگەل تێشتێ', guide: 'رێبەرێ گەشتیاری یێ یاسایی', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busD: 'پاس ژ دهۆکێ بۆ دیاربەکرێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
-      ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(g)}`, hotel: 'فندق مع الفطور', guide: 'مرشد سياحي مرخّص', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busD: 'باص من دهوك إلى ديار بكر (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
+      ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(g)} ڕۆژ`, hotel: 'هوتێل دگەل تێشتێ', guide: 'رێبەرێ گەشتیاری یێ یاسایی', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busD: 'پاس ژ دهۆکێ بۆ دیاربەکرێ (چوون و هاتن)', busMr: 'پاس ژ دهۆکێ بۆ ماردینێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
+      ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(g)}`, hotel: 'فندق مع الفطور', guide: 'مرشد سياحي مرخّص', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busD: 'باص من دهوك إلى ديار بكر (ذهاب وعودة)', busMr: 'باص من دهوك إلى ماردين (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
     };
     if (T.roomOnly) return {
       type: type0, via: type, nights: n, roomOnly: true, useBus: false, useTr: false,
@@ -177,7 +181,7 @@
       ku: { b: c.ku, s: 'شرناخێ', d: 'دیاربەکرێ', rt: x => `پاس ژ دهۆکێ بۆ ${x} (چوون و هاتن)`, go: x => `چوون: پاس ژ دهۆکێ بۆ ${x}`, ret: x => `زڤڕین: پاس ژ ${x} بۆ دهۆکێ` },
       ar: { b: c.ar, s: 'شرناخ', d: 'ديار بكر', rt: x => `باص من دهوك إلى ${x} (ذهاب وعودة)`, go: x => `الذهاب: باص من دهوك إلى ${x}`, ret: x => `العودة: باص من ${x} إلى دهوك` }
     };
-    const busL = l => { if (!lg) return [type === 'diyarbakir' ? inc[l].busD : inc[l].busS]; const W = LEG[l];
+    const busL = l => { if (!lg) return [type === 'mardin' ? inc[l].busMr : type === 'diyarbakir' ? inc[l].busD : inc[l].busS]; const W = LEG[l];
       if (lg === 'cc') return String(bt || '').split('\n').map(x => x.trim()).filter(Boolean);
       if (lg[0] !== 'x' && lg[0] === lg[1]) return [W.rt(W[lg[0]])];
       return [lg[0] !== 'x' ? W.go(W[lg[0]]) : '', lg[1] !== 'x' ? W.ret(W[lg[1]]) : ''].filter(Boolean); };
@@ -398,6 +402,10 @@
     const dt = dtTok(o.dt);
     return s + '-' + SK.ck(s + (e != null ? '~' + e : '') + (mn ? '#n' + mn : '') + (dt ? '#t' + dt : '')).slice(0, 4) + (e != null ? '.x' + e : '') + (mn ? '.n' + mn : '') + (dt ? '.t' + dt : '');
   };
+  /* 25.12.2026: tek linkte birden fazla teklif: '#kod1/kod2/…' → müşteri önce seçenekleri görür; '#kod1/kod2/1' = 1. seçenek açık */
+  SK.BKMAX = 8;
+  SK.bundleUrl = list => { const m0 = SK.LINKMAX; SK.LINKMAX = Math.min(m0, Math.floor(900 / list.length)); try { return new URL(SK.CFG.shortPage, location.href.split('#')[0]).href + '#' + list.map(SK.mkShort).join('/'); } finally { SK.LINKMAX = m0; } };
+  SK.parseBundle = h => { const p = String(h || '').split('/'); let i = 0; if (p.length > 1 && /^\d$/.test(p[p.length - 1])) i = +p.pop(); return p.length > 1 ? { base: p.join('/'), pick: p[i - 1] && i > 0 ? i : 0, toks: p } : null; };
   SK.LINKMAX = 380;   // linkin '#'den sonraki kısmı en fazla bu kadar harf (site adresi bu sınıra göre eklenir)
   SK.parseShort = (tok0) => {
     let tok = String(tok0), enc = null, me = null, mn = null, td = null; const di = tok.search(/\.[xynt]/);
@@ -454,7 +462,7 @@
   const noMP = E => { if (!E || E.ver !== 'ajgy') return E; const ok = n => !/^marmara palace$/i.test(String(n || '').trim());
     (E.dests || []).forEach(d => { if (d.hotels) d.hotels = d.hotels.filter(h => ok(h.name)); if (d.list) d.list = d.list.filter(x => ok(x.n)); });
     E.ver = 'b17w'; return E; };
-  SK.loadEmp = async function (code) { return noMP(await loadEmp0(code)); };
+  SK.loadEmp = async function (code) { return SK.withMar(noMP(await loadEmp0(code))); };
   const loadEmp0 = async function (code) {
     if (SK.DEMO) return SK.buildEmp(SK.DEMO.admin);
     const g = await SK.ghRaw(SK.CFG.empUrl); if (g) return SK.decrypt(g, code);
@@ -467,7 +475,7 @@
     if (SK.DEMO) return SK.buildCustomer(SK.buildEmp(SK.DEMO.admin));
     const r = await fetch(SK.CFG.publicUrl + '?v=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('public.json ' + r.status);
-    return JSON.parse(SK.FIXURL(await r.text()));
+    return SK.withMar(JSON.parse(SK.FIXURL(await r.text())));
   };
 
   /* Mevcut şehir sayfasından (istanbul.html) otel fotoğrafı/videosu/sosyal medyası, tur programı ve ses kayıtları okunur */

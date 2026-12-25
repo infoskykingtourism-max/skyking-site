@@ -108,6 +108,11 @@
  body{position:relative}
 
  /* 25.12.2026: gidiş / dönüş tarihi */
+ /* 25.12.2026: tek linkte birden fazla gezi – seçim sayfası */
+ .pk{display:block;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;margin:0 0 14px;padding:16px;border-radius:18px;border:1.5px solid var(--gold2);background:linear-gradient(180deg,var(--card),#101d40);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+ .pk h2{margin:0;font-size:19px;line-height:1.5;color:var(--gold);display:flex;gap:10px;align-items:flex-start}.pk h2 i{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-style:normal;font-size:14px}
+ .pk .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-weight:700}.pk .ft b{font-size:20px;color:#fff}.pk .ft .go{background:var(--gold);color:var(--navy);border-radius:12px;padding:9px 14px;font-size:14px}
+ .tk-lang .bkb{margin-inline-end:auto;background:var(--gold);color:var(--navy)}
  .dtc{display:flex;gap:8px;align-items:stretch;margin:10px 0}
  .dtc>div{flex:1 1 0;min-width:0;text-align:center;padding:10px 6px;border-radius:14px;background:#0b1636;border:1px solid var(--gold2)}
  .dtc small{display:block;color:var(--gold);font-weight:700;font-size:13px}.dtc b{display:block;font-size:18px;color:#fff;line-height:1.5}.dtc i{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}
@@ -122,22 +127,27 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1798200861"></script>
+<script src="common.js?v=1798201288"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
 const app = $('#app');
-const tok = SK.parseToken((SK.DEMO && SK.DEMO.hash) || location.hash.slice(1));
-let lang = (tok && SK.T[tok.l]) ? tok.l : 'ku';   // dili çalışan seçer
+const RAW = (SK.DEMO && SK.DEMO.hash) || location.hash.slice(1), BN = SK.parseBundle(RAW), PICK = BN && !BN.pick;   // PICK: seçim sayfası
+if (BN) { try { history.scrollRestoration = 'manual'; } catch (e) {} window.scrollTo(0, 0); }
+const BT = BN ? BN.toks.map(SK.parseToken) : [], tok = BN ? BT[(BN.pick || 1) - 1] || (PICK ? BT.find(Boolean) : null) : SK.parseToken(RAW);
+let lang = (BN && SK.T[SK.ss.get('sk_lang')]) ? SK.ss.get('sk_lang') : (tok && SK.T[tok.l]) ? tok.l : 'ku';   // dili çalışan seçer
 const L = (k,v) => SK.L(lang,k,v);
 document.documentElement.lang = lang;
 let view = 'prices', pub, site = null;
 // Link gönderildiği günün fiyatlarını gösterir: fiyat/hist/<sürüm>.json (yoksa güncel fiyatlar)
-try { pub = null;
-  if (tok && tok.v && !SK.DEMO) { try { const r = await fetch('hist/' + tok.v + '.json'); if (r.ok) pub = JSON.parse(SK.FIXURL(await r.text())); } catch(e){}
-    if (!pub) pub = await SK.ghRaw('hist/' + tok.v + '.json'); }   // yeni kaydedilmiş fiyat: site yayını gelmeden de doğru fiyat
-  if (!pub) pub = await SK.loadPublic(); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
-const dest = tok && (SK.findDest(pub.dests, tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
+window.addEventListener('hashchange', () => { if (!SK.DEMO) location.reload(); });
+const loadPub = async tok => { let pub = null;
+  if (tok && tok.v && !SK.DEMO) { try { const r = await fetch('hist/' + tok.v + '.json'); if (r.ok) pub = SK.withMar(JSON.parse(SK.FIXURL(await r.text()))); } catch(e){}
+    if (!pub) pub = SK.withMar(await SK.ghRaw('hist/' + tok.v + '.json')); }   // yeni kaydedilmiş fiyat: site yayını gelmeden de doğru fiyat
+  if (!pub) pub = await SK.loadPublic(); return pub; };
+try { pub = await loadPub(tok); } catch(e){ app.innerHTML = `<div class="tk-msg card">${esc(L('invalid'))}</div>`; return; }
+const destOf = (pub, tok) => tok && (SK.findDest(pub.dests, tok.d) || (tok.dc && pub.dests.find(d => d.id.startsWith(tok.d))));
+const dest = destOf(pub, tok);
 const MAN = SK.isManual(dest);   // Antalya / Trabzon / çok şehirli: oteller ve fiyatlar çalışanın yazdığı gibi
 const MP = MAN && !dest.base;     // program ve sesler: İstanbul – elle'de İstanbul'un kendi programı
 const BV = ((document.querySelector('script[src*="common.js"]') || {}).src || '').split('v=')[1] || '';   // her yayında yenilensin
@@ -146,14 +156,15 @@ const wa = pub.settings.wa || [];
 const NAVY = s => String(s || '').split('skyking-tours/img/ccfd13b652f12043.jpg').join('skyking-site/img/ccfd13b652f12043.jpg').split('skyking-site/img/ccfd13b652f12043.jpg').join('skyking-site/img/sk-hero-navy.jpg');   // 05.12.2026: lacivert logo
 const logo = pub.settings.logo ? `<img src="${esc(NAVY(pub.settings.logo))}" alt="Sky King" onerror="this.remove()">` : '';
 const waLink = txt => wa[0] ? `https://wa.me/${wa[0]}?text=${encodeURIComponent(txt||'')}` : '#';
-window.addEventListener('hashchange', () => { if (!SK.DEMO) location.reload(); });
 
 if (!tok || !dest || !SK.TYPES[tok.y]) {
   app.innerHTML = `<div class="tk-hero">${logo}<h1>Skyking Tourism</h1></div><div class="tk-wrap"><div class="card tk-msg"><p style="font-size:17px">${esc(L('invalid'))}</p>${wa[0]?`<a class="btn wa" target="_blank" href="${waLink('')}">💬 ${esc(L('book'))}</a>`:''}</div></div>`;
   return;
 }
 // müşteri verisi sadece satış fiyatlarıdır (pub.kind === 'c'); eski biçim dosyalar için eski hesap
-const Q = MAN ? SK.quoteM(dest, tok.y, tok.t, tok.opts, tok.n, tok.g, tok.bl, tok.bt) : pub.kind === 'c' ? SK.quoteC(dest, tok.y, tok.n, tok.t, tok.dm ? tok.o : {}) : SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
+const quoteOf = (pub, dest, tok) => SK.isManual(dest) ? SK.quoteM(dest, tok.y, tok.t, tok.opts, tok.n, tok.g, tok.bl, tok.bt) : pub.kind === 'c' ? SK.quoteC(dest, tok.y, tok.n, tok.t, tok.dm ? tok.o : {}) : SK.quote(dest, tok.y, tok.n, tok.t, tok.o);
+if (PICK) return pickPage();
+const Q = quoteOf(pub, dest, tok);
 const ROOM = !!Q.P.roomOnly;   // sadece otel: program yok, ses yok, oda başı gecelik fiyat
 let pname = tx(Q.P.name, lang);
 document.title = pname + ' – Sky King';
@@ -198,22 +209,35 @@ function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.clas
 function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
   const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
 
-function dates(){
-  if (ROOM || !tok.dt) return ''; const l = SK.dtList(tok.dt, lang), ar = lang === 'ar'; if (!l.length) return '';
+// tek linkte birden fazla gezi: önce sadece seçenekler (ad, tarih, en uygun fiyat); tıklanan gezinin bütün bilgileri açılır
+async function pickPage(){
+  const PV = {}; PV[tok.v || ''] = Promise.resolve(pub);
+  const its = (await Promise.all(BT.map(async (t, i) => { if (!t) return null; try { const p = await (PV[t.v || ''] = PV[t.v || ''] || loadPub(t)), d = destOf(p, t); if (!d || !SK.TYPES[t.y]) return null;
+    const q = quoteOf(p, d, t), pr = q.rows.map(r => Array.isArray(r.v) ? (r.v[0] != null ? r.v[0] : r.v[1]) : r.v).filter(v => v != null); return { i, t, q, min: pr.length ? Math.min(...pr) : null }; } catch (e) { return null; } }))).filter(Boolean);
+  const draw = () => { document.documentElement.lang = lang; document.title = L('pickT') + ' – Sky King';
+    app.innerHTML = `<div class="tk-lang"><button data-lang>${lang === 'ar' ? 'کوردی' : 'عربي'}</button></div>
+      <div class="center" style="text-align:center;padding:6px 16px 0"><img src="../img/sk-logo-cut.png?v=1" alt="Sky King" style="width:190px;max-width:55%"><h1 style="margin:10px 0 2px;font-size:26px;color:var(--gold)">${esc(L('pickT'))}</h1><p class="mut" style="margin:0 0 6px;font-size:14px">${esc(L('pickS'))}</p></div>
+      <div class="tk-wrap" style="max-width:620px">${its.map((x, n) => `<button class="pk" data-pick="${x.i + 1}"><h2><i>${n + 1}</i><span>${esc(tx(x.q.P.name, lang))}</span></h2>${dates(x.t, x.q)}<div class="ft"><span>${x.min != null ? `${esc(L('from'))} <b dir="ltr">${SK.money(x.min)}</b>` : ''}</span><span class="go">${esc(L('more'))} ‹</span></div></button>`).join('')}</div>`;
+    $('[data-lang]').onclick = () => { lang = lang === 'ar' ? 'ku' : 'ar'; SK.ss.set('sk_lang', lang); draw(); };
+    $$('[data-pick]').forEach(b => b.onclick = () => { location.hash = BN.base + '/' + b.dataset.pick; }); };
+  draw();
+}
+function dates(tok, Q){
+  if (Q.P.roomOnly || !tok.dt) return ''; const l = SK.dtList(tok.dt, lang), ar = lang === 'ar'; if (!l.length) return '';
   const box = x => `<div><small>${x.k === 'a' ? '🛫' : '🛬'} ${esc(x.lab)}</small><b dir="ltr">${x.date}</b><i>${esc(x.wd)}</i></div>`;
   const n = Q.P.nights, g = Q.P.days || n + 1, mid = `<div class="dn">${ar ? `${n} ليالٍ<br>${g} أيام` : `${n} شەڤ<br>${g} ڕۆژ`}</div>`;
   return `<div class="dtc">${l.length > 1 ? box(l[0]) + mid + box(l[1]) : box(l[0])}</div>`;
 }
 function render(){
   app.innerHTML = `
-  <div class="tk-lang"><button data-lang="${lang==='ar'?'ku':'ar'}" lang="${lang==='ar'?'ku':'ar'}">${lang==='ar'?'کوردی':'عربي'}</button></div>
+  <div class="tk-lang">${BN ? `<button class="bkb" id="bkb">› ${esc(L('back'))}</button>` : ''}<button data-lang="${lang==='ar'?'ku':'ar'}" lang="${lang==='ar'?'ku':'ar'}">${lang==='ar'?'کوردی':'عربي'}</button></div>
 
   <div class="tk-wrap">
     <div class="tk-tabs${ROOM ? ' one' : ''}">
       <button class="vbtn" id="vbtn" style="display:none"></button>
       ${ROOM ? '' : `<button class="pbtn" id="pbtn"></button>`}
     </div>
-    ${dates()}
+    ${dates(tok, Q)}
     <div id="imgHost" class="imgin" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyG" ${view==='program'?'':'hidden'}></div>
@@ -225,6 +249,7 @@ function render(){
   $$('[data-v]').forEach(b => b.onclick = () => { if (view === b.dataset.v) return; view = b.dataset.v; playView(); showView(); window.scrollTo({ top: 0 }); });
   if ($('#pbtn')) $('#pbtn').onclick = () => { view = view === 'program' ? 'prices' : 'program'; playView(); showView(); window.scrollTo({ top: 0 }); };
   $$('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; SK.ss.set('sk_lang', lang); document.documentElement.lang = lang; pname = tx(Q.P.name, lang); document.title = pname + ' – Sky King'; render(); });
+  if ($('#bkb')) $('#bkb').onclick = () => { location.hash = BN.base; };
   showImg();
   if ($('#vbtn')) $('#vbtn').onclick = () => {
     if (MP && view === 'program') { const w = progWin(); if (w) { if (curOn()) { STOP.program = 1; w.skProg.stop(); } else { delete STOP.program; w.skProg.play(); } } return vUI(); } if (curOn()) { STOP[view] = 1; pend = false; stopAll(); } else { delete STOP[view]; playView(); } vUI(); };

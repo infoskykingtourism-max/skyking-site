@@ -7,6 +7,11 @@
 <title>Sky King – ئامادەکرنا بهایی</title>
 <link rel="stylesheet" href="style.css?v=1796162344">
 <style>
+ #bk{position:sticky;bottom:0;z-index:30;max-width:1100px;margin:0 auto}
+ #bk .bx{background:#0b1636;border:2px solid var(--gold);border-bottom:0;border-radius:16px 16px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+ #bk .hd{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold)} #bk .hd span{flex:1}
+ #bk .its{max-height:19vh;overflow:auto;margin:8px 0}
+ #bk .it{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px} #bk .it>div{flex:1;min-width:0} #bk .it small{display:block;color:var(--mut)}
  .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
  .dts>div{min-width:0} .dts label{margin:0 0 6px;font-size:13px}
  .dts input{width:100%;min-width:0;min-height:46px;box-sizing:border-box;background:#fff;color:#111;color-scheme:light;border:1px solid var(--gold);border-radius:10px;padding:10px;font:inherit;font-weight:700;direction:ltr;text-align:center}
@@ -67,7 +72,8 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798200861"></script>
+<div id="bk"></div>
+<script src="common.js?v=1798201288"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -126,6 +132,33 @@ function dtSync(g){ const D = dtS(), I = $('#dtI'); if (!$('#dA')) return { dt: 
   I.innerHTML = !dt ? '' : err ? `<span class="w">⚠️ ${err}</span>` : `<span>${SK.dtList(dt, 'ku').map(x => `${x.lab}: <bdi dir="ltr">${x.date}</bdi> ${x.wd}`).join(' · ')}</span>${k && k !== g ? `<span class="w">⚠️ ڕۆژێن تە هەلبژارتین ${k} ڕۆژن، لێ گروپ ${g} ڕۆژە</span>` : ''}`;
   if (dt) { I.insertAdjacentHTML('beforeend', '<button class="btn sm ghost" id="dX">✕ ژێبرنا ڕۆژان</button>'); $('#dX').onclick = () => { S.dt = null; main(); }; }
   return { dt, err }; }
+/* 25.12.2026: Mardin – Duhok–Mardin otobüs fiyatını (kişi başı, gidiş-dönüş) çalışan yazar; bu cihazda hatırlanır */
+const MARD = () => S.y === 'mardin', marV = () => SK.num(SK.ls.get('sk_mbus'));
+const MARMISS = 'بهایێ پاسا ماردینێ بنڤیسە';
+const marBox = () => MARD() ? `<label style="margin:12px 0 6px">🚌 بهایێ پاسێ دهۆک – ماردین بۆ ئێک کەسی، چوون و هاتن ($)</label><input id="mbus" type="number" inputmode="decimal" value="${esc(marV() ?? '')}" placeholder="0" style="background:#fff;color:#111;font-weight:700;text-align:center">` : '';
+const marWire = re => { if ($('#mbus')) $('#mbus').oninput = e => { const v = SK.num(e.target.value); if (v == null) SK.ls.del('sk_mbus'); else SK.ls.set('sk_mbus', String(v)); re(); }; };
+const ovO = () => MARD() && marV() != null ? Object.assign({}, S.o, { '*': Object.assign({}, S.o['*'] || {}, { bus: marV() }) }) : S.o;
+/* 25.12.2026: liste – birden fazla grup / tarih tek linkte; müşteri önce seçenekleri görür */
+const BK = [];
+const bkKey = o => SK.mkShort(o);
+function bkAdd(o, name, dt){ const k = bkKey(o); if (BK.some(x => x.k === k)) return SK.toast('ئەڤە یا د لیستێ دا');
+  if (BK.length >= SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گەشتان د ئێک لینکێ دا');
+  BK.push({ k, o, name, dt }); bkShow(); SK.toast(BK.length < 2 ? 'هاتە زێدەکرن ✓ نوکە گروپ یان ڕۆژێن دی هەلبژێرە و زێدە بکە' : 'هاتە زێدەکرن ✓'); }
+function bkShow(){ const el = $('#bk'); if (!BK.length) { el.innerHTML = ''; return; }
+  const ok = BK.length > 1, lang = S.lang;
+  el.innerHTML = `<div class="bx"><div class="hd"><span>📋 لیستا گەشتیاری (${BK.length})</span><button class="btn sm ghost" id="bkX">✕ ڤالا بکە</button></div>
+    <div class="its">${BK.map((x, i) => `<div class="it"><b>${i + 1}</b><div>${esc(tx(x.name, 'ku'))}<small>${SK.dtList(x.dt, 'ku').map(z => `${z.lab}: <bdi dir="ltr">${z.date}</bdi>`).join(' · ')}${x.o.t ? `${x.dt ? ' · ' : ''}پلێت: <bdi dir="ltr">$${x.o.t}</bdi>` : ''}</small></div><button class="btn sm ghost" data-bkd="${i}" aria-label="ژێبرن">✕</button></div>`).join('')}</div>
+    ${ok ? `<div class="row" style="gap:8px"><a class="btn sm wa" id="bkWa" target="_blank" style="flex:1;justify-content:center">💬 هەمیان ب ئێک لینک ڤرێکە</a><button class="btn sm ghost" id="bkCp">🔗 لینک</button></div>` : '<div class="mut" style="font-size:13px">گروپەکێ دی یان ڕۆژێن دی هەلبژێرە، پاشی دیسا «➕ زێدە بکە» بکە.</div>'}</div>`;
+  $('#bkX').onclick = () => { BK.length = 0; bkShow(); };
+  $$('[data-bkd]').forEach(b => b.onclick = () => { BK.splice(+b.dataset.bkd, 1); bkShow(); });
+  if (!ok) return;
+  const url = SK.bundleUrl(BK.map(x => x.o)), p = BK.map((x, i) => `\n${i + 1}) ${pDt(tx(x.name, lang), x.dt, lang)}`).join('\n');
+  const wa = u => 'https://wa.me/?text=' + encodeURIComponent(SK.L(lang, 'shareM', { p, u })), a = $('#bkWa'); a.href = wa(url); let U = null;
+  SK.shorten(url).then(u => { U = u; a.href = wa(u); });
+  a.onclick = async e => { if (U) return; e.preventDefault(); const w = window.open('', '_blank'), h = wa(await SK.shorten(url)); if (w) w.location.href = h; else location.href = h; };
+  $('#bkCp').onclick = async () => { const u = U || await SK.shorten(url); SK.toast(await SK.copy(u) ? 'لینک هاتە کۆپیکرن ✓' : u); };
+}
+const ADDB = off => `<button class="btn sm ${off ? 'off' : ''}" id="bAdd">➕ زێدە بکە بۆ لیستێ</button>`;
 const pDt = (name, dt, lang) => dt ? name + '\n' + SK.dtText(dt, lang) : name;
 function main(){
   const d = dest();
@@ -149,7 +182,7 @@ function main(){
     <div class="card"><div class="step"><i>3</i>چەند شەڤ؟</div>
       <div class="nights">${(SK.CFG.nightsUI || SK.CFG.nights).map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>4</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,S.n).ticketName,'ku'))} ب دانە ($)</div>
-      <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">${dtBox()}</div>`}
+      <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">${marBox()}${dtBox()}</div>`}
     <div class="card" id="out"></div>
   </div>`;
   $$('[data-d]').forEach(b => b.onclick = () => { S.d = b.dataset.d; S.o = {}; S.im = false; main(); });
@@ -157,7 +190,7 @@ function main(){
   $$('[data-im]').forEach(b => b.onclick = () => { S.im = true; main(); });
   $$('[data-n]').forEach(b => b.onclick = () => { S.n = +b.dataset.n; main(); });
   if ($('#t')) $('#t').oninput = e => { S.t = e.target.value; out(); };
-  dtWire(out);
+  dtWire(out); marWire(out);
   if ($('#rc')) $('#rc').oninput = e => { const v = SK.num(e.target.value); const all = Object.assign({}, S.o['*'] || {}); if (v == null) delete all.com; else all.com = v; if (Object.keys(all).length) S.o['*'] = all; else delete S.o['*']; out(); };
   out();
 }
@@ -200,7 +233,7 @@ const exOf = d => { S.ex = S.ex || {}; const k = d.id + ':' + S.y; return S.ex[k
 const trDef = (d, sg) => d.base && !(SK.TYPES[S.y] || {}).useTr ? 0 : SK.trM(d, sg);
 const trOf = (d, sg) => { const e = exOf(d); if (!sg) return e.tr != null ? e.tr : trDef(d, false);
   return e.trS != null ? e.trS : (e.tr != null && trDef(d, true) === trDef(d, false) ? e.tr : trDef(d, true)); };
-const busOf = (d, bl, bc) => { if (bl === 'cc') return SK.num(bc && bc.p) || 0; if (bl) return SK.busM(LX(d), S.y, bl); const e = exOf(d); return e.bus != null ? e.bus : SK.busM(d, S.y, null); };
+const busOf = (d, bl, bc) => { if (bl === 'cc') return SK.num(bc && bc.p) || 0; if (bl) return SK.busM(LX(d), S.y, bl); if (MARD()) return marV() || 0; const e = exOf(d); return e.bus != null ? e.bus : SK.busM(d, S.y, null); };
 function bcOf(d){ S.bc = S.bc || {}; const k = d.id + ':' + S.y; return S.bc[k] = S.bc[k] || { t: '', p: '', last: SK.legDef(d, S.y) }; }
 const LEGN = (d, w, k) => { const c = cityKu(d.mode === 'multi' ? (w === 'g' ? d.cities[0] : d.cities[d.cities.length - 1]) : d.id);
   return k === 'x' ? 'بێ پاس' : w === 'g' ? 'دهۆک ← ' + ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] : ({ s: 'شرناخ', d: 'دیاربەکر', b: c })[k] + ' ← دهۆک'; };
@@ -244,7 +277,7 @@ function mainM(d){
       ${bl ? legBox(d, bl, nd) : ''}</div>
     <div class="card"><div class="step"><i>3</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,nd[0],nd[1]).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">
-      ${dtBox()}
+      ${marBox()}${dtBox()}
       <div class="mut" style="font-size:13px;margin:12px 0 4px">➕ ل سەر بهایێ هوتێلێ زێدە دبیت (بۆ ئێک کەسی $) – دشێی بگوهۆڕی:</div>
       <div class="row" style="gap:12px;flex-wrap:wrap">
         <label style="margin:0;display:flex;gap:6px;align-items:center">کۆمیسیۆن <input id="mc" type="number" inputmode="decimal" value="${esc(String(comOf(d)))}" style="width:90px"></label>
@@ -274,7 +307,7 @@ function mainM(d){
   $('#mN').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[0] = v; outM(d); } };
   $('#mG').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[1] = v; outM(d); } };
   $('#t').oninput = e => { S.t = e.target.value; outM(d); };
-  dtWire(() => outM(d));
+  dtWire(() => outM(d)); marWire(() => outM(d));
   if ($('#mc')) $('#mc').oninput = e => { S.mc = S.mc || {}; S.mc[d.id] = SK.num(e.target.value) || 0; outM(d); };
   [['xtr','tr'],['xtrS','trS'],['xbus','bus']].forEach(([id, k]) => { if ($('#' + id)) $('#' + id).oninput = e => { const v = SK.num(e.target.value); exOf(d)[k] = v == null ? 0 : v; outM(d); }; });
   $$('[data-lp]').forEach(el => el.oninput = () => { S.lo = S.lo || {}; const o = S.lo[d.id] = S.lo[d.id] || {}; const v = SK.num(el.value); o[el.dataset.lp] = v == null ? 0 : v; outM(d); });
@@ -299,7 +332,7 @@ function outM(d){
   const M = mstate(d), t = SK.num(S.t), o = $('#out'), nd = ndOf(d);
   const bl = blOf(d), bc = bl === 'cc' ? bcOf(d) : null, com = comOf(d), add = sg => trOf(d, sg) + busOf(d, bl, bc) + com;
   const busS = busOf(d, bl, bc);
-  const busN = bl ? 'پاس' : S.y === 'diyarbakir' ? 'پاسا دیاربەکرێ' : 'پاسا شرناخێ', tk = S.y === 'bus' ? 'پاس' : 'پلێت';
+  const busN = bl ? 'پاس' : MARD() ? 'پاسا ماردینێ' : S.y === 'diyarbakir' ? 'پاسا دیاربەکرێ' : 'پاسا شرناخێ', tk = S.y === 'bus' ? 'پاس' : 'پلێت';
   // her seçenek: geçerli oteller + fiyatlarının toplamı + pas + transfer → linke toplam yazılır, müşteri sayfası bileti ekler
   const calc = x => { const ok = x.s.filter(z => String(z.h || '').trim()); const ps = ok.map(z => SK.num(z.p));   // 05.12.2026: listede olmayan (elle yazılan) otel de gider
     return { h: ok.map(z => { const i = idxOf(d, z.h, z.c); if (i >= 0) return i; return { n: String(z.h).trim(), c: z.c, l: '', man: 1, u: cleanU(z.u) }; }), hp: ps.every(v => v != null) && ps.length ? ps.reduce((a, b) => a + b, 0) / (x.sg ? 1 : 2) : null, sg: !!x.sg }; };   // 09.12.2026: yazılan fiyat iki kişilik (double) oda fiyatı → kişi başı için ÷ 2; single olduğu gibi
@@ -319,15 +352,16 @@ function outM(d){
       [tkL, t == null ? '+ ?' : '+ $' + nf(t)]
     ], `= بها بۆ ئێک کەسی${c.sg ? ' (سینگل)' : ''}${t == null ? ' – بێ پلێت' : ''}`, SK.money(Math.ceil(D)), t == null ? '' : kidsH(rule, Math.ceil(D), t, tk)); });
   const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku'), { dt, err: dErr } = dtSync(nd[1]);
-  const miss = [dErr, bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
-  const url = miss ? '' : SK.teklifUrl({ d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null, dt });
+  const miss = [dErr, MARD() && marV() == null ? MARMISS : '', bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
+  const tO = { d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null, dt }, url = miss ? '' : SK.teklifUrl(tO);
   const msg = SK.L(S.lang, 'share', { p: pDt(name, dt, S.lang), u: url });
   if (SK.DEMO && url) SK.DEMO.lastUrl = url;
   o.innerHTML = `<div style="margin-bottom:10px"><b style="font-size:17px">${esc(name)}</b> <span class="mut">· ${opts.length} ${d.mode === 'multi' ? 'بژاردە' : 'هوتێل'}</span></div>
-    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button></div>
+    <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button>${ADDB(miss)}</div>
     ${miss ? `<div class="banner" style="margin-top:10px">${esc(miss)}</div>` : ''}
     <details style="margin-top:10px"><summary class="mut" style="cursor:pointer;font-size:13px">✅ بها پێکدهێت ژ (گەشتیار دبینیت)</summary><ul class="minc">${(PK.includes.ku||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
-  if (miss) { $('#bWa').onclick = e => { e.preventDefault(); SK.toast(miss); }; $('#bCopy').onclick = $('#bImg').onclick = () => SK.toast(miss); return; }
+  if (miss) { $('#bWa').onclick = e => { e.preventDefault(); SK.toast(miss); }; $('#bCopy').onclick = $('#bImg').onclick = $('#bAdd').onclick = () => SK.toast(miss); return; }
+  $('#bAdd').onclick = () => bkAdd(tO, PK.name, dt);
   SK.wireShare(url, u => SK.L(S.lang, 'share', { p: pDt(name, dt, S.lang), u }), async msg => {   // 10.12.2026: link otomatik kısaltılır
     const QM = SK.quoteM(d, S.y, t, opts, nd[0], nd[1], bl, bc && bc.t); QM.P.dt = dt; const idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
     const Qd = { P: QM.P, cols: [1, 0, 0, 0, 0], lab: QM.lab.map(([k]) => [k, idx[k]]), rows: QM.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) };
@@ -351,18 +385,19 @@ function brkT(d, Q, R, t){
     ${t != null && R.v[0] != null ? kidsH(Q.rule, R.v[0], t, tk) : ''}</div>`;
 }
 function out(){
-  const o = $('#out'), d = dest(), t = ROOM() ? 0 : SK.num(S.t);
-  const Q = SK.quote(d, S.y, S.n, t || 0, S.o), { dt, err: dErr } = dtSync(S.n + 1); Q.P.dt = dt;
+  const o = $('#out'), d = dest(), noM = MARD() && marV() == null, t = ROOM() ? 0 : noM ? null : SK.num(S.t);
+  const Q = SK.quote(d, S.y, S.n, t || 0, ovO()), { dt, err: dErr } = dtSync(S.n + 1); Q.P.dt = dt;
   const heads = Q.lab || [['dbl',0],['sgl',1],['inf',2],['c26',3],['c612',4]].filter(([k,i]) => Q.cols[i]);
   const TT = SK.TYPES[SK.viaOf(d, S.y)] || {};   // Erbil / otobüs: pas yok → pas kutusu görünmez
-  const CF = ROOM() ? [['com','کۆمیسیۆن بۆ ژوورێ $']] : COSTF.filter(([k]) => k !== 'bus' || TT.useBus);
+  const CF = ROOM() ? [['com','کۆمیسیۆن بۆ ژوورێ $']] : COSTF.filter(([k]) => k !== 'bus' || (TT.useBus && !MARD()));
   o.innerHTML = `
     <div style="margin-bottom:10px"><b style="font-size:17px">${esc(Q.P.name.ku)}</b></div>
-    ${!Q.rows.length ? '<div class="banner">بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین (ژ لایێ ڕێڤەبەری ڤە).</div>' : t == null ? '<div class="banner" style="margin-bottom:12px">بهایێ پلێتێ بنڤیسە، پاشی دێ شێی بهنێری.</div>' : dErr ? `<div class="banner" style="margin-bottom:12px">${dErr}</div>` : `
+    ${!Q.rows.length ? '<div class="banner">بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین (ژ لایێ ڕێڤەبەری ڤە).</div>' : t == null ? '<div class="banner" style="margin-bottom:12px">' + (noM ? MARMISS : 'بهایێ پلێتێ بنڤیسە') + '، پاشی دێ شێی بهنێری.</div>' : dErr ? `<div class="banner" style="margin-bottom:12px">${dErr}</div>` : `
     <div class="row" style="gap:8px;margin-bottom:12px">
       <a class="btn sm wa" id="bWa" target="_blank">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a>
       <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
       <button class="btn sm ghost" id="bImg">🖼️ وێنە</button>
+      ${ADDB(false)}
     </div>`}
     ${!ROOM() && S.o['*'] && CF.some(([k]) => S.o['*'][k] != null) ? `<div class="banner" style="margin-bottom:10px">بۆ هەمی هوتێلان: ${CF.filter(([k]) => S.o['*'][k] != null).map(([k,lb]) => lb.replace(' $','') + ': $' + S.o['*'][k]).join(' · ')} <button class="btn sm ghost" id="allReset" style="margin-inline-start:8px">↺ وەک بەرێ</button></div>` : ''}
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k,{ n: Q.P.nTxt ? Q.P.nTxt.ku : '' })}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
@@ -390,7 +425,8 @@ function out(){
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
   if (t == null || !Q.rows.length || dErr) return;
   // link: bugünkü fiyat sürümü (v) + çalışanın değişiklikleri sadece FARK olarak (dm) – müşteri net fiyatı görmez
-  const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, S.o), dm: 1, v: pub.ver, dt });
+  const tO = { d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, ovO()), dm: 1, v: pub.ver, dt: ROOM() ? null : dt }, url = SK.teklifUrl(tO);
+  $('#bAdd').onclick = () => bkAdd(tO, Q.P.name, tO.dt);
   const msg = SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: pDt(tx(Q.P.name, S.lang), dt, S.lang), u: url });
   if (SK.DEMO) SK.DEMO.lastUrl = url;
   // 10.12.2026: link otomatik kısaltılır; WhatsApp'a sadece yazı + kısa link gider
