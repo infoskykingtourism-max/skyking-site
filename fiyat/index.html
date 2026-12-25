@@ -155,7 +155,30 @@ function setCur(miss, o, name, dt, com, oA, missA){ const x = gCur(); if (!x) re
 document.addEventListener('click', e => { if (e.target.closest('#bMore')) gAdd(); else if (e.target.closest('#bCpy')) gCopy(gCur()); else if (e.target.closest('#bAj')) ajOpen(); });   // satır her yazışta yeniden çizilir
 const gGo = x => { S = x.S; main(); window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60); };   // liste hep en üstte: basınca oraya çıkılır
 const gDel = x => { const i = G.indexOf(x); G.splice(i, 1); if (x.S === S) gGo(G[Math.max(0, i - 1)]); else main(); };
-function gAdd(){ const x = gCur(); if (x.miss) return goMiss(x.miss);
+/* 25.12.2026: ➕ → aynı oteller, aynı tarih, başka çıkış (Şırnak / Mardin / Erbil / otobüs…): çalışan sadece fiyatı yazar, birkaçı birden eklenebilir. Yılbaşı ve sadece otel hariç (otel fiyatları farklı). */
+const curD = () => { const d = dest(); return (S.im && d.id === 'istanbul' && imOf(d)) || d; };
+const gKey = z => JSON.stringify([z.d, !!z.im, z.dt && z.dt.a ? [z.dt.a, z.dt.b] : 0, (z.m || {})[curD().id] || 0, z.n]);
+function sameY(){ const ok = y => { const T = SK.TYPES[y]; return T && !T.roomOnly && !T.season; }; if (!ok(S.y)) return [];
+  const k = gKey(S), used = G.filter(x => gKey(x.S) === k).map(x => x.S.y); return (curD().rules || []).filter(r => r.active !== false).map(r => r.type).filter(y => ok(y) && !used.includes(y)); }
+function gAdd(){ const x = gCur(); if (x.miss) return goMiss(x.miss); const ys = G.length < SK.BKMAX ? sameY() : []; if (!ys.length) return gNew();
+  const el = document.createElement('div'); el.id = 'ajD'; const close = () => { el.remove(); document.body.style.overflow = ''; };
+  el.innerHTML = `<div class="cb"><div class="ch"><b>➕ گروپەکێ دی زێدە بکە</b><button type="button" class="btn sm ghost" data-x="1">✕</button></div>
+    <div class="as"><b>🏨 هەمان هوتێل، هەمان ڕۆژ – تنێ بهای بنڤیسە</b>${ys.map(y => `<label><span>${esc(SK.TYPES[y].ku)}<small>${y === 'bus' ? 'بهایێ پاسێ' : 'بهایێ پلێتێ'} ($)</small></span><input type="number" inputmode="decimal" data-sy="${y}" placeholder="$"></label>`).join('')}
+      <button type="button" class="btn" data-go="1" style="width:100%;justify-content:center;margin-top:14px">✓ زێدە بکە</button></div>
+    <button type="button" class="am" data-nw="1" style="margin:12px 0 0"><b>🆕 گروپەکێ جودا</b><small>هەر تشتی ژ نوی هەلبژێرە</small></button></div>`;
+  const go = () => { const L = [...el.querySelectorAll('[data-sy]')].map(i => [i.dataset.sy, SK.num(i.value)]).filter(v => v[1] != null);
+    if (!L.length) { SK.toast('بهای ل تەنشت ئێکێ بنڤیسە'); return el.querySelector('[data-sy]').focus(); }
+    if (G.length + L.length > SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گروپان د ئێک لینکێ دا');
+    close(); const s0 = S, id = curD().id, k0 = id + ':' + s0.y; let n;
+    L.forEach(([y, t]) => { const z = Object.assign(structuredClone(s0), { y, t: String(t), open: null }), k = id + ':' + y;
+      if (z.nd && z.nd[k0]) z.nd[k] = z.nd[k0].slice();   // tarih aynı → gece / gün de aynı
+      const e = (z.ex || {})[k0]; if (e && s0.y !== 'bus' && y !== 'bus') { const q = z.ex[k] = Object.assign({}, z.ex[k]); ['tr', 'trS'].forEach(f => { if (e[f] != null) q[f] = e[f]; }); }
+      n = { S: z }; G.push(n); S = z; main(); });
+    gGo(n); const bad = G.find(g => g.miss); if (bad) { if (bad.S !== S) gGo(bad); return goMiss(bad.miss); } SK.toast(`✅ ${L.length} هاتنە زێدەکرن`, 3000); };
+  el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) return close(); if (e.target.closest('[data-nw]')) { close(); return gNew(); } if (e.target.closest('[data-go]')) go(); };
+  el.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-sy]')) { e.preventDefault(); go(); } };
+  document.body.appendChild(el); document.body.style.overflow = 'hidden'; }
+function gNew(){
   if (G.length >= SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گروپان د ئێک لینکێ دا');
   const n = { S: newS('istanbul', null) }; G.push(n); gGo(n); SK.toast(`گروپێ ${G.length}: هەر تشتی ژ نوی هەلبژێرە`); }
 // aynı grubun kopyası: her şey aynı kalır, sadece bilet ve tarih boşalır
@@ -182,7 +205,8 @@ function ajOpen(){ let mode = gCur().missA === '' && gCur().miss ? 2 : 1; const 
   draw(); document.body.appendChild(el); document.body.style.overflow = 'hidden'; }
 const AJB = () => '<button class="btn sm ghost" id="bAj" style="border-color:var(--gold);color:var(--gold)">🤝 ئەژێنت</button>';
 // hepsini tek linkte gönder (eksik grup varsa önce o açılır)
-function wireAll(a, cp){ const bad = G.find(x => x.miss || !x.o);
+function wireAll(a, cp){ clearTimeout(SK._shT); SK._cur = null;   // tek grubun gecikmeli kısa linki bütün grupların linkinin üstüne yazmasın
+  const bad = G.find(x => x.miss || !x.o);
   if (bad) { const f = e => { e.preventDefault(); if (bad.S !== S) gGo(bad); goMiss(`${G.indexOf(bad) + 1}) ${bad.miss || ''}`); }; if (a) { a.removeAttribute('target'); a.href = '#'; a.onclick = f; } if (cp) cp.onclick = f; return; }
   const lang = G[0].S.lang, url = SK.bundleUrl(G.map(x => x.o)), p = G.map((x, i) => `\n${i + 1}) ${pDt(tx(x.name, lang), x.dt, lang)}`).join('\n');
   const wa = u => 'https://wa.me/?text=' + encodeURIComponent(SK.L(lang, 'shareM', { p, u })); let U = null;
