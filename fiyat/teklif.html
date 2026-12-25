@@ -107,6 +107,11 @@
  .tk-lang button{background:rgba(11,22,54,.85);color:#fff;border:1px solid var(--gold2);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
  body{position:relative}
 
+ /* 25.12.2026: gidiş / dönüş tarihi */
+ .dtc{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+ .dtc>div{flex:1 1 0;min-width:0;text-align:center;padding:10px 6px;border-radius:14px;background:#0b1636;border:1px solid var(--gold2)}
+ .dtc small{display:block;color:var(--gold);font-weight:700;font-size:13px}.dtc b{display:block;font-size:18px;color:#fff;line-height:1.5}.dtc i{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}
+ .dtc .dn{flex:0 0 auto;align-self:center;border:0;background:none;padding:0 2px;font-size:12.5px;font-weight:700;color:var(--gold);line-height:1.6}
  .incb{margin:20px 0 6px;padding:14px 16px;border-radius:16px;background:#0b1636;border:1px solid var(--gold2)}
  .incb h3{margin:0 0 8px;color:var(--gold);font-size:17px}
  .incb ul{margin:0;padding:0 18px 0 0;line-height:2;font-size:15px}
@@ -117,7 +122,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1798035233"></script>
+<script src="common.js?v=1798200861"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -193,6 +198,12 @@ function vUI(){ const b = $('#vbtn'); if (!b) return; const on = curOn(); b.clas
 function preOther(){ const o = view === 'prices' ? 'program' : 'prices'; let done = false; const go = () => { if (!done) { done = true; au(o); } };
   const a = au(view); if (a) a.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 3000); }
 
+function dates(){
+  if (ROOM || !tok.dt) return ''; const l = SK.dtList(tok.dt, lang), ar = lang === 'ar'; if (!l.length) return '';
+  const box = x => `<div><small>${x.k === 'a' ? '🛫' : '🛬'} ${esc(x.lab)}</small><b dir="ltr">${x.date}</b><i>${esc(x.wd)}</i></div>`;
+  const n = Q.P.nights, g = Q.P.days || n + 1, mid = `<div class="dn">${ar ? `${n} ليالٍ<br>${g} أيام` : `${n} شەڤ<br>${g} ڕۆژ`}</div>`;
+  return `<div class="dtc">${l.length > 1 ? box(l[0]) + mid + box(l[1]) : box(l[0])}</div>`;
+}
 function render(){
   app.innerHTML = `
   <div class="tk-lang"><button data-lang="${lang==='ar'?'ku':'ar'}" lang="${lang==='ar'?'ku':'ar'}">${lang==='ar'?'کوردی':'عربي'}</button></div>
@@ -202,6 +213,7 @@ function render(){
       <button class="vbtn" id="vbtn" style="display:none"></button>
       ${ROOM ? '' : `<button class="pbtn" id="pbtn"></button>`}
     </div>
+    ${dates()}
     <div id="imgHost" class="imgin" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyP" ${view==='prices'?'':'hidden'}></div>
     <div id="bodyG" ${view==='program'?'':'hidden'}></div>

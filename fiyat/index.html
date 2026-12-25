@@ -7,6 +7,10 @@
 <title>Sky King – ئامادەکرنا بهایی</title>
 <link rel="stylesheet" href="style.css?v=1796162344">
 <style>
+ .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+ .dts>div{min-width:0} .dts label{margin:0 0 6px;font-size:13px}
+ .dts input{width:100%;min-width:0;min-height:46px;box-sizing:border-box;background:#fff;color:#111;color-scheme:light;border:1px solid var(--gold);border-radius:10px;padding:10px;font:inherit;font-weight:700;direction:ltr;text-align:center}
+ .dtI{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-top:8px}.dtI .w{color:#ffb4a2}
  .step{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:800;color:var(--gold)}
  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:14px}
  .nights{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
@@ -63,7 +67,7 @@
 <body>
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798113609"></script>
+<script src="common.js?v=1798200861"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -105,6 +109,24 @@ const ROOM = () => !!(SK.TYPES[S.y] || {}).roomOnly;
 let IM = null;
 const imOf = d => { if (!IM || IM.v !== pub.ver) IM = { v: pub.ver, d: SK.istMan(d) }; return IM.d; };
 const IMCHIP = '✍️ ب دەستێ خۆ';
+/* 25.12.2026: gidiş / dönüş tarihi – isteğe bağlı, bilet girilen her grupta. Gidiş seçilince dönüş gün sayısına göre kendiliğinden gelir (değiştirilebilir). */
+const y2i = y => y ? y.slice(0, 4) + '-' + y.slice(4, 6) + '-' + y.slice(6, 8) : '';
+const dtS = () => S.dt = S.dt || { a: '', b: '', own: false };
+function dtBox(){ const D = dtS();
+  return `<div class="dts"><div><label>🛫 ڕۆژا چوونێ (ئەگەر تە بڤێت)</label><input type="date" id="dA" min="${y2i(SK.today())}" value="${y2i(D.a)}"></div><div><label>🛬 ڕۆژا زڤڕینێ (ئەگەر تە بڤێت)</label><input type="date" id="dB" value="${y2i(D.b)}"></div></div><div class="dtI" id="dtI"></div>`; }
+function dtWire(re){ const D = dtS(), rd = el => { const v = el.value.replace(/-/g, ''); return SK.dtOK(v) ? v : ''; };
+  if (!$('#dA')) return;
+  $('#dA').onchange = e => { D.a = rd(e.target); if (!D.a && !D.own) D.b = ''; re(); };
+  $('#dB').onchange = e => { D.b = rd(e.target); D.own = !!D.b || !!D.a; re(); }; }
+// g = gün sayısı; döner: { dt, err }
+function dtSync(g){ const D = dtS(), I = $('#dtI'); if (!$('#dA')) return { dt: null, err: '' };
+  if (D.a && !D.own) { D.b = SK.dtAdd(D.a, g - 1); $('#dB').value = y2i(D.b); } else if (!D.a && !D.b && !$('#dB').matches(':focus')) $('#dB').value = '';
+  $('#dB').min = y2i(D.a || SK.today());
+  const err = D.a && D.b && D.b < D.a ? 'ڕۆژا زڤڕینێ بەری ڕۆژا چوونێ یە' : '', dt = D.a || D.b ? { a: D.a, b: D.b } : null, k = D.a && D.b && !err ? SK.dtDiff(D.a, D.b) + 1 : null;
+  I.innerHTML = !dt ? '' : err ? `<span class="w">⚠️ ${err}</span>` : `<span>${SK.dtList(dt, 'ku').map(x => `${x.lab}: <bdi dir="ltr">${x.date}</bdi> ${x.wd}`).join(' · ')}</span>${k && k !== g ? `<span class="w">⚠️ ڕۆژێن تە هەلبژارتین ${k} ڕۆژن، لێ گروپ ${g} ڕۆژە</span>` : ''}`;
+  if (dt) { I.insertAdjacentHTML('beforeend', '<button class="btn sm ghost" id="dX">✕ ژێبرنا ڕۆژان</button>'); $('#dX').onclick = () => { S.dt = null; main(); }; }
+  return { dt, err }; }
+const pDt = (name, dt, lang) => dt ? name + '\n' + SK.dtText(dt, lang) : name;
 function main(){
   const d = dest();
   if (SK.isManual(d)) return mainM(d);
@@ -127,7 +149,7 @@ function main(){
     <div class="card"><div class="step"><i>3</i>چەند شەڤ؟</div>
       <div class="nights">${(SK.CFG.nightsUI || SK.CFG.nights).map(n => `<button class="chip ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div></div>
     <div class="card"><div class="step"><i>4</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,S.n).ticketName,'ku'))} ب دانە ($)</div>
-      <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}"></div>`}
+      <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">${dtBox()}</div>`}
     <div class="card" id="out"></div>
   </div>`;
   $$('[data-d]').forEach(b => b.onclick = () => { S.d = b.dataset.d; S.o = {}; S.im = false; main(); });
@@ -135,6 +157,7 @@ function main(){
   $$('[data-im]').forEach(b => b.onclick = () => { S.im = true; main(); });
   $$('[data-n]').forEach(b => b.onclick = () => { S.n = +b.dataset.n; main(); });
   if ($('#t')) $('#t').oninput = e => { S.t = e.target.value; out(); };
+  dtWire(out);
   if ($('#rc')) $('#rc').oninput = e => { const v = SK.num(e.target.value); const all = Object.assign({}, S.o['*'] || {}); if (v == null) delete all.com; else all.com = v; if (Object.keys(all).length) S.o['*'] = all; else delete S.o['*']; out(); };
   out();
 }
@@ -221,6 +244,7 @@ function mainM(d){
       ${bl ? legBox(d, bl, nd) : ''}</div>
     <div class="card"><div class="step"><i>3</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,nd[0],nd[1]).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">
+      ${dtBox()}
       <div class="mut" style="font-size:13px;margin:12px 0 4px">➕ ل سەر بهایێ هوتێلێ زێدە دبیت (بۆ ئێک کەسی $) – دشێی بگوهۆڕی:</div>
       <div class="row" style="gap:12px;flex-wrap:wrap">
         <label style="margin:0;display:flex;gap:6px;align-items:center">کۆمیسیۆن <input id="mc" type="number" inputmode="decimal" value="${esc(String(comOf(d)))}" style="width:90px"></label>
@@ -250,6 +274,7 @@ function mainM(d){
   $('#mN').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[0] = v; outM(d); } };
   $('#mG').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[1] = v; outM(d); } };
   $('#t').oninput = e => { S.t = e.target.value; outM(d); };
+  dtWire(() => outM(d));
   if ($('#mc')) $('#mc').oninput = e => { S.mc = S.mc || {}; S.mc[d.id] = SK.num(e.target.value) || 0; outM(d); };
   [['xtr','tr'],['xtrS','trS'],['xbus','bus']].forEach(([id, k]) => { if ($('#' + id)) $('#' + id).oninput = e => { const v = SK.num(e.target.value); exOf(d)[k] = v == null ? 0 : v; outM(d); }; });
   $$('[data-lp]').forEach(el => el.oninput = () => { S.lo = S.lo || {}; const o = S.lo[d.id] = S.lo[d.id] || {}; const v = SK.num(el.value); o[el.dataset.lp] = v == null ? 0 : v; outM(d); });
@@ -293,18 +318,18 @@ function outM(d){
       [`💼 کۆمیسیۆن`, '+ $' + nf(com)],
       [tkL, t == null ? '+ ?' : '+ $' + nf(t)]
     ], `= بها بۆ ئێک کەسی${c.sg ? ' (سینگل)' : ''}${t == null ? ' – بێ پلێت' : ''}`, SK.money(Math.ceil(D)), t == null ? '' : kidsH(rule, Math.ceil(D), t, tk)); });
-  const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku');
-  const miss = [bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
-  const url = miss ? '' : SK.teklifUrl({ d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null });
-  const msg = SK.L(S.lang, 'share', { p: name, u: url });
+  const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku'), { dt, err: dErr } = dtSync(nd[1]);
+  const miss = [dErr, bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
+  const url = miss ? '' : SK.teklifUrl({ d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null, dt });
+  const msg = SK.L(S.lang, 'share', { p: pDt(name, dt, S.lang), u: url });
   if (SK.DEMO && url) SK.DEMO.lastUrl = url;
   o.innerHTML = `<div style="margin-bottom:10px"><b style="font-size:17px">${esc(name)}</b> <span class="mut">· ${opts.length} ${d.mode === 'multi' ? 'بژاردە' : 'هوتێل'}</span></div>
     <div class="row" style="gap:8px"><a class="btn sm wa ${miss?'off':''}" id="bWa" target="_blank" href="${miss ? '#' : 'https://wa.me/?text=' + encodeURIComponent(msg)}">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a><button class="btn sm ghost ${miss?'off':''}" id="bCopy">🔗 لینک</button><button class="btn sm ghost ${miss?'off':''}" id="bImg">🖼️ وێنە</button></div>
     ${miss ? `<div class="banner" style="margin-top:10px">${esc(miss)}</div>` : ''}
     <details style="margin-top:10px"><summary class="mut" style="cursor:pointer;font-size:13px">✅ بها پێکدهێت ژ (گەشتیار دبینیت)</summary><ul class="minc">${(PK.includes.ku||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
   if (miss) { $('#bWa').onclick = e => { e.preventDefault(); SK.toast(miss); }; $('#bCopy').onclick = $('#bImg').onclick = () => SK.toast(miss); return; }
-  SK.wireShare(url, u => SK.L(S.lang, 'share', { p: name, u }), async msg => {   // 10.12.2026: link otomatik kısaltılır
-    const QM = SK.quoteM(d, S.y, t, opts, nd[0], nd[1], bl, bc && bc.t), idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
+  SK.wireShare(url, u => SK.L(S.lang, 'share', { p: pDt(name, dt, S.lang), u }), async msg => {   // 10.12.2026: link otomatik kısaltılır
+    const QM = SK.quoteM(d, S.y, t, opts, nd[0], nd[1], bl, bc && bc.t); QM.P.dt = dt; const idx = { pp: 0, s_inf: 1, s_c26: 2, s_c612: 3 };
     const Qd = { P: QM.P, cols: [1, 0, 0, 0, 0], lab: QM.lab.map(([k]) => [k, idx[k]]), rows: QM.rows.map(r => ({ h: { name: r.hs.map(h => h.n).join(' + '), loc: r.hs.map(h => h.l).filter(Boolean).join(' / '), band: 1 }, v: [r.v].concat(r.k) })) };
     await SK.imgSend(pub, Qd, `SkyKing-${d.id}-${S.y}-${nd[0]}-${SK.today()}`, msg); });
 }
@@ -327,13 +352,13 @@ function brkT(d, Q, R, t){
 }
 function out(){
   const o = $('#out'), d = dest(), t = ROOM() ? 0 : SK.num(S.t);
-  const Q = SK.quote(d, S.y, S.n, t || 0, S.o);
+  const Q = SK.quote(d, S.y, S.n, t || 0, S.o), { dt, err: dErr } = dtSync(S.n + 1); Q.P.dt = dt;
   const heads = Q.lab || [['dbl',0],['sgl',1],['inf',2],['c26',3],['c612',4]].filter(([k,i]) => Q.cols[i]);
   const TT = SK.TYPES[SK.viaOf(d, S.y)] || {};   // Erbil / otobüs: pas yok → pas kutusu görünmez
   const CF = ROOM() ? [['com','کۆمیسیۆن بۆ ژوورێ $']] : COSTF.filter(([k]) => k !== 'bus' || TT.useBus);
   o.innerHTML = `
     <div style="margin-bottom:10px"><b style="font-size:17px">${esc(Q.P.name.ku)}</b></div>
-    ${!Q.rows.length ? '<div class="banner">بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین (ژ لایێ ڕێڤەبەری ڤە).</div>' : t == null ? '<div class="banner" style="margin-bottom:12px">بهایێ پلێتێ بنڤیسە، پاشی دێ شێی بهنێری.</div>' : `
+    ${!Q.rows.length ? '<div class="banner">بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین (ژ لایێ ڕێڤەبەری ڤە).</div>' : t == null ? '<div class="banner" style="margin-bottom:12px">بهایێ پلێتێ بنڤیسە، پاشی دێ شێی بهنێری.</div>' : dErr ? `<div class="banner" style="margin-bottom:12px">${dErr}</div>` : `
     <div class="row" style="gap:8px;margin-bottom:12px">
       <a class="btn sm wa" id="bWa" target="_blank">💬 ب واتسئاپی بۆ گەشتیاری ڤرێکە</a>
       <button class="btn sm ghost" id="bCopy">🔗 لینک</button>
@@ -363,13 +388,13 @@ function out(){
   if ($('#comOk')) { $('#comOk').onclick = setCom; $$('[data-ck]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') setCom(); }); }
   if ($('#allReset')) $('#allReset').onclick = () => { delete S.o['*']; out(); };
   if ($('#comReset')) $('#comReset').onclick = () => { delete S.o[S.open]; S.open = null; out(); };
-  if (t == null || !Q.rows.length) return;
+  if (t == null || !Q.rows.length || dErr) return;
   // link: bugünkü fiyat sürümü (v) + çalışanın değişiklikleri sadece FARK olarak (dm) – müşteri net fiyatı görmez
-  const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, S.o), dm: 1, v: pub.ver });
-  const msg = SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: tx(Q.P.name, S.lang), u: url });
+  const url = SK.teklifUrl({ d: d.id, y: S.y, n: S.n, t, l: S.lang, o: SK.toDeltas(d, S.y, S.o), dm: 1, v: pub.ver, dt });
+  const msg = SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: pDt(tx(Q.P.name, S.lang), dt, S.lang), u: url });
   if (SK.DEMO) SK.DEMO.lastUrl = url;
   // 10.12.2026: link otomatik kısaltılır; WhatsApp'a sadece yazı + kısa link gider
-  SK.wireShare(url, u => SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: tx(Q.P.name, S.lang), u }), m => SK.imgSend(pub, Q, `SkyKing-${d.id}-${S.y}-${S.n}-${SK.today()}`, m));
+  SK.wireShare(url, u => SK.L(S.lang, ROOM() ? 'share_h' : 'share', { p: pDt(tx(Q.P.name, S.lang), dt, S.lang), u }), m => SK.imgSend(pub, Q, `SkyKing-${d.id}-${S.y}-${S.n}-${SK.today()}`, m));
 
 }
 gate();
