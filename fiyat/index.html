@@ -292,7 +292,7 @@ function mainM(d){
   const M = mstate(d), multi = d.mode === 'multi';
   const types = (d.rules || []).map(r => r.type).filter(y => SK.TYPES[y]);
   if (!types.includes(S.y)) S.y = types[0];
-  const BM = !!d.base && S.y === 'bus', DS = !!d.base;   // DS: double + single ayrı yazılır (normal grup gibi)
+  const BM = !!d.base && S.y === 'bus', DS = true;   // 25.12.2026: elle yazılan BÜTÜN gruplarda double + single ayrı yazılır, müşteri ikisini birlikte görür
   const nd = ndOf(d), bl = blOf(d), total = M.opts.reduce((a, o) => a + o.s.length, 0);
   const dls = (d.cities||[]).map(c => `<datalist id="dl_${c}">${(d.list||[]).filter(x => x.c === c).map(x => `<option value="${esc(x.n)}">${esc(x.l||'')}</option>`).join('')}</datalist>`).join('');
   const slotH = (o, i, x, j) => `<div class="mh">
@@ -327,7 +327,7 @@ function mainM(d){
         ${Object.keys(exOf(d)).length || (S.mc || {})[d.id] != null || Object.keys((S.lo || {})[d.id] || {}).length ? '<button class="btn sm ghost" id="xReset">↺ وەک بەرێ</button>' : ''}
       </div>
       ${bl && bl !== 'cc' ? '<p class="mut" style="font-size:12px;margin:6px 0 0">بهایێ پاسێ ل سەر (🚌) ب خۆ دهێتە گوهۆڕین.</p>' : ''}</div>
-    <div class="card"><div class="step"><i>4</i>${multi ? 'هوتێل و بها – هەر هوتێلەک ب باژێرێ خۆ و بهایێ ژورا دو کەسی (هەمی شەڤ)؛ گەشتیار ئێک بهایێ گروپی دبینیت' : DS ? 'ناڤێ هوتێلێ و بهایێ گشتی' : 'هوتێل و بها (بهایێ ژورا دو کەسی – هەمی شەڤ؛ دێ ل سەر 2 هێتە پارڤەکرن)'}</div>
+    <div class="card"><div class="step"><i>4</i>${multi ? 'هوتێل و بها – هەر هوتێلەک ب باژێرێ خۆ و بهایێ دەبل و سینگل (هەمی شەڤ)؛ گەشتیار ئێک بهایێ گروپی دبینیت' : DS ? 'ناڤێ هوتێلێ و بهایێ گشتی' : 'هوتێل و بها (بهایێ ژورا دو کەسی – هەمی شەڤ؛ دێ ل سەر 2 هێتە پارڤەکرن)'}</div>
       <p class="mut" style="font-size:12px;margin:0 0 6px">${DS ? `بهایێ گشتی یێ ژوورێ بۆ هەمی شەڤان بنڤیسە؛ ${S.y === 'bus' ? 'پاس' : 'پلێت'}، کۆمیسیۆن، بهایێ ئێک کەسی و زاروکان سیستەم ب خۆ حساب دکەت. ئەگەر سینگل نەبیت، ڤالا بهێلە.` : 'بهایێ گشتی یێ ژورا دەبل بنڤیسە (بۆ 2 کەسان) – سیستەم ب خۆ ل سەر 2 پارڤە دکەت. ئەگەر «سینگل» نیشان بکەی، بهایێ ژورا سینگل بنڤیسە و ناهێتە پارڤەکرن.'}</p>
       ${dls}<div id="mopts">${M.opts.map(optH).join('')}</div>
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" id="addO" ${total>=MAXH?'disabled':''}>+ ${multi ? 'بژاردەیەکا دی' : 'هوتێل'}</button><span class="mut" style="font-size:12px">${total} / ${MAXH}</span></div></div>
@@ -379,7 +379,10 @@ function outM(d){
   // her seçenek: geçerli oteller + fiyatlarının toplamı + pas + transfer → linke toplam yazılır, müşteri sayfası bileti ekler
   const calc = x => { const ok = x.s.filter(z => String(z.h || '').trim()); const ps = ok.map(z => SK.num(z.p));   // 05.12.2026: listede olmayan (elle yazılan) otel de gider
     return { h: ok.map(z => { const i = idxOf(d, z.h, z.c); if (i >= 0) return i; return { n: String(z.h).trim(), c: z.c, l: '', man: 1, u: cleanU(z.u) }; }), hp: ps.every(v => v != null) && ps.length ? ps.reduce((a, b) => a + b, 0) / (x.sg ? 1 : 2) : null, sg: !!x.sg }; };   // 09.12.2026: yazılan fiyat iki kişilik (double) oda fiyatı → kişi başı için ÷ 2; single olduğu gibi
-  const DS = !!d.base, sOf = x => { if (!DS) return null; const z = x.s.find(z => String(z.h || '').trim()); return z ? SK.num(z.ps) : null; };
+  const DS = true, okS = x => x.s.filter(z => String(z.h || '').trim()), sOf = x => { const v = okS(x).map(z => SK.num(z.ps)); return v.length && v.every(q => q != null) ? v.reduce((a, b) => a + b, 0) : null; };   // single: bütün otellerin single toplamı, ikiye bölünmez
+  const sumT = (x, k, one) => okS(x).length > 1 ? '(' + okS(x).map(z => nf(SK.num(z[k]))).join(' + ') + ')' : nf(one);
+  // çok otelli seçenekte fiyatın biri bazı otellerde yazılıp bazısında unutulursa uyar (yoksa o fiyat müşteriye sessizce çıkmaz)
+  const warnS = x => [['p', 'دەبل'], ['ps', 'سینگل']].map(([k, lb]) => { const v = okS(x), m = v.filter(z => SK.num(z[k]) == null); return m.length && m.length < v.length ? `<div class="banner" style="margin-top:8px;font-size:13px">⚠️ بهایێ ${lb} بۆ ${m.map(z => esc(String(z.h).trim())).join('، ')} نەهاتیە نڤیسین – بهایێ ${lb} ل دەف گەشتیاری دەرناکەڤیت</div>` : ''; }).join('');
   const opts = M.opts.map(x => Object.assign(calc(x), { hs: sOf(x) })).filter(x => x.h.length && (x.hp != null || x.hs != null)).map(x => Object.assign({ h: x.h, p: x.hp != null ? x.hp + add(x.sg) : null }, x.hs != null ? { s: x.hs + add(true) } : {}));
   const rule = (d.rules || []).find(r => r.type === S.y) || {}, tkL = S.y === 'bus' ? '🚌 پلێتا پاسێ' : '✈️ پلێتا فرۆکێ';
   M.opts.forEach((x, i) => { const f = $(`[data-f="${i}"]`), b = $(`[data-b="${i}"]`); if (!f) return; const c = calc(x);
@@ -387,7 +390,7 @@ function outM(d){
     if (DS) { const hs1 = sOf(x), S1 = hs1 != null && c.h.length ? hs1 + add(true) + (t || 0) : null, nt = t == null ? ' <small class="mut" style="font-weight:400">(بێ پلێت)</small>' : '';
       f.innerHTML = [D != null ? `👥 <b>${SK.money(Math.ceil(D))}</b>` : '', S1 != null ? `👤 <b>${SK.money(Math.ceil(S1))}</b>` : ''].filter(Boolean).join(' · ') + (D != null || S1 != null ? nt : '');
       const parts = sg => [busS ? `${nf(busS)} ${busN}` : '', trOf(d, sg) ? `${nf(trOf(d, sg))} ترانسفێر` : '', `${nf(com)} کۆمیسیۆن`, t == null ? '? ' + tk : `${nf(t)} ${tk}`].filter(Boolean).join(' + ');
-      if (b) b.innerHTML = D == null && S1 == null ? '' : `<div class="brk">${D != null ? `<div class="eq">👥 ژورا دو نەفەری (بۆ ئێک کەسی): ${nf(c.hp)} هوتێل <small class="mut" dir="ltr">(${nf(c.hp * 2)} ÷ 2)</small> + ${parts(false)} = <b>${mny(Math.ceil(D))}</b></div>` : ''}${S1 != null ? `<div class="eq">👤 سینگل: ${nf(hs1)} هوتێل + ${parts(true)} = <b>${mny(Math.ceil(S1))}</b></div>` : ''}${D != null && t != null ? kidsH(rule, Math.ceil(D), t, tk) : ''}</div>`;
+      if (b) b.innerHTML = (warnS(x) || '') + (D == null && S1 == null ? '' : `<div class="brk">${D != null ? `<div class="eq">👥 ژورا دو نەفەری (بۆ ئێک کەسی): ${nf(c.hp)} هوتێل <small class="mut" dir="ltr">(${sumT(x, 'p', c.hp * 2)} ÷ 2)</small> + ${parts(false)} = <b>${mny(Math.ceil(D))}</b></div>` : ''}${S1 != null ? `<div class="eq">👤 سینگل: ${nf(hs1)} هوتێل${okS(x).length > 1 ? ` <small class="mut" dir="ltr">${sumT(x, 'ps', hs1)}</small>` : ''} + ${parts(true)} = <b>${mny(Math.ceil(S1))}</b></div>` : ''}${D != null && t != null ? kidsH(rule, Math.ceil(D), t, tk) : ''}</div>`);
       return; }
     f.innerHTML = c.hp != null ? `→ <b>${SK.money(Math.ceil(D))}</b>${t == null ? ' <small class="mut" style="font-weight:400">(بێ پلێت)</small>' : ''}` : '';
     if (!b) return;
