@@ -15,6 +15,7 @@
  .no{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:14px}
  #gH{display:flex;gap:10px;align-items:center;margin:14px 0 0;color:var(--gold);font-size:20px;scroll-margin-top:84px} #gH span{flex:1}
  #ajD{position:fixed;inset:0;z-index:90;background:rgba(3,8,22,.78);display:grid;place-items:center;padding:12px}#ajD .cb{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#101d40;border:1px solid var(--gold);border-radius:18px;padding:14px}#ajD .ch{display:flex;align-items:center;margin-bottom:10px}#ajD .ch b{flex:1;font-size:18px;color:var(--gold)}
+ .gr{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.as .gr select{flex:1;min-width:0;background:#0b1636;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-weight:700}.g2{display:grid;grid-template-columns:1fr 92px;gap:8px}.as .g2 label{display:block;font-size:12.5px;color:var(--mut)}.as .g2 input,.as .g2 select{width:100%!important;display:block;margin-top:4px;min-height:44px;font-size:16px;color-scheme:light;background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;-webkit-appearance:none;appearance:none}.g3{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;color:var(--gold)}.mh .oh{flex:1 1 100%;order:3;font-size:12.5px;color:var(--mut)}.mh.need .oh{color:var(--gold)}.mh .ds input.nq{outline:2px solid #e0a526}
  .am{display:block;width:100%;text-align:start;font:inherit;color:#fff;background:#0b1636;border:1.5px solid var(--line);border-radius:14px;padding:13px;margin-bottom:8px;cursor:pointer}.am b{display:block;font-size:15.5px}.am small{color:var(--mut)}.am.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}.am.on small{color:#3a3316}
  .as{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:4px}.as>b{color:var(--gold);font-size:14.5px}.as label{display:flex;gap:10px;align-items:center;margin:10px 0 0;color:#fff;font-size:14px}.as label span{flex:1}.as small{display:block;color:var(--mut)}.as input{width:90px!important;background:#fff!important;color:#111!important;text-align:center;font-weight:800;font-size:18px}
  .dtB{display:flex;gap:10px;justify-content:center;width:100%;margin-top:14px;padding:14px 10px;border-radius:14px;border:2px dashed var(--gold);background:rgba(233,196,106,.08);color:var(--gold);font:inherit;font-weight:800;cursor:pointer}
@@ -165,22 +166,55 @@ const curD = () => { const d = dest(); return (S.im && IMX(d) && imOf(d)) || d; 
 const gKey = z => JSON.stringify([z.d, !!z.im, z.dt && z.dt.a ? [z.dt.a, z.dt.b] : 0, (z.m || {})[curD().id] || 0, z.n]);
 function sameY(){ const ok = y => { const T = SK.TYPES[y]; return T && !T.roomOnly && !T.season; }; if (!ok(S.y)) return [];
   const k = gKey(S), used = G.filter(x => gKey(x.S) === k).map(x => x.S.y); return (curD().rules || []).filter(r => r.active !== false).map(r => r.type).filter(y => ok(y) && !used.includes(y)); }
-function gAdd(){ const x = gCur(); if (x.miss) return goMiss(x.miss); const ys = G.length < SK.BKMAX ? sameY() : []; if (!ys.length) return gNew();
+/* 26.12.2026: kopya tablosu – her satır yeni bir grup: çıkış, bilet, gidiş tarihi, gece. Dönüş gece sayısından çıkar. Gece değişmezse otel fiyatları aynen gelir; değişirse otel adları kalır, sadece fiyatları yeniden yazılır. */
+const iso = v => v ? v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 8) : '', isoN = v => String(v || '').replace(/-/g, '');
+// n geceye ait olmayan fiyatları boşaltır (eskisi yanında ipucu olarak kalır); n0: fiyatların yazıldığı gece (otelde yazmıyorsa)
+function pnClear(M, n, n0){ let c = 0; M.opts.forEach(o => o.s.forEach(z => { const on = z.pn != null ? z.pn : n0; if (on === n || (SK.num(z.p) == null && SK.num(z.ps) == null)) return;
+  Object.assign(z, { op: z.p, os: z.ps, on, p: '', ps: '', pn: n }); c++; })); return c; }
+const pnNeed = z => !!String(z.h || '').trim() && z.on != null && ((SK.num(z.op) != null && SK.num(z.p) == null) || (SK.num(z.os) != null && SK.num(z.ps) == null));
+const nqC = (z, k) => pnNeed(z) && SK.num(k === 'p' ? z.op : z.os) != null && SK.num(z[k]) == null ? 'nq' : '';   // yazılması gereken kutu
+const pnFocus = () => setTimeout(() => { const e = $('.ds .nq'); if (e) { e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } }, 120);
+/* Birlikte eklenen gruplarda (aynı gece) yeni gece fiyatı bir kere yazılır: ilk grupta yazılan, diğerlerinin boş kutularına da geçer. Hepsi dolunca bağ kopar, sonra her grup tek başına değişir. */
+function lkPut(z, k){ if (!z.lk) return; delete z.au; G.forEach(g => { if (g.S === S) return; Object.values(g.S.m || {}).forEach(M => M.opts.forEach(o => o.s.forEach(w => { if (w.lk !== z.lk) return; w.au = w.au || {};
+  if (SK.num(w[k]) == null || w.au[k]) { w[k] = z[k]; w.au[k] = 1; g.dirty = true; } }))); }); }
+const gSlots = g => Object.values(g.S.m || {}).flatMap(M => M.opts.flatMap(o => o.s));
+function lkDone(d){ if (!G.some(g => g.dirty) || mstate(d).opts.some(o => o.s.some(pnNeed))) return; const cur = S, y = window.scrollY, a = document.activeElement, q = a && a.dataset && a.dataset.o != null ? `.${a.classList[0]}[data-o="${a.dataset.o}"][data-j="${a.dataset.j}"]` : a && a.id ? '#' + a.id : '';
+  const D = G.filter(g => g.dirty); D.forEach(g => { delete g.dirty; }); G.forEach(g => gSlots(g).forEach(z => { delete z.lk; delete z.au; }));
+  D.forEach(g => { S = g.S; main(); }); S = cur; main(); window.scrollTo(0, y); if (q && $(q)) $(q).focus({ preventScroll: true });
+  SK.toast('✅ بها بۆ گروپێ ' + D.map(g => G.indexOf(g) + 1).join('، ') + ' ژی هاتنە نڤیسین', 4000); }
+function gAdd(){ const x = gCur(); if (x.miss) return goMiss(x.miss); const cd = curD(), okY = y => { const T = SK.TYPES[y]; return T && !T.roomOnly && !T.season; };
+  const all = okY(S.y) ? [...new Set((cd.rules || []).filter(r => r.active !== false).map(r => r.type).filter(okY))] : []; if (G.length >= SK.BKMAX || !all.length) return gNew();
+  const man = SK.isManual(cd), nd0 = man ? ndOf(cd).slice() : [S.n, S.n + 1], a0 = S.dt && S.dt.a || '', ys = sameY(), NL = man ? null : SK.nui(S.d).list;
+  const R = [...ys, ...all.filter(y => !ys.includes(y))].map(y => ({ y, t: '', a: ys.includes(y) ? a0 : '', n: nd0[0] })), off = nd0[1] - nd0[0];
   const el = document.createElement('div'); el.id = 'ajD'; const close = () => { el.remove(); document.body.style.overflow = ''; };
+  const ret = r => r.a && r.n ? SK.dtList({ a: r.a, b: SK.dtAdd(r.a, r.n + off - 1) }, 'ku').map(x => `${x.k === 'a' ? '🛫' : '🛬'} ${x.lab} <bdi dir="ltr">${x.date}</bdi> ${x.wd}`).join('<br>') : '', note = r => man && r.n && r.n !== nd0[0] ? `✏️ ناڤێن هوتێلان دمینن، تنێ بهایێن ${r.n} شەڤان بنڤیسە` : '';
+  const row = (r, i) => `<div class="gr" data-i="${i}"><label><select data-f="y" aria-label="ژ کیڤە">${all.map(y => `<option value="${y}" ${y === r.y ? 'selected' : ''}>${esc(SK.TYPES[y].ku)}</option>`).join('')}</select><input type="number" inputmode="decimal" data-f="t" data-sy="${r.y}" value="${esc(r.t)}" placeholder="${r.y === 'bus' ? 'پاس' : 'پلێت'} $"></label>
+      <div class="g2"><label>🛫 چوون<input type="date" data-f="a" value="${iso(r.a)}"></label><label>🌙 شەڤ${NL ? `<select data-f="n">${NL.map(n => `<option ${n === r.n ? 'selected' : ''}>${n}</option>`).join('')}</select>` : `<input type="number" inputmode="numeric" min="1" max="30" data-f="n" value="${r.n || ''}">`}</label></div><div class="g3"><span data-rt>${ret(r)}</span><span data-nt>${note(r)}</span></div></div>`;
+  const draw = () => { el.querySelector('#gRows').innerHTML = R.map(row).join(''); };
   el.innerHTML = `<div class="cb"><div class="ch"><b>➕ گروپەکێ دی زێدە بکە</b><button type="button" class="btn sm ghost" data-x="1">✕</button></div>
-    <div class="as"><b>🏨 هەمان هوتێل، هەمان ڕۆژ – تنێ بهای بنڤیسە</b>${ys.map(y => `<label><span>${esc(SK.TYPES[y].ku)}<small>${y === 'bus' ? 'بهایێ پاسێ' : 'بهایێ پلێتێ'} ($)</small></span><input type="number" inputmode="decimal" data-sy="${y}" placeholder="$"></label>`).join('')}
+    <div class="as"><b>🏨 هەمان هوتێل – جهێ دەرکەفتنێ، پلێت، ڕۆژ و شەڤان بنڤیسە</b><small>ڕێزا بێ بها ناهێتە زێدەکرن</small><div id="gRows"></div>
+      <button type="button" class="btn sm ghost" data-ad="1" style="margin-top:10px">＋ ڕێزەکا دی</button>
       <button type="button" class="btn" data-go="1" style="width:100%;justify-content:center;margin-top:14px">✓ زێدە بکە</button></div>
-    <button type="button" class="am" data-nw="1" style="margin:12px 0 0"><b>🆕 گروپەکێ جودا</b><small>هەر تشتی ژ نوی هەلبژێرە</small></button></div>`;
-  const go = () => { const L = [...el.querySelectorAll('[data-sy]')].map(i => [i.dataset.sy, SK.num(i.value)]).filter(v => v[1] != null);
+    <button type="button" class="am" data-nw="1" style="margin:12px 0 0"><b>🆕 گروپەکێ جودا</b><small>هەر تشتی ژ نوی هەلبژێرە</small></button></div>`; draw();
+  const go = () => { const L = R.filter(r => SK.num(r.t) != null);
     if (!L.length) { SK.toast('بهای ل تەنشت ئێکێ بنڤیسە'); return el.querySelector('[data-sy]').focus(); }
+    if (L.some(r => !r.n || r.n < 1 || r.n > 30)) return SK.toast('هژمارا شەڤان بنڤیسە');
     if (G.length + L.length > SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گروپان د ئێک لینکێ دا');
-    close(); const s0 = S, id = curD().id, k0 = id + ':' + s0.y; let n;
-    L.forEach(([y, t]) => { const z = Object.assign(structuredClone(s0), { y, t: String(t), open: null }), k = id + ':' + y;
-      if (z.nd && z.nd[k0]) z.nd[k] = z.nd[k0].slice();   // tarih aynı → gece / gün de aynı
+    close(); const s0 = S, id = cd.id, k0 = id + ':' + s0.y; let n; const made = [], bid = SK.uid();
+    L.forEach(r => { const y = r.y, same = r.a === a0 && r.n === nd0[0], z = Object.assign(structuredClone(s0), { y, t: String(SK.num(r.t)), open: null }), k = id + ':' + y;
+      if (!same) z.dt = r.a ? { a: r.a, b: SK.dtAdd(r.a, r.n + off - 1), own: false } : null;
+      if (man) { z.nd = z.nd || {}; z.nd[k] = [r.n, r.n + off]; if (z.m && z.m[id] && pnClear(z.m[id], r.n, nd0[0])) z.m[id].opts.forEach((o, i) => o.s.forEach((w, j) => { if (pnNeed(w)) w.lk = [bid, r.n, i, j].join(':'); })); } else z.n = r.n;
       const e = (z.ex || {})[k0]; if (e && s0.y !== 'bus' && y !== 'bus') { const q = z.ex[k] = Object.assign({}, z.ex[k]); ['tr', 'trS'].forEach(f => { if (e[f] != null) q[f] = e[f]; }); }
-      n = { S: z }; G.push(n); S = z; main(); });
-    gGo(n); const bad = G.find(g => g.miss); if (bad) { if (bad.S !== S) gGo(bad); return goMiss(bad.miss); } SK.toast(`✅ ${L.length} هاتنە زێدەکرن`, 3000); };
-  el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) return close(); if (e.target.closest('[data-nw]')) { close(); return gNew(); } if (e.target.closest('[data-go]')) go(); };
+      n = { S: z }; G.push(n); made.push(n); S = z; main(); });
+    const bad = made.find(g => g.miss); if (bad && made.filter(g => gSlots(g).some(pnNeed)).length < 2) made.forEach(g => gSlots(g).forEach(w => { delete w.lk; })); gGo(bad || n); if (bad) { goMiss(bad.miss); return pnFocus(); } SK.toast(`✅ ${L.length} هاتنە زێدەکرن`, 3000); };
+  // tarih / gece değişince altındaki dokunulmamış satırlara da geçer (üç çıkışa bir kerede aynı tarih)
+  el.addEventListener('input', e => { const f = e.target.dataset.f, b = e.target.closest('[data-i]'); if (!f || !b) return; const i = +b.dataset.i, r = R[i], v = e.target.value;
+    if (f === 't') { r.t = v; return; } if (f === 'y') { r.y = v; const q = b.querySelector('[data-f="t"]'); q.dataset.sy = v; q.placeholder = (v === 'bus' ? 'پاس' : 'پلێت') + ' $'; return; }
+    const val = f === 'a' ? isoN(v) : SK.num(v); r[f] = val; r['x' + f] = 1;
+    R.forEach((o, j) => { if (j > i && !o['x' + f]) { o[f] = val; const q = el.querySelector(`[data-i="${j}"] [data-f="${f}"]`); if (q) q.value = v; } const w = el.querySelector(`[data-i="${j}"]`); w.querySelector('[data-rt]').innerHTML = ret(o); w.querySelector('[data-nt]').innerHTML = note(o); }); });
+  el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) return close(); if (e.target.closest('[data-nw]')) { close(); return gNew(); }
+    if (e.target.closest('[data-ad]')) { const l = R[R.length - 1]; if (R.length >= 12) return; R.push({ y: l.y, t: '', a: '', n: l.n }); return draw(); }
+    if (e.target.closest('[data-go]')) go(); };
   el.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-sy]')) { e.preventDefault(); go(); } };
   document.body.appendChild(el); document.body.style.overflow = 'hidden'; }
 function gNew(){
@@ -189,7 +223,7 @@ function gNew(){
 // aynı grubun kopyası: her şey aynı kalır, sadece bilet ve tarih boşalır
 function gCopy(x){ if (x.miss) { if (x.S !== S) gGo(x); return goMiss(x.miss); }
   if (G.length >= SK.BKMAX) return SK.toast('هەتا ' + SK.BKMAX + ' گروپان د ئێک لینکێ دا');
-  const n = { S: Object.assign(structuredClone(x.S), { t: '', dt: null, open: null }) }; G.push(n); gGo(n); SK.toast('📑 هاتە کۆپیکرن: تنێ پلێت و ڕۆژان بنڤیسە', 3500); }
+  const n = { S: Object.assign(structuredClone(x.S), { t: '', dt: null, open: null }) }; G.push(n); gGo(n); SK.toast('📑 هاتە کۆپیکرن: پلێت و ڕۆژان بنڤیسە؛ جهێ دەرکەفتنێ و شەڤان ژی دشێی بگوهۆڕی', 3500); }
 /* 25.12.2026: 🤝 ajenta – 1) ajenta sadece komisyon ekler (bilet ve tarih bizden) 2) bilet, tarih ve komisyonu ajenta yazar. Yolcu linkini ajenta kendi sayfasından gönderir. */
 function ajOpen(){ let mode = gCur().missA === '' && gCur().miss ? 2 : 1; const el = document.createElement('div'); el.id = 'ajD'; const sh = G.map(x => Math.round((SK.num(x.com) || 0) / 2 * 100) / 100);
   const close = () => { el.remove(); document.body.style.overflow = ''; };
@@ -259,7 +293,7 @@ function main(){
   $$('[data-d]').forEach(b => b.onclick = () => { pickD(b.dataset.d); });
   $$('[data-y]').forEach(b => b.onclick = () => { S.y = b.dataset.y; main(); });
   $$('[data-im]').forEach(b => b.onclick = () => { S.im = true; main(); });
-  $$('[data-n]').forEach(b => b.onclick = () => { S.n = +b.dataset.n; main(); });
+  $$('[data-n]').forEach(b => b.onclick = () => { S.n = +b.dataset.n; if (S.dt) S.dt.own = false; main(); });
   if ($('#t')) $('#t').oninput = e => { S.t = e.target.value; out(); };
   dtWire(out); marWire(out);
   if ($('#rc')) $('#rc').oninput = e => { const v = SK.num(e.target.value); const all = Object.assign({}, S.o['*'] || {}); if (v == null) delete all.com; else all.com = v; if (Object.keys(all).length) S.o['*'] = all; else delete S.o['*']; out(); };
@@ -331,6 +365,14 @@ function legBox(d, bl, nd){
   return `<div class="mleg">${head}<div class="row" style="margin-top:8px"><button class="chip ${bl==='cc'?'on':''}" id="legC">✍️ ${bl==='cc' ? 'زڤڕین بۆ بژاردەیان' : 'ب دەستێ خۆ بنڤیسە (بها ب دەست)'}</button></div>${body}</div>`;
 }
 function ndOf(d){ S.nd = S.nd || {}; const k = d.id + ':' + S.y; if (!S.nd[k]) S.nd[k] = SK.defND(d, S.y).slice(); return S.nd[k]; }
+// açık gruba başka bir grubun otel listesini tek tıkla getirir
+const cpL = (x, d) => ((((x.S.m || {})[d.id] || {}).opts) || []).flatMap(o => o.s).filter(z => String(z.h || '').trim());
+const cpK = L => JSON.stringify(L.map(z => [z.h, z.p, z.ps]));   // aynı liste iki kere gösterilmez
+const cpH = d => { const me = gCur(), nm = L => L.map(z => z.h).join('|'), my = nm(cpL(me, d)); return G.map((x, i) => [x, i, cpL(x, d)]).filter(([x, , L]) => x !== me && x.S.d === S.d && L.length && nm(L) !== my).filter(([, , L], i, A) => A.findIndex(z => cpK(z[2]) === cpK(L)) === i)
+  .map(([x, i, L]) => `<button type="button" class="btn sm" data-ch="${i}" style="margin:0 0 8px 8px">📋 هوتێلێن گروپێ ${i + 1} بینە (${L.length})</button>`).join(''); };
+function cpDo(d, x){ if (cpL(gCur(), d).length && !confirm('هوتێلێن ڤی گروپی دێ هێنە گوهۆڕین. بەردەوام بی؟')) return;
+  const n0 = ((x.S.nd || {})[d.id + ':' + x.S.y] || SK.defND(d, x.S.y))[0], n = ndOf(d)[0]; S.m[d.id] = structuredClone(x.S.m[d.id]); const c = pnClear(S.m[d.id], n, n0); main();
+  SK.toast(c ? `📋 هاتنە کۆپیکرن – بهایێن ${n} شەڤان بنڤیسە` : '📋 هوتێل و بها هاتنە کۆپیکرن', 3500); if (c) pnFocus(); }
 function mainM(d){
   const M = mstate(d), multi = d.mode === 'multi';
   const types = (d.rules || []).map(r => r.type).filter(y => SK.TYPES[y]);
@@ -338,11 +380,12 @@ function mainM(d){
   const BM = !!d.base && S.y === 'bus', DS = true;   // 25.12.2026: elle yazılan BÜTÜN gruplarda double + single ayrı yazılır, müşteri ikisini birlikte görür
   const nd = ndOf(d), bl = blOf(d), total = M.opts.reduce((a, o) => a + o.s.length, 0);
   const dls = (d.cities||[]).map(c => `<datalist id="dl_${c}">${(d.list||[]).filter(x => x.c === c).map(x => `<option value="${esc(x.n)}">${esc(x.l||'')}</option>`).join('')}</datalist>`).join('');
-  const slotH = (o, i, x, j) => `<div class="mh">
+  const slotH = (o, i, x, j) => `<div class="mh ${pnNeed(x) ? 'need' : ''}">
       ${multi ? `<select class="mcs" data-o="${i}" data-j="${j}">${(d.cities||[]).map(c => `<option value="${c}" ${c===x.c?'selected':''}>${esc(cityKu(c))}</option>`).join('')}</select>` : ''}
       <input list="dl_${x.c}" class="mhi" data-o="${i}" data-j="${j}" placeholder="ناڤێ هوتێلێ${multi ? ' – ' + esc(cityKu(x.c)) : ''}" value="${esc(x.h)}">
-      ${DS ? `<span class="ds"><label>👥 دەبل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mpi" data-o="${i}" data-j="${j}" value="${esc(x.p)}"></label><label>👤 سینگل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mps" data-o="${i}" data-j="${j}" value="${esc(x.ps ?? '')}" placeholder="${esc(x.p || '')}"></label></span>` : `<input type="number" inputmode="decimal" class="mpi" data-o="${i}" data-j="${j}" placeholder="$" value="${esc(x.p)}" title="بهایێ ژورا دو کەسی (دەبل) – هەمی شەڤ؛ ئەگەر سینگل بیت: بهایێ ژورا سینگل">`}
+      ${DS ? `<span class="ds"><label>👥 دەبل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mpi ${nqC(x, 'p')}" data-o="${i}" data-j="${j}" value="${esc(x.p)}"></label><label>👤 سینگل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mps ${nqC(x, 'ps')}" data-o="${i}" data-j="${j}" value="${esc(x.ps ?? '')}" placeholder="${esc(x.p || '')}"></label></span>` : `<input type="number" inputmode="decimal" class="mpi" data-o="${i}" data-j="${j}" placeholder="$" value="${esc(x.p)}" title="بهایێ ژورا دو کەسی (دەبل) – هەمی شەڤ؛ ئەگەر سینگل بیت: بهایێ ژورا سینگل">`}
       <input type="url" inputmode="url" class="mui" data-o="${i}" data-j="${j}" placeholder="🔗 لینکا هوتێلێ (ئینستاگرام، گووگل مەپ، سایت…) – دێ گەشتیار بینیت" value="${esc(x.u || '')}" style="${String(x.h || '').trim() && idxOf(d, x.h, x.c) < 0 ? '' : 'display:none'}">
+      ${x.on != null && (SK.num(x.op) != null || SK.num(x.os) != null) ? `<div class="oh">بەرێ (${x.on} شەڤ): ${[SK.num(x.op) != null ? '👥 ' + mny(x.op) : '', SK.num(x.os) != null ? '👤 ' + mny(x.os) : ''].filter(Boolean).join(' · ')}</div>` : ''}
       ${o.s.length > 1 ? `<button class="btn sm ghost mx" data-delh="${i}:${j}" title="ژێبرن">×</button>` : ''}</div>`;
   const optH = (o, i) => `<div class="mopt">
       ${multi ? `<div class="mlab">بژاردە ${i + 1}</div>` : ''}
@@ -372,14 +415,14 @@ function mainM(d){
       ${bl && bl !== 'cc' ? '<p class="mut" style="font-size:12px;margin:6px 0 0">بهایێ پاسێ ل سەر (🚌) ب خۆ دهێتە گوهۆڕین.</p>' : ''}</div>
     <div class="card"><div class="step"><i>4</i>${multi ? 'هوتێل و بها – هەر هوتێلەک ب باژێرێ خۆ و بهایێ دەبل و سینگل (هەمی شەڤ)؛ گەشتیار ئێک بهایێ گروپی دبینیت' : DS ? 'ناڤێ هوتێلێ و بهایێ گشتی' : 'هوتێل و بها (بهایێ ژورا دو کەسی – هەمی شەڤ؛ دێ ل سەر 2 هێتە پارڤەکرن)'}</div>
       <p class="mut" style="font-size:12px;margin:0 0 6px">${DS ? `بهایێ گشتی یێ ژوورێ بۆ هەمی شەڤان بنڤیسە؛ ${S.y === 'bus' ? 'پاس' : 'پلێت'}، کۆمیسیۆن، بهایێ ئێک کەسی و زاروکان سیستەم ب خۆ حساب دکەت. سینگل ب خۆ دەردکەڤیت: بهایێ ژوورێ یێ تمامە و ناهێتە پارڤەکرن. تنێ ئەگەر هوتێلێ بهایەکێ جودا بۆ سینگل دابیت، ل خانەیا 👤 بنڤیسە.` : 'بهایێ گشتی یێ ژورا دەبل بنڤیسە (بۆ 2 کەسان) – سیستەم ب خۆ ل سەر 2 پارڤە دکەت. ئەگەر «سینگل» نیشان بکەی، بهایێ ژورا سینگل بنڤیسە و ناهێتە پارڤەکرن.'}</p>
-      ${dls}<div id="mopts">${M.opts.map(optH).join('')}</div>
+      ${dls}<div id="cpH">${cpH(d)}</div><div id="pnB"></div><div id="mopts">${M.opts.map(optH).join('')}</div>
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" id="addO" ${total>=MAXH?'disabled':''}>+ ${multi ? 'بژاردەیەکا دی' : 'هوتێل'}</button><span class="mut" style="font-size:12px">${total} / ${MAXH}</span></div></div>
     <div class="card" id="out"></div>
     <details class="card" open><summary style="cursor:pointer;font-weight:800;color:var(--gold)">📋 ناڤێن هوتێلان (Excel) – بۆ بیرئینانێ</summary>
       ${(d.cities||[]).map(c => `<div style="margin-top:10px"><b>${esc(cityKu(c))}</b><div class="mrem">${(d.list||[]).filter(x => x.c === c).map(x => `<button class="chip" data-rem="${esc(x.n)}" data-c="${c}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}
       <p class="mut" style="font-size:12px">ل سەر ناڤەکێ بکە دا بچیتە ناڤ خانەیا ڤالا یا ئێکێ یا وی باژێری.</p></details>
   </div>`;
-  const X = el => M.opts[+el.dataset.o].s[+el.dataset.j];
+  const X = el => M.opts[+el.dataset.o].s[+el.dataset.j], ndH = el => { const b = el.closest('.mh'), z = X(el); b.classList.toggle('need', pnNeed(z)); [['.mpi', 'p'], ['.mps', 'ps']].forEach(([q, k]) => b.querySelector(q)?.classList.toggle('nq', !!nqC(z, k))); };
   $$('[data-d]').forEach(b => b.onclick = () => { pickD(b.dataset.d); });
   $$('[data-y]').forEach(b => b.onclick = () => { S.y = b.dataset.y; main(); });
   $$('[data-imy]').forEach(b => b.onclick = () => { S.y = b.dataset.imy; main(); });
@@ -389,7 +432,10 @@ function mainM(d){
   if ($('#bcT')) { $('#bcT').oninput = e => { bcOf(d).t = e.target.value; outM(d); }; $('#bcP').oninput = e => { bcOf(d).p = e.target.value; outM(d); }; }
   $$('[data-lgs]').forEach(b => b.onclick = () => { delete exOf(d).busT; S.bl[d.id + ':' + S.y] = b.dataset.lgs; main(); });
   $$('[data-leg]').forEach(b => b.onclick = () => { delete exOf(d).busT; const j = +b.dataset.leg[0], k = b.dataset.leg[1], cur = blOf(d).split(''); cur[j] = k; S.bl[d.id + ':' + S.y] = cur.join(''); main(); });
-  $('#mN').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[0] = v; outM(d); } };
+  $('#mN').oninput = e => { const v = SK.num(e.target.value); if (v) { M.opts.forEach(o => o.s.forEach(z => { if (z.pn == null && (SK.num(z.p) != null || SK.num(z.ps) != null)) z.pn = nd[0]; }));
+    nd[1] += v - nd[0]; nd[0] = v; $('#mG').value = nd[1]; if (S.dt) S.dt.own = false; outM(d); } };   // gece → gün ve dönüş tarihi kendiliğinden
+  $$('[data-ch]').forEach(b => b.onclick = () => cpDo(d, G[+b.dataset.ch]));
+  $('#pnB').onclick = e => { const b = e.target.closest('[data-pn]'); if (!b) return; if (b.dataset.pn === 'new') { pnClear(M, nd[0], nd[0]); main(); pnFocus(); } else { M.opts.forEach(o => o.s.forEach(z => { z.pn = nd[0]; })); outM(d); } };
   $('#mG').oninput = e => { const v = SK.num(e.target.value); if (v) { nd[1] = v; outM(d); } };
   $('#t').oninput = e => { S.t = e.target.value; outM(d); };
   dtWire(() => outM(d)); marWire(() => outM(d));
@@ -408,12 +454,13 @@ function mainM(d){
   if ($('#xReset')) $('#xReset').onclick = () => { delete (S.ex || {})[d.id + ':' + S.y]; delete (S.mc || {})[d.id]; delete (S.lo || {})[d.id]; main(); };
   $$('[data-sg]').forEach(el => el.onchange = () => { M.opts[+el.dataset.sg].sg = el.checked; outM(d); });
   $$('.mcs').forEach(el => el.onchange = () => { X(el).c = el.value; main(); });
-  $$('.mps').forEach(el => el.oninput = () => { X(el).ps = el.value; outM(d); });
+  $$('.mps').forEach(el => el.oninput = () => { X(el).ps = el.value; X(el).pn = nd[0]; ndH(el); lkPut(X(el), 'ps'); outM(d); });
   $$('.mhi').forEach(el => el.oninput = () => { const x = X(el); x.h = el.value; const u = el.parentElement.querySelector('.mui'); if (u) u.style.display = (el.value.trim() && idxOf(d, el.value, x.c) < 0) ? '' : 'none'; outM(d); });
   $$('.mui').forEach(el => { el.oninput = () => { X(el).u = el.value; outM(d); }; el.onchange = () => { const c = cleanU(el.value); if (c && c !== el.value) { el.value = c; el.oninput(); } if (/\/aclk|doubleclick|googleadservices/i.test(el.value)) SK.toast('⚠️ ئەڤ لینکا ڕیکلاما گووگلێ یە، دبیت کار نەکەت – لینکا هوتێلێ ب خۆ دانە (ئینستاگرام، بووکینگ، گووگل مەپ)', 6000); }; });   // 05.12.2026: elle yazılan otelin linki
   // yazılan kısa ismi listedeki tam isimle değiştir (örn. "nur" → "Hotel Nur")
   $$('.mhi').forEach(el => el.onchange = () => { const x = X(el), i = idxOf(d, el.value, x.c); if (i >= 0 && d.list[i].n !== el.value) { el.value = d.list[i].n; el.oninput(); } });
-  $$('.mpi').forEach(el => el.oninput = () => { X(el).p = el.value; const q = el.closest('.mh').querySelector('.mps'); if (q) q.placeholder = el.value; outM(d); });
+  $$('.mpi').forEach(el => el.oninput = () => { X(el).p = el.value; X(el).pn = nd[0]; ndH(el); lkPut(X(el), 'p'); const q = el.closest('.mh').querySelector('.mps'); if (q) q.placeholder = el.value; outM(d); });
+  $$('.mpi, .mps').forEach(el => el.onchange = () => setTimeout(() => { if (gCur() && dest() && S.m && S.m[d.id] === M) lkDone(d); }, 250));
   $$('[data-addh]').forEach(b => b.onclick = () => { const o = M.opts[+b.dataset.addh], cs = d.cities || []; o.s.push(slot(cs[o.s.length % cs.length])); main(); });
   $$('[data-delh]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.delh.split(':').map(Number); M.opts[i].s.splice(j, 1); main(); });
   $$('[data-delo]').forEach(b => b.onclick = () => { M.opts.splice(+b.dataset.delo, 1); main(); });
@@ -458,7 +505,9 @@ function outM(d){
       + `<div data-r="kd">${D != null && t != null ? kidsH(rule, Math.ceil(D), t, tk) : ''}</div></div>`;
     putB(b, html); });
   const PK = SK.pkgAuto(d, S.y, nd[0], nd[1], bl, bc && bc.t), name = tx(PK.name, 'ku'), { dt, err: dErr } = dtSync(nd[1], n => { nd[0] = n; nd[1] = n + 1; });
-  const miss = [dErr, MARD() && marV() == null ? MARMISS : '', bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', !opts.length ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
+  const zs = M.opts.flatMap(x => okS(x)), need = zs.filter(pnNeed).length, old = zs.filter(z => z.pn != null && z.pn !== nd[0] && (SK.num(z.p) != null || SK.num(z.ps) != null));
+  { const B = $('#pnB'), h = old.length ? `<div class="banner" style="margin:0 0 10px">⚠️ بهایێن ${old.length} هوتێلان بۆ ${[...new Set(old.map(z => z.pn))].join('، ')} شەڤان هاتینە نڤیسین، لێ گروپ نوکە ${nd[0]} شەڤە.<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn sm" data-pn="new">✏️ بهایێن ${nd[0]} شەڤان بنڤیسە</button><button type="button" class="btn sm ghost" data-pn="keep">بها دروستن، وەک خۆ بهێلە</button></div></div>` : ''; if (B && B._h !== h) { B._h = h; B.innerHTML = h; } }
+  const miss = [dErr, MARD() && marV() == null ? MARMISS : '', bc && !bc.t.trim() ? 'نڤیسینا پاسێ بنڤیسە' : '', bc && SK.num(bc.p) == null ? 'بهایێ پاسێ بنڤیسە' : '', t == null ? 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە' : '', need ? `بهایێن ${nd[0]} شەڤان بنڤیسە – ${need} هوتێل ماینە` : '', !opts.length && !need ? 'هوتێلەکێ ژ لیستێ و بهایێ وێ بنڤیسە' : ''].filter(Boolean).join(' · ');
   const tO = { d: d.id, code: d.code, y: S.y, n: nd[0], g: nd[1] !== nd[0] + 1 ? nd[1] : null, t, l: S.lang, opts, v: pub.ver, bl: bl && bl !== SK.legDef(d, S.y) ? bl : null, bt: bc ? bc.t.trim() : null, dt }, url = miss ? '' : SK.teklifUrl(tO);
   const tkM = 'بهایێ ' + (S.y === 'bus' ? 'پاسێ' : 'پلێتێ') + ' بنڤیسە', missA = miss.split(' · ').filter(x => x && x !== tkM).join(' · ');
   setCur(miss, tO, PK.name, dt, com, Object.assign({}, tO, { t: t || 0 }), missA);
