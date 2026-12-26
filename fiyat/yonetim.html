@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798277810"></script>
+<script src="common.js?v=1798279891"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -138,6 +138,11 @@ function start(){
         rules: [{ type: 'erbil', active: true, inf: structuredClone(er.inf||{m:'fixed',v:49}), c26: structuredClone(er.c26||{m:'minus',v:100}), c612: structuredClone(er.c612||{m:'minus',v:30}) }],
         hotels: L.map(([name,loc,stars,sgl,dbl,valid,trD,trS],i) => ({ id: 'bei'+(i+1), active: true, band: 1, name, loc, stars, tags: [], sgl, dbl, tpl: null, fam: '', con: '', valid, bus: 0, trD, com, trS, site: name+'|'+loc })) }); }
     A._mig12 = 1; dirty = true; }
+  // (bir defalık) Beyrut: komisyon ilk (en ucuz) otel 50$, sonrakiler 100$, en pahalı 3 otel 150$ · çocuk: 0-2 sabit 51$, 2-12 yaş büyük fiyatından 21$ eksik
+  if (!A._mig13) { const b = (A.dests||[]).find(d => d.id === 'beirut');
+    if (b) { const hs = SK.byPrice(b.hotels.filter(h => h.active !== false), h => SK.num(h.dbl)); hs.forEach((h, i) => { h.com = i === 0 ? 50 : i >= hs.length - 3 ? 150 : 100; });
+      b.costs.com = 100; (b.rules||[]).forEach(r => { r.inf = { m: 'fixed', v: 51, tk: false }; r.c26 = { m: 'minus', v: 21, tk: false }; r.c612 = { m: 'minus', v: 21, tk: false }; }); }
+    A._mig13 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
