@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798232802"></script>
+<script src="common.js?v=1798277810"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -128,6 +128,16 @@ function start(){
   if (!A._mig11) { const ist = (A.dests||[]).find(d => d.id === 'istanbul');
     ((ist && ist.hotels) || []).forEach(h => { if (/^marmara palace$/i.test((h.name||'').trim())) h.active = false; });
     A._mig11 = 1; dirty = true; }
+  // (bir defalık) 26.12.2026: Beyrut grubu – sadece Erbil'den. Transfer (gidiş-dönüş, kişi başı): Beyrut double 30 / single 60, Jounieh double 55 / single 110.
+  // Komisyon İstanbul otellerinde en çok kullanılan rakam; çocuk fiyatları İstanbul Erbil ile aynı. Hepsi buradan değişir.
+  if (!A._mig12) { const ist = (A.dests||[]).find(d => d.id === 'istanbul');
+    if (ist && !A.dests.some(d => d.id === 'beirut')) { const cnt = {}; (ist.hotels||[]).forEach(h => { const c = h.active !== false ? SK.num(h.com) : null; if (c != null) cnt[c] = (cnt[c]||0) + 1; });
+      const top = Object.entries(cnt).sort((a,b) => b[1]-a[1])[0], com = top ? +top[0] : (SK.num((ist.costs||{}).com) || 0), er = (ist.rules||[]).find(r => r.type === 'erbil') || {};
+      const L = [["Caesars Park","Beirut – Hamra",3,40,40,"",30,60],["Le Marly","Beirut – Hamra",3,45,45,"",30,60],["Orient Queen Homes","Beirut – Hamra",4,50,57,"",30,60],["WH","Beirut – Hamra",4,55,55,"",30,60],["Hildon","Beirut – Raouche",4,55,60,"",30,60],["Plaza","Beirut – Hamra",4,55,60,"",30,60],["Vanda Boutique & Spa","Jounieh",4,60,60,"",55,110],["Madisson","Jounieh",4,60,60,"King Bed",55,110],["The J Spa","Beirut – Hamra",4,60,65,"",30,60],["Queens Suite","Beirut – Hamra",4,65,65,"King Bed",30,60],["Gems","Beirut – Hamra",4,65,65,"",30,60],["The Parisian","Beirut – Ain El Mreisseh",4,70,70,"",30,60],["Imperial Suites","Beirut – Raouche",4,75,85,"",30,60],["El Sheikh Suites","Beirut – Hamra",4,77,84,"",30,60],["Mediterranee","Beirut – Manara",4,80,90,"",30,60],["Princessa","Jounieh",4,80,80,"",55,110],["Reston","Jounieh",4,80,85,"",55,110],["Bel Azur","Jounieh",4,83,94,"",55,110],["Portaluna","Jounieh – Sea view",5,85,90,"",55,110],["Beverly Beach","Jounieh – Sea view",4,90,90,"",55,110],["Lancaster Raouche","Beirut – Raouche",4,95,105,"",30,60],["Crowne Plaza","Beirut – Hamra",5,95,105,"",30,60],["Four Points by Sheraton","Beirut – Verdun",5,95,105,"",30,60],["Warwick Palm Beach","Beirut – Ain El Mreisseh",4,100,110,"",30,60],["Ramada Downtown","Beirut – Downtown",5,100,111,"",30,60],["Raouche Arjaan by Rotana","Beirut – Raouche",5,105,116,"",30,60],["Coral Beach","Beirut – Jnah",5,111,128,"King Bed",30,60],["Radisson Blu Martinez","Beirut – Ain El Mreisseh",5,111,122,"",30,60],["Gefinor Rotana","Beirut – Hamra",5,116,128,"",30,60],["Radisson Blu Verdun","Beirut – Verdun",5,128,139,"",30,60]];
+      A.dests.splice(A.dests.indexOf(ist) + 1, 0, { id: 'beirut', active: true, name: { tr: 'Beyrut', ku: 'بەیروت', ar: 'بيروت' }, page: '', costs: { bus: 0, trD: 30, trS: 60, com },
+        rules: [{ type: 'erbil', active: true, inf: structuredClone(er.inf||{m:'fixed',v:49}), c26: structuredClone(er.c26||{m:'minus',v:100}), c612: structuredClone(er.c612||{m:'minus',v:30}) }],
+        hotels: L.map(([name,loc,stars,sgl,dbl,valid,trD,trS],i) => ({ id: 'bei'+(i+1), active: true, band: 1, name, loc, stars, tags: [], sgl, dbl, tpl: null, fam: '', con: '', valid, bus: 0, trD, com, trS, site: name+'|'+loc })) }); }
+    A._mig12 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
@@ -200,7 +210,7 @@ const SITEJ = {};
 async function renderP(){
   const c = PROG, ov = (A.progPrices = A.progPrices || {})[c] = (A.progPrices[c] || {});
   app.innerHTML = destBar() + `<div class="sec card"><h2>🗺️ Programlar – gezi fiyatları</h2>
-    <div class="row" style="gap:8px;margin-bottom:12px">${['istanbul','trabzon','antalya'].map(x => `<button class="btn ${x===c?'':'ghost'}" data-progs="${x}">${esc(SK.CITY[x].tr)}</button>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-bottom:12px">${['istanbul','trabzon','antalya','beirut'].map(x => `<button class="btn ${x===c?'':'ghost'}" data-progs="${x}">${esc(SK.CITY[x].tr)}</button>`).join('')}</div>
     <p class="mut" style="font-size:13px">Boş bırakılan kutuda eski linkteki fiyat (soluk yazı) kalır. Yazdığınız fiyat bu şehrin geçtiği bütün gruplarda (tek ve çok şehirli) müşteriye görünür. "free" = بەلاش.</p>
     <div id="ptab"><p class="mut">Yükleniyor…</p></div></div>`;
   bind0();
@@ -267,13 +277,14 @@ function render(){
   if (PROG) return renderP();
   const d = D();
   if (SK.isManual(d)) return renderM(d);
-  if (!(d.rules||[]).some(r => r.type === 'yilbasi')) { const b = (d.rules||[]).find(r => r.type === 'sirnak') || {}; (d.rules = d.rules||[]).push({ type: 'yilbasi', active: true, via: 'sirnak', inf: structuredClone(b.inf||{m:'fixed',v:49}), c26: structuredClone(b.c26||{m:'minus',v:100,tk:true}), c612: structuredClone(b.c612||{m:'minus',v:30,tk:true}) }); }
-  if (!(d.rules||[]).some(r => r.type === 'hotel')) d.rules.push({ type: 'hotel', active: true, com: 0, inf: { m: 'none' }, c26: { m: 'none' }, c612: { m: 'none' } });
+  const TR = d.id !== 'beirut'; if (!TR) SEASON = '';   // Beyrut: sadece Erbil, Yılbaşı ve sadece otel yok
+  if (TR && !(d.rules||[]).some(r => r.type === 'yilbasi')) { const b = (d.rules||[]).find(r => r.type === 'sirnak') || {}; (d.rules = d.rules||[]).push({ type: 'yilbasi', active: true, via: 'sirnak', inf: structuredClone(b.inf||{m:'fixed',v:49}), c26: structuredClone(b.c26||{m:'minus',v:100,tk:true}), c612: structuredClone(b.c612||{m:'minus',v:30,tk:true}) }); }
+  if (TR && !(d.rules||[]).some(r => r.type === 'hotel')) d.rules.push({ type: 'hotel', active: true, com: 0, inf: { m: 'none' }, c26: { m: 'none' }, c612: { m: 'none' } });
   // oteller her zaman uygundan pahalıya (Double, yoksa Single; Yılbaşı sayfasında Yılbaşı fiyatı) – fiyatsızlar sonda
   d.hotels = SK.byPrice(d.hotels || [], h => { const z = SEASON ? (h.ny || {}) : h, v = SK.num(z.dbl); return v != null ? v : SK.num(z.sgl); });
   app.innerHTML = `
   ${destBar()}
-  <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ${SEASON?'ghost':''}" data-season="">🏨 Normal fiyatlar</button><button class="btn ${SEASON?'':'ghost'}" data-season="ny">🎄 Yılbaşı fiyatları</button></div>
+  <div class="row" style="gap:8px;margin-bottom:10px;${TR?'':'display:none'}"><button class="btn ${SEASON?'ghost':''}" data-season="">🏨 Normal fiyatlar</button><button class="btn ${SEASON?'':'ghost'}" data-season="ny">🎄 Yılbaşı fiyatları</button></div>
   <div id="warnBox" hidden></div>
   ${SEASON ? `<div class="sec card"><h2>🎄 ${esc(d.name.tr||'')} – Yılbaşı fiyatları</h2><datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>${seasonTable(d)}</div>` : ''}
   <div class="sec card" ${SEASON?'hidden':''}><h2>🏨 ${esc(d.name.tr||'')} – oteller ve fiyatlar</h2>

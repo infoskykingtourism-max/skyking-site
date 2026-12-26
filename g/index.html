@@ -128,7 +128,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1798232802"></script>
+<script src="common.js?v=1798277810"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -175,11 +175,12 @@ document.title = pname + TS;
    Önce fiyat/voice/<şehir>-prices.mp3 / -program.mp3 dosyası denenir (küçük, hemen gelir);
    yoksa eski sitedeki sayfanın içindeki kayıt kullanılır.
    Telefonlar (iPhone, WhatsApp içi tarayıcı) dokunmadan ses çaldırmaz: o zaman ilk dokunuşta (parmak kalkınca) başlar. */
+const NOV = (dest.base || dest.id) === 'beirut';
 const AU = {}, STOP = { prices: 1, program: 1 }, VBAD = {}; let pend = false;   // 07.12.2026: ses kendiliğinden çalmaz, müşteri isterse basar
 const vfile = k => new URL('voice/' + (MP ? dest.prog + '-' + ((dest.voice || {})[k] || 'VOICE') : (dest.base || dest.id) + '-' + k) + '.mp3', document.baseURI).href;
 const siteVoice = k => { const d = site && site.voice && site.voice[k]; return d ? SK.audioUrl(d) : null; };
 function au(k){
-  if (NEU) return null;   // ses kayıtları Sky King'in
+  if (NEU || NOV) return null;   // ses kayıtları Sky King'in; Beyrut'ta kayıt yok
   if (ROOM && k !== 'prices') return null;   // sadece otel: otellerin sesi çalar
   if (MP && k !== 'prices') return null;    // program sesi: programın kendi düğmesi (eski linkteki gibi)
   if (AU[k]) return AU[k];
@@ -190,7 +191,7 @@ function au(k){
   try { a.load(); } catch(e){}
   return AU[k] = a;
 }
-const has = k => !NEU && (MP && k === 'program') ? !!$('#progFrame') : (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
+const has = k => NOV ? false : !NEU && (MP && k === 'program') ? !!$('#progFrame') : (!ROOM || k === 'prices') && !!(AU[k] || !VBAD[k] || siteVoice(k));
 function stopAll(except){ Object.keys(AU).forEach(k => { if (k !== except) try { AU[k].pause(); } catch(e){} }); }
 const progWin = () => { const f = $('#progFrame'); try { return f && f.contentWindow && f.contentWindow.skProg ? f.contentWindow : null; } catch(e){ return null; } };
 function playView(){
@@ -557,8 +558,8 @@ function program(){
   if (!site) { body.innerHTML = `<p class="mut center">${esc(L('loading'))}</p>`; return; }
   const SL = (site.L && (site.L[lang] || site.L.ku)) || {}, T = k => SL[k] || '';
   const li = lang === 'ar' ? 1 : 0, IMGF = u => u ? esc(u) : '';
-  const OV = progOv('istanbul'), tl = (site.tours||[]).map(t => Object.assign({}, t, OV[(t.t||[])[0]] || {}));
-  const tours = tl.map(t => `<div class="t"><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="${IMGF(t.img)}" alt=""></a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="p en">${t.p==='free'?T('free'):esc(t.p||'')}</span><span class="fd ${t.f?'y':'n'}">${t.f?T('fy'):T('fn')}</span></div></div></div>`).join('');
+  const OV = progOv(dest.base || dest.id), tl = (site.tours||[]).map(t => Object.assign({}, t, OV[(t.t||[])[0]] || {}));
+  const tours = tl.map(t => `<div class="t"><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="${IMGF(t.img)}" alt=""></a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="p ${t.p?'en':''}">${t.p==='free'?T('free'):esc(t.p||L('askPrice'))}</span>${t.f==null?'':`<span class="fd ${t.f?'y':'n'}">${t.f?T('fy'):T('fn')}</span>`}</div></div></div>`).join('');
   const sights = (site.sights||[]).map(t => `<div class="t free"><span class="fr">🚶 ${T('free')}${t.walk?` · ~${t.walk} ${T('min')}`:''}</span><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener">${t.img?`<img loading="lazy" src="${IMGF(t.img)}" alt="">`:`<div style="height:150px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,${esc(t.col)},#0b1020)">${esc(t.ic)}</div>`}</a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div>${t.q?`<a class="chip" style="align-self:flex-start;margin-top:4px" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Laleli Camii, Fatih, Istanbul')}&destination=${encodeURIComponent(t.q+', Istanbul')}&travelmode=walking" target="_blank" rel="noopener">${T('route')}</a>`:''}</div></div>`).join('');
   if (!tours && !sights) { body.innerHTML = `<div class="card center">${esc(L('progEmpty'))}</div>`; return; }
   const progH = `<h2 id="tours">🗺️ ${T('tours')}</h2><div class="note">✅ ${T('n1')}<br>✅ ${T('n2')}<br>${T('tapV')}</div><div class="tours" style="margin-top:12px">${tours}</div>
@@ -578,10 +579,10 @@ const fresh = () => SK.loadSite(dest.page, pub.settings.siteBase);
 const getJ = id => fetch('site/' + id + '.json?v=' + BV).then(r => r.ok ? r.json() : null).catch(() => null);
 if (MAN) Promise.all((dest.cities || []).map(c => getJ(c).then(j => { if (j) SITES[c] = j; }))).then(() => { site = site || SITES[(dest.cities || [])[0]] || { hotels: [], tours: [] }; render(); });
 const slim = (SK.DEMO || MP) ? Promise.resolve(null) : getJ(dest.base || dest.id);
-if (dest.page && !MP) slim.then(j => {
+if (!MP) slim.then(j => {
   if (j) {
     site = j; render();
-    setTimeout(() => fresh().then(s2 => { if (!s2) return; const v = s2.voice; delete s2.voice; if (JSON.stringify(s2) !== JSON.stringify(j)) { site = s2; render(); } site.voice = v; }).catch(() => {}), 8000);
+    if (dest.page) setTimeout(() => fresh().then(s2 => { if (!s2) return; const v = s2.voice; delete s2.voice; if (JSON.stringify(s2) !== JSON.stringify(j)) { site = s2; render(); } site.voice = v; }).catch(() => {}), 8000);
     return;
   }
   return siteP.then(fresh).then(s2 => { site = s2; render(); if (VBAD[view] && !AU[view]) playView(); });

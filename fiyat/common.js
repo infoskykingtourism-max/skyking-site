@@ -105,28 +105,33 @@
   SK.CITY = {
     istanbul: { tr: 'İstanbul', ku: 'ئیستەنبولێ', ku0: 'ئیستەنبول', ar: 'إسطنبول' },
     trabzon: { tr: 'Trabzon', ku: 'ترابزونێ', ku0: 'ترابزون', ar: 'طرابزون' },
+    beirut: { tr: 'Beyrut', ku: 'بەیروتێ', ku0: 'بەیروت', ar: 'بيروت' },
     antalya: { tr: 'Antalya', ku: 'ئەنتالیایێ', ku0: 'ئەنتالیا', ar: 'أنطاليا' },
     'ist-tra': { tr: 'İstanbul + Trabzon', ku: 'ئیستەنبول و ترابزونێ', ku0: 'ئیستەنبول + ترابزون', ar: 'إسطنبول وطرابزون' },
     'ist-ant': { tr: 'İstanbul + Antalya', ku: 'ئیستەنبول و ئەنتالیایێ', ku0: 'ئیستەنبول + ئەنتالیا', ar: 'إسطنبول وأنطاليا' },
     'ant-tra': { tr: 'Antalya + Trabzon', ku: 'ئەنتالیا و ترابزونێ', ku0: 'ئەنتالیا + ترابزون', ar: 'أنطاليا وطرابزون' },
     'ist-ant-tra': { tr: 'İstanbul + Antalya + Trabzon', ku: 'ئیستەنبول و ئەنتالیا و ترابزونێ', ku0: 'ئیستەنبول + ئەنتالیا + ترابزون', ar: 'إسطنبول وأنطاليا وطرابزون' }
   };
+  /* 26.12.2026: Beyrut (Lübnan) – sadece Erbil'den; 1–15 gece, hazır 7; hot = uçağın genelde olduğu geceler (yeşil) */
+  SK.NUI = { beirut: { list: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], def: 7, hot: [2, 3, 4, 5, 7, 9, 10, 11, 12, 14] } };
+  SK.nui = id => SK.NUI[id] || { list: SK.CFG.nightsUI || SK.CFG.nights, def: SK.CFG.defNights, hot: [] };
+  SK.IMD = { istanbul: 'ism', beirut: 'bem' };   // "elle" bölümü olan hazır otelli gruplar ve link kodları
   SK.destCode = d => d.code || String(d.id).slice(0, 3);
   SK.isManual = d => !!(d && (d.mode === 'manual' || d.mode === 'multi'));   // Antalya, Trabzon, çok şehirli: fiyatı çalışan yazar
   /* İstanbul – elle: çalışan otel adı + 6 gecelik fiyat yazar; bilet, transfer, pas ve komisyon kendiliğinden eklenir (Antalya gibi).
      İstanbul grubunun kendi verisinden türetilir (otel listesi, masraflar, çocuk fiyatları); program ve sesler İstanbul'un kendisi. */
   SK.istMan = d => { if (!d || SK.isManual(d)) return null; const c = d.costs, nm = SK.num;
-    return { id: 'istanbul-m', code: 'ism', base: 'istanbul', mode: 'manual', name: d.name, page: d.page, cities: ['istanbul'],
+    return { id: d.id + '-m', code: SK.IMD[d.id], base: d.id, mode: 'manual', name: d.name, page: d.page, cities: [d.id],
       ...(c ? { costs: [{ tr: nm(c.trD) || 0, trS: nm(c.trS), bus: nm(c.bus) || 0 }], com: nm(c.com) || 0, legs: {} } : {}),
       rules: (d.rules || []).filter(r => ['sirnak', 'mardin', 'erbil', 'bus'].includes(r.type) && r.active !== false).map(r => ({ type: r.type, active: true, inf: r.inf, c26: r.c26, c612: r.c612 })),
-      list: (d.hotels || []).filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '', c: 'istanbul' })) }; };
+      list: (d.hotels || []).filter(h => h.active !== false && h.name).map(h => ({ n: h.name, l: h.loc || '', c: d.id })) }; };
   SK.findDest = (dests, code) => (dests || []).find(d => d.id === code) || (dests || []).find(d => SK.destCode(d) === code)
-    || (code === 'ism' ? SK.istMan((dests || []).find(d => d.id === 'istanbul')) : null);
+    || (() => { const b = Object.keys(SK.IMD).find(k => SK.IMD[k] === code); return b ? SK.istMan((dests || []).find(d => d.id === b)) : null; })();
   // çalışanın yazdığı seçenekler: [{h:[liste no...], p: biletsiz fiyat}] → müşteri: otel(ler) + tek fiyat (p + bilet)
   // Antalya / Trabzon / çok şehirli: Şırnak 6 gece 7 gün · Erbil 7 gece 8 gün · Otobüs 6 gece 7 gün
   SK.NIGHTS_M = { sirnak: 6, erbil: 7, bus: 6, diyarbakir: 6 };
   // varsayılan [gece, gün] – çalışan değiştirebilir (Antalya Erbil: 7 gece 7 gün)
-  SK.defND = (d, type) => { const v = null; const n = (d && d.base ? null : SK.NIGHTS_M[type]) || SK.CFG.defNights; return v || [n, n + 1]; };   // İstanbul – elle: hep 6 gece
+  SK.defND = (d, type) => { const nb = d && SK.NUI[d.base || d.id], v = nb ? [nb.def, nb.def + 1] : null; const n = (d && d.base ? null : SK.NIGHTS_M[type]) || SK.CFG.defNights; return v || [n, n + 1]; };   // İstanbul – elle: hep 6 gece
   // otel fiyatına eklenenler (çalışan sayfasında hesaplanır, linke toplam olarak yazılır):
   // Şırnak: Duhok–Şırnak pas + transfer (gidiş-dönüş) · Erbil: transfer · Otobüs: transfer   (+ bilet/otobüs fiyatı)
   /* Otobüs gidiş / dönüş (Antalya + çok şehirli gruplar; İstanbul ve Trabzon eskisi gibi):
@@ -159,7 +164,7 @@
     return { P, rows: SK.byPrice(rows, r => r.v != null ? r.v : r.k[3]), lab, manual: true, multi: dest.mode === 'multi' };
   };
   const arNights = n => n == 1 ? 'ليلة واحدة' : n == 2 ? 'ليلتان' : n >= 3 && n <= 10 ? `${SK.kuNum(n)} ليالٍ` : `${SK.kuNum(n)} ليلة`;
-  const arDays = n => n >= 3 && n <= 10 ? `${SK.kuNum(n)} أيام` : `${SK.kuNum(n)} يوماً`;
+  const arDays = n => n == 2 ? 'يومان' : n >= 3 && n <= 10 ? `${SK.kuNum(n)} أيام` : `${SK.kuNum(n)} يوماً`;
   SK.pkgAuto = function (dest, type, nights, days, bl, bt) {
     const n = +nights || SK.CFG.defNights, g = +days || n + 1, k = SK.kuNum, ny = !!(SK.TYPES[type] || {}).season, type0 = type;
     type = SK.viaOf(dest, type); const T = SK.TYPES[type] || SK.TYPES.sirnak;
@@ -171,6 +176,8 @@
       ku: { plane: 'پلێتا فڕۆکێ (چوون و هاتن)', vip: 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت', nights: `${k(n)} شەڤ و ${k(g)} ڕۆژ`, hotel: 'هوتێل دگەل تێشتێ', guide: 'رێبەرێ گەشتیاری یێ یاسایی', busS: 'پاس ژ دهۆکێ بۆ شرناخێ (چوون و هاتن)', busD: 'پاس ژ دهۆکێ بۆ دیاربەکرێ (چوون و هاتن)', busMr: 'پاس ژ دهۆکێ بۆ ماردینێ (چوون و هاتن)', busI: `پاس ژ دهۆکێ بۆ ${c.ku} (چوون و هاتن)` },
       ar: { plane: 'تذكرة الطيران (ذهاب وعودة)', vip: 'نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة', nights: `${arNights(n)} و${arDays(g)}`, hotel: 'فندق مع الفطور', guide: 'مرشد سياحي مرخّص', busS: 'باص من دهوك إلى شرناخ (ذهاب وعودة)', busD: 'باص من دهوك إلى ديار بكر (ذهاب وعودة)', busMr: 'باص من دهوك إلى ماردين (ذهاب وعودة)', busI: `باص من دهوك إلى ${c.ar} (ذهاب وعودة)` }
     };
+    const BEI = (dest.base || dest.id) === 'beirut';   // Beyrut: ortak transfer (VIP değil), rehber yazılmaz
+    if (BEI) { inc.ku.vip = 'ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی'; inc.ar.vip = 'نقل من المطار إلى الفندق وبالعكس'; }
     if (T.roomOnly) return {
       type: type0, via: type, nights: n, roomOnly: true, useBus: false, useTr: false,
       name: ny
@@ -194,7 +201,7 @@
     const mid = l => !multi ? [] : l === 'ar'
       ? [`التنقل بين المدن بالطائرة أيضاً (${cn(l)})`, 'في جميع المدن: نقل من المطار إلى الفندق وبالعكس بسيارة مرسيدس VIP خاصة']
       : [`ژ باژێرەکی بۆ باژێرەکێ دی ژی ب فڕۆکێیە (${cn(l)})`, 'ل هەمی باژێران: ترانسفێر ژ فڕۆکەخانێ بۆ هوتێلێ و بەروڤاژی ب مارسدسا VIP یا تایبەت'];
-    const list = l => { const i = inc[l]; return type === 'bus' ? [...(lg ? busL(l) : [i.busI]), ...mid(l), i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide] : [...busL(l), i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide]; };
+    const list = l => { const i = inc[l]; return type === 'bus' ? [...(lg ? busL(l) : [i.busI]), ...mid(l), i.nights, i.hotel, i.guide] : type === 'erbil' ? [i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, ...(BEI ? [] : [i.guide])] : [...busL(l), i.plane, ...(multi ? mid(l) : [i.vip]), i.nights, i.hotel, i.guide]; };
     return {
       type: type0, via: type, nights: n, days: g, lg, useBus: T.useBus, useTr: T.useTr,
       name: ny
