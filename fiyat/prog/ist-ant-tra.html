@@ -382,6 +382,12 @@ x.classList.add('on');document.body.style.overflow='hidden';try{history.pushStat
   var hp=function(){post({skH:Math.ceil(document.getElementById('app').getBoundingClientRect().height)+8})};
   try{var O=parent.SKPO;if(O){for(var v in O){var arr=window[v],m=O[v]||{};if(!arr||!arr.forEach)continue;arr.forEach(function(t){var x=m[(t.t||[])[0]];if(x)for(var k in x){if(x[k]!==''&&x[k]!=null)t[k]=x[k]}})}render()}}catch(e){}
   try{var _v=vUI;vUI=function(){_v.apply(this,arguments);post({skA:1})}}catch(e){}
+  // 26.12.2026: ses açık şehirle başlar, bitince gruptaki diğer şehirlerin sesi kendiliğinden devam eder (aynı oynatıcı: telefon ikinci sese izin istemez)
+  try{var CV=[['ist','VOICE2'],['ant','VOICE4'],['trb','VOICE6']].filter(function(c){return window[c[1]]}),_au=au;
+    au=function(){var a=_au();if(!a||S.view!=='program')return a;var own=vkey();
+      if(a._q==null){a._q=0;a.addEventListener('ended',function(){if(VMUTE||curAU()!==a)return;var L=CV.map(function(c){return c[1]}).filter(function(k){return k!==own}),k=L[a._q];if(!k)return;a._q++;a.src=voiceSrc(k);var p=a.play();if(p&&p.catch)p.catch(function(){vUI()})})}
+      else if(a._q&&(a.paused||a.ended)){a._q=0;a.src=voiceSrc(own)}
+      return a}}catch(e){}
   window.skProg={
     play:function(){try{VMUTE=0;VLAST=null;VSTOP={};vAuto()}catch(e){}},
     stop:function(){try{VMUTE=1;vStop();VLAST=null}catch(e){}},

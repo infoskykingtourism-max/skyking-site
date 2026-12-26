@@ -82,7 +82,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798282105"></script>
+<script src="common.js?v=1798296307"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -126,7 +126,9 @@ const ROOM = () => !!(SK.TYPES[S.y] || {}).roomOnly;
 let IM = null;
 const imOf = d => { if (!IM || IM.v !== pub.ver) IM = { v: pub.ver, d: {} }; return IM.d[d.id] = IM.d[d.id] || SK.istMan(d); };
 const IMX = d => !!SK.IMD[d.id];   // elle bölümü olan gruplar: İstanbul, Beyrut
-const pickD = id => { const a = SK.nui(S.d).def, b = SK.nui(id).def; S.d = id; S.o = {}; S.im = false; if (a !== b) S.n = b; main(); };
+// 26.12.2026: grup değişince önceki grubun çıkışı taşınmaz: Şırnak varsa hep Şırnak ile açılır (Antalya ve Beyrut'ta Şırnak yok)
+const defY = id => { const T = ((pub.dests.find(x => x.id === id) || {}).rules || []).filter(r => r.active !== false).map(r => r.type).filter(y => SK.TYPES[y]); return T.includes('sirnak') ? 'sirnak' : T[0]; };
+const pickD = id => { if (id !== S.d) S.y = defY(id); const a = SK.nui(S.d).def, b = SK.nui(id).def; S.d = id; S.o = {}; S.im = false; if (a !== b) S.n = b; main(); };
 const IMCHIP = '✍️ ب دەستێ خۆ';
 /* 25.12.2026: gidiş / dönüş tarihi – isteğe bağlı, bilet girilen her grupta. Gidiş seçilince dönüş gün sayısına göre kendiliğinden gelir (değiştirilebilir). */
 const dtS = () => S.dt = S.dt || { a: '', b: '', own: false };
@@ -319,6 +321,8 @@ const cleanU = u => { u = String(u || '').trim(); if (!u) return ''; if (!/^http
     if (/(^|\.)booking\.com$/i.test(U.hostname)) U.search = ''; else [...U.searchParams.keys()].forEach(k => { if (!keep.includes(k)) U.searchParams.delete(k); });
     return U.toString().replace(/\?$/, '').slice(0, 300); } catch (e) { return u.slice(0, 300); } };
 // 25.12.2026: single hep otomatik: yazılmadıysa odanın yazılan fiyatı bölünmeden alınır; otel single için ayrı fiyat verdiyse kutuya yazılan geçerlidir
+// 26.12.2026: single kutusunda double fiyatı aynen yazılı görünür; başka fiyat yazılırsa o kalır, silinirse yine double ile aynı olur
+const PSV = z => String(z.ps ?? '').trim() !== '' ? z.ps : z.p || '';
 const PS = z => { const v = SK.num(z.ps); return v != null ? v : SK.num(z.p); };
 function mstate(d){ S.m = S.m || {}; if (!S.m[d.id]) S.m[d.id] = { opts: d.mode === 'multi' ? [{ s: (d.cities||[]).map(slot) }] : [{ s: [slot(d.cities[0])] }, { s: [slot(d.cities[0])] }] }; return S.m[d.id]; }
 const cityKu = c => (SK.CITY[c] || {}).ku0 || c;
@@ -383,7 +387,7 @@ function mainM(d){
   const slotH = (o, i, x, j) => `<div class="mh ${pnNeed(x) ? 'need' : ''}">
       ${multi ? `<select class="mcs" data-o="${i}" data-j="${j}">${(d.cities||[]).map(c => `<option value="${c}" ${c===x.c?'selected':''}>${esc(cityKu(c))}</option>`).join('')}</select>` : ''}
       <input list="dl_${x.c}" class="mhi" data-o="${i}" data-j="${j}" placeholder="ناڤێ هوتێلێ${multi ? ' – ' + esc(cityKu(x.c)) : ''}" value="${esc(x.h)}">
-      ${DS ? `<span class="ds"><label>👥 دەبل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mpi ${nqC(x, 'p')}" data-o="${i}" data-j="${j}" value="${esc(x.p)}"></label><label>👤 سینگل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mps ${nqC(x, 'ps')}" data-o="${i}" data-j="${j}" value="${esc(x.ps ?? '')}" placeholder="${esc(x.p || '')}"></label></span>` : `<input type="number" inputmode="decimal" class="mpi" data-o="${i}" data-j="${j}" placeholder="$" value="${esc(x.p)}" title="بهایێ ژورا دو کەسی (دەبل) – هەمی شەڤ؛ ئەگەر سینگل بیت: بهایێ ژورا سینگل">`}
+      ${DS ? `<span class="ds"><label>👥 دەبل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mpi ${nqC(x, 'p')}" data-o="${i}" data-j="${j}" value="${esc(x.p)}"></label><label>👤 سینگل – هەمی شەڤ $<input type="number" inputmode="decimal" class="mps ${nqC(x, 'ps')}" data-o="${i}" data-j="${j}" value="${esc(PSV(x))}"></label></span>` : `<input type="number" inputmode="decimal" class="mpi" data-o="${i}" data-j="${j}" placeholder="$" value="${esc(x.p)}" title="بهایێ ژورا دو کەسی (دەبل) – هەمی شەڤ؛ ئەگەر سینگل بیت: بهایێ ژورا سینگل">`}
       <input type="url" inputmode="url" class="mui" data-o="${i}" data-j="${j}" placeholder="🔗 لینکا هوتێلێ (ئینستاگرام، گووگل مەپ، سایت…) – دێ گەشتیار بینیت" value="${esc(x.u || '')}" style="${String(x.h || '').trim() && idxOf(d, x.h, x.c) < 0 ? '' : 'display:none'}">
       ${x.on != null && (SK.num(x.op) != null || SK.num(x.os) != null) ? `<div class="oh">بەرێ (${x.on} شەڤ): ${[SK.num(x.op) != null ? '👥 ' + mny(x.op) : '', SK.num(x.os) != null ? '👤 ' + mny(x.os) : ''].filter(Boolean).join(' · ')}</div>` : ''}
       ${o.s.length > 1 ? `<button class="btn sm ghost mx" data-delh="${i}:${j}" title="ژێبرن">×</button>` : ''}</div>`;
@@ -455,11 +459,12 @@ function mainM(d){
   $$('[data-sg]').forEach(el => el.onchange = () => { M.opts[+el.dataset.sg].sg = el.checked; outM(d); });
   $$('.mcs').forEach(el => el.onchange = () => { X(el).c = el.value; main(); });
   $$('.mps').forEach(el => el.oninput = () => { X(el).ps = el.value; X(el).pn = nd[0]; ndH(el); lkPut(X(el), 'ps'); outM(d); });
+  $$('.mps').forEach(el => el.addEventListener('change', () => { const z = X(el); if (SK.num(z.os) == null && SK.num(z.ps) != null && SK.num(z.ps) === SK.num(z.p)) z.ps = ''; el.value = PSV(z); }));
   $$('.mhi').forEach(el => el.oninput = () => { const x = X(el); x.h = el.value; const u = el.parentElement.querySelector('.mui'); if (u) u.style.display = (el.value.trim() && idxOf(d, el.value, x.c) < 0) ? '' : 'none'; outM(d); });
   $$('.mui').forEach(el => { el.oninput = () => { X(el).u = el.value; outM(d); }; el.onchange = () => { const c = cleanU(el.value); if (c && c !== el.value) { el.value = c; el.oninput(); } if (/\/aclk|doubleclick|googleadservices/i.test(el.value)) SK.toast('⚠️ ئەڤ لینکا ڕیکلاما گووگلێ یە، دبیت کار نەکەت – لینکا هوتێلێ ب خۆ دانە (ئینستاگرام، بووکینگ، گووگل مەپ)', 6000); }; });   // 05.12.2026: elle yazılan otelin linki
   // yazılan kısa ismi listedeki tam isimle değiştir (örn. "nur" → "Hotel Nur")
   $$('.mhi').forEach(el => el.onchange = () => { const x = X(el), i = idxOf(d, el.value, x.c); if (i >= 0 && d.list[i].n !== el.value) { el.value = d.list[i].n; el.oninput(); } });
-  $$('.mpi').forEach(el => el.oninput = () => { X(el).p = el.value; X(el).pn = nd[0]; ndH(el); lkPut(X(el), 'p'); const q = el.closest('.mh').querySelector('.mps'); if (q) q.placeholder = el.value; outM(d); });
+  $$('.mpi').forEach(el => el.oninput = () => { X(el).p = el.value; X(el).pn = nd[0]; ndH(el); lkPut(X(el), 'p'); const q = el.closest('.mh').querySelector('.mps'); if (q) q.value = PSV(X(el)); outM(d); });
   $$('.mpi, .mps').forEach(el => el.onchange = () => setTimeout(() => { if (gCur() && dest() && S.m && S.m[d.id] === M) lkDone(d); }, 250));
   $$('[data-addh]').forEach(b => b.onclick = () => { const o = M.opts[+b.dataset.addh], cs = d.cities || []; o.s.push(slot(cs[o.s.length % cs.length])); main(); });
   $$('[data-delh]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.delh.split(':').map(Number); M.opts[i].s.splice(j, 1); main(); });
