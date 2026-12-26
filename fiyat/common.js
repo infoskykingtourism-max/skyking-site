@@ -26,8 +26,14 @@
   SK.telTx = p => String(p || '').replace(/^964(\d{3})(\d{3})(\d{4})$/, '0$1 $2 $3');
   SK.tel = v => { let d = String(v || '').replace(/\D/g, '').replace(/^00/, ''); if (/^07\d{9}$/.test(d)) d = '964' + d.slice(1); else if (/^7\d{9}$/.test(d)) d = '964' + d; return d.length >= 11 && d.length <= 15 ? d : ''; };
   SK.uid = () => Math.random().toString(36).slice(2, 9);
+  /* 26.12.2026: Beyrut otellerinin tam adı: [kısa ad, İngilizce tam ad, Arapça tam ad]. Bu adlarda "Hotel" silinmez, altında Arapçası da yazılır */
+  SK.BEI = [["Caesars Park","Caesars Park Hotel","فندق سيزرز بارك"],["Le Marly","Le Marly Hotel","فندق لو مارلي"],["Orient Queen Homes","Orient Queen Homes Hotel","فندق أورينت كوين هومز"],["WH","WH Hotel Beirut","فندق دبليو إتش بيروت"],["Hildon","Hildon Hotel Beirut","فندق هيلدون بيروت"],["Plaza","Plaza Hotel Beirut","فندق بلازا بيروت"],["Vanda Boutique & Spa","Vanda Boutique Hotel & Spa","فندق فاندا بوتيك آند سبا"],["Madisson","Madisson Hotel","فندق ماديسون"],["The J Spa","The J Hotel & Spa","فندق ومنتجع جيه"],["Queens Suite","Queens Suite Hotel","فندق كوينز سويت"],["Gems","Gems Hotel","فندق جيمز"],["The Parisian","The Parisian Hotel","فندق باريزيان"],["Imperial Suites","Imperial Suites Hotel Beirut","فندق إمبريال سويتس بيروت"],["El Sheikh Suites","El Sheikh Suites Hotel","فندق الشيخ سويتس"],["Mediterranee","Mediterranee Hotel Beirut","فندق مديتراني بيروت"],["Princessa","Princessa Hotel","فندق برنسيسا"],["Reston","Reston Hotel","فندق ريستون"],["Bel Azur","Bel Azur Hotel & Beach Resort","فندق ومنتجع بيل أزور"],["Portaluna","Portaluna Hotel & Resort","فندق ومنتجع بورتالونا"],["Beverly Beach","Beverly Beach Hotel","فندق بيفرلي بيتش"],["Lancaster Raouche","Lancaster Hotel Raouche","فندق لانكستر الروشة"],["Crowne Plaza","Crowne Plaza Beirut by IHG","فندق كراون بلازا بيروت"],["Four Points by Sheraton","Four Points by Sheraton Le Verdun","فندق فور بوينتس باي شيراتون فردان"],["Warwick Palm Beach","Warwick Palm Beach Hotel","فندق وارويك بالم بيتش"],["Ramada Downtown","Ramada by Wyndham Downtown Beirut","فندق رمادا باي ويندام داون تاون بيروت"],["Raouche Arjaan by Rotana","Raouche Arjaan by Rotana Hotel","فندق روشة أرجان من روتانا"],["Coral Beach","Coral Beach Hotel & Resort Beirut","فندق ومنتجع كورال بيتش بيروت"],["Radisson Blu Martinez","Radisson Blu Martinez Hotel Beirut","فندق راديسون بلو مارتينيز بيروت"],["Gefinor Rotana","Gefinor Rotana Hotel","فندق جفينور روتانا"],["Radisson Blu Verdun","Radisson Blu Hotel Beirut Verdun","فندق راديسون بلو بيروت فردان"]];
+  const FULL = {}; SK.BEI.forEach(([, e, a]) => FULL[e.toLowerCase()] = [e, a]);
+  SK.arN = s => (FULL[String(s == null ? '' : s).trim().toLowerCase()] || [])[1] || '';
+  SK.hnH = s => { const a = SK.arN(s); return SK.esc(SK.hname(s)) + (a ? `<span dir="rtl" style="display:block;font-size:.86em;font-weight:600;opacity:.85;white-space:normal;line-height:1.35">${SK.esc(a)}</span>` : ''); };
+  SK.beiFull = h => { const x = SK.BEI.find(z => z[0].toLowerCase() === String(h.name || '').trim().toLowerCase()); if (x) { h.name = x[1]; h.site = x[1] + '|' + h.loc; } };
   // Otel adı: "Hotel/Otel" kelimesi çıkar, her kelimenin baş harfi büyük (yönetici nasıl yazarsa yazsın)
-  SK.hname = s => { const o = String(s == null ? '' : s).trim(); if (!o) return o;
+  SK.hname = s => { const o = String(s == null ? '' : s).trim(); if (!o) return o; if (FULL[o.toLowerCase()]) return FULL[o.toLowerCase()][0];
     let r = o.replace(/(^|[^\p{L}])(hotels?|hotell|otel|oteli|otelleri)(?=$|[^\p{L}])/giu, '$1').replace(/\s+/g, ' ')
       .replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\(\)/g, '').replace(/^[\s&|,.\-–]+|[\s&|,.\-–]+$/g, '').trim();
     if (!r) r = o;
@@ -633,7 +639,7 @@
     incl.forEach(t => { const w = mc.measureText(t).width + 58; if (cl.length && cw0 + w > incW) { chipL.push(cl); cl = []; cw0 = 0; } cl.push([t, w]); cw0 += w + 10; }); if (cl.length) chipL.push(cl);
     const pOff = pills.length ? 0 : 56;   // 07.12.2026: grupta başlık altındaki çipler kaldırıldı (bilgi başlıkta)
     const headH = Math.max(305, 200 - pOff + (chipL.length ? 34 + chipL.length * 50 : 0) + 40);
-    const rowH = 58, legH = 0, thH = 74;
+    const AR2 = rows.some(R => R.h && SK.arN(R.h.name)), rowH = AR2 ? 76 : 58, legH = 0, thH = 74;
     const cnT = ag ? '' : SK.carNote(P, lang), cnL = []; mc.font = `700 27px ${F}`;   // özel araba notu, satırlara bölünür
     if (cnT) { let l = ''; cnT.split(' ').forEach(w => { const q = l ? l + ' ' + w : w; if (l && mc.measureText(q).width > W - 80) { cnL.push(l); l = w; } else l = q; }); cnL.push(l); }
     const footH = 100 + (cnL.length ? cnL.length * 42 + 8 : 0);
@@ -668,7 +674,7 @@
     }
     x.direction = 'rtl'; x.textAlign = 'right';
     const defs = [
-      { k: 'no', w: 60 }, { k: 'hotel', w: 280 }, { k: 'loc', w: 290 },
+      { k: 'no', w: 60 }, { k: 'hotel', w: AR2 ? 345 : 280 }, { k: 'loc', w: AR2 ? 275 : 290 },
       { k: 'dbl', w: 150, i: 0, h: 'h_dbl' }, { k: 'sgl', w: 125, i: 1 }, { k: 'inf', w: 110, i: 2, h: 'h_inf' }, { k: 'c26', w: 125, i: 3, h: 'h_c26' }, { k: 'c612', w: 125, i: 4, h: 'h_c612' }
     ].filter(c => !Q.lab && (c.i == null || cols[c.i]));
     // Q.lab (sadece otel / elle gruplar, 03.12.2026): sütunlar [anahtar, değer sırası]
@@ -699,6 +705,8 @@
       defs.forEach(c => {
         x.textAlign = 'center'; x.direction = 'ltr';
         if (c.k === 'no') { x.fillStyle = dark ? '#fff' : '#33415c'; x.font = `500 20px ${F}`; x.fillText(String(idx + 1), c.c, y + rowH / 2); }
+        else if (c.k === 'hotel' && SK.arN(h.name)) { const ft = (t, z, yy, wt) => { do x.font = `${wt} ${z}px ${F}`; while (x.measureText(t).width > c.w - 14 && --z > 13); x.fillText(t, c.c, yy); };
+          x.fillStyle = dark ? '#fff' : NAVY; ft(SK.hname(h.name), 22, y + 25, 700); x.direction = 'rtl'; ft(SK.arN(h.name), 20, y + 54, 600); x.direction = 'ltr'; }
         else if (c.k === 'hotel') { x.fillStyle = dark ? '#fff' : NAVY; x.font = `700 22px ${F}`; x.fillText(fitT(x, h.name, c.w - 14), c.c, y + rowH / 2); }
         else if (c.k === 'loc') {
           const extra = [h.stars ? h.stars + ' ★' : '', (h.tags || []).includes('pool') ? SK.L(lang, 'pool') : '', (h.tags || []).includes('kitchen') ? SK.L(lang, 'kitchen') : ''].filter(Boolean).join(' · ');

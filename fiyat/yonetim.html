@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798281821"></script>
+<script src="common.js?v=1798282105"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -143,6 +143,8 @@ function start(){
     if (b) { const hs = SK.byPrice(b.hotels.filter(h => h.active !== false), h => SK.num(h.dbl)); hs.forEach((h, i) => { h.com = i === 0 ? 50 : i >= hs.length - 3 ? 150 : 100; });
       b.costs.com = 100; (b.rules||[]).forEach(r => { r.inf = { m: 'fixed', v: 51, tk: false }; r.c26 = { m: 'minus', v: 21, tk: false }; r.c612 = { m: 'minus', v: 21, tk: false }; }); }
     A._mig13 = 1; dirty = true; }
+  // (bir defalık) Beyrut otellerinin tam adları
+  if (!A._mig14) { const b = (A.dests||[]).find(d => d.id === 'beirut'); if (b) b.hotels.forEach(SK.beiFull); A._mig14 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);

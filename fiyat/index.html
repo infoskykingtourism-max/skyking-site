@@ -81,13 +81,13 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798281821"></script>
+<script src="common.js?v=1798282105"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
 const app = $('#app');
 // 26.12.2026: Beyrut – yönetimde ilk kayda kadar hazır dosyadan gelir (sonra şifreli veriden)
-const loadE = async c => { const E = await SK.loadEmp(c); if (!E.dests.some(d => d.id === 'beirut')) try { const r = await fetch('bey.json?v=2', { cache: 'no-cache' }); if (r.ok) E.dests.push(await r.json()); } catch (e) {} return E; };
+const loadE = async c => { const E = await SK.loadEmp(c); if (!E.dests.some(d => d.id === 'beirut')) try { const r = await fetch('bey.json?v=3', { cache: 'no-cache' }); if (r.ok) E.dests.push(await r.json()); } catch (e) {} return E; };
 let pub;
 // Çalışan verisi şifreli (emp.enc.json): çalışan kodu bu cihazda bir defa girilir, sonra sorulmaz
 async function gate(msg){
@@ -514,7 +514,7 @@ function out(){
     <div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>${L('ku','hotel')}</th><th>${L('ku','loc')}</th>${heads.map(([k]) => `<th>${L('ku',k,{ n: Q.P.nTxt ? Q.P.nTxt.ku : '' })}</th>`).join('')}<th title="کۆمیسیۆن">+</th></tr></thead>
     <tbody>${Q.rows.map((R,i) => { const h = R.h, isOpen = S.open === h.id;
       return `<tr class="b${h.band||1} ${R.changed?'edit':''}"><td>${i+1}</td>
-        <td class="l" dir="ltr"><b>${esc(SK.hname(h.name))}</b>${h.valid?`<br><small style="color:${/teyit/i.test(h.valid)?'#ffb4a2':'var(--mut)'}">${/teyit/i.test(h.valid)?'⚠️ ':''}${esc(h.valid)}</small>`:''}${R.changed?`<br><span class="chg">${chgTxt(R)}</span>`:''}</td>
+        <td class="l" dir="ltr"><b>${SK.hnH(h.name)}</b>${h.valid?`<br><small style="color:${/teyit/i.test(h.valid)?'#ffb4a2':'var(--mut)'}">${/teyit/i.test(h.valid)?'⚠️ ':''}${esc(h.valid)}</small>`:''}${R.changed?`<br><span class="chg">${chgTxt(R)}</span>`:''}</td>
         <td dir="ltr">${esc(h.loc)}${h.stars?' · '+h.stars+'★':''}</td>
         ${heads.map(([k,j]) => `<td><b>${t==null?'—':SK.money(R.v[j])}</b></td>`).join('')}
         <td><button class="plus ${isOpen?'on':''}" data-plus="${h.id}">${isOpen?'−':'+'}</button></td></tr>
