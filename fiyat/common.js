@@ -217,6 +217,11 @@
      Single             = komisyon + transfer single + pas + oda(single) × gece + bilet
      0-2 yaş            = sabit (+ bilet, seçiliyse) · 2-6 / 6-12 yaş = double − indirim veya sabit   */
   /* ov: bu teklif için çalışanın değiştirdiği masraflar {com, bus, trD, trS} (kaydedilmez, sadece linkte) */
+  /* 26.12.2026: Beyrut – transfer araç fiyatıdır: single hepsini öder, double ikiye bölünür, çocuk (2-12) varsa üçe bölünür.
+     Çocuğun payı double payından küçükse aradaki fark çocuk fiyatından otomatik düşer (Jounieh: 110/2 = 55, 110/3 = 37 → 18). Rafahia: Beyrut'ta 3 kişi +30 (60 → 90). */
+  SK.kidX = (dest, h) => { if (SK.num(h.kx) != null) return SK.num(h.kx); if (!dest || dest.id !== 'beirut') return 0;
+    const D = SK.num(h.trD), S = SK.num(h.trS); if (D == null || S == null) return 0;
+    return Math.max(0, D - Math.ceil((S + (/jounieh/i.test(h.loc || '') ? 0 : 30)) / 3)); };
   SK.calc = function (dest, rule, h, nights, ticket, ov) {
     const c = dest.costs || {}, n = +nights || 0, T = SK.TYPES[SK.viaOf(dest, rule.type)] || SK.TYPES.sirnak;
     h = SK.hotelFor(h, rule.type);
@@ -234,7 +239,7 @@
     const S = sgl == null ? null : com + trS + bus + sgl * n + t;
     const kid = (r, minusOk) => {
       if (!r || r.m === 'none' || D == null) return null;
-      if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0);
+      if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0) - SK.kidX(dest, h);
       return (SK.num(r.v) || 0) + (r.tk ? t : 0);
     };
     const v = [D, S, kid(rule.inf, false), kid(rule.c26, true), kid(rule.c612, true)];
@@ -328,7 +333,7 @@
         return {
           id: d.id, name: d.name, page: d.page,
           rules: (d.rules || []).map(r => ({ type: r.type, active: r.active, via: r.via, inf: r.inf, c26: r.c26, c612: r.c612 })),
-          hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({ id: h.id, name: SK.hname(h.name), loc: h.loc, stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '' })),
+          hotels: d.hotels.filter(h => h.active !== false && h.name).map(h => ({ id: h.id, name: SK.hname(h.name), loc: h.loc, stars: h.stars || 0, tags: h.tags || [], band: h.band || 1, site: h.site || '', ...(SK.kidX(d, h) ? { kx: SK.kidX(d, h) } : {}) })),
           pt
         };
       })
@@ -350,7 +355,7 @@
       const bus = T.useBus ? g('bus') : 0;
       const D = pr[0] == null ? null : pr[0] + g('com') + bus + (T.useTr ? g('trD') : 0) + t;
       const S = pr[1] == null ? null : pr[1] + g('com') + bus + (T.useTr ? g('trS') : 0) + t;
-      const kid = (r, minusOk) => { if (!r || r.m === 'none' || D == null) return null; if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0); return (SK.num(r.v) || 0) + (r.tk ? t : 0); };
+      const kid = (r, minusOk) => { if (!r || r.m === 'none' || D == null) return null; if (r.m === 'minus' && minusOk) return D - (SK.num(r.v) || 0) - SK.kidX(dest, h); return (SK.num(r.v) || 0) + (r.tk ? t : 0); };
       return { h, v: [D, S, kid(rule.inf, false), kid(rule.c26, true), kid(rule.c612, true)].map(ce) };
     }).filter(Boolean);
     rows = SK.byPrice(rows, R => R.v[0] != null ? R.v[0] : R.v[1]);

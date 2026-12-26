@@ -81,7 +81,7 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798279891"></script>
+<script src="common.js?v=1798281821"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
@@ -125,7 +125,7 @@ const ROOM = () => !!(SK.TYPES[S.y] || {}).roomOnly;
 let IM = null;
 const imOf = d => { if (!IM || IM.v !== pub.ver) IM = { v: pub.ver, d: {} }; return IM.d[d.id] = IM.d[d.id] || SK.istMan(d); };
 const IMX = d => !!SK.IMD[d.id];   // elle bölümü olan gruplar: İstanbul, Beyrut
-const pickD = id => { const a = SK.nui(S.d).def, b = SK.nui(id).def; S.d = id; S.o = {}; S.im = false; S.kd = 0; if (a !== b) S.n = b; main(); };
+const pickD = id => { const a = SK.nui(S.d).def, b = SK.nui(id).def; S.d = id; S.o = {}; S.im = false; if (a !== b) S.n = b; main(); };
 const IMCHIP = '✍️ ب دەستێ خۆ';
 /* 25.12.2026: gidiş / dönüş tarihi – isteğe bağlı, bilet girilen her grupta. Gidiş seçilince dönüş gün sayısına göre kendiliğinden gelir (değiştirilebilir). */
 const dtS = () => S.dt = S.dt || { a: '', b: '', own: false };
@@ -148,16 +148,7 @@ const MARD = () => S.y === 'mardin', marDef = () => { const c = (pub.dests.find(
 const MARMISS = 'بهایێ پاسا ماردینێ بنڤیسە';
 const marBox = () => MARD() ? `<label style="margin:12px 0 6px">🚌 بهایێ پاسێ دهۆک – ماردین بۆ ئێک کەسی، چوون و هاتن ($)</label><input id="mbus" type="number" inputmode="decimal" value="${esc(marV() ?? '')}" placeholder="0" style="background:#fff;color:#111;font-weight:700;text-align:center">` : '';
 const marWire = re => { if ($('#mbus')) $('#mbus').oninput = e => { const v = SK.num(e.target.value); S.mb = v; re(); }; };
-/* 26.12.2026: Beyrut transferi araç fiyatıdır (gidiş-dönüş): tek kişi hepsini öder, iki kişi ikiye böler, 2-12 yaş çocuk varsa ona da bölünür.
-   Rafahia listesi: Beyrut 1-2 kişi 60 / 3-4 kişi 90 · Jounieh 1-3 kişi 110 / 4 kişi 140 → araç = single transferi, büyük grupta +30 */
-const KDS = () => S.d === 'beirut', kdT = (car, jou, n) => Math.ceil((car + (n > (jou ? 3 : 2) ? 30 : 0)) / n);
-const kdO = () => { const o = Object.assign({}, S.o), all = S.o['*'] || {};
-  ((dest() || {}).hotels || []).forEach(h => { const car = SK.num(h.trS), j = /jounieh/i.test(h.loc || ''); if (car == null) return;
-    o[h.id] = Object.assign({}, all.trD == null ? { trD: kdT(car, j, 2 + S.kd) } : {}, all.trS == null ? { trS: kdT(car, j, 1 + S.kd) } : {}, S.o[h.id] || {}); });
-  return o; };
-const kdBox = () => KDS() ? `<label style="margin:12px 0 6px">👶 چەند زاروکێن 2-12 سالی د گەلن؟ <small class="mut">(ترانسفێر ل سەر هەمیان دهێتە دابەشکرن)</small></label><div class="chips">${[0, 1, 2].map(k => `<button type="button" class="chip ${k === (S.kd || 0) ? 'on' : ''}" data-kd="${k}" style="flex:1">${k ? k : 'بێ زاروک'}</button>`).join('')}</div>` : '';
-document.addEventListener('click', e => { const b = e.target.closest('[data-kd]'); if (b) { S.kd = +b.dataset.kd; main(); } });
-const ovO = () => KDS() && S.kd ? kdO() : MARD() && marV() != null ? Object.assign({}, S.o, { '*': Object.assign({}, S.o['*'] || {}, { bus: marV() }) }) : S.o;
+const ovO = () => MARD() && marV() != null ? Object.assign({}, S.o, { '*': Object.assign({}, S.o['*'] || {}, { bus: marV() }) }) : S.o;
 /* 25.12.2026: tek linkte birden fazla grup. G = gruplar; her birinin kendi formu (S) var, alttaki listeden birine basınca o açılır.
    "➕ grup ekle" → dolu grup üstte küçük kart olur, altında aynı form sıfırdan çıkar → gönder düğmesi hepsini tek linkte gönderir. */
 let G = [];
@@ -262,7 +253,7 @@ function main(){
     <div class="card"><div class="step"><i>3</i>چەند شەڤ؟</div>
       <div class="nights">${NU.list.map(n => `<button class="chip ${NU.hot.includes(n)?'hot':''} ${n===S.n?'on':''}" data-n="${n}">${SK.kuNum(n)}</button>`).join('')}</div>${NU.hot.length ? '<p class="mut" style="font-size:13px;margin:8px 0 0">🟢 شەڤێن کو پتریا جاران فڕۆکە هەیە</p>' : ''}</div>
     <div class="card"><div class="step"><i>4</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,S.n).ticketName,'ku'))} ب دانە ($)</div>
-      <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">${marBox()}${kdBox()}${dtBox()}</div>`}
+      <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">${marBox()}${dtBox()}</div>`}
     <div class="card" id="out"></div>
   </div>`;
   $$('[data-d]').forEach(b => b.onclick = () => { pickD(b.dataset.d); });
@@ -300,11 +291,11 @@ const cityKu = c => (SK.CITY[c] || {}).ku0 || c;
 /* 09.12.2026: fiyat dökümü – her otelin altında neyin eklendiği (otel + bilet + pas + transfer + komisyon) ve çocuk fiyatlarının nasıl çıktığı */
 const nf = v => { v = Math.round((+v || 0) * 100) / 100; return v.toLocaleString('en-US'); };
 const mny = v => `<bdi dir="ltr">${SK.money(v)}</bdi>`;
-const kidsH = (rule, D, t, tk) => { if (D == null) return '';
+const kidsH = (rule, D, t, tk, kx) => { if (D == null) return '';
   const out = [['inf', 'زاروک 0-2', false], ['c26', 'زاروک 2-6', true], ['c612', 'زاروک 6-12', true]].map(([k, lb, mOk]) => { const r = (rule || {})[k];
     if (!r || !r.m || r.m === 'none') return '';
     const v = SK.num(r.v) || 0;
-    if (r.m === 'minus' && mOk) return `<div class="eq">👶 ${lb}: <bdi dir="ltr">${nf(Math.ceil(D))} − ${nf(v)}</bdi> = <b>${mny(D - v)}</b> <small>(بهایێ مەزنی کێمی ${nf(v)})</small></div>`;
+    if (r.m === 'minus' && mOk) return `<div class="eq">👶 ${lb}: <bdi dir="ltr">${nf(Math.ceil(D))} − ${nf(v)}${kx ? ' − ' + nf(kx) : ''}</bdi> = <b>${mny(D - v - (kx || 0))}</b> <small>(بهایێ مەزنی کێمی ${nf(v)}${kx ? ' پلێت و ' + nf(kx) + ' ترانسفێر' : ''})</small></div>`;
     return `<div class="eq">👶 ${lb}: ${r.tk ? `<span dir="ltr">${nf(v)} + ${nf(t || 0)}</span> (${tk}) = ` : ''}<b>${mny(v + (r.tk ? (t || 0) : 0))}</b> <small>(بهایەکێ جێگیرە${r.tk ? ' + ' + tk : ''})</small></div>`; }).filter(Boolean);
   return out.length ? `<div class="kd">${out.join('')}</div>` : ''; };
 const brkH = (items, totLb, tot, kids) => `<div class="brk">${items.filter(Boolean).map(([lb, v]) => `<div class="ln"><span>${lb}</span><b dir="ltr">${v}</b></div>`).join('')}<div class="ln tot"><span>${totLb}</span><b dir="ltr">${tot}</b></div>${kids || ''}</div>`;
@@ -319,7 +310,7 @@ function blOf(d){ S.bl = S.bl || {}; const k = d.id + ':' + S.y; if (!SK.legOK(d
    S.lo[grup] = otobüs gidiş/dönüş fiyatları · S.ex[grup:gidiş] = transfer, transfer single, pas (gidiş/dönüş seçeneği yoksa) */
 const LX = d => { const o = (S.lo || {})[d.id]; return o && Object.keys(o).length ? Object.assign({}, d, { legs: Object.assign({}, SK.LEG_DEF, d.legs || {}, o) }) : d; };
 const exOf = d => { S.ex = S.ex || {}; const k = d.id + ':' + S.y; return S.ex[k] = S.ex[k] || {}; };
-const trDef = (d, sg) => d.base && !(SK.TYPES[S.y] || {}).useTr ? 0 : KDS() && S.kd ? kdT(SK.trM(d, true), false, (sg ? 1 : 2) + S.kd) : SK.trM(d, sg);
+const trDef = (d, sg) => d.base && !(SK.TYPES[S.y] || {}).useTr ? 0 : SK.trM(d, sg);
 const trOf = (d, sg) => { const e = exOf(d); if (!sg) return e.tr != null ? e.tr : trDef(d, false);
   return e.trS != null ? e.trS : (e.tr != null && trDef(d, true) === trDef(d, false) ? e.tr : trDef(d, true)); };
 const busOf = (d, bl, bc) => { if (bl === 'cc') return SK.num(bc && bc.p) || 0; if (bl && exOf(d).busT != null) return exOf(d).busT; if (bl) return SK.busM(LX(d), S.y, bl); if (MARD()) return marV() || 0; const e = exOf(d); return e.bus != null ? e.bus : SK.busM(d, S.y, null); };
@@ -369,7 +360,7 @@ function mainM(d){
       ${bl ? legBox(d, bl, nd) : ''}</div>
     <div class="card"><div class="step"><i>3</i>بهایێ ${esc(tx(SK.pkgAuto(d,S.y,nd[0],nd[1]).ticketName,'ku'))} ب دانە ($)</div>
       <input id="t" type="number" inputmode="decimal" class="big" placeholder="0" value="${esc(S.t)}">
-      ${marBox()}${kdBox()}${dtBox()}
+      ${marBox()}${dtBox()}
       <div class="mut" style="font-size:13px;margin:12px 0 4px">➕ ل سەر بهایێ هوتێلێ زێدە دبیت (بۆ ئێک کەسی $) – دشێی بگوهۆڕی:</div>
       <div class="row" style="gap:12px;flex-wrap:wrap">
         <label style="margin:0;display:flex;gap:6px;align-items:center">کۆمیسیۆن: ${multi ? 'بژاردا' : 'هوتێلا'} ئێکێ <input data-mc="a" type="number" inputmode="decimal" value="${esc(String(comD(d).a))}" style="width:80px"></label><label style="margin:0;display:flex;gap:6px;align-items:center">یێن دی <input data-mc="b" type="number" inputmode="decimal" value="${esc(String(comD(d).b))}" style="width:80px"></label>
@@ -500,11 +491,11 @@ function brkT(d, Q, R, t){
   return `<div class="brk">
     ${dbl != null ? eq('👥 ژورا دو نەفەری (بۆ ئێک کەسی)', [`${nf(dbl / 2 * n)} هوتێل <small class="mut" dir="ltr">(${nf(dbl)} ÷ 2 × ${n})</small>`, ...rest(trD)], R.v[0]) : ''}
     ${sgl != null ? eq('👤 سینگل', [`${nf(sgl * n)} هوتێل <small class="mut" dir="ltr">(${nf(sgl)} × ${n})</small>`, ...rest(trS)], R.v[1]) : ''}
-    ${t != null && R.v[0] != null ? kidsH(Q.rule, R.v[0], t, tk) : ''}</div>`;
+    ${t != null && R.v[0] != null ? kidsH(Q.rule, R.v[0], t, tk, SK.kidX(d, h)) : ''}</div>`;
 }
 function out(){
   const o = $('#out'), d = dest(), noM = MARD() && marV() == null, t = ROOM() ? 0 : noM ? null : SK.num(S.t);
-  const Q = SK.quote(d, S.y, S.n, t || 0, ovO()), { dt, err: dErr } = dtSync(S.n + 1, n => { S.n = n; }); Q.P.dt = dt; if (KDS()) Q.rows.forEach(R => { R.changed = !!S.o[R.h.id]; });
+  const Q = SK.quote(d, S.y, S.n, t || 0, ovO()), { dt, err: dErr } = dtSync(S.n + 1, n => { S.n = n; }); Q.P.dt = dt;
   const bad = !Q.rows.length ? 'بهایێن ڤی گروپی هێشتا نەهاتینە نڤیسین' : noM ? MARMISS : t == null ? 'بهایێ پلێتێ بنڤیسە' : '';
   const heads = Q.lab || [['dbl',0],['sgl',1],['inf',2],['c26',3],['c612',4]].filter(([k,i]) => Q.cols[i]);
   const TT = SK.TYPES[SK.viaOf(d, S.y)] || {};   // Erbil / otobüs: pas yok → pas kutusu görünmez
@@ -536,7 +527,7 @@ function out(){
   const setCom = () => { const R0 = Q.rows.find(R => R.h.id === S.open), base = Object.assign({}, R0.base, ROOM() && S.o['*'] && S.o['*'].com != null ? { com: S.o['*'].com } : {}), ov = {}, all = Object.assign({}, S.o['*'] || {});
     $$('[data-ck]').forEach(inp => { const k = inp.dataset.ck, v = SK.num(inp.value); if (v == null) return;
       if (k === 'com') { if (v !== base.com) ov.com = v; }
-      else if (KDS() && v === R0.cost[k]) return; else if (v !== base[k]) all[k] = v; else delete all[k]; });
+      else if (v !== base[k]) all[k] = v; else delete all[k]; });
     if (Object.keys(ov).length) S.o[S.open] = ov; else delete S.o[S.open];
     if (Object.keys(all).length) S.o['*'] = all; else delete S.o['*'];
     S.open = null; out(); };
