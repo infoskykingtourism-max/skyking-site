@@ -86,13 +86,15 @@
 (async function(){
 const {$,$$,esc,tx,L} = SK;
 const app = $('#app');
+// 26.12.2026: Beyrut – yönetimde ilk kayda kadar hazır dosyadan gelir (sonra şifreli veriden)
+const loadE = async c => { const E = await SK.loadEmp(c); if (!E.dests.some(d => d.id === 'beirut')) try { const r = await fetch('bey.json?v=2', { cache: 'no-cache' }); if (r.ok) E.dests.push(await r.json()); } catch (e) {} return E; };
 let pub;
 // Çalışan verisi şifreli (emp.enc.json): çalışan kodu bu cihazda bir defa girilir, sonra sorulmaz
 async function gate(msg){
   // 24.12.2026: kayıtlı kod sadece gerçekten yanlışsa silinir (internet hatasında silinmez); yönetici şifresi kayıtlı cihazda kod hiç sorulmaz
   let saved = SK.ls.get('sk_emp') || (SK.DEMO ? null : await SK.empFromAdmin());
   if (saved || SK.DEMO) for (let i = 0; i < 3; i++) {
-    try { pub = await SK.loadEmp(saved); return start(); } catch(e){
+    try { pub = await loadE(saved); return start(); } catch(e){
       if (SK.badKey(e)) { const c = await SK.empFromAdmin(); if (c && c !== saved) { saved = c; continue; } SK.ls.del('sk_emp'); break; }
       if (i === 2) { app.innerHTML = `<div class="card err">داتا نەهاتە بارکرن: ${esc(e.message)}</div>`; return; }
       await SK.sleep(1500);
@@ -100,7 +102,7 @@ async function gate(msg){
   app.innerHTML = `<div class="card" style="max-width:380px;margin:40px auto"><label>کۆدێ کارمەندی بنڤیسە</label><input id="pin" type="password" inputmode="numeric" class="big" autocomplete="off">
     <button class="btn" id="go" style="width:100%;justify-content:center;margin-top:12px">چوونە ژوور</button><p class="mut" id="pmsg" style="font-size:13px">${esc(msg||'')}</p></div>`;
   const go = async () => { const c = $('#pin').value.trim(); $('#pmsg').textContent = '...';
-    try { pub = await SK.loadEmp(c); SK.ls.set('sk_emp', c); start(); } catch(e){ $('#pmsg').textContent = SK.badKey(e) ? 'کۆد خەلەتە' : e.message; } };
+    try { pub = await loadE(c); SK.ls.set('sk_emp', c); start(); } catch(e){ $('#pmsg').textContent = SK.badKey(e) ? 'کۆد خەلەتە' : e.message; } };
   $('#go').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#pin') && $('#pin').focus(), 30);
 }
 $('#bAdm').onclick = () => { location.href = 'yonetim.html'; };
@@ -114,7 +116,7 @@ function start(){
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !pub || !S || SK.DEMO) return;
   if (Date.now() - (window._lv || 0) < 20000) return; window._lv = Date.now();
-  try { const n = await SK.loadEmp(SK.ls.get('sk_emp')); if (n.ver !== pub.ver) { pub = n; if (!pub.dests.some(d => d.id === S.d)) S.d = (pub.dests.find(x => x.id === 'istanbul') || pub.dests[0])?.id; main(); } } catch(e){}
+  try { const n = await loadE(SK.ls.get('sk_emp')); if (n.ver !== pub.ver) { pub = n; if (!pub.dests.some(d => d.id === S.d)) S.d = (pub.dests.find(x => x.id === 'istanbul') || pub.dests[0])?.id; main(); } } catch(e){}
 });
 const dest = () => pub.dests.find(d => d.id === S.d);
 
