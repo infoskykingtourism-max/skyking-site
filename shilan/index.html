@@ -116,7 +116,7 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
 <body>
 <header>
   <div class="hrow">
-    <img src="shilan-photo.jpg" alt="Dr. Shilan" style="border-radius:50%;object-fit:cover;border:2px solid #fff">
+    <img src="icon-192.png" alt="Dr. Shilan" style="border-radius:50%;object-fit:cover;border:2px solid #fff">
     <div class="htitle"><b>Dr. Shilan Fareeq Clinic</b><span>کلینیکا ددانان · مالتا، دهۆک</span></div>
     
   </div>
@@ -194,7 +194,7 @@ function keyGate(msg){var g=document.getElementById('keyGate');if(!g){g=document
  g.setAttribute('dir',DB.set.lang==='ku'?'rtl':'ltr');
  g.style.cssText='position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0b3b5e,#0d4f7c);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
  g.innerHTML='<div style="background:#fff;border-radius:18px;padding:26px 22px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)">'+
-  '<img src="shilan-photo.jpg" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #e8f3fb">'+
+  '<img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #e8f3fb">'+
   '<div style="font-weight:800;color:#0b3b5e;font-size:1.1rem;margin:10px 0 2px">Dr. Shilan Fareeq Clinic</div>'+
   '<div style="font-weight:800;font-size:1.05rem;margin:14px 0 6px">🔑 '+L3('کلیلا چوونەژوورێ','Access key','Erişim anahtarı')+'</div>'+
   '<div style="color:#5b6b78;font-size:.9rem;margin-bottom:14px">'+L3('بۆ جارا ئێکێ ل سەر ڤی ئامێری کلیلێ بنڤیسە. پشتی هنگێ پێدڤی نابیت.','Enter the key once on this device. You will not be asked again.','Bu cihazda bir kez anahtarı girin. Sonra bir daha sorulmaz.')+'</div>'+
@@ -1777,7 +1777,7 @@ function mKur(){
  if(KUR_ERR)h+='<div class="hint" style="color:var(--neg);margin-top:4px">'+esc(KUR_ERR)+'</div>';
  h+='<div style="margin-top:12px"><div class="fld"><div class="seg"><button type="button" class="'+(KF.mode==='r'?'on':'')+'" data-kx="mode" data-v="r">'+T('دێ دولاری وەرگرم','I will receive dollars','Dolar alacağım')+'</button><button type="button" class="'+(KF.mode==='g'?'on':'')+'" data-kx="mode" data-v="g">'+T('دێ دولاری دەم','I will give dollars','Dolar vereceğim')+'</button></div></div>'
   +'<div class="fld"><label>'+T('بڕ','Amount','Tutar')+'</label><input inputmode="decimal" data-kf="amt" value="'+esc(KF.amt)+'" placeholder="150" autocomplete="off" dir="ltr"></div>'
-  +'<div class="fld"><label>'+T('دراڤ','Currency','Para birimi')+'</label><div style="display:flex;gap:6px;align-items:center" dir="ltr"><select data-kf="from" style="flex:1">'+kurOpt(KF.from)+'</select><span>→</span><select data-kf="to" style="flex:1">'+kurOpt(KF.to)+'</select></div></div>'
+  +'<div class="fld"><label>'+T('دراڤ','Currency','Para birimi')+'</label><button type="button" class="btn" data-kx="swap" dir="ltr" style="width:100%;justify-content:center;text-align:center;font-weight:800;font-size:1.1rem;padding:12px"><span>'+AD(KF.from)+'</span> → <span>'+AD(KF.to)+'</span> <span style="margin-left:8px;opacity:.75">⇄</span></button><div class="seg" style="margin-top:8px">'+['usd','eur','tl'].map(function(c){return '<button type="button" class="'+((KF.from==='iqd'?KF.to:KF.from)===c?'on':'')+'" data-kx="fc" data-v="'+c+'">'+AD(c)+'</button>';}).join('')+'</div></div>'
   +'<div class="fld" id="kurRes">'+kurRes()+'</div></div>';
  var src=(KUR&&KUR.sources)||[];
  h+='<details style="margin-top:12px"><summary class="hint" style="cursor:pointer">'+T('ژێدەر و راستکرنا ب دەست','Sources and manual correction','Kaynaklar ve elle düzeltme')+'</summary><div class="hint" style="margin-top:6px;line-height:1.7" dir="ltr">'
@@ -1794,6 +1794,8 @@ try{formKur=window.formKur;}catch(e){}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-kx]');if(!b)return;ev.preventDefault();ev.stopPropagation();var a=b.dataset.kx;
  if(a==='reload'){kurLoad(true);draw();}
  else if(a==='mode'){KF.mode=b.dataset.v==='g'?'g':'r';draw();}
+ else if(a==='swap'){var kx=KF.from;KF.from=KF.to;KF.to=kx;draw();}
+ else if(a==='fc'){if(KF.from==='iqd')KF.to=b.dataset.v;else{KF.from=b.dataset.v;KF.to='iqd';}draw();}
  else if(a==='elsave'){var g=function(k){var e=document.querySelector('[data-kurel="'+k+'"]');return e?Math.round(parseFloat(String(e.value).replace(/,/g,''))):0;};
   var B=g('b'),S2=g('s'),er=document.getElementById('kurElErr');
   if(!(B>=50000&&S2>=50000)){if(er)er.textContent=T('بۆ 100$ کڕین و فرۆتنێ بنڤیسە (نموونە 168750).','Enter buy and sell for 100$ (e.g. 168750).','100$ için alış ve satışı yazın (örn. 168750).');return;}
@@ -2103,9 +2105,9 @@ function hero(){if(typeof S==='undefined'||S.view!=='home'||S.pat)return;var v=d
   if(x.t==='pay'&&x.d===td){var r=findTx(x.ref);c[(r&&r.cur)||'IQD']+= +x.amt||0;}});
  var got=[];if(c.IQD>0.4)got.push(fmt(c.IQD,'IQD'));if(c.USD>0.004)got.push(fmt(c.USD,'USD'));if(!got.length)got.push(fmt(0,'IQD'));
  var d=new Date();var h=document.createElement('div');h.className='hero';
- h.innerHTML='<div class="hh"><img src="shilan-photo.jpg" alt=""><div><div class="g1">'+greet()+'،</div><div class="g2">د. شیلان فەریق</div><div class="g3">'+DAYS[d.getDay()]+' · ⁦'+dshow(td)+'⁩</div></div></div>'
+ h.innerHTML='<div class="hh"><img src="icon-192.png" alt=""><div><div class="g1">'+greet()+'،</div><div class="g2">د. شیلان فەریق</div><div class="g3">'+DAYS[d.getDay()]+' · ⁦'+dshow(td)+'⁩</div></div></div>'
  +'<div class="hs"><button data-go="jiyan"><b>'+ap+'</b><span>ژڤانێن ئەڤرۆ</span></button><button data-go="ops"><b>'+tr+'</b><span>چارەسەریێن ئەڤرۆ</span></button><button data-go="ops"><b style="font-size:.86rem">'+got.join('<br>')+'</b><span>وەرگرتی ئەڤرۆ</span></button></div>';
- var pim=h.querySelector('.hh img');var ph=String(DB.set.photo||'');if(ph.indexOf('data:image/')===0)pim.src=ph;pim.style.cursor='pointer';pim.onclick=pickPhoto;
+ var pim=h.querySelector('.hh img');pim.style.background='#fff';/* 27.12.2026: fotoğraf yerine klinik logosu */
  v.insertBefore(h,v.firstChild);}
 function pickPhoto(){var f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);
  f.onchange=function(){var file=f.files&&f.files[0];f.remove();if(!file)return;var url=URL.createObjectURL(file),im=new Image();
