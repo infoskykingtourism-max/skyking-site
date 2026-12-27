@@ -82,13 +82,12 @@
 <div class="top"><h1>ئامادەکرنا بهایی بۆ کڕیاری</h1><span class="sp"></span><button class="btn sm ghost" id="bAdm" title="Kawar">⚙️</button></div>
 <div id="gTop"></div>
 <div class="wrap" id="app"><p class="mut center">...چاڤەڕێ بە</p></div>
-<script src="common.js?v=1798296307"></script>
+<script src="common.js?v=1798364100"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx,L} = SK;
 const app = $('#app');
-// 26.12.2026: Beyrut – yönetimde ilk kayda kadar hazır dosyadan gelir (sonra şifreli veriden)
-const loadE = async c => { const E = await SK.loadEmp(c); if (!E.dests.some(d => d.id === 'beirut')) try { const r = await fetch('bey.json?v=3', { cache: 'no-cache' }); if (r.ok) E.dests.push(await r.json()); } catch (e) {} return E; };
+const loadE = c => SK.loadEmp(c);
 let pub;
 // Çalışan verisi şifreli (emp.enc.json): çalışan kodu bu cihazda bir defa girilir, sonra sorulmaz
 async function gate(msg){

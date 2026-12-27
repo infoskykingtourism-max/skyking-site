@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798296307"></script>
+<script src="common.js?v=1798364100"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -145,6 +145,8 @@ function start(){
     A._mig13 = 1; dirty = true; }
   // (bir defalık) Beyrut otellerinin tam adları
   if (!A._mig14) { const b = (A.dests||[]).find(d => d.id === 'beirut'); if (b) b.hotels.forEach(SK.beiFull); A._mig14 = 1; dirty = true; }
+  // (bir defalık) 27.12.2026: Beyrut transferi bütün otellerde kişi başı 55, single 110
+  if (!A._mig15) { (A.dests||[]).forEach(SK.beiTr); A._mig15 = 1; dirty = true; }
   // Sadece otel – Yılbaşı seçeneği (bir defalık eklenir; komisyon normal 'sadece otel' gibi başlar)
   (A.dests||[]).forEach(d => { if (SK.isManual(d) || !(d.rules||[]).some(r => r.type === 'hotel') || d.rules.some(r => r.type === 'nyhotel')) return;
     const h = d.rules.find(r => r.type === 'hotel'), i = d.rules.indexOf(h);
@@ -297,7 +299,7 @@ function render(){
   <div class="sec card" ${SEASON?'hidden':''}><h2>🏨 ${esc(d.name.tr||'')} – oteller ve fiyatlar</h2>
     <div class="row" style="gap:14px;margin:0 0 12px;align-items:center"><b style="color:var(--gold)">Genel masraflar (kişi başı $):</b>
       ${[['bus','Pas'],['trD','Transfer'],['trS','Transfer single'],['com','Komisyon']].map(([k,l]) => `<label style="margin:0">${l} ${inp(`costs.${k}`,'number','','style="width:80px"')}</label>`).join('')}
-      <span class="mut" style="font-size:12px">– yeni eklenen otele gelir; pas ve transfer "✍️ elle" tekliflere de (onların komisyonu aşağıda)</span></div>
+      <span class="mut" style="font-size:12px">${TR ? `– yeni eklenen otele gelir; pas ve transfer "✍️ elle" tekliflere de (onların komisyonu aşağıda)` : `– <b>Transfer ve Transfer single buradan değişince listedeki bütün otellere yazılır</b> ("✍️ elle" tekliflere de). Tek bir oteli tablodan değiştirebilirsiniz.`}</span></div>
     <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik soru sormadan kendiliğinden kaydedilir ve çalışan sayfasına yansır. Müşteriye daha önce gönderilen linkler eski fiyatla kalır.</p>
     <datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>
     <div class="scroll"><table class="tbl"><thead>
@@ -364,7 +366,11 @@ function bind0(){
     if (el.type === 'number' && v === '') v = null;
     if (el.dataset.k === 'active' && el.dataset.t !== 'b') v = v === 'true';
     if (/\.(band|stars)$/.test(el.dataset.k)) v = +v;
-    set(D(), el.dataset.k, v); mark(); if (/\.(sgl|dbl|tpl)$/.test(el.dataset.k)) checkPrices();
+    set(D(), el.dataset.k, v);
+    // Beyrut: genel transfer değişince bütün oteller de değişir (27.12.2026)
+    const tk = D().id === 'beirut' && v != null && (el.dataset.k.match(/^costs\.(trD|trS)$/) || [])[1];
+    if (tk) { D().hotels.forEach(h => h[tk] = v); $$('[data-k^="hotels."]').forEach(x => { if (x.dataset.k.endsWith('.' + tk) && !x.dataset.k.includes('.ny.')) x.value = v; }); }
+    mark(); if (/\.(sgl|dbl|tpl)$/.test(el.dataset.k)) checkPrices();
     if (/^hotels\.\d+\.active$/.test(el.dataset.k)) return render();
     if (el.tagName === 'SELECT' && el.type === 'select-one' && e_render(el)) render();
   });

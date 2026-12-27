@@ -224,10 +224,10 @@
      0-2 yaş            = sabit (+ bilet, seçiliyse) · 2-6 / 6-12 yaş = double − indirim veya sabit   */
   /* ov: bu teklif için çalışanın değiştirdiği masraflar {com, bus, trD, trS} (kaydedilmez, sadece linkte) */
   /* 26.12.2026: Beyrut – transfer araç fiyatıdır: single hepsini öder, double ikiye bölünür, çocuk (2-12) varsa üçe bölünür.
-     Çocuğun payı double payından küçükse aradaki fark çocuk fiyatından otomatik düşer (Jounieh: 110/2 = 55, 110/3 = 37 → 18). Rafahia: Beyrut'ta 3 kişi +30 (60 → 90). */
+     Çocuğun payı double payından küçükse aradaki fark çocuk fiyatından otomatik düşer (110/2 = 55, 110/3 = 37 → 18). 27.12.2026: bütün Beyrut otellerinde aynı (55 / 110). */
   SK.kidX = (dest, h) => { if (SK.num(h.kx) != null) return SK.num(h.kx); if (!dest || dest.id !== 'beirut') return 0;
     const D = SK.num(h.trD), S = SK.num(h.trS); if (D == null || S == null) return 0;
-    return Math.max(0, D - Math.ceil((S + (/jounieh/i.test(h.loc || '') ? 0 : 30)) / 3)); };
+    return Math.max(0, D - Math.ceil(S / 3)); };
   SK.calc = function (dest, rule, h, nights, ticket, ov) {
     const c = dest.costs || {}, n = +nights || 0, T = SK.TYPES[SK.viaOf(dest, rule.type)] || SK.TYPES.sirnak;
     h = SK.hotelFor(h, rule.type);
@@ -504,7 +504,11 @@
   const noMP = E => { if (!E || E.ver !== 'ajgy') return E; const ok = n => !/^marmara palace$/i.test(String(n || '').trim());
     (E.dests || []).forEach(d => { if (d.hotels) d.hotels = d.hotels.filter(h => ok(h.name)); if (d.list) d.list = d.list.filter(x => ok(x.n)); });
     E.ver = 'b17w'; return E; };
-  SK.loadEmp = async function (code) { return SK.withMar(noMP(await loadEmp0(code))); };
+  // 27.12.2026: Beyrut transferi bütün otellerde 55 / single 110. Yönetim sayfası açılınca kalıcı yazılır (_mig15); o zamana kadar
+  // sadece 'b4fu' sürümünde burada düzeltilir (müşteri karşılığı: hist/b4fv.json). Yeni sürümlerde bu kod hiçbir şey yapmaz.
+  SK.beiTr = d => { if (!d || d.id !== 'beirut') return; d.costs = Object.assign({}, d.costs, { trD: 55, trS: 110 }); (d.hotels || []).forEach(h => { h.trD = 55; h.trS = 110; }); };
+  const beiFix = E => { if (E && E.ver === 'b4fu') { (E.dests || []).forEach(SK.beiTr); E.ver = 'b4fv'; } return E; };
+  SK.loadEmp = async function (code) { return SK.withMar(beiFix(noMP(await loadEmp0(code)))); };
   const loadEmp0 = async function (code) {
     if (SK.DEMO) return SK.buildEmp(SK.DEMO.admin);
     const g = await SK.ghRaw(SK.CFG.empUrl); if (g) return SK.decrypt(g, code);
