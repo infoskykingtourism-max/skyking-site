@@ -49,11 +49,13 @@ function birlestir(ad,tx,set){
   var S={};var o=[];all.forEach(function(x){if(!x)return;if(x.i==='_set')S=x.set;else o.push(x);});
   return {tx:o,set:S};
 }
-/* Doktorların kaydı: yalnız OKUNUR ve yalnız iş/para/randevu gider. Telefon, reçete, sağlık bilgisi ve özel notlar gönderilmez. */
-var IZIN={treat:['pat','treat','total','paid','cur'],pay:['ref','amt','cur'],labpay:['lab','amt','cur'],suppay:['sup','amt','cur'],exp:['desc','amt','cur'],jexp:['desc','amt','cur'],salary:['desc','amt','cur'],appt:['pat','time','done']};
-function suz(tx){return (tx||[]).filter(function(x){return !x.del&&IZIN[x.t];}).map(function(x){var o={i:x.i,t:x.t,d:x.d,u:x.u};IZIN[x.t].forEach(function(k){if(x[k]!==undefined)o[k]=x[k];});return o;});}
+/* Şilan'ın kaydı: yalnız OKUNUR. İşler, para, laboratuvar, mektep, randevu ve ayarlar gider.
+   Telefon, not, reçete, alerji/hastalık bilgisi, hatırlatma ve eski hâller (içinde telefon olabilir) GİTMEZ. */
+var GITMEZ_TUR=['rx','pmed','note','rem'],GITMEZ=['ph','note','al','other','by','pv','h','photo'],GITMEZ_AYAR=['syncKey','empPhoto','photo','wa'];
+function suz(tx){return (tx||[]).filter(function(x){return x&&(!x.del||x.t==='reg')&&GITMEZ_TUR.indexOf(x.t)<0;}).map(function(x){var o={};Object.keys(x).forEach(function(k){if(GITMEZ.indexOf(k)<0)o[k]=x[k];});return o;});}
+function ayar(s){var o={};Object.keys(s||{}).forEach(function(k){if(GITMEZ_AYAR.indexOf(k)<0)o[k]=s[k];});return o;}
 function shilanOku(k){try{var j=JSON.parse(UrlFetchApp.fetch(SHILAN_URL+'?key='+encodeURIComponent(k),{muteHttpExceptions:true}).getContentText());return j&&Array.isArray(j.tx)?j:null;}catch(e){return null;}}
-function doktorlar(){var o={},k=P.getProperty('SHILAN_KEY'),j=k?shilanOku(k):null;if(j)o.shilan={tx:suz(j.tx)};return o;}
+function doktorlar(){var o={},k=P.getProperty('SHILAN_KEY'),j=k?shilanOku(k):null;if(j)o.shilan={tx:suz(j.tx),set:ayar(j.set)};return o;}
 /* Günlük yedek: her sekmenin gizli kopyası "Yedek tarih ad", son 14 gün. (Drive'ın tamamına izin istememek için ayrı dosya açmaz.) */
 function yedek(){
   var s=SpreadsheetApp.openById(P.getProperty('SHEET')),g=Utilities.formatDate(new Date(),'Asia/Baghdad','yyyy-MM-dd'),es=Utilities.formatDate(new Date(Date.now()-14*864e5),'Asia/Baghdad','yyyy-MM-dd');
