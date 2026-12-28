@@ -1,5 +1,5 @@
 /* Dr. Mahdi: sayfa ağdan, internet yoksa önbellekten açılır. Google istekleri önbelleğe girmez. */
-const CACHE='mahdi-v2';
+const CACHE='mahdi-v3';
 const SHELL=['./','index.html','app.js','lang.js','style.css','manifest.webmanifest','dr.jpg','o2.jpg','icon-192.png','icon-512.png','icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mahdi-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
