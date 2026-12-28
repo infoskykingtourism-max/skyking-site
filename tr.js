@@ -23,6 +23,7 @@ demo:'Bu örnektir: adlar ve rakamlar gerçek değil.',clr:'Örneği sil ve baş
 receipt:'Makbuz',rTitle:'Ödeme makbuzu',dear:'Sayın',tot:'Genel toplam',thanks:'Geldiğiniz için teşekkür ederiz.',direct:'Hastanın WhatsApp’ı',share:'PDF gönder',
 eName:'Adı yaz.',eAmt:'Tutarı yaz.',eOver:'Kalan borçtan fazla: ',eEq:'Karşılığını yaz.',eSame:'İki yer aynı.',
 sync:'Bağlı',off:'Sadece bu cihazda',hist:'Ödemeler',exps:'Bu işin masrafları',debtL:'Hasta borçları',all:'Hepsi',
+noLink:'Henüz bağlanmadı',wName:'Adını yaz',
 ent:'Kulak burun boğaz doktoru',women:'Kadın doktoru',sonar:'Sonar (ultrason)',nurse:'Hemşire',lab:'Laboratuvar',other:'Çalışan',
 addU:'Çalışan ekle',uKey:'Anahtarı',sendK:'WhatsApp ile gönder',newKey:'Yeni anahtar',copy:'Kopyala',team:'Klinik ekibi',site:'Site',myName:'Adım'};
 var TRG=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
