@@ -2508,5 +2508,10 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 var _r=window.render;window.render=function(){_r();var view=document.getElementById('view');if((S.view==='log'||S.view==='daily')&&view&&!view.querySelector('[data-sx6="open"]')){var b=document.createElement('button');b.type='button';b.className='btn pri';b.dataset.sx6='open';b.style.cssText='width:100%;margin-bottom:10px';b.textContent='⏪ '+L('بزڤڕە بۆ دەمەکێ','Go back to a time','Saate geri dön');var ph=view.querySelector('.phead');if(ph&&ph.parentNode===view)view.insertBefore(b,ph.nextSibling);else view.insertBefore(b,view.firstChild);}};render=window.render;render();
 })();
 </script>
+<style id="v132">/* v132: bilgisayarda ortalı ve toplu; telefonda değişiklik yok */
+@media screen and (min-width:900px){main{max-width:1100px!important;margin-inline:auto!important}
+.hrow{max-width:1100px;margin-inline:auto}
+.hkgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.hkgrid .hk.wide{grid-column:span 2!important}
+nav.tabs{padding-inline:max(12px,calc(50vw - 550px))!important}}</style>
 </body>
 </html>
