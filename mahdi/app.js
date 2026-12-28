@@ -1,6 +1,6 @@
 'use strict';
 /* کلینیکێن مالتایێ — Dr. Mahdi. Kodda anahtar ve gerçek veri YOK. Sunucu adresi API; boşsa veri yalnız bu cihazda durur. */
-const API='';
+const API='https://script.google.com/macros/s/AKfycby8xH0AQWXKBOuRop4PjufVMuAGIk5DlfPf18i7bdCg4nfjJP3x864E86KrgfBqPFM_NQ/exec';
 const LS='mahdi_db_v1',KLS='mahdi_key',DLS='mahdi_draft',DOCLS='mahdi_docs';
 const $=s=>document.querySelector(s);
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
