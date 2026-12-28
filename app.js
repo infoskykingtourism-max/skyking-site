@@ -137,6 +137,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){S.q=el.v
  F[el.dataset.f]=el.value;
  if(F.ty==='op'&&el.dataset.f==='pat'&&!F.ph){const o=live(DB.tx).find(y=>y.pat===el.value&&y.ph);if(o){F.ph=o.ph;const p=$('#f_ph');if(p)p.value=o.ph;}}
  liveF();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').firstChild)shut();});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gateF')return gateTry();if(e.target.id==='uF'){const n=$('#un').value.trim();if(n&&Date.now()-busy>1500){busy=Date.now();unitCall({name:n,role:$('#ur').value});}return;}if(!F||Date.now()-busy<1500)return;const x=F.id?DB.tx.find(y=>y.i===F.id):null,f=FORMS[F.ty],r=f.out(x),er=f.err(r);if(er){$('.err').textContent=er;return;}busy=Date.now();dropD();shut();put(r);});
 
 /* ---------- görünümler ---------- */
@@ -158,7 +159,7 @@ const srt=(a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.cr||0)-(a.cr||0);
 function dayList(l,row){if(!l.length)return '<div class="empty">'+t('none')+'</div>';let d='',h='';l.sort(srt).slice(0,400).forEach(x=>{if(x.d!==d){d=x.d;h+='<div class="day"><span>'+dayT(d)+'</span></div>';}h+=row(x);});return h;}
 const V={
 home(){const c=calc(DB.tx),m=today().slice(0,7),pm=calc(DB.tx,m+'-01',m+'-31'),d=myDebt(c),td=today();const due=live(DB.tx,'rem').filter(x=>!x.done&&x.d<=td),ap=live(DB.tx,'appt').filter(x=>!x.done&&x.d===td).sort((a,b)=>a.time<b.time?-1:1),pe=live(DB.tx,'op').filter(x=>!x.st);
- return '<div class="two">'+kpi('profit',pm.prof,'goRep','','<span class="sm" style="opacity:.8">'+t('month')+'</span>'+(has(c.pend)?'<small>⏳ '+M2(c.pend)+'</small>':''))+kpi('cash',c.cash,'goAcc','',has(c.pcash)?'<small>⏳ '+M2(c.pcash)+'</small>':'')+kpi('owe',c.owe,'goOwe','n')+kpi('mine',d.m,'goAcc','n')+'</div>'+
+ return '<div class="two kpis">'+kpi('profit',pm.prof,'goRep','','<span class="sm" style="opacity:.8">'+t('month')+'</span>'+(has(c.pend)?'<small>⏳ '+M2(c.pend)+'</small>':''))+kpi('cash',c.cash,'goAcc','',has(c.pcash)?'<small>⏳ '+M2(c.pcash)+'</small>':'')+kpi('owe',c.owe,'goOwe','n')+kpi('mine',d.m,'goAcc','n')+'</div>'+
  '<div class="act"><button class="btn p" data-a="new" data-v="op">'+I('plus')+t('newOp')+'</button><button class="btn" data-a="pickPay">'+I('inn')+t('payIn')+'</button><button class="btn" data-a="new" data-v="exp">'+I('out')+t('newExp')+'</button></div>'+
  (due.length?'<div class="card" style="border-color:#EBC9C5"><h2 class="neg">'+t('rems')+'</h2>'+due.map(rowRem).join('')+'</div>':'')+
  '<div class="cols"><div>'+(ap.length?'<div class="card"><h2>'+t('appt')+' · '+t('today')+'</h2>'+ap.map(rowAp).join('')+'</div>':'')+(ME?'':docCard('shilan'))+(pe.length?'<div class="day"><span>⏳ '+t('pend')+'</span></div>'+pe.sort(srt).map(rowOp).join(''):'')+'</div><div>'+dayList(live(DB.tx).filter(x=>MT.includes(x.t)&&x.d===td),rowTx)+'</div></div>';},
