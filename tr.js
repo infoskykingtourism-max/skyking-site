@@ -24,7 +24,7 @@ receipt:'Makbuz',rTitle:'Ödeme makbuzu',dear:'Sayın',tot:'Genel toplam',thanks
 eName:'Adı yaz.',eAmt:'Tutarı yaz.',eOver:'Kalan borçtan fazla: ',eEq:'Karşılığını yaz.',eSame:'İki yer aynı.',
 sync:'Bağlı',off:'Sadece bu cihazda',hist:'Ödemeler',exps:'Bu işin masrafları',debtL:'Hasta borçları',all:'Hepsi',
 back:'Geri',log:'Günlük',again:'Bir daha bas',sentOk:'Gönderildi ✓',failS:'Gönderilmedi',prep:'Hazırlanıyor…',ready:'PDF hazır',send:'Gönder',ret:'Para iadesi',eRet:'Alınan paradan fazla: ',ddone:'Bitiş tarihi',zeroA:'Borcu olmayanlar',theyT:'Onlarda param',nw:'Yeni',chg:'Değişti',later:'Sonradan değişmiş, geri alınamaz',hasTx:'İşlemleri var, silinemez',
-link1:'Sadece bir kez bağla',
+link1:'Dr. Şilan’ın programından bağlanır',link2:'Onun programını aç → Ayarlar → “Malta kliniklerine bağla”',
 noLink:'Henüz bağlanmadı',wName:'Adını yaz',
 ent:'Kulak burun boğaz doktoru',women:'Kadın doktoru',sonar:'Sonar (ultrason)',nurse:'Hemşire',lab:'Laboratuvar',other:'Çalışan',
 addU:'Çalışan ekle',uKey:'Anahtarı',sendK:'WhatsApp ile gönder',newKey:'Yeni anahtar',copy:'Kopyala',team:'Klinik ekibi',site:'Site',myName:'Adım'};

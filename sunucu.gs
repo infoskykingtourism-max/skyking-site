@@ -17,8 +17,9 @@ function doPost(e){
   var q;try{q=JSON.parse(e.postData.contents);}catch(x){return out({bad:1});}
   var k=String(q.key||'').toUpperCase(),own=!!P.getProperty('KEY_OWNER')&&k===P.getProperty('KEY_OWNER'),U=ekip(),me=null;
   if(!own)Object.keys(U).forEach(function(i){if(k&&U[i].key===k)me=i;});
+  /* Dr. Şilan kendi programından bağlar / keser: anahtar onun sunucusunda geçerliyse kabul edilir */
+  if(q.op==='shilan'){var a=String(q.k||'').trim();if(!a||!shilanOku(a)){Utilities.sleep(1500);return out({ok:false});}if(q.off)P.deleteProperty('SHILAN_KEY');else P.setProperty('SHILAN_KEY',a);return out({ok:true});}
   if(!own&&!me){Utilities.sleep(1500);return out({bad:1});}
-  if(own&&q.op==='link'){var a=String(q.k||'').trim(),j=a?shilanOku(a):null;if(j)P.setProperty('SHILAN_KEY',a);return out({ok:!!j});}
   var L=LockService.getScriptLock();L.waitLock(25000);var r;
   try{
     U=ekip();
