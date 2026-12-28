@@ -1,0 +1,28 @@
+/* GEÇİCİ Türkçe: iş bitince bu dosya silinir, index.html ve sw.js'den satırı çıkarılır; başka bir şey değişmez. */
+var TR={
+home:'Ana Sayfa',ops:'İşler',appt:'Randevular',acc:'Hesaplar',docs:'Doktorlar',rep:'Rapor',notes:'Notlar',rems:'Hatırlatmalar',set:'Ayarlar',more:'Daha fazla',
+profit:'Kâr',cash:'Kasa',pend:'Bekleyen',newOp:'Yeni İş',payIn:'Para Al',exp:'Masraf',newExp:'Yeni Masraf',
+pat:'Hasta adı',ph:'Telefon numarası',job:'İş / Ameliyat',price:'Toplam fiyat',date:'Tarih',note:'Not',
+got:'Alınan para, nereye girdi',paidP:'Verilen para, nereden çıktı',left:'Kalan',paid:'Ödenen',full:'Tamamı ödendi',
+usd:'Dolar',iqd:'Dinar',eqU:'Dolar karşılığı',eqI:'Dinar karşılığı',
+save:'Kaydet',cancel:'İptal',del:'Sil',edit:'Düzenle',undo:'Geri al',sure:'Emin misin?',close:'Kapat',
+saved:'Kaydedildi ✓',deleted:'Silindi',undone:'Geri alındı',none:'Henüz bir şey yok',search:'Ara…',
+effect:'Ne değişecek',before:'Şimdi',after:'Sonra',
+owe:'Hasta borçları',patDebt:'Hastanın borcu',mine:'Benim borçlarım',they:'Bana borçlu',me:'Ben borçluyum',zero:'Borç yok',
+comp:'Şirket / Tedarikçi',person:'Kişi',newAcc:'Yeni Hesap',name:'Ad',kind:'Tür',
+buy:'Borçla alış',give:'Para verdim',take:'Para aldım',what:'Ne için?',amt:'Tutar',open:'Başlangıç bakiyesi',
+move:'Transfer / Para bozma',from:'Nereden',to:'Nereye',outA:'Çıkan tutar',inA:'Giren tutar',place:'Yer',
+setCash:'Kasa sayımı',real:'Şu an gerçekte ne kadar var',kasa:'Kasa',status:'Durum',done:'Bitti',isDone:'İş bitti',
+today:'Bugün',yest:'Dün',month:'Bu ay',pick:'Tarih seç',
+work:'Yapılan işlerin değeri',coll:'Alınan para',cnt:'İş sayısı',buys:'Alışlar',print:'Yazdır / PDF',
+ro:'Sadece bakılır, değiştirilemez',dent:'Diş doktoru',soon:'Sonra eklenecek',pharm:'Eczane',link:'Bağla',owner:'Klinik sahibi',
+patients:'Hastalar',time:'Saat',newAppt:'Yeni Randevu',newNote:'Yeni Not',newRem:'Yeni Hatırlatma',text:'Yaz',mk:'İşe çevir',did:'Yapıldı',
+lang:'Dil',key:'Giriş anahtarı',enter:'Giriş',badKey:'Anahtar yanlış',noNet:'İnternet yok, tekrar dene',keyOnce:'Bu cihazda anahtarı bir kez yaz.',
+clinic:'Klinik adı',places:'Para yerleri',addPlace:'Yeni yer',backup:'Veri yedeği',dl:'İndir',ul:'Geri yükle',trash:'Silinenler',restore:'Geri getir',
+demo:'Bu örnektir: adlar ve rakamlar gerçek değil.',clr:'Örneği sil ve başla',
+receipt:'Makbuz',rTitle:'Ödeme makbuzu',dear:'Sayın',tot:'Genel toplam',thanks:'Geldiğiniz için teşekkür ederiz.',direct:'Hastanın WhatsApp’ı',share:'PDF gönder',
+eName:'Adı yaz.',eAmt:'Tutarı yaz.',eOver:'Kalan borçtan fazla: ',eEq:'Karşılığını yaz.',eSame:'İki yer aynı.',
+sync:'Bağlı',off:'Sadece bu cihazda',hist:'Ödemeler',exps:'Bu işin masrafları',debtL:'Hasta borçları',all:'Hepsi',
+ent:'Kulak burun boğaz doktoru',women:'Kadın doktoru',sonar:'Sonar (ultrason)',nurse:'Hemşire',lab:'Laboratuvar',other:'Çalışan',
+addU:'Çalışan ekle',uKey:'Anahtarı',sendK:'WhatsApp ile gönder',newKey:'Yeni anahtar',copy:'Kopyala',team:'Klinik ekibi',site:'Site',myName:'Adım'};
+var TRG=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
