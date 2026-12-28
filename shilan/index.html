@@ -2,7 +2,8 @@
 <html lang="ku" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>*{touch-action:pan-x pan-y}</style><script>/* v131: çift dokununca / iki parmakla / kutuya basınca sayfa yakınlaşmaz */["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault();},{passive:false});</script>
 <meta name="theme-color" content="#0b3b5e">
 <title>Dr. Shilan Fareeq Clinic</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -112,12 +113,13 @@ table.rep tr.tot td{font-weight:800;background:var(--sky2)}
 @keyframes spin{to{transform:rotate(360deg)}}.spinning{display:inline-block;animation:spin .8s linear infinite}
 </style>
 <style>/* form açıkken bildirim üstte: Kaydet düğmesinin üstüne gelip 'Geri al'a bastırmasın */body:has(#modalBg) #toast .toast{bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important}</style>
+<style id="v131">#hdt{font-style:normal;white-space:nowrap}.hero .hs{margin-top:0!important}input,select,textarea{font-size:16px!important}</style>
 </head>
 <body>
 <header>
   <div class="hrow">
     <img src="icon-192.png" alt="Dr. Shilan" style="border-radius:50%;object-fit:cover;border:2px solid #fff">
-    <div class="htitle"><b>Dr. Shilan Fareeq Clinic</b><span>کلینیکا ددانان · مالتا، دهۆک</span></div>
+    <div class="htitle"><b>Dr. Shilan Fareeq Clinic</b><span>کلینیکا ددانان · مالتا، دهۆک <i id="hdt"></i></span></div>
     
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -2104,10 +2106,8 @@ function hero(){if(typeof S==='undefined'||S.view!=='home'||S.pat)return;var v=d
  DB.tx.forEach(function(x){if(x.del)return;if(x.t==='appt'&&x.d===td)ap++;if(x.t==='treat'&&x.d===td){tr++;c[x.cur||'IQD']+= +x.paid||0;}
   if(x.t==='pay'&&x.d===td){var r=findTx(x.ref);c[(r&&r.cur)||'IQD']+= +x.amt||0;}});
  var got=[];if(c.IQD>0.4)got.push(fmt(c.IQD,'IQD'));if(c.USD>0.004)got.push(fmt(c.USD,'USD'));if(!got.length)got.push(fmt(0,'IQD'));
- var d=new Date();var h=document.createElement('div');h.className='hero';
- h.innerHTML='<div class="hh"><img src="icon-192.png" alt=""><div><div class="g1">'+greet()+'،</div><div class="g2">د. شیلان فەریق</div><div class="g3">'+DAYS[d.getDay()]+' · ⁦'+dshow(td)+'⁩</div></div></div>'
- +'<div class="hs"><button data-go="jiyan"><b>'+ap+'</b><span>ژڤانێن ئەڤرۆ</span></button><button data-go="ops"><b>'+tr+'</b><span>چارەسەریێن ئەڤرۆ</span></button><button data-go="ops"><b style="font-size:.86rem">'+got.join('<br>')+'</b><span>وەرگرتی ئەڤرۆ</span></button></div>';
- var pim=h.querySelector('.hh img');pim.style.background='#fff';/* 27.12.2026: fotoğraf yerine klinik logosu */
+ var h=document.createElement('div');h.className='hero';
+ h.innerHTML='<div class="hs"><button data-go="jiyan"><b>'+ap+'</b><span>ژڤانێن ئەڤرۆ</span></button><button data-go="ops"><b>'+tr+'</b><span>چارەسەریێن ئەڤرۆ</span></button><button data-go="ops"><b style="font-size:.86rem">'+got.join('<br>')+'</b><span>وەرگرتی ئەڤرۆ</span></button></div>';
  v.insertBefore(h,v.firstChild);}
 function pickPhoto(){var f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);
  f.onchange=function(){var file=f.files&&f.files[0];f.remove();if(!file)return;var url=URL.createObjectURL(file),im=new Image();
@@ -2116,7 +2116,10 @@ function pickPhoto(){var f=document.createElement('input');f.type='file';f.accep
   im.src=url;};
  f.click();}
 function logo(){var im=document.querySelector('header .hrow img');if(im&&im.getAttribute('src')!=='icon-192.png'){im.setAttribute('src','icon-192.png');im.style.borderRadius='50%';}}
-var q=false;function run(){q=false;logo();hero();}
+/* v131: gün ve tarih üst başlıkta; karşılama kartında logo, ad ve tarih yok */
+function hdate(){var e=document.getElementById('hdt');if(!e)return;var tx='– '+DAYS[new Date().getDay()]+' · \u2066'+dshow(today())+'\u2069';if(e.textContent!==tx)e.textContent=tx;}
+setInterval(hdate,60000);document.addEventListener('visibilitychange',hdate);
+var q=false;function run(){q=false;logo();hero();hdate();}
 new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true});run();})();
 </script>
 <style id="pro112">
