@@ -80,7 +80,8 @@ function snap(tx){const c=calc(tx),r={};const add=(k,l,v,cu,ty)=>r[k]={l,v:R(v,c
  live(tx,'op').forEach(x=>CS.forEach(k=>add('o'+x.i+k,t('patDebt')+(x.pat?' · '+x.pat:''),(c.debt[x.i]||Z())[k],k,'d')));return r;}
 /* Şimdi → Sonra: düzeltmede "önce", kaydın hiç olmadığı hâldir; yani işin kendi etkisi görünür */
 function ioTable(recs){const ids=recs.map(r=>r.i),rel=x=>(x.t==='pay'||x.t==='ret')&&ids.includes(x.ref)&&!ids.includes(x.i);
- const base=DB.tx.filter(x=>!ids.includes(x.i)&&!rel(x)),A=snap(base),B=snap(base.concat(recs,DB.tx.filter(rel)));
+ const base=DB.tx.filter(x=>!ids.includes(x.i)&&!rel(x));return ioT(snap(base),snap(base.concat(recs,DB.tx.filter(rel))));}
+function ioT(A,B){Object.keys(A).forEach(k=>{if(!B[k])B[k]=Object.assign({},A[k],{v:0});});
  const ks=Object.keys(B).filter(k=>(A[k]?A[k].v:0)!==B[k].v||(!A[k]&&B[k].v));
  if(!ks.length)return'';const cl=(v,ty)=>ty==='w'?'wait':ty==='d'?(v>0?'neg':''):v<0?'neg':v>0?'pos':'';
  return '<div class="io"><div class="lb">'+t('effect')+'</div><table><tr><th></th><th>'+t('before')+'</th><th>'+t('after')+'</th></tr>'+ks.map(k=>{const a=A[k]?A[k].v:0,b=B[k];return '<tr><td>'+esc(b.l)+'</td><td>'+M(a,b.c,'mut')+'</td><td>'+M(b.v,b.c,cl(b.v,b.ty))+'</td></tr>';}).join('')+'</table></div>';}
@@ -90,10 +91,11 @@ let busy=0;
 const top0=()=>{$('#view').scrollTop=0;},cl=o=>JSON.parse(JSON.stringify(o)),rec=i=>DB.tx.find(x=>x.i===i);
 function persist(){wr(LS,DB);queue();}
 /* Her kayıt Günlük'e de düşer (lg:1). Türü 'note' olduğu için sunucu bunları başkasına göstermez. ch=[no, eski, yeni] */
-function put(recs,msg,un){const now=Date.now(),ch=recs.map(x=>{const o=rec(x.i);return[x.i,o?cl(o):null];});
+function put(recs,msg,un,rb){const now=Date.now(),ch=recs.map(x=>{const o=rec(x.i);return[x.i,o?cl(o):null];});
  recs.forEach((x,k)=>{x.u=now;if(!x.cr)x.cr=now;const j=DB.tx.findIndex(y=>y.i===x.i);if(j<0)DB.tx.push(x);else DB.tx[j]=x;ch[k].push(cl(x));});
- DB.tx.push({i:'g'+uid(),t:'note',lg:1,d:today(),u:now,cr:now,un:un?1:0,ch});
- const g=DB.tx.filter(x=>x.lg&&!x.del);if(g.length>400)g.sort((a,b)=>a.cr-b.cr).slice(0,g.length-400).forEach(x=>{x.del=1;x.ch=[];x.u=now;});
+ const rg=ch.length>15?'r'+uid():0;for(let k=0;k<ch.length;k+=15){const e={i:'g'+uid()+k,t:'note',lg:1,d:today(),u:now,cr:now,un:un?1:0,ch:ch.slice(k,k+15)};if(rb)e.rb=rb;if(rg){e.rg=rg;e.rn=k;}DB.tx.push(e);}
+ /* son 8 günün kaydı hep durur: saate geri dönüş buradan yapılır */
+ const g=DB.tx.filter(x=>x.lg&&!x.del&&x.cr<now-8*864e5);if(g.length>400)g.sort((a,b)=>a.cr-b.cr).slice(0,g.length-400).forEach(x=>{x.del=1;x.ch=[];x.u=now;});
  persist();render();if(CUR&&!F)CUR();toast(msg||t('saved'));}
 let TT;function toast(m,ms){$('#toast').innerHTML='<div class="in"><span>'+esc(m)+'</span></div>';clearTimeout(TT);TT=setTimeout(()=>$('#toast').innerHTML='',ms||2600);}
 /* silmede tarayıcı kutusu yok: aynı düğmeye ikinci dokunuş onaydır */
@@ -230,11 +232,30 @@ const tm=n=>{const d=new Date(n);return p2(d.getHours())+':'+p2(d.getMinutes());
 const evN=x=>({op:'job',pay:'payIn',ret:'ret',exp:'exp',buy:'buy',give:'give',take:'take',move:'move',adj:'setCash',acct:'acc',appt:'appt',rem:'rems',note:'notes'}[x.t]||'job');
 const evK=e=>e.un?'undone':e.ch[0][2].del?'deleted':e.ch[0][1]&&!e.ch[0][1].del?'chg':'nw';
 const recT=x=>x.pat||x.name||(x.ref&&(rec(x.ref)||{}).pat)||x.desc||x.text||(x.acc?accN(x.acc):x.p1?plN(x.p1)+' ← '+plN(x.p2):x.p?plN(x.p):'')||'';
-const evT=e=>recT(e.ch[0][2]);
+const evT=e=>e.rb?t('rb')+' · '+rbL(e.rb):recT(e.ch[0][2]);
+const evA=e=>e.rg?DB.tx.filter(x=>x.lg&&!x.del&&x.rg===e.rg).sort((a,b)=>a.rn-b.rn):[e],evC=e=>[].concat(...evA(e).map(x=>x.ch));
+const rbL=n=>dsh(iso(new Date(n)))+' '+tm(n);
 const payT=x=>(x.pays||[]).map(p=>plain(p.a,p.c)+' · '+plN(p.p)+(p.q?' = '+p.q.toLocaleString('en-US'):'')).join(' + ');
 const FLD=[['pat','pat'],['name','name'],['text','text'],['job','job'],['desc','what'],['ph','ph'],['d','date',x=>dsh(x.d)],['time','time'],['total','price',x=>pl2(pv(x))],['amt','amt',x=>pl2(pv(x))],['pays','paid',payT],['st','status',x=>t(x.st?'done':'pend')],['dd','ddone',x=>dsh(x.dd)],['p1','outA',x=>pl2(mvv(x)[0])+' · '+plN(x.p1)],['p2','inA',x=>pl2(mvv(x)[1])+' · '+plN(x.p2)],['a','amt',x=>plain(x.a,x.c)+' · '+plN(x.p)],['note','note']];
-function evSheet(i){const e=rec(i),can=!e.ux&&e.ch.every(([k,,n])=>{const c=rec(k),q=x=>JSON.stringify(Object.assign({},x,{u:0,del:x.del?1:0}));return c&&q(c)===q(n);});
- sheet(evT(e)||t('log'),'<div class="mut sm" style="margin-bottom:8px">'+t(evK(e))+' · '+N(dsh(iso(new Date(e.cr)))+' '+tm(e.cr))+'</div>'+e.ch.map(([,o,n])=>{const ed=o&&!o.del&&!n.del;const l=FLD.filter(([k])=>k in n).map(([k,w,f])=>{const g=x=>x?(f?f(x):x[k])||'':'',a=g(o),b=g(n);if(ed?a===b:!b)return'';return '<div class="kv"><span>'+t(w)+'</span><b style="text-align:end;overflow-wrap:anywhere">'+(ed?'<s class="mut">'+esc(a||'—')+'</s><br>':'')+esc(b||'—')+'</b></div>';}).join('');return l||!ed?'<div class="card"><h2>'+t(evN(n))+(n.del?' · '+t('deleted'):'')+'</h2>'+l+'</div>':'';}).join('')+(can?'<button class="btn r w" data-a="undo" data-i="'+i+'">↩ '+t('undo')+'</button>':'<div class="empty">'+t(e.ux?'undone':'later')+'</div>'));}
+/* Saate geri dön: seçilen andan sonraki her hesap kaydı o andaki hâline döner (en çok 7 gün). Randevu, not ve hatırlatma silinmez. */
+const RBD=7,RBT=['op','pay','ret','exp','buy','give','take','move','adj','acct'];
+const rbCut=()=>{const d=$('#rbD'),h=$('#rbT');return d&&h&&d.value&&h.value?new Date(d.value+'T'+h.value.slice(0,5)+':59.999').getTime():0;};
+const rbEq=x=>{const o=Object.assign({},x,{del:x.del?1:0});delete o.u;delete o.cr;return JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));};
+function rbPlan(cut){const first={},out=[];if(!cut)return out;DB.tx.filter(x=>x.lg&&!x.del&&x.cr>cut).sort((a,b)=>a.cr-b.cr||(a.rn||0)-(b.rn||0)).forEach(e=>e.ch.forEach(([i,o])=>{if(!(i in first))first[i]=o;}));
+ DB.tx.forEach(x=>{if(!(x.i in first))return;const o=first[x.i];
+  if(x.t==='appt'){if(o&&!x.del&&(o.done||0)!==(x.done||0))out.push({k:'ed',c:x,n:Object.assign(cl(x),{done:o.done||0})});return;}
+  if(!RBT.includes(x.t))return;const n=o?cl(o):Object.assign(cl(x),{del:1});if((x.del&&n.del)||rbEq(x)===rbEq(n))return;out.push({k:n.del?'del':x.del?'back':'ed',c:x,n});});return out;}
+const rbSn=tx=>{const r=snap(tx),c=calc(tx);Object.keys(r).forEach(k=>{if(k[0]==='o')delete r[k];});CS.forEach(k=>r['o'+k]={l:t('owe'),v:c.owe[k],c:k,ty:'d'});return r;};
+const rbSig=l=>l.map(x=>x.c.i+x.k+(x.c.u||0)).join('|');
+function rbSheet(){const n=new Date(),v=$('#rbD')?[$('#rbD').value,$('#rbT').value]:[iso(new Date(n-36e5)),tm(n-36e5)];
+ sheet(t('rb'),'<div class="two2"><div class="f"><label for="rbD">'+t('date')+'</label><input id="rbD" type="date" min="'+iso(new Date(n-RBD*864e5))+'" max="'+iso(n)+'" value="'+v[0]+'"></div><div class="f"><label for="rbT">'+t('time')+'</label><input id="rbT" type="time" value="'+v[1]+'"></div></div><div id="rbO"></div>');rbShow();}
+function rbShow(){const b=$('#rbO');if(!b)return;const c=rbCut(),now=Date.now(),er=!c?'':c>now+6e4?'rbF':c<now-RBD*864e5?'rbM':'';if(!c||er){b.innerHTML=er?'<div class="err">'+t(er)+'</div>':'';return;}
+ const l=rbPlan(c);if(!l.length){b.innerHTML='<div class="empty">'+t('rbN')+'</div>';return;}
+ const mp={};l.forEach(x=>mp[x.n.i]=x.n);const amt=z=>z.t==='op'?M2(pv(z)):MT.includes(z.t)?money(z):'';
+ b.innerHTML=ioT(rbSn(DB.tx),rbSn(DB.tx.map(x=>mp[x.i]||x)))+'<div class="card">'+l.map(x=>{const z=x.k==='del'?x.c:x.n,a=amt(x.c),q=amt(x.n);return '<div class="row"><div class="m"><b class="'+(x.k==='del'?'neg':x.k==='back'?'pos':'')+'">'+t({del:'rbD',back:'rbB',ed:'rbE'}[x.k])+'</b><span class="sm mut">'+t(evN(z))+(recT(z)?' · '+esc(recT(z)):'')+' · '+N(dsh(z.d||iso(new Date(z.cr||now))))+'</span></div><div class="e">'+(x.k==='ed'&&a!==q?'<s class="mut">'+a+'</s>'+q:amt(z))+'</div></div>';}).join('')+'</div><button class="btn r w" data-a="rbGo" data-g="'+esc(rbSig(l))+'">⏪ '+t('rbG')+' · '+N(rbL(c))+'</button>';}
+document.addEventListener('input',e=>{if(e.target.id==='rbD'||e.target.id==='rbT')rbShow();});
+function evSheet(i){const e=rec(i),can=!e.ux&&evC(e).every(([k,,n])=>{const c=rec(k),q=x=>JSON.stringify(Object.assign({},x,{u:0,del:x.del?1:0}));return c&&q(c)===q(n);});
+ sheet(evT(e)||t('log'),'<div class="mut sm" style="margin-bottom:8px">'+t(evK(e))+' · '+N(dsh(iso(new Date(e.cr)))+' '+tm(e.cr))+'</div>'+evC(e).map(([,o,n])=>{const ed=o&&!o.del&&!n.del;const l=FLD.filter(([k])=>k in n).map(([k,w,f])=>{const g=x=>x?(f?f(x):x[k])||'':'',a=g(o),b=g(n);if(ed?a===b:!b)return'';return '<div class="kv"><span>'+t(w)+'</span><b style="text-align:end;overflow-wrap:anywhere">'+(ed?'<s class="mut">'+esc(a||'—')+'</s><br>':'')+esc(b||'—')+'</b></div>';}).join('');return l||!ed?'<div class="card"><h2>'+t(evN(n))+(n.del?' · '+t('deleted'):'')+'</h2>'+l+'</div>':'';}).join('')+(can?'<button class="btn r w" data-a="undo" data-i="'+i+'">↩ '+t('undo')+'</button>':'<div class="empty">'+t(e.ux?'undone':'later')+'</div>'));}
 const V={
 home(){const c=calc(DB.tx),m=today().slice(0,7),pm=calc(DB.tx,m+'-01',m+'-31'),d=myDebt(c),td=today();const due=live(DB.tx,'rem').filter(x=>!x.done&&x.d<=td),ap=live(DB.tx,'appt').filter(x=>!x.done&&x.d===td).sort((a,b)=>a.time<b.time?-1:1),pe=live(DB.tx,'op').filter(x=>!x.st);
  return bubs()+'<div class="two kpis">'+kpi('profit',pm.prof,'goRep','','<span class="sm" style="opacity:.8">'+t('month')+'</span>'+(has(c.pend)?'<small>⏳ '+M2(c.pend)+'</small>':''))+kpi('cash',c.cash,'goAcc','',has(c.pcash)?'<small>⏳ '+M2(c.pcash)+'</small>':'')+kpi('owe',c.owe,'goOwe','n')+kpi('mine',d.m,'goAcc','n')+'</div>'+
@@ -242,7 +263,7 @@ home(){const c=calc(DB.tx),m=today().slice(0,7),pm=calc(DB.tx,m+'-01',m+'-31'),d
  (due.length?'<div class="card" style="border-color:#EBC9C5"><h2 class="neg">'+t('rems')+'</h2>'+due.map(rowRem).join('')+'</div>':'')+
  '<div class="cols"><div>'+(ap.length?'<div class="card"><h2>'+t('appt')+' · '+t('today')+'</h2>'+ap.map(rowAp).join('')+'</div>':'')+(pe.length?'<div class="day"><span>⏳ '+t('pend')+'</span></div>'+pe.sort(srt).map(rowOp).join(''):'')+'</div><div>'+dayList(live(DB.tx).filter(x=>MT.includes(x.t)&&x.d===td),rowTx)+'</div></div>';},
 ops(){return '<div class="act"><button class="btn p" data-a="new" data-v="op">'+I('plus')+t('newOp')+'</button><button class="btn" data-a="pickPay">'+I('inn')+t('payIn')+'</button><button class="btn" data-a="new" data-v="exp">'+I('out')+t('newExp')+'</button></div><div class="f"><input id="q" type="search" placeholder="'+t('search')+'" aria-label="'+t('search')+'" value="'+esc(S.q)+'"></div><div class="seg" style="margin-bottom:10px">'+[['all','all'],['owe','debtL'],['pend','pend']].map(([k,n])=>'<button data-a="tab" data-v="'+k+'" class="'+(S.tab===k?'on':'')+'">'+t(n)+'</button>').join('')+'</div><div id="ol">'+opsL()+'</div>';},
-log(){const l=DB.tx.filter(x=>x.lg&&!x.del).sort((a,b)=>b.cr-a.cr).slice(0,200);let d='',h='';l.forEach(e=>{const k=iso(new Date(e.cr));if(k!==d){d=k;h+='<div class="day"><span>'+dayT(d)+'</span></div>';}const z=evK(e);h+='<div class="op" style="border-inline-start-color:'+({nw:'var(--pos)',deleted:'var(--neg)',chg:'#E08A00'}[z]||'#9DB4B0')+(e.ux?';opacity:.55':'')+'"><button class="row" data-a="ev" data-i="'+e.i+'"><span class="n sm mut">'+tm(e.cr)+'</span><div class="m"><b>'+esc(evT(e))+'</b><span class="sm mut">'+t(z)+' · '+t(evN(e.ch[0][2]))+(e.ux?' · ↩ '+t('undone'):'')+'</span></div><div class="e">'+(z=>z.t==='op'?M2(pv(z)):MT.includes(z.t)?money(z):'')(e.ch[0][2])+'</div></button></div>';});return h||'<div class="empty">'+t('none')+'</div>';},
+log(){const l=DB.tx.filter(x=>x.lg&&!x.del&&!x.rn).sort((a,b)=>b.cr-a.cr).slice(0,200);let d='',h='<button class="btn p w" data-a="rb" style="margin-bottom:10px">⏪ '+t('rb')+'</button>';l.forEach(e=>{const k=iso(new Date(e.cr));if(k!==d){d=k;h+='<div class="day"><span>'+dayT(d)+'</span></div>';}const z=evK(e);h+='<div class="op" style="border-inline-start-color:'+({nw:'var(--pos)',deleted:'var(--neg)',chg:'#E08A00'}[z]||'#9DB4B0')+(e.ux?';opacity:.55':'')+'"><button class="row" data-a="ev" data-i="'+e.i+'"><span class="n sm mut">'+tm(e.cr)+'</span><div class="m"><b>'+esc(evT(e))+'</b><span class="sm mut">'+(e.rb?N(evC(e).length)+' · ':'')+t(z)+(e.rb?'':' · '+t(evN(e.ch[0][2])))+(e.ux?' · ↩ '+t('undone'):'')+'</span></div><div class="e">'+(z=>e.rb?'':z.t==='op'?M2(pv(z)):MT.includes(z.t)?money(z):'')(e.ch[0][2])+'</div></button></div>';});return l.length?h:h+'<div class="empty">'+t('none')+'</div>';},
 acc(){const c=calc(DB.tx);if(S.acc)return accV(c);const use={};live(DB.tx).forEach(x=>{if(x.acc)use[x.acc]=(use[x.acc]||0)+1;});const d=myDebt(c),al=accs().map(a=>[a,c.acc[a.i]||Z()]).sort((a,b)=>(use[b[0].i]||0)-(use[a[0].i]||0)||(b[0].cr||0)-(a[0].cr||0)),on=al.filter(([a,b])=>has(b)),z=al.filter(([a,b])=>!has(b));
  const rw=([a,b])=>'<button class="row" data-a="acc" data-i="'+a.i+'"><div class="m"><b>'+esc(a.name)+'</b><span class="sm mut">'+t(a.kind)+'</span></div><div class="e">'+CS.filter(k=>R(b[k],k)).map(k=>M(Math.abs(b[k]),k,b[k]<0?'neg':'pos')+'<span class="sm mut">'+t(b[k]<0?'me':'they')+'</span>').join('')+'</div></button>';
  return '<div class="card"><h2>'+t('places')+'</h2>'+PL().map(p=>'<div class="row"><div class="m"><b>'+esc(p.n)+'</b></div><div class="e">'+MB(c.pl[p.i]||Z(),v=>v<0?'neg':v>0?'pos':'mut')+'</div></div>').join('')+'<div class="bar" style="margin-top:10px"><button class="btn s" data-a="new" data-v="move">'+I('swap')+t('move')+'</button><button class="btn s" data-a="new" data-v="adj">'+t('setCash')+'</button></div></div>'+
@@ -348,7 +369,8 @@ const setS=()=>{DB.set.su=Date.now();persist();render();};
 const A={back:()=>{if(!pop1())go('home');},drop:()=>{dropD();pop1();},go:e=>go(e.v),goRep:()=>go('rep'),goAcc:()=>go('acc'),goOwe:()=>go('ops',{tab:'owe'}),
  new:e=>show(()=>openF(e.v,null,e.i)),ed:e=>show(()=>openF(rec(e.i).t,e.i)),op:e=>show(()=>opSheet(e.i)),del:(e,b)=>{if(ask(b))delRec(e.i);},rcp:e=>show(()=>rcpSheet(e.i)),
  adj:e=>show(()=>{const x=rec(e.i);if(!x||x.del)return closeM();sheet(t('setCash'),'<div class="card"><div class="kv"><span>'+esc(plN(x.p))+'</span>'+M(x.a,x.c)+'</div><div class="kv"><span>'+t('date')+'</span>'+N(dsh(x.d))+'</div></div><button class="btn r w" data-a="del" data-i="'+x.i+'">'+t('del')+'</button>');}),
- ev:e=>show(()=>evSheet(e.i)),undo:(e,b)=>{if(!ask(b))return;const ev=rec(e.i);ev.ux=1;ev.u=Date.now();pop1();put(ev.ch.map(([,o,n])=>o?cl(o):Object.assign(cl(n),{del:1})),t('undone'),1);},
+ rb:()=>show(rbSheet),rbGo:(e,b)=>{const c=rbCut(),l=rbPlan(c);if(!l.length||b.dataset.g!==rbSig(l))return rbShow();if(!ask(b))return;pop1();put(l.map(x=>x.n),t('undone'),1,c);},
+ ev:e=>show(()=>evSheet(e.i)),undo:(e,b)=>{if(!ask(b))return;const ev=rec(e.i),C=evC(ev);evA(ev).forEach(x=>{x.ux=1;x.u=Date.now();});pop1();put(C.map(([,o,n])=>o?cl(o):Object.assign(cl(n),{del:1})),t('undone'),1);},
  rAdd:e=>{F.rows.push({k:e.v,d:today(),c:main(twoOut()),a:'',p:'kasa',q:'',desc:''});F.rd=1;drawF();},rDel:e=>{F.rows.splice(+e.i,1);F.rd=1;drawF();},zer:()=>{S.z=!S.z;render();},sendF:()=>sendF(),
  pdf:e=>{if(PB)return;toast(t('prep'),15000);ku(()=>{const r=rcp(e.i);pdf('Malta-'+dsh(r.x.d),t('receipt'),r.rows,rcpTxt(e.i));});},
  repPdf:async()=>{if(PB)return;toast(t('prep'),15000);if(API&&Date.now()-SYNCED>30000)await Promise.race([sync(),new Promise(o=>setTimeout(o,5000))]);repPdf();},
