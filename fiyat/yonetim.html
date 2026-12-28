@@ -46,7 +46,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798364500"></script>
+<script src="common.js?v=1798462873"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -213,22 +213,34 @@ function keyBox(){
 let PROG = null;   // programlar (gezi fiyatları) ekranı: şehir adı
 function destBar(){ return `<div class="card" style="margin-bottom:10px"><b style="color:var(--gold)">Hangi grup?</b>
     <div class="row" style="gap:8px;margin-top:8px">${A.dests.map((x,i) => `<button class="btn ${i===cur&&!PROG?'':'ghost'}" data-dest="${i}">🕌 ${esc(((SK.CITY[x.id]||{}).tr) || (x.name||{}).tr || x.id)}</button>`).join('')}
-    <button class="btn ${PROG?'':'ghost'}" data-progs="istanbul">🗺️ Programlar – gezi fiyatları</button></div></div>`; }
+    <button class="btn ${PROG?'':'ghost'}" data-progs="istanbul">🗺️ Programlar – gezi fiyatları ve bilgileri</button></div></div>`; }
 // Programdaki gezi fiyatları: eski linkteki programın aynısı, sadece fiyatlar buradan değişir (bütün gruplarda geçerli)
 const SITEJ = {};
 async function renderP(){
   const c = PROG, ov = (A.progPrices = A.progPrices || {})[c] = (A.progPrices[c] || {});
-  app.innerHTML = destBar() + `<div class="sec card"><h2>🗺️ Programlar – gezi fiyatları</h2>
+  app.innerHTML = destBar() + `<div class="sec card"><h2>🗺️ Programlar – gezi fiyatları ve bilgileri</h2>
     <div class="row" style="gap:8px;margin-bottom:12px">${['istanbul','trabzon','antalya','beirut'].map(x => `<button class="btn ${x===c?'':'ghost'}" data-progs="${x}">${esc(SK.CITY[x].tr)}</button>`).join('')}</div>
-    <p class="mut" style="font-size:13px">Boş bırakılan kutuda eski linkteki fiyat (soluk yazı) kalır. Yazdığınız fiyat bu şehrin geçtiği bütün gruplarda (tek ve çok şehirli) müşteriye görünür. "free" = بەلاش.</p>
+    <p class="mut" style="font-size:13px">Yazdığınız kendiliğinden kaydedilir ve bu şehrin geçtiği bütün programlarda müşteriye görünür. Bedava gezi için fiyata "free" yazın.</p>
     <div id="ptab"><p class="mut">Yükleniyor…</p></div></div>`;
   bind0();
   if (!SITEJ[c]) { try { SITEJ[c] = await (await fetch('site/' + c + '.json?v=' + Date.now())).json(); } catch(e) { $('#ptab').innerHTML = '<p class="err">Program okunamadı</p>'; return; } }
   if (PROG !== c) return;
-  const tours = SITEJ[c].tours || [], F = [['p','Fiyat'],['a','Fiyat'],['c','Çocuk'],['inf','Bebek']];
-  $('#ptab').innerHTML = `<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Gezi</th>${F.filter(([k]) => tours.some(t => k in t)).map(([k,l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
-    ${tours.map((t,i) => { const nm = (t.t||[])[0] || '', o = ov[nm] || {}; return `<tr><td>${i+1}</td><td class="l" dir="rtl">${esc(nm)}</td>${F.filter(([k]) => tours.some(x => k in x)).map(([k]) => `<td>${k in t ? `<input type="text" data-pp="${esc(nm)}|${k}" value="${esc(o[k] ?? '')}" placeholder="${esc(String(t[k] ?? ''))}" style="width:90px">` : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
-  $$('[data-pp]').forEach(el => el.oninput = () => { const [nm, k] = el.dataset.pp.split('|'); ov[nm] = ov[nm] || {}; if (el.value.trim()) ov[nm][k] = el.value.trim(); else delete ov[nm][k]; if (!Object.keys(ov[nm]).length) delete ov[nm]; mark(); });
+  /* 28.12.2026: fiyat, isim, bilgi, yemek ve göster/gizle; kutular dolu gelir, asıl değerle aynı olan saklanmaz */
+  const tours = SITEJ[c].tours || [], F = [['p','Fiyat'],['a','Yetişkin'],['c','Çocuk'],['inf','Bebek']], AR = [['t','İsim'],['d','Bilgi'],['nt','Not'],['tm','Saat']], IN = 'width:100%;font-size:15px';
+  const val = (t, o, k) => o[k] != null ? o[k] : t[k];
+  $('#ptab').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">${tours.map((t, i) => { const nm = (t.t || [])[0] || '', o = ov[nm] || {}, on = !o.hid;
+    return `<div class="card" data-pc="${i}" style="padding:12px;margin:0;${on ? '' : 'opacity:.55'}"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" style="width:64px;height:52px;object-fit:cover;border-radius:8px;flex:none">` : ''}<b dir="rtl" data-pn="${i}" style="flex:1;color:var(--gold)">${esc((val(t, o, 't') || [])[0] || '')}</b></div>
+      <div class="row" style="gap:8px;margin:10px 0">${F.filter(([k]) => k in t).map(([k, l]) => `<label style="margin:0;flex:1 1 70px">${l}<input type="text" data-pp="${i}|${k}" value="${esc(String(val(t, o, k) ?? ''))}" style="width:100%;font-size:18px;font-weight:700;text-align:center"></label>`).join('')}${'f' in t ? `<label style="margin:0;flex:1 1 110px">Yemek<select data-pp="${i}|f" style="width:100%"><option value="1" ${val(t, o, 'f') ? 'selected' : ''}>Dahil</option><option value="0" ${val(t, o, 'f') ? '' : 'selected'}>Yok</option></select></label>` : ''}</div>
+      ${AR.filter(([k]) => Array.isArray(t[k])).map(([k, l]) => ['Kürtçe', 'Arapça'].map((g, li) => `<label style="margin:0 0 6px;display:block">${l} (${g})${k === 'd' ? `<textarea dir="rtl" rows="2" data-pp="${i}|${k}|${li}" style="${IN}">${esc((val(t, o, k) || [])[li] || '')}</textarea>` : `<input type="text" dir="rtl" data-pp="${i}|${k}|${li}" value="${esc((val(t, o, k) || [])[li] || '')}" style="${IN}">`}</label>`).join('')).join('')}
+      <div class="row" style="gap:14px;justify-content:space-between;align-items:center"><label style="margin:0"><input type="checkbox" data-pp="${i}|hid" ${on ? 'checked' : ''}> Müşteriye göster</label><button class="btn ghost" data-pr="${i}" style="${Object.keys(o).length ? '' : 'display:none'}">↩ İlk hâli</button></div></div>`; }).join('')}</div>`;
+  $$('[data-pp]').forEach(el => el.oninput = () => { const [i, k, li] = el.dataset.pp.split('|'), t = tours[+i], nm = (t.t || [])[0] || '', o = Object.assign({}, ov[nm] || {});
+    if (k === 'hid') { if (el.checked) delete o.hid; else o.hid = 1; }
+    else if (k === 'f') { if (!!+el.value === !!t.f) delete o.f; else o.f = +el.value; }
+    else if (li != null) { const a = (o[k] || t[k] || []).slice(); a[+li] = el.value.trim() || t[k][+li] || ''; if (JSON.stringify(a) === JSON.stringify(t[k])) delete o[k]; else o[k] = a; }
+    else { let v = el.value.trim(); if (/^\d+([.,]\d+)?$/.test(v)) v = v.replace(',', '.') + '$'; if (!v || v === String(t[k] ?? '')) delete o[k]; else o[k] = v; }
+    if (Object.keys(o).length) ov[nm] = o; else delete ov[nm];
+    const cd = $(`[data-pc="${i}"]`); cd.style.opacity = o.hid ? .55 : ''; $(`[data-pr="${i}"]`).style.display = Object.keys(o).length ? '' : 'none'; $(`[data-pn="${i}"]`).textContent = ((o.t || t.t) || [])[0] || ''; mark(); });
+  $$('[data-pr]').forEach(b => b.onclick = () => { delete ov[(tours[+b.dataset.pr].t || [])[0]]; mark(); renderP(); });
 }
 // Antalya / Trabzon / çok şehirli: fiyat yok – çalışan yazar; burada sadece otel isimleri ve açık/kapalı
 function renderM(d){

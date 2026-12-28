@@ -171,7 +171,7 @@ window.TOURS=[
  {img:"sile",f:1,yt:"https://www.youtube.com/results?search_query=%C5%9Eile+A%C4%9Fva+Istanbul+4K",t:["شیلێ و ئاغڤا","ساحل شيلا اغلوا"],d:["فەنەرا شیلێ، گوندێ ئاغڤا، گۆلا ڤەشارتی، ڕووبارێ گۆکسو، فراڤین، چوون و هاتن ژ هوتێلێ","ساحل منارة شيلا، قرية اغوا، بحيرة مخفية، نهر غوكسو، وجبة الغداء، توصيل من وإلى الفندق"],p:"16$"},
  {img:"sapanca",f:1,yt:"https://www.youtube.com/results?search_query=Sapanca+Ma%C5%9Fukiye+4K",t:["سەپانجە","سابانجا"],d:["گۆلا سەپانجە، مەعشووقیێ، سویلاڤ، فراڤین، چوون و هاتن ژ هوتێلێ","بحيرة سابانجا، معشوقية، شلالات، وجبة الغداء، توصيل من وإلى الفندق"],p:"free"},
  {img:"adalar",f:1,yt:"https://www.youtube.com/results?search_query=B%C3%BCy%C3%BCkada+Princes+Islands+Istanbul+4K",t:["دوورگەهێن میران (ئادالار)","جزيرة الأميرات"],d:["سەرەدانا دوورگەهێ، فراڤین، گەشتا گەمیێ، چوون و هاتن ژ هوتێلێ","زيارة الجزيرة، وجبة الغداء، جولة بالسفينة، توصيل من وإلى الفندق"],p:"14$"},
- {img:"teleferik",f:1,yt:"https://www.youtube.com/results?search_query=Bursa+Uluda%C4%9F+teleferik+4K",t:["بورسا – تەلەفریک","بورصا – التلفريك"],d:["گەشتا بورسایێ، تەلەفریک، چیایێ ئولوداغ، دارا کەڤنار، فراڤین، چوون و هاتن","جولة بورصا، التلفريك، جبل أولوداغ، الشجرة المعمّرة، الغداء، توصيل"],p:"23$"},
+ {img:"teleferik",f:1,yt:"https://www.youtube.com/results?search_query=Bursa+Uluda%C4%9F+teleferik+4K",t:["بورسا – تەلەفریک + خوارن","بورصا – التلفريك + الغداء"],d:["گەشتا بورسایێ، تەلەفریک، چیایێ ئولوداغ، دارا کەڤنار، فراڤین، چوون و هاتن","جولة بورصا، التلفريك، جبل أولوداغ، الشجرة المعمّرة، الغداء، توصيل"],p:"30$"},
  {img:"uludag",f:0,yt:"https://www.youtube.com/results?search_query=Uluda%C4%9F+telesiyej+kayak+4K",t:["بورسا – تەلەسیێج","بورصا – التلسياج"],d:["کورسیێن هەڤیای ل چیایێ ئولوداغ","كراسي التلسياج في جبل أولوداغ"],p:"22$"},
  {img:"bursa",f:1,yt:"https://www.youtube.com/results?search_query=Bursa+Turkey+city+tour+4K",t:["بورسا – فراڤین","بورصا – الغداء"],d:["فراڤین ل بورسایێ","وجبة الغداء في بورصا"],p:"12$"},
  {img:"aquarium",f:0,yt:"https://www.youtube.com/results?search_query=Istanbul+Aquarium+4K",t:["ئەکواریۆم","الأكواريوم"],d:["بلیتا چوونە ژوور، دیمەنێن جوان ل بن ئاڤێ، چوون و هاتن","تذكرة الدخول، مناظر جميلة تحت الماء، توصيل من وإلى الفندق"],p:"35$"},
@@ -363,7 +363,7 @@ x.classList.add('on');document.body.style.overflow='hidden';try{history.pushStat
   // fiyat sayfasının içinde: sadece program. Ses fiyat sayfasındaki 🔊 düğmesiyle; gezi fiyatlarını yönetici değiştirebilir (parent.SKPO)
   var post=function(o){try{parent.postMessage(o,'*')}catch(e){}};
   var hp=function(){post({skH:Math.ceil(document.getElementById('app').getBoundingClientRect().height)+8})};
-  try{var O=parent.SKPO;if(O){for(var v in O){var arr=window[v],m=O[v]||{};if(!arr||!arr.forEach)continue;arr.forEach(function(t){var x=m[(t.t||[])[0]];if(x)for(var k in x){if(x[k]!==''&&x[k]!=null)t[k]=x[k]}})}render()}}catch(e){}
+  try{var O=parent.SKPO;if(O){for(var v in O){var arr=window[v],m=O[v]||{};if(!arr||!arr.forEach)continue;arr.forEach(function(t){var x=m[(t.t||[])[0]];if(x)for(var k in x){if(x[k]!==''&&x[k]!=null)t[k]=x[k]}});for(var i=arr.length-1;i>=0;i--)if(arr[i].hid)arr.splice(i,1)}render()}}catch(e){}
   try{var _v=vUI;vUI=function(){_v.apply(this,arguments);post({skA:1})}}catch(e){}
   // 26.12.2026: ses açık şehirle başlar, bitince gruptaki diğer şehirlerin sesi kendiliğinden devam eder (aynı oynatıcı: telefon ikinci sese izin istemez)
   try{var CV=[['ist','VOICE2'],['ant','VOICE4'],['trb','VOICE6']].filter(function(c){return window[c[1]]}),_au=au;

@@ -128,7 +128,7 @@
 <body>
 <div id="app"></div>
 <div id="dvx" role="dialog" aria-modal="true"><div class="dvh"><div class="dvt" id="dvt"></div><button class="dvc" id="dvc" type="button" aria-label="close">✕</button></div><div class="dvf" id="dvf"></div><div class="dvl" id="dvl"></div></div>
-<script src="common.js?v=1798364500"></script>
+<script src="common.js?v=1798462873"></script>
 <script>
 (async function(){
 const {$,$$,esc,tx} = SK;
@@ -558,7 +558,7 @@ function program(){
   if (!site) { body.innerHTML = `<p class="mut center">${esc(L('loading'))}</p>`; return; }
   const SL = (site.L && (site.L[lang] || site.L.ku)) || {}, T = k => SL[k] || '';
   const li = lang === 'ar' ? 1 : 0, IMGF = u => u ? esc(u) : '';
-  const OV = progOv(dest.base || dest.id), tl = (site.tours||[]).map(t => Object.assign({}, t, OV[(t.t||[])[0]] || {}));
+  const OV = progOv(dest.base || dest.id), tl = (site.tours||[]).map(t => Object.assign({}, t, OV[(t.t||[])[0]] || {})).filter(t => !t.hid);
   const tours = tl.map(t => `<div class="t"><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="${IMGF(t.img)}" alt=""></a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${t.p?`<span class="p en">${t.p==='free'?T('free'):esc(t.p)}</span>`:''}${t.f==null?'':`<span class="fd ${t.f?'y':'n'}">${t.f?T('fy'):T('fn')}</span>`}</div></div></div>`).join('');
   const sights = (site.sights||[]).map(t => `<div class="t free"><span class="fr">🚶 ${T('free')}${t.walk?` · ~${t.walk} ${T('min')}`:''}</span><a class="vl" href="${esc(t.yt)}" target="_blank" rel="noopener">${t.img?`<img loading="lazy" src="${IMGF(t.img)}" alt="">`:`<div style="height:150px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,${esc(t.col)},#0b1020)">${esc(t.ic)}</div>`}</a><div class="b"><div class="tt">${esc((t.t||[])[li]||'')}</div><div class="dd">${esc((t.d||[])[li]||'')}</div>${t.q?`<a class="chip" style="align-self:flex-start;margin-top:4px" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Laleli Camii, Fatih, Istanbul')}&destination=${encodeURIComponent(t.q+', Istanbul')}&travelmode=walking" target="_blank" rel="noopener">${T('route')}</a>`:''}</div></div>`).join('');
   if (!tours && !sights) { body.innerHTML = `<div class="card center">${esc(L('progEmpty'))}</div>`; return; }
