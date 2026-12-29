@@ -431,7 +431,12 @@ function vAccounts(){var sups=names('sup');var mc=monthCalc(S.month);
  '<div class="kv"><span>'+t('implantAmt')+'</span><b>'+fmt(DB.set.implant,'USD')+'</b></div>'+
  (DB.tx.some(function(x){return x.implant&&!x.del&&inMonth(x,S.month);})?'<span class="badge ok">'+t('markImplant')+' ✓</span>':'<button class="btn pri" data-act="payImplant">'+t('markImplant')+'</button>')+'</div>';
  return monthBar()+h;}
-function remRow(x){return '<div class="row" id="rem-'+x.i+'"'+(S.hlRem===x.i?' style="outline:2px solid #e5484d;border-radius:12px"':'')+'><div class="main"><b>'+esc(x.text||'')+'</b><div class="sub">'+dshow(x.d)+(x.time?' · '+esc(x.time):'')+'</div></div><button class="btn sm" data-remdone="'+x.i+'">✓ '+t('done')+'</button><button class="mini" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
+/* tekrar: 'tamam' denince sıradaki güne geçer (rb = asıl ilk gün, ay sonu kaymasın) */
+var REMR=['','d','w','m1','m2','m3','m4','m6','m12'];
+function remRT(r){var m=/^m(\d+)$/.exec(r||''),n=m?+m[1]:0;return !r?L3('ئێک جار','Once','Bir kez'):r==='d'?L3('هەر ڕۆژ','Every day','Her gün'):r==='w'?L3('هەر حەفتی','Every week','Her hafta'):n===1?L3('هەر هەیڤ','Every month','Her ay'):n===12?L3('هەر ساڵ','Every year','Her yıl'):L3('هەر '+n+' هەیڤ جارەکێ','Every '+n+' months','Her '+n+' ayda bir');}
+function remFld(r){return '<div class="fld"><label>'+L3('دووبارەکرن','Repeat','Tekrar')+'</label><select id="fRep">'+REMR.map(function(k){return '<option value="'+k+'"'+((r||'')===k?' selected':'')+'>'+remRT(k)+'</option>';}).join('')+'</select></div>';}
+function remNext(x){var p=(x.rb||x.d).split('-'),m=/^m(\d+)$/.exec(x.rep),td=today(),k,d,s;for(k=1;k<20000;k++){if(m){d=new Date(+p[0],+p[1]-1+k*m[1],1);d.setDate(Math.min(+p[2],new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));}else d=new Date(+p[0],+p[1]-1,+p[2]+k*(x.rep==='w'?7:1));s=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);if(s>td&&s>x.d)return s;}return x.d;}
+function remRow(x){return '<div class="row" id="rem-'+x.i+'"'+(S.hlRem===x.i?' style="outline:2px solid #e5484d;border-radius:12px"':'')+'><div class="main"><b>'+esc(x.text||'')+'</b><div class="sub">'+dshow(x.d)+(x.time?' · '+esc(x.time):'')+(x.rep?' · 🔁 '+remRT(x.rep):'')+'</div></div><button class="btn sm" data-remdone="'+x.i+'">✓ '+t('done')+'</button><button class="mini" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
 function apptRow(x){return '<div class="row"><div class="main"><b>'+esc(x.pat||'')+'</b><div class="sub">'+dshow(x.d)+' · '+fmtTime(x.time)+(x.treat?' · '+esc(x.treat):'')+(x.ph?' · '+esc(x.ph):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="btn sm sky" data-appttreat="'+x.i+'">'+t('toTreat')+'</button><button class="mini" data-act="editTx" data-i="'+x.i+'">✏️</button><button class="mini del" data-act="delTx" data-i="'+x.i+'">🗑</button></div>';}
 function dayLabel(d){if(d===today())return t('today');var tm=new Date();tm.setDate(tm.getDate()+1);if(d===ym(tm)+'-'+String(tm.getDate()).padStart(2,'0'))return t('tomorrow');var dn={ku:['ئێکشەمبی','دووشەمبی','سێشەمبی','چارشەمبی','پێنجشەمبی','ئەینی','شەمبی'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],tr:['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi']};var dt=new Date(d+'T12:00:00');return (dn[DB.set.lang]||dn.en)[dt.getDay()]+' '+dshow(d);}
 function vDaily(){var td=today();
@@ -571,7 +576,7 @@ function formEdit(x){if(!x)return;var head='<h2>✏️ '+t('edit')+'</h2>';
   prefillPat(x);wireSugg('fTreat','treat');wireSegs();wireApptGuards();}
  else if(x.t==='pat'){openModal(head+patFields(x.pat)+noteFld(x.note)+editActs(x));prefillPat(x);wireSegs();}
  else if(x.t==='note'){openModal(head+'<div class="fld"><label>'+t('note')+'</label><textarea id="fText">'+esc(x.text||'')+'</textarea></div>'+editActs(x));}
- else if(x.t==='rem'){openModal(head+'<div class="fld"><label>'+t('remText')+'</label><input id="fText" value="'+esc(x.text||'')+'"></div><div class="frow">'+dateFld(x.d)+'<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time" value="'+fmtTime(x.time)+'"></div></div>'+editActs(x));}
+ else if(x.t==='rem'){openModal(head+'<div class="fld"><label>'+t('remText')+'</label><input id="fText" value="'+esc(x.text||'')+'"></div><div class="frow">'+dateFld(x.d)+'<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time" value="'+fmtTime(x.time)+'"></div></div>'+remFld(x.rep)+editActs(x));}
  else{openModal(head+amtCurFld(x.amt,x.cur)+dateFld(x.d)+editActs(x));wireSegs();}}
 function newPayFld(){return '<div class="fld"><label>'+L3('نوکە چەند هاتە دان؟','Paid now','Şimdi ödenen')+'</label><input id="fNew" inputmode="decimal" placeholder="0" autocomplete="off"></div><div class="fld" id="newDWrap" style="display:none"><label>'+L3('بەروارێ پارەدانێ','Payment date','Ödeme tarihi')+'</label><input id="fNewD" type="date" value="'+today()+'"></div><div id="edPrev"></div>';}
 function edPrev(rows){var e=document.getElementById('edPrev');if(!e)return;
@@ -594,7 +599,7 @@ function saveEditTx(x){if(x.t==='treat'){x.pat=v('fPat')||x.pat;x.g=segVal('fG')
  else if(x.t==='appt'){fixApptDateTime();x.pat=v('fPat')||x.pat;x.g=segVal('fG');x.ph=v('fPh');x.treat=v('fTreat');x.d=v('fDate')||x.d;x.time=clampTime(v('fTime'));x.note=v('fNote');}
  else if(x.t==='pat'){var oldP=x.pat;x.pat=v('fPat')||x.pat;x.g=segVal('fG');x.ph=v('fPh');x.note=v('fNote');if(oldP!==x.pat){DB.tx.forEach(function(y){if(y!==x&&y.pat===oldP){y.pat=x.pat;y.u=Date.now();}});if(S.pat===oldP)S.pat=x.pat;}}
  else if(x.t==='note'){x.text=v('fText')||x.text;}
- else if(x.t==='rem'){x.text=v('fText')||x.text;x.d=v('fDate')||x.d;x.time=v('fTime');}
+ else if(x.t==='rem'){x.text=v('fText')||x.text;var od=x.d,or=x.rep||'';x.d=v('fDate')||x.d;x.time=v('fTime');x.rep=v('fRep');if(x.d!==od||x.rep!==or)x.rb=x.d;if(x.rep)x.done=0;}
  else{x.amt=nOf(v('fAmt'));x.cur=segVal('fCur')||x.cur;x.d=v('fDate')||x.d;}
  x.u=Date.now();}
 
@@ -685,7 +690,7 @@ function formAppt(){openModal('<h2>📅 '+t('newAppt')+'</h2>'+patFields('')+
 function formRem(){openModal('<h2>⏰ '+t('newRem')+'</h2>'+
  '<div class="fld"><label>'+t('remText')+'</label><input id="fText"></div>'+
  '<div class="frow"><div class="fld"><label>'+t('date')+'</label><input id="fDate" type="date" value="'+today()+'"></div>'+
- '<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time"></div></div>'+
+ '<div class="fld"><label>'+t('time')+'</label><input id="fTime" type="time"></div></div>'+remFld('')+
  '<div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveRem">'+t('save')+'</button></div>');}
 function payChoice(){openModal('<h2>💰 '+t('payments')+'</h2><div class="quick" style="grid-template-columns:1fr"><button class="btn pri" data-act="payIn">↙ '+t('payIn')+'</button><button class="btn" data-act="payOut">↗ '+t('payOut')+'</button></div>');}
 function formKur(){openModal('<h2>$ '+t('kur')+'</h2>'+
@@ -932,7 +937,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  if(el.dataset.sup){S.sup=el.dataset.sup;S.view='accounts';closeModal();render();return;}
  if(el.dataset.receipt){pdfReceipt(el.dataset.receipt);return;}
  if(el.dataset.notedel){saveNotes(loadNotes().filter(function(n){return n.i!==el.dataset.notedel;}));toast(t('deleted'));render();return;}
- if(el.dataset.remdone){var rx=DB.tx.filter(function(x){return x.i===el.dataset.remdone;})[0];if(rx){rx.done=1;rx.u=Date.now();save();toast(t('done'));render();}return;}
+ if(el.dataset.remdone){var rx=DB.tx.filter(function(x){return x.i===el.dataset.remdone;})[0];if(rx){if(rx.rep){rx.rb=rx.rb||rx.d;rx.d=remNext(rx);}else rx.done=1;rx.u=Date.now();save();toast(t('done'));render();}return;}
  if(el.dataset.apptdel){var ax=DB.tx.filter(function(x){return x.i===el.dataset.apptdel;})[0];if(ax){ax.del=1;ax.u=Date.now();save();toast(t('deleted'));render();}return;}
  if(el.dataset.appttreat){var at=DB.tx.filter(function(x){return x.i===el.dataset.appttreat;})[0];if(at){formTreat(at.pat);setTimeout(function(){var ft=document.getElementById('fTreat');if(ft)ft.value=at.treat||'';var fp=document.getElementById('fPh');if(fp)fp.value=at.ph||'';},50);}return;}
  if(el.dataset.sugg){var map={pat:'fPat',treat:'fTreat',lab:'fLab',mat:'fMat',desc:'fDesc',sup:'fSup',item:'fItem'};var inp=document.getElementById(map[el.dataset.sugg]);if(inp){inp.value=el.dataset.v;inp.dispatchEvent(new Event('input',{bubbles:true}));}return;}
@@ -1008,7 +1013,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='payOutLab'){closeModal();S.view='lab';render();}
  else if(a==='payOutSup'){closeModal();S.view='accounts';render();}
  else if(a==='saveAppt'){if(!v('fPat'))return toast(t('patientName'));fixApptDateTime();addTx({t:'appt',pat:v('fPat'),g:segVal('fG'),ph:v('fPh'),treat:v('fTreat'),d:v('fDate')||today(),time:clampTime(v('fTime')),note:v('fNote')});closeModal();toast(t('saved'));S.view='jiyan';render();}
- else if(a==='saveRem'){if(!v('fText'))return toast(t('remText'));addTx({t:'rem',text:v('fText'),d:v('fDate')||today(),time:v('fTime')});closeModal();toast(t('saved'));render();}
+ else if(a==='saveRem'){if(!v('fText'))return toast(t('remText'));addTx({t:'rem',text:v('fText'),d:v('fDate')||today(),time:v('fTime'),rep:v('fRep'),rb:v('fDate')||today()});closeModal();toast(t('saved'));render();}
  else if(a==='saveKur'){DB.set.rate=nOf(v('kRate'))||DB.set.rate;save();closeModal();toast(t('saved'));render();}
  else if(a==='newNote'){openModal('<h2>📝 '+t('newNote')+'</h2><div class="fld"><textarea id="fNoteText" placeholder="'+t('noteText')+'"></textarea></div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveNote">'+t('save')+'</button></div>');}
  else if(a==='saveNote'){if(!v('fNoteText'))return;addTx({t:'note',text:v('fNoteText'),who:'shilan',d:today()});closeModal();toast(t('saved'));render();}
