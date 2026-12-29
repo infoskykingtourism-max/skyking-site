@@ -128,3 +128,6 @@ form:has(#iq)>.bar:last-child{position:sticky;bottom:calc(-20px - env(safe-area-
 .io.oz .kv{padding:5px 0}.io.oz .kv b{font-size:1.06rem}.btn:disabled{opacity:.6}
 .io td+td,.io th+th{padding-inline-start:10px}.io td .n{white-space:nowrap}
 @media(max-width:480px){.io td{font-size:.88rem}}
+.pfl{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:.95rem;color:var(--mut)}.pfl b{color:var(--ink)}.pfl .pos{color:var(--pos)}.pfl .neg{color:var(--neg)}
+.bkr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:9px}.bkr label span{display:block;font-size:.78rem;color:var(--mut);font-weight:600}.bkr .cg3{grid-template-columns:1fr 1fr .7fr}
+#iqc .chips{max-height:178px;overflow:auto}

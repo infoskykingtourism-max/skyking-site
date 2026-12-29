@@ -23,6 +23,7 @@ function doPost(e){
   if(!own&&!me&&q.k&&String(q.op).indexOf('site')===0&&shilanOku(String(q.k).trim()))me='shilan';
   if(!own&&!me){Utilities.sleep(1500);return out({bad:1});}
   if(String(q.op).indexOf('site')===0)return out(siteIs(q,own,me,U));
+  if(q.op==='mail')return out(mailIs(q,own?'mahdi':me));
   var L=LockService.getScriptLock();L.waitLock(25000);var r;
   try{
     U=ekip();
@@ -67,6 +68,36 @@ function suz(tx){return (tx||[]).filter(function(x){return x&&(!x.del||x.t==='re
 function ayar(s){var o={};Object.keys(s||{}).forEach(function(k){if(GITMEZ_AYAR.indexOf(k)<0)o[k]=s[k];});return o;}
 function shilanOku(k){try{var j=JSON.parse(UrlFetchApp.fetch(SHILAN_URL+'?key='+encodeURIComponent(k),{muteHttpExceptions:true}).getContentText());return j&&Array.isArray(j.tx)?j:null;}catch(e){return null;}}
 function doktorlar(){var o={},k=P.getProperty('SHILAN_KEY'),j=k?shilanOku(k):null;if(j)o.shilan={tx:suz(j.tx),set:ayar(j.set)};return o;}
+/* ---- Hatırlatma e-postası ---- Herkes kendi programında hangi adrese, saat kaçta geleceğini seçer. Gönderen hep bu hesabın sahibidir.
+   MAIL_<kim> = {to,h,l,on}; MS_<kim> = gönderilmiş hatırlatmalar (her biri bir kez gider). kurMail() editörden bir kez çalıştırılır (izin + saatlik tetikleyici). */
+function kurMail(){if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='hatirGonder';}))ScriptApp.newTrigger('hatirGonder').timeBased().everyHours(1).create();P.setProperty('MAIL_FROM',Session.getEffectiveUser().getEmail());Logger.log('Kalan e-posta: '+MailApp.getRemainingDailyQuota());}
+function mailOku(id){try{return JSON.parse(P.getProperty('MAIL_'+id)||'null');}catch(e){return null;}}
+function mailIs(q,id){
+  var fr=P.getProperty('MAIL_FROM')||'';if(!fr)return {ok:false,yok:1};
+  if(q.set){var L=LockService.getScriptLock();L.waitLock(25000);try{
+    var to=String(q.set.to||'').trim().toLowerCase(),c={to:to,h:Math.min(23,Math.max(0,Math.round(+q.set.h)||0)),l:q.set.l==='ar'?'ar':'ku',on:q.set.on?1:0},e=mailOku(id)||{};
+    if(!/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(to)||to.length>120)return {ok:false,adr:1};
+    if(c.on&&(e.to!==to||!e.on)){/* yeni adres: hemen deneme e-postası; günde en çok 5 */
+      var g=Utilities.formatDate(new Date(),'Asia/Baghdad','yyyyMMdd'),d=(P.getProperty('MD_'+id)||'').split('|'),n=d[0]===g?+d[1]||0:0;if(n>=5)return {ok:false,cok:1};P.setProperty('MD_'+id,g+'|'+(n+1));
+      try{mailAt(c,c.l==='ar'?'تم التفعيل ✓':'هاتە کارپێکرن ✓',[c.l==='ar'?'ستصل التذكيرات إلى هذا البريد الساعة '+c.h+':00.':'بیرئینان دێ دەمژمێر '+c.h+':00 بۆ ڤێ ئیمەیلێ هێن.']);}catch(x){return {ok:false,git:1};}}
+    P.setProperty('MAIL_'+id,JSON.stringify(c));}finally{L.releaseLock();}}
+  return {ok:true,from:fr,m:mailOku(id)};
+}
+function mailAt(c,bas,l){var es=function(s){return String(s).replace(/[&<>"]/g,function(k){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k];});},ad=c.l==='ar'?'عيادات مالطا':'کلینیکێن مالتایێ';
+  MailApp.sendEmail({to:c.to,name:ad,subject:'⏰ '+bas,body:bas+'\n\n'+l.join('\n')+'\n\nhttps://malta-clinics.github.io/',
+    htmlBody:'<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #d5e5e1;border-radius:14px;overflow:hidden"><div style="background:#0E4F4A;color:#fff;padding:14px 18px;font-size:18px;font-weight:bold">'+ad+'</div><div style="padding:16px 18px;font-size:16px;color:#12302E"><b>⏰ '+es(bas)+'</b>'+l.map(function(x){return '<div style="margin-top:10px;padding:10px 12px;background:#F1F7F5;border-radius:10px;white-space:pre-wrap">'+es(x)+'</div>';}).join('')+'<p style="margin:18px 0 4px"><a href="https://malta-clinics.github.io/" style="background:#0E4F4A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;display:inline-block">'+(c.l==='ar'?'افتح البرنامج':'بەرنامەی ڤەکە')+'</a></p></div></div>'});}
+/* saatte bir çalışır: seçilen saatten sonra, günü gelmiş ve daha önce gönderilmemiş hatırlatmalar tek e-postada gider */
+function hatirGonder(){
+  var L=LockService.getScriptLock();if(!L.tryLock(60000))return;try{
+  var n=new Date(),g=Utilities.formatDate(n,'Asia/Baghdad','yyyy-MM-dd'),H=+Utilities.formatDate(n,'Asia/Baghdad','H'),es=Utilities.formatDate(new Date(n.getTime()-3*864e5),'Asia/Baghdad','yyyy-MM-dd'),U=ekip(),s=SpreadsheetApp.openById(P.getProperty('SHEET'));
+  ['mahdi'].concat(Object.keys(U)).forEach(function(id){var c=mailOku(id);if(!c||!c.on||!c.to||H<c.h)return;
+    try{var h=s.getSheetByName(id==='mahdi'?'Data':'U_'+id),k=h?h.getLastRow()-1:0;if(k<1)return;var st={};try{st=JSON.parse(P.getProperty('MS_'+id)||'{}');}catch(x){}
+      var l=[];h.getRange(2,1,k,5).getValues().forEach(function(v){if(v[2]!=='rem')return;var x;try{x=JSON.parse(v[4]);}catch(e){return;}if(x.del||x.done||!x.d||x.d>g||x.d<es||st[x.i]===x.d)return;l.push(x);});
+      if(!l.length)return;l.sort(function(a,b){return a.d<b.d?-1:1;});
+      mailAt(c,(c.l==='ar'?'تذكير: ':'بیرئینان: ')+(l.length===1?String(l[0].text||'').replace(/\s+/g,' ').slice(0,60):l.length),l.map(function(x){return (x.text||'')+(x.d<g?'  ('+x.d.split('-').reverse().join('.')+')':'');}));
+      var y={};Object.keys(st).forEach(function(i){if(st[i]>=es)y[i]=st[i];});l.forEach(function(x){y[x.i]=x.d;});P.setProperty('MS_'+id,JSON.stringify(y));
+    }catch(e){Logger.log(id+': '+e);}});
+  }finally{L.releaseLock();}}
 /* Günlük yedek: her sekmenin gizli kopyası "Yedek tarih ad", son 14 gün. (Drive'ın tamamına izin istememek için ayrı dosya açmaz.) */
 function yedek(){
   var s=SpreadsheetApp.openById(P.getProperty('SHEET')),g=Utilities.formatDate(new Date(),'Asia/Baghdad','yyyy-MM-dd'),kac=s.getSheets().some(function(h){return h.getLastRow()>15000;})?4:14,es=Utilities.formatDate(new Date(Date.now()-kac*864e5),'Asia/Baghdad','yyyy-MM-dd');
