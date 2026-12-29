@@ -68,10 +68,13 @@ function suz(tx){return (tx||[]).filter(function(x){return x&&(!x.del||x.t==='re
 function ayar(s){var o={};Object.keys(s||{}).forEach(function(k){if(GITMEZ_AYAR.indexOf(k)<0)o[k]=s[k];});return o;}
 function shilanOku(k){try{var j=JSON.parse(UrlFetchApp.fetch(SHILAN_URL+'?key='+encodeURIComponent(k),{muteHttpExceptions:true}).getContentText());return j&&Array.isArray(j.tx)?j:null;}catch(e){return null;}}
 function doktorlar(){var o={},k=P.getProperty('SHILAN_KEY'),j=k?shilanOku(k):null;if(j)o.shilan={tx:suz(j.tx),set:ayar(j.set)};return o;}
-/* ---- Hatırlatma e-postası ---- Herkes kendi programında hangi adrese, saat kaçta geleceğini seçer. Gönderen hep bu hesabın sahibidir.
-   MAIL_<kim> = {to,h,l,on}; MS_<kim> = gönderilmiş hatırlatmalar (her biri bir kez gider). kurMail() editörden bir kez çalıştırılır (izin + saatlik tetikleyici).
+/* ---- Hatırlatma e-postası ---- Herkes kendi programında hangi adrese, saat kaçta geleceğini seçer. Gönderen klinik Gmail hesabıdır (gonderen.gs).
+   MAIL_<kim> = {to,h,l,on}; MS_<kim> = gönderilmiş hatırlatmalar (her biri bir kez gider). kurMail() editörden bir kez çalıştırılır (saatlik tetikleyici + göndericiye bağlanma); önce MAIL_URL ve MAIL_FROM yazılmış olmalı.
    Gönderen adres MAIL_FROM özelliğinde durur, dosyaya yazılmaz. */
-function kurMail(){if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='hatirGonder';}))ScriptApp.newTrigger('hatirGonder').timeBased().everyHours(1).create();Logger.log('Gonderen yazili: '+!!P.getProperty('MAIL_FROM')+' · Kalan e-posta: '+MailApp.getRemainingDailyQuota());}
+function kurMail(){if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='hatirGonder';}))ScriptApp.newTrigger('hatirGonder').timeBased().everyHours(1).create();
+  if(!P.getProperty('MAIL_KEY'))P.setProperty('MAIL_KEY',rastgele(32));Logger.log('Baglanti: '+postaci({op:'bag'}));}
+/* e-postayı gönderen ayrı program (gonderen.gs, klinik Gmail hesabında): adresi MAIL_URL, anahtarı MAIL_KEY özelliğinde */
+function postaci(o){var u=P.getProperty('MAIL_URL');if(!u)return false;o.k=P.getProperty('MAIL_KEY');try{return JSON.parse(UrlFetchApp.fetch(u,{method:'post',contentType:'text/plain',payload:JSON.stringify(o),muteHttpExceptions:true}).getContentText()).ok===true;}catch(e){return false;}}
 function mailOku(id){try{return JSON.parse(P.getProperty('MAIL_'+id)||'null');}catch(e){return null;}}
 function mailIs(q,id){
   var fr=P.getProperty('MAIL_FROM')||'';if(!fr)return {ok:false,yok:1};
@@ -85,8 +88,8 @@ function mailIs(q,id){
   return {ok:true,from:fr,m:mailOku(id)};
 }
 function mailAt(c,bas,l){var es=function(s){return String(s).replace(/[&<>"]/g,function(k){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k];});},ad=c.l==='ar'?'عيادات مالطا':'کلینیکێن مالتایێ';
-  MailApp.sendEmail({to:c.to,name:ad,subject:'⏰ '+bas,body:bas+'\n\n'+l.join('\n')+'\n\nhttps://malta-clinics.github.io/',
-    htmlBody:'<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #d5e5e1;border-radius:14px;overflow:hidden"><div style="background:#0E4F4A;color:#fff;padding:14px 18px;font-size:18px;font-weight:bold">'+ad+'</div><div style="padding:16px 18px;font-size:16px;color:#12302E"><b>⏰ '+es(bas)+'</b>'+l.map(function(x){return '<div style="margin-top:10px;padding:10px 12px;background:#F1F7F5;border-radius:10px;white-space:pre-wrap">'+es(x)+'</div>';}).join('')+'<p style="margin:18px 0 4px"><a href="https://malta-clinics.github.io/" style="background:#0E4F4A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;display:inline-block">'+(c.l==='ar'?'افتح البرنامج':'بەرنامەی ڤەکە')+'</a></p></div></div>'});}
+  var ok=postaci({op:'gonder',to:c.to,name:ad,subject:'⏰ '+bas,body:bas+'\n\n'+l.join('\n')+'\n\nhttps://malta-clinics.github.io/',
+    html:'<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #d5e5e1;border-radius:14px;overflow:hidden"><div style="background:#0E4F4A;color:#fff;padding:14px 18px;font-size:18px;font-weight:bold">'+ad+'</div><div style="padding:16px 18px;font-size:16px;color:#12302E"><b>⏰ '+es(bas)+'</b>'+l.map(function(x){return '<div style="margin-top:10px;padding:10px 12px;background:#F1F7F5;border-radius:10px;white-space:pre-wrap">'+es(x)+'</div>';}).join('')+'<p style="margin:18px 0 4px"><a href="https://malta-clinics.github.io/" style="background:#0E4F4A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;display:inline-block">'+(c.l==='ar'?'افتح البرنامج':'بەرنامەی ڤەکە')+'</a></p></div></div>'});if(!ok)throw new Error('e-posta gitmedi');}
 /* saatte bir çalışır: seçilen saatten sonra, günü gelmiş ve daha önce gönderilmemiş hatırlatmalar tek e-postada gider */
 function hatirGonder(){
   var L=LockService.getScriptLock();if(!L.tryLock(60000))return;try{
