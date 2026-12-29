@@ -3,7 +3,7 @@
 var P=PropertiesService.getScriptProperties();
 var SHILAN_URL='https://script.google.com/macros/s/AKfycbwOT0DZ3MePKVAXWcdApiXfh4QOJoEbQCrbZcrhPb2jg85lNWljGmLNZ6g_cXX2ze8/exec';
 function kur(){
-  if(!P.getProperty('SHEET')){var s=SpreadsheetApp.create('Malta Clinics - Dr. Mahdi');var h=s.getSheets()[0];h.setName('Data');h.appendRow(['id','date','type','updated','json']);h.setFrozenRows(1);P.setProperty('SHEET',s.getId());}
+  if(!P.getProperty('SHEET')){var s=SpreadsheetApp.create('Malta Clinics - Dr. Mahdi');var h=s.getSheets()[0];h.setName('Data');h.appendRow(['id','date','type','updated','json','srv']);h.setFrozenRows(1);P.setProperty('SHEET',s.getId());}
   if(!P.getProperty('KEY_OWNER'))P.setProperty('KEY_OWNER','MAHDI-'+rastgele(16));
   if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='yedek';}))ScriptApp.newTrigger('yedek').timeBased().everyDays(1).atHour(3).create();
   Logger.log('ANAHTAR: '+P.getProperty('KEY_OWNER'));
@@ -30,25 +30,32 @@ function doPost(e){
       else{id='u'+Date.now().toString(36);U[id]={role:String(q.role||'other').slice(0,12),name:ad,key:'MALTA-'+rastgele(12)};}
       P.setProperty('UNITS',JSON.stringify(U));return out({ok:true,id:id,unit:U[id]});
     }
-    r=birlestir(own?'Data':'U_'+me,q.tx||[],q.set||{});
-    if(own){r.units=U;r.docs={};Object.keys(U).forEach(function(i){var d=birlestir('U_'+i,[],{});r.docs[i]={places:d.set.places,tx:d.tx.filter(function(x){return !x.del&&['note','rem'].indexOf(x.t)<0;}).map(function(x){delete x.ph;delete x.note;return x;})};});}
+    r=birlestir(own?'Data':'U_'+me,q.tx||[],q.set||{},q.since);
+    if(own){r.units=U;r.docs={};Object.keys(U).forEach(function(i){var s=(q.ds||{})[i]||0,d=birlestir('U_'+i,[],{},s);r.docs[i]={places:d.set.places,sv:d.sv,part:s?1:0,tx:d.tx.filter(function(x){return (s||!x.del)&&['note','rem'].indexOf(x.t)<0;}).map(function(x){if(x.del)return {i:x.i,t:x.t,u:x.u,del:1};delete x.ph;delete x.note;return x;})};});}
     else r.me={id:me,role:U[me].role,name:U[me].name};
   }finally{L.releaseLock();}
   if(own){var o=doktorlar();if(o.shilan)r.docs.shilan=o.shilan;}
   return out(r);
 }
 /* Aynı kaydın en son değişeni kalır; hiçbir satır silinmez (silinen kayıt del:1 olur). */
-function sekme(ad){var s=SpreadsheetApp.openById(P.getProperty('SHEET')),h=s.getSheetByName(ad);if(!h){h=s.insertSheet(ad);h.appendRow(['id','date','type','updated','json']);h.setFrozenRows(1);}return h;}
-function birlestir(ad,tx,set){
-  var sh=sekme(ad),n=sh.getLastRow()-1,rows=n>0?sh.getRange(2,1,n,5).getValues():[],at={},all=[],add=[];
-  rows.forEach(function(r,i){try{var x=JSON.parse(r[4]);at[r[0]]=i;all[i]=x;}catch(e){}});
-  function row(x){return [x.i,x.d||'',x.t,x.u||0,JSON.stringify(x)];}
-  function one(x){if(!x||!x.i||!x.t)return;var i=at[x.i];if(i===undefined){at[x.i]=rows.length+add.length;all[at[x.i]]=x;add.push(x);}
-    else if((x.u||0)>((all[i]||{}).u||0)){all[i]=x;if(i<rows.length)sh.getRange(i+2,1,1,5).setValues([row(x)]);else add[i-rows.length]=x;}}
+function sekme(ad){var s=SpreadsheetApp.openById(P.getProperty('SHEET')),h=s.getSheetByName(ad);if(!h){h=s.insertSheet(ad);h.appendRow(['id','date','type','updated','json','srv']);h.setFrozenRows(1);}return h;}
+/* 6. sütun: kaydın sunucuya geldiği an. 'since' verilirse yalnız ondan sonra gelenler okunur ve döner (çok kayıtta hız). */
+function birlestir(ad,tx,set,since){
+  var sh=sekme(ad),n=sh.getLastRow()-1,now=Date.now(),at={},U=[],add=[],upd={},x,i,j;since=+since||0;
+  var h=n>0?sh.getRange(2,1,n,4).getValues():[],v=since&&n>0?sh.getRange(2,6,n,1).getValues():[];
+  for(i=0;i<n;i++){at[h[i][0]]=i;U[i]=+h[i][3]||0;}
+  function row(x){return [x.i,x.d||'',x.t,x.u||0,JSON.stringify(x),now];}
+  function one(x){if(!x||!x.i||!x.t)return;var k=at[x.i];if(k===undefined){k=at[x.i]=n+add.length;U[k]=x.u||0;add.push(x);}
+    else if((x.u||0)>U[k]){U[k]=x.u||0;if(k<n){sh.getRange(k+2,1,1,6).setValues([row(x)]);upd[k]=x;}else add[k-n]=x;}}
   tx.forEach(one);if(set.su)one({i:'_set',t:'set',u:set.su,set:set});
-  if(add.length)sh.getRange(rows.length+2,1,add.length,5).setNumberFormat('@').setValues(add.map(row));
-  var S={};var o=[];all.forEach(function(x){if(!x)return;if(x.i==='_set')S=x.set;else o.push(x);});
-  return {tx:o,set:S};
+  if(add.length)sh.getRange(n+2,1,add.length,6).setNumberFormat('@').setValues(add.map(row));
+  var S={},o=[],lo=n,hi=-1,sk=at._set;
+  for(i=0;i<n;i++)if(at[h[i][0]]===i&&(!since||(+v[i][0]||0)>=since||i===sk)){if(i<lo)lo=i;hi=i;}
+  function put(x){if(!x)return;if(x.i==='_set')S=x.set;else o.push(x);}
+  if(since&&sk!==undefined&&sk<n&&hi-lo>500){put(upd[sk]||JSON.parse(sh.getRange(sk+2,5).getValues()[0][0]));lo=n;hi=-1;for(i=0;i<n;i++)if(i!==sk&&at[h[i][0]]===i&&(+v[i][0]||0)>=since){if(i<lo)lo=i;hi=i;}}
+  if(hi>=lo){j=sh.getRange(lo+2,5,hi-lo+1,1).getValues();for(i=lo;i<=hi;i++)if(at[h[i][0]]===i&&(!since||(+v[i][0]||0)>=since||i===sk)){if(i===sk&&S.places)continue;try{put(upd[i]||JSON.parse(j[i-lo][0]));}catch(e){}}}
+  add.forEach(put);
+  return {tx:o,set:S,sv:now};
 }
 /* Şilan'ın kaydı: yalnız OKUNUR. İşler, para, laboratuvar, mektep, randevu ve ayarlar gider.
    Telefon, not, reçete, alerji/hastalık bilgisi, hatırlatma ve eski hâller (içinde telefon olabilir) GİTMEZ. */
@@ -59,7 +66,7 @@ function shilanOku(k){try{var j=JSON.parse(UrlFetchApp.fetch(SHILAN_URL+'?key='+
 function doktorlar(){var o={},k=P.getProperty('SHILAN_KEY'),j=k?shilanOku(k):null;if(j)o.shilan={tx:suz(j.tx),set:ayar(j.set)};return o;}
 /* Günlük yedek: her sekmenin gizli kopyası "Yedek tarih ad", son 14 gün. (Drive'ın tamamına izin istememek için ayrı dosya açmaz.) */
 function yedek(){
-  var s=SpreadsheetApp.openById(P.getProperty('SHEET')),g=Utilities.formatDate(new Date(),'Asia/Baghdad','yyyy-MM-dd'),es=Utilities.formatDate(new Date(Date.now()-14*864e5),'Asia/Baghdad','yyyy-MM-dd');
+  var s=SpreadsheetApp.openById(P.getProperty('SHEET')),g=Utilities.formatDate(new Date(),'Asia/Baghdad','yyyy-MM-dd'),kac=s.getSheets().some(function(h){return h.getLastRow()>15000;})?4:14,es=Utilities.formatDate(new Date(Date.now()-kac*864e5),'Asia/Baghdad','yyyy-MM-dd');
   s.getSheets().forEach(function(h){var n=h.getName(),m=/^Yedek (\d{4}-\d\d-\d\d) /.exec(n);
     if(m){if(m[1]<es)s.deleteSheet(h);}else if((n==='Data'||n.indexOf('U_')===0)&&!s.getSheetByName('Yedek '+g+' '+n))h.copyTo(s).setName('Yedek '+g+' '+n).hideSheet();});
 }
