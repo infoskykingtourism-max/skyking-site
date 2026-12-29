@@ -69,8 +69,9 @@ function ayar(s){var o={};Object.keys(s||{}).forEach(function(k){if(GITMEZ_AYAR.
 function shilanOku(k){try{var j=JSON.parse(UrlFetchApp.fetch(SHILAN_URL+'?key='+encodeURIComponent(k),{muteHttpExceptions:true}).getContentText());return j&&Array.isArray(j.tx)?j:null;}catch(e){return null;}}
 function doktorlar(){var o={},k=P.getProperty('SHILAN_KEY'),j=k?shilanOku(k):null;if(j)o.shilan={tx:suz(j.tx),set:ayar(j.set)};return o;}
 /* ---- Hatırlatma e-postası ---- Herkes kendi programında hangi adrese, saat kaçta geleceğini seçer. Gönderen hep bu hesabın sahibidir.
-   MAIL_<kim> = {to,h,l,on}; MS_<kim> = gönderilmiş hatırlatmalar (her biri bir kez gider). kurMail() editörden bir kez çalıştırılır (izin + saatlik tetikleyici). */
-function kurMail(){if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='hatirGonder';}))ScriptApp.newTrigger('hatirGonder').timeBased().everyHours(1).create();P.setProperty('MAIL_FROM',Session.getEffectiveUser().getEmail());Logger.log('Kalan e-posta: '+MailApp.getRemainingDailyQuota());}
+   MAIL_<kim> = {to,h,l,on}; MS_<kim> = gönderilmiş hatırlatmalar (her biri bir kez gider). kurMail() editörden bir kez çalıştırılır (izin + saatlik tetikleyici).
+   Gönderen adres MAIL_FROM özelliğinde durur, dosyaya yazılmaz. */
+function kurMail(){if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='hatirGonder';}))ScriptApp.newTrigger('hatirGonder').timeBased().everyHours(1).create();Logger.log('Gonderen yazili: '+!!P.getProperty('MAIL_FROM')+' · Kalan e-posta: '+MailApp.getRemainingDailyQuota());}
 function mailOku(id){try{return JSON.parse(P.getProperty('MAIL_'+id)||'null');}catch(e){return null;}}
 function mailIs(q,id){
   var fr=P.getProperty('MAIL_FROM')||'';if(!fr)return {ok:false,yok:1};
