@@ -37,5 +37,5 @@ stk:"Stok",k_stk:"Stok",k_item:"İlaç adı",k_items:"İlaçlar",k_new:"Yeni ila
 Object.assign(TR,{svc:"Fiyat listesi",svcN:"Yeni iş ve fiyat",clin:"Klinik",clinP:"Kliniğe öde",eShare:"Klinik payı fiyattan fazla.",eCust:"Borç kaldı: hastanın adını yaz.",rx_eCust:"Borç kaldı: müşterinin adını yaz.",k_share:"Klinikte kalan",women:"Kadın hastalıkları",lab:"Laboratuvar (فحوصات)",nurse:"Hemşire"});TR.jobS='Yapılan iş';
 var TRG=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 Object.assign(TR,{k_slp:'Satış fiyatı',k_slI:'Satış fiyatı (dinar)',k_slU:'Satış fiyatı (dolar)'});
-Object.assign(TR,{em_t:'Hatırlatma e-postası',em_from:'Bu e-postadan gider',em_to:'Bu e-postaya gelir',em_off:'Kapat',em_ok:'Deneme e-postası gönderildi. Gelen kutusuna (Spam da olabilir) bak.',em_bad:'E-posta yanlış',em_many:'Bugün çok değiştirildi. Yarın dene.'});
+Object.assign(TR,{em_t:'Hatırlatma e-postası',em_from:'Bu e-postadan gider',em_to:'Bu e-postaya gelir',em_off:'Kapat',em_ok:"Kaydedildi. Deneme e-postası 5 dakika içinde gelir (Spam'a da bak).",em_bad:'E-posta yanlış',em_many:'Bugün çok değiştirildi. Yarın dene.'});
 TR.k_ay='Kaç ay önce hatırlatsın';
