@@ -48,7 +48,7 @@ const nbc=c=>lat(c).trim().replace(/^0+(?=\d{8,})/,'').toLowerCase();
 /* GS1 karekodu: 01 barkod, 17 son kullanma */
 function scanP(c){c=lat(c).trim().replace(/^\][A-Za-z]\d/,'');let r={bc:c,e:''},s=c.replace(/[()]/g,'');if(!/^01\d{14}/.test(s)||s.length<17)return r;r.bc=s.slice(2,16);s=s.slice(16);while(s){const a=s.slice(0,2);if(a==='17'){r.e='20'+s.slice(2,4)+'-'+s.slice(4,6);s=s.slice(8);}else if(a==='11'||a==='15'||a==='13')s=s.slice(8);else{const g=s.indexOf('\x1d');if(g<0)break;s=s.slice(g+1);}}return r;}
 const byBc=c=>{const n=nbc(c);return n&&items().find(x=>x.bc&&nbc(x.bc)===n);};
-function findI(q,n){const w=nrm(q).split(' ').filter(Boolean),a=[],b=[];if(!w.length)return[];const f=nbc(q);for(const x of items()){const s=nrm(x.name+' '+(x.sci||''));if(x.bc&&f.length>3&&nbc(x.bc).includes(f)||w.every(k=>s.includes(k)))(nrm(x.name).startsWith(w[0])?a:b).push(x);}return a.concat(b).slice(0,n||8);}
+function findI(q,n){const w=fold(q).split(' ').filter(Boolean),a=[],b=[];if(!w.length)return[];const f=nbc(q);for(const x of items()){const s=fold(x.name+' '+(x.sci||''));if(x.bc&&f.length>3&&nbc(x.bc).includes(f)||w.every(k=>s.includes(k)))(fold(x.name).startsWith(w[0])?a:b).push(x);}return a.concat(b).slice(0,n||8);}
 const lnT=x=>{const l=(x.ln||[]).map(l=>itN(l.i)+(+l.q!==1?' ×'+l.q:''));return l.slice(0,3).join('، ')+(l.length>3?' +'+(l.length-3):'');};
 const spOf=(x,u)=>u==='s'?+x.ss||R((+x.sp||0)/Math.max(1,+x.un||1),x.cu||'IQD'):+x.sp||0;
 const nIn=(k,i,l,v,o)=>'<label><span>'+t(l)+'</span><input class="num" inputmode="'+(o==='e'?'numeric':'decimal')+'" data-l="'+i+':'+k+'"'+(o==='e'?' data-e="1" placeholder="MM/YY"':'')+' value="'+esc(v==null?'':v)+'"></label>';
@@ -157,7 +157,7 @@ const PHA={cam:()=>camera(),lAdd:e=>addI(e.i),lNew:()=>{const q=$('#iq').value.t
  it:e=>show(()=>itSheet(e.i)),stb:e=>{S.stb=e.v;render();},goStb:e=>go('stk',{stb:e.v,sq:''})};
 document.addEventListener('input',e=>{const el=e.target,ds=el.dataset;if(el.id==='iq')return iqShow();if(el.id==='sq'){S.sq=el.value;$('#sl').innerHTML=stkL();return;}
  if(ds.e){el.value=eFmt(el.value);if(ds.f&&F)F[ds.f]=el.value;}
- if(!F||!ds.l)return;const[i,k]=ds.l.split(':');if(!ds.e&&el.selectionStart===el.value.length){const a=lat(el.value).replace(/[^\d.]/g,'').split('.');el.value=g3(a[0])+(a.length>1?'.'+a[1].slice(0,2):'');}
+ if(!F||!ds.l)return;const[i,k]=ds.l.split(':');if(!ds.e)numT(el,e);
  if(k==='rb'||k==='rs'){(F.rl[i]=F.rl[i]||{})[k[1]]=el.value;retLive();}else F.ln[i][k]=el.value;liveF();});
 /* barkod okuyucu (tabanca) klavye gibi yazar ve Enter basar */
 let KB='',KT=0;

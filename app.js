@@ -55,7 +55,7 @@ const I=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg
 /* ---------- hesap: tek yerden ---------- */
 const live=(tx,ty)=>tx.filter(x=>!x.del&&(!ty||x.t===ty));
 const PL=()=>DB.set.places.map(p=>({i:p.i,n:p.i==='kasa'?t('kasa'):p.n}));
-const plN=i=>(PL().find(p=>p.i===i)||{n:i}).n;
+const plN=i=>i==='old'?t('oldP'):(PL().find(p=>p.i===i)||{n:i}).n;
 /* ödeme kendi parasındaki borçtan düşer; karşılık (q) yazılmışsa öteki paradaki borçtan */
 const cr=(op,p)=>+p.q>0&&pv(op)[oth(p.c)]>0?[oth(p.c),+p.q]:[p.c,p.a];
 /* iade: hem alınan paradan hem işin fiyatından düşer, kalan borç değişmez */
@@ -71,9 +71,9 @@ function calc(tx,f,to){const o={pl:{},cash:Z(),prof:Z(),pend:Z(),pcash:Z(),work:
  const inR=d=>(!f||d>=f)&&(!to||d<=to);
  const mv=(p,c,a)=>{(o.pl[p]=o.pl[p]||Z())[c]+=a;o.cash[c]+=a;};
  L0.forEach(x=>{const sg={op:1,pay:1,take:1,exp:-1,give:-1,ret:-1,buy:-1}[x.t];
-  if(sg&&!((x.t==='pay'||x.t==='ret')&&!by[x.ref]))(x.pays||[]).forEach(p=>{mv(p.p,p.c,sg*p.a);
-   const op=x.t==='op'?x:x.ref?by[x.ref]:null;if(op&&!op.st)o.pcash[p.c]+=sg*p.a;
-   if((x.t==='op'||x.t==='pay'||x.t==='ret')&&inR(x.d))o.coll[p.c]+=sg*p.a;
+  if(sg&&!((x.t==='pay'||x.t==='ret')&&!by[x.ref]))(x.pays||[]).forEach(p=>{/* 'old' = önceden verilmiş / alınmış: borç ve kâr işler, kasa ve bugünkü tahsilat değişmez */const od=p.p==='old';if(!od)mv(p.p,p.c,sg*p.a);
+   const op=x.t==='op'?x:x.ref?by[x.ref]:null;if(op&&!op.st&&!od)o.pcash[p.c]+=sg*p.a;
+   if(!od&&(x.t==='op'||x.t==='pay'||x.t==='ret')&&inR(x.d))o.coll[p.c]+=sg*p.a;
    if(x.t==='ret'){const[c,q]=cr(op,p);if(!op.st)o.pend[c]-=q;else if(inR(pDate(x,op))){o.work[c]-=q;o.prof[c]-=q;}}
    if(x.t==='exp'){if(op&&!op.st)o.pend[p.c]-=p.a;else if(inR(pDate(x,op))){o.exp[p.c]+=p.a;o.prof[p.c]-=p.a;}}});
   if(x.t==='op'){const v=pv(x);/* klinikte kalan pay: kârdan düşer, kliniğe borç olur */if(x.cs)CS.forEach(c=>{const k=+x.cs[c]||0;if(!k)return;if(!x.st)o.pend[c]-=k;else{(o.acc.klinik=o.acc.klinik||Z())[c]-=k;if(inR(pDate(x))){o.cs[c]+=k;o.prof[c]-=k;}}});if(!x.st)CS.forEach(c=>o.pend[c]+=v[c]);else if(inR(pDate(x))){CS.forEach(c=>{o.work[c]+=v[c];o.prof[c]+=v[c];});o.cnt++;}
@@ -90,24 +90,24 @@ function calc(tx,f,to){const o={pl:{},cash:Z(),prof:Z(),pend:Z(),pcash:Z(),work:
 const myDebt=c=>{const m=Z(),y=Z();Object.values(c.acc).forEach(a=>CS.forEach(k=>{if(a[k]<0)m[k]-=a[k];else y[k]+=a[k];}));return{m,y};};
 const accs=()=>live(DB.tx,'acct');
 /* alış yapılan yerler (eczane): hid=listeden silinmiş, kayıtları ve borcu durur */
-const KD=['med','sup','oth'],KS=()=>isPh()?KD:['sup','oth'],opN=x=>x.pat||!isPh()&&x.job||t('sale'),nrm=n=>lat(n).trim().toLowerCase().replace(/\s+/g,' '),byN=(n,no)=>accs().filter(a=>nrm(a.name)===nrm(n)&&a.i!==no).sort((a,b)=>(a.hid||0)-(b.hid||0))[0];
+const KD=['med','sup','oth'],KS=()=>isPh()?KD:['sup','oth'],opN=x=>x.pat||!isPh()&&x.job||t('sale'),nrm=n=>lat(n).replace(/[\u064B-\u0652\u0640\u200B-\u200F]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').trim().toLowerCase().replace(/\s+/g,' '),/* arama: Kurdî ve Arabî klavyenin harf farkı isim kaçırmasın */fold=n=>nrm(n).replace(/[ێئ]/g,'ی').replace(/[ۆؤ]/g,'و').replace(/[أإآ]/g,'ا').replace(/ە/g,'ه').replace(/ڕ/g,'ر').replace(/ڵ/g,'ل').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,''),byN=(n,no)=>accs().filter(a=>nrm(a.name)===nrm(n)&&a.i!==no).sort((a,b)=>(a.hid||0)-(b.hid||0))[0];
 const buyN=x=>accN(x.acc)||x.to||t('unreg');
 const sups=()=>{const u={};live(DB.tx).forEach(x=>{if(x.acc)u[x.acc]=(u[x.acc]||0)+1;});return accs().filter(a=>!a.hid).sort((a,b)=>(u[b.i]||0)-(u[a.i]||0)||(a.cr||0)-(b.cr||0));};
 /* kişiye olan borç (bu kayıt sayılmadan) */
 const accOwe=(i,no)=>{const a=calc(DB.tx.filter(x=>x.i!==no)).acc[i]||Z(),o=Z();CS.forEach(c=>o[c]=R(Math.max(0,-a[c]),c));return o;};
 const accN=i=>i==='klinik'?t('clin'):(rec(i)||{}).name||'';
 function snap(tx){const c=calc(tx),r={};const add=(k,l,v,cu,ty)=>r[k]={l,v:R(v,cu),c:cu,ty};
- CS.forEach(k=>{PL().forEach(p=>add('p'+p.i+k,p.n,(c.pl[p.i]||Z())[k],k,'m'));add('pr'+k,t('profit'),c.prof[k],k,'m');add('pe'+k,'⏳ '+t('profit'),c.pend[k],k,'w');Object.keys(c.acc).forEach(a=>add('a'+a+k,(tx.find(x=>x.i===a)||{}).name||accN(a),c.acc[a][k],k,'m'));});
- live(tx,'op').forEach(x=>{const z=c.debt[x.i];if(z)CS.forEach(k=>add('o'+x.i+k,t('patDebt')+(x.pat?' · '+x.pat:''),z[k],k,'d'));});Object.defineProperty(r,'_k',{value:c.stk});return r;}
+ CS.forEach(k=>{PL().forEach(p=>add('p'+p.i+k,p.n,(c.pl[p.i]||Z())[k],k,'m'));Object.keys(c.acc).forEach(a=>add('a'+a+k,(tx.find(x=>x.i===a)||{}).name||accN(a),c.acc[a][k],k,'m'));});
+ live(tx,'op').forEach(x=>{const z=c.debt[x.i];if(z)CS.forEach(k=>add('o'+x.i+k,t('patDebt')+(x.pat?' · '+x.pat:''),z[k],k,'d'));});CS.forEach(k=>add('pe'+k,'⏳ '+t('profit'),c.pend[k],k,'w'));CS.forEach(k=>add('pr'+k,t('profit'),c.prof[k],k,'m'));Object.defineProperty(r,'_k',{value:c.stk});return r;}
 /* Şimdi → Sonra: düzeltmede "önce", kaydın hiç olmadığı hâldir; yani işin kendi etkisi görünür */
 function ioTable(recs){const ids=recs.map(r=>r.i),rel=x=>(x.t==='pay'||x.t==='ret')&&ids.includes(x.ref)&&!ids.includes(x.i);
  const base=DB.tx.filter(x=>!ids.includes(x.i)&&!rel(x));const A=snap(base),B=snap(base.concat(recs,DB.tx.filter(rel)));return ioT(A,B,stIo(A._k,B._k,recs));}
 /* stok da Şimdi → Sonra görünür */
 const stIo=(a,b,recs)=>{const s=new Set();recs.forEach(x=>{if(x.it)s.add(x.it);(x.ln||[]).forEach(l=>l.i&&s.add(l.i));});const q=(k,i)=>k&&k.S[i]?k.S[i].q:0;return [...s].filter(i=>q(a,i)!==q(b,i)).slice(0,12).map(i=>{const un=itUn(i);return '<tr><td>'+esc(itN(i))+'</td><td class="mut">'+qTx(q(a,i),un)+'</td><td class="'+(q(b,i)<0?'neg':'')+'">'+qTx(q(b,i),un)+'</td></tr>';}).join('');};
 function ioT(A,B,ex){ex=ex||'';Object.keys(A).forEach(k=>{if(!B[k])B[k]=Object.assign({},A[k],{v:0});});
- const ks=Object.keys(B).filter(k=>(A[k]?A[k].v:0)!==B[k].v||(!A[k]&&B[k].v));
+ const pk=k=>/^p[er](USD|IQD)$/.test(k)?1:0,ks=Object.keys(B).filter(k=>(A[k]?A[k].v:0)!==B[k].v||(!A[k]&&B[k].v)).sort((a,b)=>pk(a)-pk(b));
  if(!ks.length&&!ex)return'';const cl=(v,ty)=>ty==='w'?'wait':ty==='d'?(v>0?'neg':''):v<0?'neg':v>0?'pos':'';
- return '<div class="io"><div class="lb">'+t('effect')+'</div><table><tr><th></th><th>'+t('before')+'</th><th>'+t('after')+'</th></tr>'+ks.map(k=>{const a=A[k]?A[k].v:0,b=B[k];return '<tr><td>'+esc(b.l)+'</td><td>'+M(a,b.c,'mut')+'</td><td>'+M(b.v,b.c,cl(b.v,b.ty))+'</td></tr>';}).join('')+ex+'</table></div>';}
+ return '<div class="io"><div class="lb">'+t('effect')+'</div><table><tr><th></th><th>'+t('before')+'</th><th>'+t('after')+'</th></tr>'+(m=>m.filter((z,n)=>!pk(ks[n])).join('')+ex+m.filter((z,n)=>pk(ks[n])).join(''))(ks.map(k=>{const a=A[k]?A[k].v:0,b=B[k];return '<tr><td>'+esc(b.l)+'</td><td>'+M(a,b.c,'mut')+'</td><td>'+M(b.v,b.c,cl(b.v,b.ty))+'</td></tr>';}))+'</table></div>';}
 
 /* ---------- kayıt, geri al ---------- */
 let busy=0;
@@ -141,7 +141,7 @@ const popTo=n=>{const k=NAV.length-n;if(k>0){NAV.length=n;history.go(-k);}};
 history.replaceState({n:0},'');
 addEventListener('popstate',e=>{const n=(e.state&&e.state.n)||0;let f=null;while(NAV.length>n)f=NAV.pop();if(f)f();});
 const closeM=()=>{F=null;FK=null;CUR=null;$('#modal').innerHTML='';};
-const show=fn=>{const p=CUR,f=()=>{F=null;CUR=p;if(p)p();else{closeM();render();}};f.m=1;push(f);CUR=fn;F=null;fn();};
+const show=fn=>{$('#toast').innerHTML='';const p=CUR,f=()=>{F=null;CUR=p;if(p)p();else{closeM();render();}};f.m=1;push(f);CUR=fn;F=null;fn();};
 const swap=fn=>{if(!CUR)return show(fn);CUR=fn;F=null;fn();};
 const shut=()=>{let n=NAV.length;while(n&&NAV[n-1].m)n--;closeM();popTo(n);};
 const snapP=()=>{const s=Object.assign({acc:null,doc:null,sid:null,w:null},S),y=$('#view').scrollTop;return()=>{Object.assign(S,s);render();$('#view').scrollTop=y;};};
@@ -153,9 +153,9 @@ let NCB=null;function nameSheet(title,v,cb){show(()=>{NCB=cb;sheet(title,'<form 
 const inp=(k,l,o)=>{o=o||{};return '<div class="f"><label for="f_'+k+'">'+t(l)+'</label><input id="f_'+k+'" data-f="'+k+'" type="'+(o.ty||'text')+'" '+(o.num?'class="num" inputmode="decimal" data-num="1" ':'')+(o.tel?'inputmode="tel" dir="ltr" ':'')+(o.list?'list="dl_'+k+'" ':'')+'autocomplete="off" value="'+esc(F[k]==null?'':F[k])+'">'+(o.list?'<datalist id="dl_'+k+'">'+[...new Set(o.list)].filter(Boolean).slice(0,200).map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>':'')+'</div>';};
 const seg=(k,o,l)=>'<div class="f">'+(l?'<span class="lb">'+t(l)+'</span>':'')+'<div class="seg">'+o.map(([v,n])=>'<button type="button" data-seg="'+k+'" data-v="'+v+'" class="'+(String(F[k])===String(v)?'on':'')+'">'+esc(n)+'</button>').join('')+'</div></div>';
 const curO=()=>[['USD','$ '+t('usd')],['IQD',t('iqd')]];
-const plSel=(k)=>'<select data-f="'+k+'" aria-label="'+t('place')+'">'+PL().map(p=>'<option value="'+p.i+'"'+(F[k]===p.i?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select>';
+const PLO=()=>PL().concat({i:'old',n:t('oldP')}),plSel=(k,o)=>'<select data-f="'+k+'" aria-label="'+t('place')+'">'+(o?PLO():PL()).map(p=>'<option value="'+p.i+'"'+(F[k]===p.i?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select>';
 /* iki para birlikte; işin parasından farklı olana elle karşılık yazılır, kendiliğinden çeviri yok */
-const mix=(l,eq)=>'<div class="f"><span class="lb">'+t(l)+'</span>'+CS.map(c=>'<div class="mr"><b>'+t(c==='USD'?'usd':'iqd')+'</b><input class="num" inputmode="decimal" data-num="1" data-f="a'+c+'" aria-label="'+t(c==='USD'?'usd':'iqd')+'" value="'+esc(F['a'+c]||'')+'">'+plSel('p'+c)+'</div>'+(eq?'<div class="mr q" data-eq="'+c+'"><span>'+t(c==='USD'?'eqI':'eqU')+'</span><input class="num" inputmode="decimal" data-num="1" data-f="q'+c+'" aria-label="'+t(c==='USD'?'eqI':'eqU')+'" value="'+esc(F['q'+c]||'')+'"></div>':'')).join('')+'</div>';
+const mix=(l,eq)=>'<div class="f"><span class="lb">'+t(l)+'</span>'+CS.map(c=>'<div class="mr"><b>'+t(c==='USD'?'usd':'iqd')+'</b><input class="num" inputmode="decimal" data-num="1" data-f="a'+c+'" aria-label="'+t(c==='USD'?'usd':'iqd')+'" value="'+esc(F['a'+c]||'')+'">'+plSel('p'+c,1)+'</div>'+(eq?'<div class="mr q" data-eq="'+c+'"><span>'+t(c==='USD'?'eqI':'eqU')+'</span><input class="num" inputmode="decimal" data-num="1" data-f="q'+c+'" aria-label="'+t(c==='USD'?'eqI':'eqU')+'" value="'+esc(F['q'+c]||'')+'"></div>':'')).join('')+'</div>';
 const mixOut=v=>CS.filter(c=>nOf(F['a'+c])>0).map(c=>{const o={p:F['p'+c],c,a:R(nOf(F['a'+c]),c)},q=nOf(F['q'+c]);if(v&&v[oth(c)]>0&&q>0)o.q=R(q,oth(c));return o;});
 /* dolar ve dinar yan yana iki kutu */
 const two=l=>'<div class="f"><span class="lb">'+t(l)+'</span><div class="tw">'+CS.map(c=>'<label><span>'+t(c==='USD'?'usd':'iqd')+'</span><input class="num" inputmode="decimal" data-num="1" data-f="t'+c+'" value="'+esc(F['t'+c]||'')+'"></label>').join('')+'</div></div>';
@@ -166,7 +166,7 @@ const mixIn=ps=>{const o={pUSD:'kasa',pIQD:'kasa',aUSD:'',aIQD:'',qUSD:'',qIQD:'
 /* düzenlemede işin bütün para satırları: k = pay (alınan), ret (iade), exp (masraf); o:1 = işle birlikte alınan */
 const opRows=x=>{const l=x.pays.map(p=>({k:'pay',o:1,d:'',c:p.c,a:gN(p.a),p:p.p,q:p.q?gN(p.q):''}));live(DB.tx).filter(y=>y.ref===x.i&&['pay','ret','exp'].includes(y.t)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.cr||0)-(b.cr||0)).forEach(y=>y.pays.forEach(p=>l.push({k:y.t,id:y.i,d:y.d,c:p.c,a:gN(p.a),p:p.p,q:p.q?gN(p.q):'',desc:y.desc||''})));return l;};
 const rowUi=(w,i)=>{const n=k=>' data-r="'+i+':'+k+'"',opt=(v,o)=>o.map(([a,b])=>'<option value="'+a+'"'+(a===v?' selected':'')+'>'+esc(b)+'</option>').join('');
- return '<div class="pr '+w.k+'"><div class="ph"><b>'+t({pay:'payIn',ret:'ret',exp:'exp'}[w.k])+'</b><input type="date"'+n('d')+' aria-label="'+t('date')+'" value="'+(w.d||F.d)+'"><button type="button" class="btn s r" data-a="rDel" data-i="'+i+'" aria-label="'+t('del')+'">'+I('x')+'</button></div><div class="pg"><input class="num" inputmode="decimal" data-num="1"'+n('a')+' aria-label="'+t('amt')+'" value="'+esc(w.a)+'"><select'+n('c')+' aria-label="'+t('usd')+' / '+t('iqd')+'">'+opt(w.c,[['USD',t('usd')],['IQD',t('iqd')]])+'</select><select'+n('p')+' aria-label="'+t('place')+'">'+opt(w.p,PL().map(p=>[p.i,p.n]))+'</select></div>'+
+ return '<div class="pr '+w.k+'"><div class="ph"><b>'+t({pay:'payIn',ret:'ret',exp:'exp'}[w.k])+'</b><input type="date"'+n('d')+' aria-label="'+t('date')+'" value="'+(w.d||F.d)+'"><button type="button" class="btn s r" data-a="rDel" data-i="'+i+'" aria-label="'+t('del')+'">'+I('x')+'</button></div><div class="pg"><input class="num" inputmode="decimal" data-num="1"'+n('a')+' aria-label="'+t('amt')+'" value="'+esc(w.a)+'"><select'+n('c')+' aria-label="'+t('usd')+' / '+t('iqd')+'">'+opt(w.c,[['USD',t('usd')],['IQD',t('iqd')]])+'</select><select'+n('p')+' aria-label="'+t('place')+'">'+opt(w.p,PLO().map(p=>[p.i,p.n]))+'</select></div>'+
   (w.k==='exp'?'<input'+n('desc')+' aria-label="'+t('what')+'" placeholder="'+t('what')+'" value="'+esc(w.desc||'')+'">':'<div class="mr q" data-rq="'+i+'"><span></span><input class="num" inputmode="decimal" data-num="1"'+n('q')+' value="'+esc(w.q||'')+'"></div>')+'</div>';};
 const rowsUi=()=>'<div class="f"><span class="lb">'+t('hist')+' · '+t('exps')+'</span>'+F.rows.map(rowUi).join('')+'<div class="bar">'+[['pay','payIn'],['exp','exp'],['ret','ret']].map(([k,n])=>'<button type="button" class="btn s" data-a="rAdd" data-v="'+k+'">+ '+t(n)+'</button>').join('')+'</div></div>';
 function rowsOut(o){o.pays=[];const g={},old=live(DB.tx).filter(y=>y.ref===o.i&&['pay','ret','exp'].includes(y.t));
@@ -227,23 +227,29 @@ function phChg(v,ps){F.ch='';if(ps.length!==1)return;const p=ps[0];if(v[p.c]>0&&
 const pats=()=>[...new Set(live(DB.tx).filter(x=>x.pat).map(x=>x.pat))];
 const dk=()=>F.ty+'|'+(F.arg||'');
 function openF(ty,id,arg,pre){const kf=phKeep(ty,id);if(kf){F=kf;drawF();return;}const x=id?rec(id):null,f=FORMS[ty];F=Object.assign(f.init(x,arg),{ty,id,arg:arg||''});const dr=rd(DLS,{});if(!x&&!pre&&dr[dk()]){const z=dr[dk()],od=z.on&&z.on!==today();Object.assign(F,z);if(od&&F.d===z.on)F.d=today();}if(pre)Object.assign(F,pre);drawF();}
-function drawF(){const sc=$('.sheet>div'),sy=F.rd&&sc?sc.scrollTop:0;const x=F.id?rec(F.id):null,f=FORMS[F.ty];sheet(t(f.ti(x)),'<form autocomplete="off">'+f.body()+'<div id="io"></div><div class="err" role="alert"></div><div class="bar"><button type="submit" class="btn p">'+t('save')+'</button>'+(x?'<button type="button" class="btn r" data-a="del" data-i="'+x.i+'">'+t('del')+'</button>':'<button type="button" class="btn" data-a="drop">'+t('cancel')+'</button>')+'</div></form>');liveF();if(F.rd){$('.sheet>div').scrollTop=sy;F.rd=0;}}
+function drawF(){const sc=$('.sheet>div'),sy=F.rd&&sc?sc.scrollTop:0;const x=F.id?rec(F.id):null,f=FORMS[F.ty];sheet(t(f.ti(x)),'<form autocomplete="off">'+f.body()+'<div id="io"></div><div id="oz"></div><div class="err" role="alert"></div><div class="bar"><button type="submit" class="btn p">'+t('save')+'</button>'+(x?'<button type="button" class="btn r" data-a="del" data-i="'+x.i+'">'+t('del')+'</button>':'<button type="button" class="btn" data-a="drop">'+t('cancel')+'</button>')+'</div></form>');liveF();if(F.rd){$('.sheet>div').scrollTop=sy;F.rd=0;}}
 function liveF(){cartLive();const x=F.id?rec(F.id):null;
  /* karşılık kutusu: işte o parada fiyat yoksa ya da o parada borçtan fazla yazılmışsa çıkar */
  if(['op','pay','ret'].includes(F.ty)){const l=FORMS[F.ty].out(x),o=F.ty==='op'?l[0]:rec(F.ref),v=pv(o),ids=l.map(y=>y.i),f=opInfo(o,DB.tx.filter(y=>!ids.includes(y.i)).concat(l)),on=(c,a,q,k)=>nOf(a)>0&&v[oth(c)]>0&&(!(v[c]>0)||nOf(q)>0||(k==='ret'?f.paid:f.left)[c]<0);
   document.querySelectorAll('[data-eq]').forEach(e=>{const c=e.dataset.eq;e.style.display=on(c,F['a'+c],F['q'+c],F.ty)?'':'none';});
   document.querySelectorAll('[data-rq]').forEach(e=>{const w=F.rows[e.dataset.rq];e.style.display=on(w.c,w.a,w.q,w.k)?'':'none';e.firstChild.textContent=t(w.c==='USD'?'eqI':'eqU');});}
  if(F.ty==='give'||F.ty==='buy'&&isSup()){const v=F.ty==='give'?accOwe(F.acc,F.id):twoOut();document.querySelectorAll('[data-eq]').forEach(e=>{const c=e.dataset.eq;e.style.display=nOf(F['a'+c])>0&&(nOf(F['q'+c])>0&&(F.ty==='give'||v[oth(c)]>0)||v[oth(c)]>0&&!(v[c]>0))?'':'none';});}
+ /* en altta: ücret, ödedi, kaldı */
+ if($('#oz')&&['op','pay','ret'].includes(F.ty)){let h='';try{const l=FORMS[F.ty].out(x),ids=l.map(y=>y.i),T=DB.tx.filter(y=>!ids.includes(y.i)).concat(l);h=ozB(F.ty==='op'?l[0]:rec(F.ref),T);}catch(e){}$('#oz').innerHTML=h;}
  if($('#ddb'))$('#ddb').style.display=+F.st?'':'none';
  const er=$('.sheet .err');if(er)er.textContent='';
  let h='';if(!['acct','appt','note','rem','item','svc'].includes(F.ty)){const g=()=>{try{h=ioTable(FORMS[F.ty].out(x));}catch(e){}$('#io').innerHTML=h;if($('#chg'))$('#chg').innerHTML=F.ch?'<div class="io tot"><div class="kv"><b>'+t('k_chng')+'</b><b>'+N(F.ch)+'</b></div></div>':'';};/* çok kayıtta yazarken takılmasın */clearTimeout(ioW);if(DB.tx.length>4000&&$('#io').innerHTML)ioW=setTimeout(()=>{if(F&&$('#io'))g();},350);else g();}
  if(!F.id){const d=rd(DLS,{});d[dk()]=Object.assign({},F,{on:today()});wr(DLS,d);}}
 const dropD=()=>{const d=rd(DLS,{});delete d[dk()];wr(DLS,d);};
+/* rakam kutusu: Arapça/Türkçe klavyenin ondalık işareti de nokta sayılır; dinarda küsur yok, 25.000 = 25,000 */
+function numT(el,e,iq){if(el.selectionStart!==el.value.length)return;let v=el.value;if(e&&(e.data===','||e.data==='٫')&&/[,٫]$/.test(v))v=v.slice(0,-1)+'.';const s=lat(v).replace(/٫/g,'.').replace(iq?/\D/g:/[^\d.]/g,''),a=s.split('.');el.value=g3(a[0])+(a.length>1?'.'+a[1].slice(0,2):'');}
+/* para birimi karışmasın: 250'den az dinar ya da 10,000 ve üstü dolar bir kez sorulur */
+const oddA=l=>l.filter(Boolean).flatMap(x=>x.del||!['op','pay','ret','exp','buy','give','take','move','adj'].includes(x.t)||x.fx?[]:(x.pays||[]).map(p=>[p.a,p.c]).concat(x.t==='move'?mvv(x).flatMap(o=>CS.map(c=>[o[c],c])):x.t==='adj'?[]:x.t==='op'||x.t==='buy'?CS.map(c=>[pv(x)[c],c]):[])).filter(([a,c])=>a>0&&(c==='IQD'?a<250:a>=1e4)).map(([a,c])=>plain(a,c));
 const mup=e=>{const el=e.target;if(el.dataset.rg&&e.type==='change'){S[el.dataset.rg]=el.value;S.per='pick';render();}};
 document.addEventListener('change',mup);
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){S.q=el.value;$('#ol').innerHTML=opsL();return;}
- if(el.id==='pq'){const q=lat(el.value).toLowerCase();document.querySelectorAll('#pl .op').forEach(o=>o.style.display=lat(o.textContent).toLowerCase().includes(q)?'':'none');return;}
- const ds=el.dataset;if(!F||!(ds.f||ds.r))return;if(ds.num&&el.selectionStart===el.value.length){const s=lat(el.value).replace(/[^\d.]/g,''),a=s.split('.');el.value=g3(a[0])+(a.length>1?'.'+a[1].slice(0,2):'');}
+ if(el.id==='pq'){const q=fold(el.value);document.querySelectorAll('#pl .op').forEach(o=>o.style.display=fold(o.textContent).includes(q)?'':'none');return;}
+ const ds=el.dataset;if(!F||!(ds.f||ds.r))return;if(ds.num)numT(el,e,/IQD$/.test(ds.f||'')||ds.r&&/:a$/.test(ds.r)&&F.rows[ds.r.split(':')[0]].c==='IQD'||F.ty==='fx'&&(ds.f==='a1'&&fxC()[0]==='IQD'||ds.f==='a2'&&fxC()[1]==='IQD'));
  if(ds.r){const[i,k]=ds.r.split(':');F.rows[i][k]=el.value;liveF();return;}
  F[ds.f]=el.value;if(F.ty==='fx'&&/^(a1|a2|rt)$/.test(ds.f))fxFill(ds.f);
  if(F.ty==='ret'&&/^a(USD|IQD)$/.test(ds.f))F.gt=1;
@@ -253,7 +259,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){S.q=el.v
  if(F.ty==='op'&&ds.f==='pat'&&!F.ph){const o=live(DB.tx).find(y=>y.pat===el.value&&y.ph);if(o){F.ph=o.ph;const p=$('#f_ph');if(p)p.value=o.ph;}}
  liveF();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CUR)pop1();});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gateF')return gateTry();if(e.target.id==='uF'){const n=$('#un').value.trim();if(n&&Date.now()-busy>1500){busy=Date.now();unitCall({name:n,role:$('#ur').value});}return;}if(e.target.id==='nF'){const n=$('#nn').value.trim(),f=NCB;if(!n)return;NCB=null;pop1();f(n);return;}if(!F||Date.now()-busy<1500)return;const x=F.id?rec(F.id):null,f=FORMS[F.ty],r=f.out(x),er=f.err(r);if(er){$('.err').textContent=er;return;}busy=Date.now();dropD();const ni=F.ty==='item'&&!F.id?[r[0].i,eIn(F.e||'')||'']:0;F=null;pop1();if(CUR&&CUR.sw)pop1();put(r);{const z=r.find(y=>isRc(y)&&!y.del);if(z)toast(t('saved'),7000,z.i);}if(ni&&F&&F.ln&&F.md==='l'){busy=0;addI(ni[0],ni[1]);}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gateF')return gateTry();if(e.target.id==='uF'){const n=$('#un').value.trim();if(n&&Date.now()-busy>1500){busy=Date.now();unitCall({name:n,role:$('#ur').value});}return;}if(e.target.id==='nF'){const n=$('#nn').value.trim(),f=NCB;if(!n)return;NCB=null;pop1();f(n);return;}if(!F||Date.now()-busy<1500)return;const x=F.id?rec(F.id):null,f=FORMS[F.ty],r=f.out(x),er=f.err(r);if(er){$('.err').textContent=er;return;}{const ol=oddA(x?r.map(y=>rec(y.i)):[]),od=[...new Set(oddA(r).filter(z=>!ol.includes(z)))].join(' + ');if(od&&F.okA!==od){F.okA=od;$('.err').textContent=t('eOdd')+iso8(od);return;}}busy=Date.now();dropD();const ni=F.ty==='item'&&!F.id?[r[0].i,eIn(F.e||'')||'']:0;F=null;pop1();if(CUR&&CUR.sw)pop1();put(r);{const z=r.find(y=>isRc(y)&&!y.del);if(z)toast(t('saved'),7000,z.i);}if(ni&&F&&F.ln&&F.md==='l'){busy=0;addI(ni[0],ni[1]);}});
 
 /* ---------- görünümler ---------- */
 function range(){const d=today();if(S.per==='today')return[d,d];if(S.per==='yest')return[shift(d,-1),shift(d,-1)];if(S.per==='all')return['',''];if(S.per==='pick'){const a=S.from||d,b=S.to||d;return a<=b?[a,b]:[b,a];}const m=S.m||d.slice(0,7);return[m+'-01',m+'-31'];}
@@ -264,7 +270,8 @@ function perBar(all){const o=['today','yest','month','pick'].concat(all?['all']:
 const kpi=(l,o,go,b,sm)=>{const x=CS;return '<button class="kpi '+(b?'b':'')+'" data-a="'+go+'"><span class="l">'+t(l)+'</span>'+x.map((c,k)=>'<span class="'+(k?'v2':'v')+(b==='n'&&o[c]>0?' neg':b&&o[c]<0?' neg':'')+'">'+M(o[c],c)+'</span>').join('')+(sm||'')+'</button>';};
 const sgn={op:1,pay:1,take:1,exp:-1,give:-1,ret:-1};
 const money=x=>x.t==='stok'?qTx(x.q,itUn(x.it)):x.t==='bret'?M2(pv(x)):x.t==='move'?(([u,n])=>M2(u)+(CS.every(c=>u[c]===n[c])?'':'<span class="sm mut">→</span>'+M2(n)))(mvv(x)):x.t==='adj'?M(x.a,x.c):x.t==='buy'?M2(pv(x)):x.pays.map(p=>M(p.a,p.c,sgn[x.t]>0?'pos':'neg')).join('');
-function rowOp(x){const f=opInfo(x,DB.tx),nm=opN(x);return '<div class="op rx '+(!x.st?'p':has(f.left)?'d':'')+'"><button class="row" data-a="op" data-i="'+x.i+'"><div class="m"><b>'+esc(nm)+'</b><span class="sm mut">'+esc([lnT(x),nm===x.job?'':x.job].filter(Boolean).join(' · '))+'</span><div>'+(!x.st?'<span class="tag p">⏳ '+t('pend')+'</span> ':'')+(has(f.left)?'<span class="tag d">'+t('left')+' '+M2(f.left)+'</span>':'<span class="tag">'+t('full')+'</span>')+'</div></div><div class="e">'+M2(f.tot)+'</div></button>'+rcB(x)+'</div>';}
+const ozB=(o,T)=>{const f=opInfo(o,T);return has(pv(o))?'<div class="io oz"><div class="kv"><span>'+t('price')+'</span><b>'+M2(f.tot)+'</b></div><div class="kv"><span>'+t('paid')+'</span><b>'+M2(f.paid,'pos')+'</b></div><div class="kv"><span>'+t('left')+'</span><b>'+(has(f.left)?M2(f.left,'neg'):'<span class="tag">'+t('full')+'</span>')+'</b></div></div>':'';};
+function rowOp(x){const f=opInfo(x,DB.tx),nm=opN(x);return '<div class="op rx '+(!x.st?'p':has(f.left)?'d':'')+'"><button class="row" data-a="op" data-i="'+x.i+'"><div class="m"><b>'+esc(nm)+'</b><span class="sm mut">'+esc([lnT(x),nm===x.job?'':x.job].filter(Boolean).join(' · '))+'</span><div>'+(!x.st?'<span class="tag p">⏳ '+t('pend')+'</span> ':'')+(has(f.left)?(has(f.paid)?'<span class="tag">'+t('paid')+' '+M2(f.paid)+'</span> ':'')+'<span class="tag d">'+t('left')+' '+M2(f.left)+'</span>':'<span class="tag">'+t('full')+'</span>')+'</div></div><div class="e">'+M2(f.tot)+'</div></button>'+rcB(x)+'</div>';}
 const WH={cnt:'k_cnt',exp:'k_expd',dmg:'k_dmg',open:'k_opst'};
 function rowTx(x){if(x.t==='op')return rowOp(x);const o=x.ref&&rec(x.ref);
  const ti=x.t==='pay'||x.t==='ret'?(o?o.pat:''):x.t==='exp'?(x.desc||t('exp')):x.t==='move'?(+x.kc===2?t('fxK2'):plN(x.p1)+' ← '+plN(x.p2)):x.t==='adj'?t('setCash')+' · '+plN(x.p):x.t==='buy'?buyN(x):x.t==='stok'?itN(x.it):accN(x.acc);
@@ -273,9 +280,9 @@ function rowTx(x){if(x.t==='op')return rowOp(x);const o=x.ref&&rec(x.ref);
 const MT=['op','pay','ret','exp','buy','give','take','move','adj','bret','stok'];
 const srt=(a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.cr||0)-(a.cr||0);
 function dayList(l,row){if(!l.length)return '<div class="empty">'+t('none')+'</div>';let d='',h='';l.sort(srt).slice(0,400).forEach(x=>{if(x.d!==d){d=x.d;h+='<div class="day"><span>'+dayT(d)+'</span></div>';}h+=row(x);});return h;}
-function opsL(){const q=lat(S.q).toLowerCase(),r=range();let l=live(DB.tx).filter(x=>MT.includes(x.t)&&(S.per==='all'||q||S.tab==='owe'||S.tab==='pend'||(x.d>=r[0]&&x.d<=r[1])));
+function opsL(){const q=fold(S.q),r=range();let l=live(DB.tx).filter(x=>MT.includes(x.t)&&(S.per==='all'||q||S.tab==='owe'||S.tab==='pend'||(x.d>=r[0]&&x.d<=r[1])));
  if(S.tab==='owe')l=l.filter(x=>x.t==='op'&&has(opInfo(x,DB.tx).left));if(S.tab==='pend')l=l.filter(x=>x.t==='op'&&!x.st);if(S.tab==='buy'||S.tab==='sale')l=l.filter(x=>S.tab==='buy'?x.t==='buy':x.t==='op');
- if(q)l=l.filter(x=>{const o=x.ref&&rec(x.ref);return [x.pat,x.ph,x.job,x.no,lnT(x),x.desc,x.note,accN(x.acc),x.to,o&&o.pat].join(' ').toLowerCase().includes(q);});
+ if(q)l=l.filter(x=>{const o=x.ref&&rec(x.ref);return fold([x.pat,x.ph,x.job,x.no,lnT(x),x.desc,x.note,accN(x.acc),x.to,o&&o.pat].join(' ')).includes(q);});
  return (['all','buy','sale'].includes(S.tab)&&!q?perBar(1):'')+dayList(l,rowTx);}
 /* Günlük: ne zaman ne yazıldı, ne değişti; oradan geri alınır */
 const tm=n=>{const d=new Date(n);return p2(d.getHours())+':'+p2(d.getMinutes());};
@@ -304,7 +311,7 @@ function rbShow(){const b=$('#rbO');if(!b)return;const c=rbCut(),now=Date.now(),
  const mp={};l.forEach(x=>mp[x.n.i]=x.n);const amt=z=>z.t==='op'?M2(pv(z)):MT.includes(z.t)?money(z):'';
  b.innerHTML=ioT(rbSn(DB.tx),rbSn(DB.tx.map(x=>mp[x.i]||x)))+'<div class="card">'+l.map(x=>{const z=x.k==='del'?x.c:x.n,a=amt(x.c),q=amt(x.n);return '<div class="row"><div class="m"><b class="'+(x.k==='del'?'neg':x.k==='back'?'pos':'')+'">'+t({del:'rbD',back:'rbB',ed:'rbE'}[x.k])+'</b><span class="sm mut">'+t(evN(z))+(recT(z)?' · '+esc(recT(z)):'')+' · '+N(dsh(z.d||iso(new Date(z.cr||now))))+'</span></div><div class="e">'+(x.k==='ed'&&a!==q?'<s class="mut">'+a+'</s>'+q:amt(z))+'</div></div>';}).join('')+'</div><button class="btn r w" data-a="rbGo" data-g="'+esc(rbSig(l))+'">⏪ '+t('rbG')+' · '+N(rbL(c))+'</button>';}
 document.addEventListener('input',e=>{if(e.target.id==='rbD'||e.target.id==='rbT')rbShow();});
-function evSheet(i){const e=rec(i),can=!e.ux&&evC(e).every(([k,,n])=>{const c=rec(k),q=x=>JSON.stringify(Object.assign({},x,{u:0,del:x.del?1:0}));return c&&q(c)===q(n);});
+function evSheet(i){const e=rec(i),C0=evC(e),sn=new Set(C0.map(z=>z[0])),/* sonradan ödemesi / hareketi olan kaydın açılışı geri alınmaz: önce o hareket */kd=k=>live(DB.tx).some(y=>(y.ref===k||y.acc===k||y.it===k||(y.ln||[]).some(l=>l.i===k))&&!sn.has(y.i)),can=!e.ux&&C0.every(([k,o,n])=>{if(!n.del&&(!o||o.del)&&kd(k))return false;const c=rec(k),q=x=>JSON.stringify(Object.assign({},x,{u:0,del:x.del?1:0}));return c&&q(c)===q(n);});
  sheet(evT(e)||t('log'),'<div class="mut sm" style="margin-bottom:8px">'+t(evK(e))+' · '+N(dsh(iso(new Date(e.cr)))+' '+tm(e.cr))+'</div>'+evC(e).map(([,o,n])=>{const ed=o&&!o.del&&!n.del;const l=FLD.filter(([k])=>k in n).map(([k,w,f])=>{const g=x=>x?(f?f(x):x[k])||'':'',a=g(o),b=g(n);if(ed?a===b:!b)return'';return '<div class="kv"><span>'+t(w)+'</span><b style="text-align:end;overflow-wrap:anywhere">'+(ed?'<s class="mut">'+esc(a||'—')+'</s><br>':'')+esc(b||'—')+'</b></div>';}).join('');return l||!ed?'<div class="card"><h2>'+t(evN(n))+(n.del?' · '+t('deleted'):'')+'</h2>'+l+'</div>':'';}).join('')+(can?'<button class="btn r w" data-a="undo" data-i="'+i+'">↩ '+t('undo')+'</button>':'<div class="empty">'+t(e.ux?'undone':'later')+'</div>'));}
 const actB=()=>{const b=(a,v,ic,l,p)=>'<button class="btn'+(p?' p':'')+'" data-a="'+a+'" data-v="'+v+'">'+I(ic)+t(l)+'</button>';return '<div class="act">'+b('new','op','plus','newOp',1)+(isPh()?b('new','buy','pill','buyT',1)+b('new','exp','out','newExp')+b('pickGive','','out','give')+b('pickPay','','inn','payIn')+b('go','acc','acc','supL'):isSup()?b('new','buy','pill','buyT',1)+b('pickPay','','inn','payIn')+b('new','exp','out','newExp')+b('pickGive','','out','give')+b('go','svc','ops','svc'):b('pickPay','','inn','payIn')+b('new','exp','out','newExp')+(isCs()?b('pickGive','','out','clinP')+b('go','svc','ops','svc')+b('go','cal','cal','appt'):''))+'<button class="btn fxgo" data-a="kur">'+I('swap')+t('fxS')+'</button></div>';};
 const phKv=(c,kv)=>(has(c.fxk)?kv('fxT',c.fxk,v=>v<0?'neg':'pos'):'')+(has(c.cs)?kv('k_share',c.cs,'neg'):'')+(isPh()?(has(c.bret)?kv('k_bret',c.bret,'pos'):'')+(has(c.cost)?kv('k_cogs',c.cost,'neg'):'')+(has(c.waste)?kv('k_waste',c.waste,'neg'):''):'');
@@ -393,10 +400,13 @@ async function pages(title,rows,rc){const CO=rcCol();const Wd=1240,H=1754,out=[]
  if(rc){if(y>H-330)np();y+=70;tx(t('sign'),Wd-80,y,'right','500 28px','#4B6F69');g.fillStyle='#9DB4B0';g.fillRect(Wd-480,y+66,400,2);g.fillStyle=CO;g.fillRect(0,H-120,Wd,120);tx(t('adr'),Wd-70,H-52,'right','500 27px','#fff');tx('0750 355 6383',70,H-52,'left','700 32px','#fff');}return out;}
 /* PDF motoru sitenin içinde; yarım kalan yükleme 'yüklendi' sayılmaz. Aynı anda ikinci kez gönderilmez. */
 let PJ=null,PB=0,SF=null;const loadPdf=()=>window.jspdf?Promise.resolve():(PJ=PJ||js('jspdf.js').then(()=>{if(!window.jspdf)throw 0;}).catch(e=>{PJ=null;throw e;}));
+/* PDF ve makbuz eski kopyadan çıkmaz: önce eşitlenir; olmazsa hazırlanmaz */
+async function fresh(){if(!API||!KEY||DB.demo||RO||Date.now()-SYNCED<30000)return true;const t0=Date.now();while(Date.now()-t0<12000){if(!syB)await Promise.race([sync(),new Promise(o=>setTimeout(o,6000))]);if(SYNCED>=t0)return true;if(!navigator.onLine)break;await new Promise(o=>setTimeout(o,400));}return SYNCED>=t0;}
+let SOK=0;const sentB=b=>{if(SOK&&b&&b.isConnected){b.disabled=true;b.textContent=t('sentOk');}};
 async function pdf(name,title,rows,text,rc){if(PB)return;PB=1;try{await loadPdf();const P=await pages(title,rows,rc),d=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});P.forEach((c,k)=>{if(k)d.addPage();d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);});
  SF={files:[new File([d.output('blob')],name+'.pdf',{type:'application/pdf'})]};if(text)SF.text=text;await sendF();}catch(e){toast(t('noNet'),4000);}PB=0;}
-async function sendF(){const f=SF.files[0];if(!(navigator.canShare&&navigator.canShare({files:SF.files}))){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();toast(t('sentOk'));return;}
- try{await navigator.share(SF);toast(t('sentOk'));}catch(e){if(e&&e.name==='AbortError'){toast(t('failS'));return;}if(!(CUR&&CUR.rdy)){const g=()=>sheet(t('ready'),'<button class="btn g w" data-a="sendF">'+t('send')+'</button>');g.rdy=1;show(g);}else toast(t('failS'));}}
+async function sendF(){SOK=0;const f=SF.files[0];if(!(navigator.canShare&&navigator.canShare({files:SF.files}))){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();SOK=1;toast(t('sentOk'));return;}
+ try{await navigator.share(SF);SOK=1;toast(t('sentOk'));}catch(e){if(e&&e.name==='AbortError'){toast(t('failS'));return;}if(!(CUR&&CUR.rdy)){const g=()=>sheet(t('ready'),'<button class="btn g w" data-a="sendF">'+t('send')+'</button>');g.rdy=1;show(g);}else toast(t('failS'));}}
 function repPdf(){ku(repPdf0);}
 function repPdf0(){const r=range(),c=calc(DB.tx,r[0],r[1]),p=o=>CS.map(k=>plain(o[k],k)).join('  ·  ');const rows=[[t('cnt'),c.cnt],[t('work'),p(c.work)],[t('coll'),p(c.coll),'#0B7A4B'],[t('exp'),p(c.exp),'#B3261E'],[t('buys'),p(c.buy),'#B3261E'],...(has(c.cs)?[[t('k_share'),p(c.cs),'#B3261E']]:[]),...(isSup()?KD.filter(k=>has(c.bk[k])).map(k=>['   '+t('kd_'+k),p(c.bk[k]),'#B3261E']):[]),...(isPh()?[['k_bret',c.bret,'#0B7A4B'],['k_cogs',c.cost,'#B3261E'],['k_waste',c.waste,'#B3261E']].filter(a=>has(a[1])).map(a=>[t(a[0]),p(a[1]),a[2]]):[]),...(has(c.fxk)?[[t('fxT'),p(c.fxk)]]:[]),[t('profit'),p(c.prof),'#0E4F4A']];let d='';
  live(DB.tx).filter(x=>MT.includes(x.t)&&x.d>=r[0]&&x.d<=r[1]).sort(srt).forEach(x=>{if(x.d!==d){d=x.d;rows.push([dayN(d)+' '+dsh(d),'','',1]);}const o=x.ref&&rec(x.ref);const l=x.t==='op'?[...new Set([opN(x),lnT(x),x.job])].filter(Boolean).join(' · '):x.t==='buy'&&'kd'in x?t('buy')+' · '+buyN(x)+' · '+t('kd_'+x.kd):x.t==='pay'?t('payIn')+' · '+(o?o.pat:''):x.t==='exp'?t('exp')+' · '+x.desc:x.t==='move'?t(x.fx?'fxT':'move')+(x.p1?' · '+plN(x.p1)+' ← '+plN(x.p2):''):x.t==='adj'?t('setCash'):x.t==='stok'?t(WH[x.why])+' · '+itN(x.it):x.t==='bret'?t('k_bret')+' · '+accN(x.acc):t(x.t)+' · '+accN(x.acc);rows.push([l,x.t==='op'||x.t==='buy'?pl2(pv(x)):x.t==='move'?mvv(x).map(pl2).join(' → '):x.t==='adj'?plain(x.a,x.c):x.t==='bret'?pl2(pv(x)):x.t==='stok'?qPl(x.q,itUn(x.it)):x.pays.map(q=>plain(q.a,q.c)).join(' + '),sgn[x.t]===-1?'#B3261E':x.t==='pay'||x.t==='take'?'#0B7A4B':'']);});pdf('Malta-'+rTxt().replace(/[^\d.]+/g,'-'),t('rep')+' '+rTxt(),rows);}
@@ -458,14 +468,14 @@ const pageT=()=>S.v==='site'?(S.sid?siteN(S.sid):t(ME?'site':'sites')):S.v==='do
 const go=(v,o)=>{const h=v==='home';if(CUR)closeM();if(!h&&!(S.v===v&&!S.acc&&!S.doc&&!o))push(snapP());Object.assign(S,{v,acc:null,doc:null,sid:null,w:null,q:'',tab:'all',per:v==='rep'?'month':'today',m:''},o||{});if(h)popTo(0);render();top0();};
 const setS=()=>{DB.set.su=Date.now();persist();render();};
 const A={back:()=>{if(!pop1())go('home');},drop:()=>{dropD();pop1();},go:e=>go(e.v),goRep:()=>go('rep'),goAcc:()=>go('acc'),goOwe:()=>go('ops',{tab:'owe'}),
- new:e=>show(()=>openF(e.v,null,e.i)),ed:e=>show(()=>openF(rec(e.i).fx?'fx':rec(e.i).t,e.i)),op:e=>show(()=>opSheet(e.i)),del:(e,b)=>{if(ask(b))delRec(e.i);},rcp:e=>{$('#toast').innerHTML='';show(()=>rcpSheet(e.i));},
+ new:e=>show(()=>openF(e.v,null,e.i)),ed:e=>show(()=>openF(rec(e.i).fx?'fx':rec(e.i).t,e.i)),op:e=>show(()=>opSheet(e.i)),del:(e,b)=>{if(ask(b))delRec(e.i);},rcp:e=>{$('#toast').innerHTML='';const g=()=>rcpSheet(e.i),j=()=>JSON.stringify(rcp(e.i).rows);show(g);const a=j();fresh().then(()=>{if(CUR===g&&rec(e.i)&&!rec(e.i).del&&j()!==a)g();}).catch(()=>{});},
  adj:e=>show(()=>{const x=rec(e.i);if(!x||x.del)return closeM();sheet(t('setCash'),'<div class="card"><div class="kv"><span>'+esc(plN(x.p))+'</span>'+M(x.a,x.c)+'</div><div class="kv"><span>'+t('date')+'</span>'+N(dsh(x.d))+'</div></div><button class="btn r w" data-a="del" data-i="'+x.i+'">'+t('del')+'</button>');}),
  rb:()=>show(rbSheet),rbGo:(e,b)=>{const c=rbCut(),l=rbPlan(c);if(!l.length||b.dataset.g!==rbSig(l))return rbShow();if(!ask(b))return;pop1();put(l.map(x=>x.n),t('undone'),1,c);},
  ev:e=>show(()=>evSheet(e.i)),undo:(e,b)=>{if(!ask(b))return;const ev=rec(e.i),C=evC(ev);evA(ev).forEach(x=>{x.ux=1;x.u=Date.now();});pop1();put(C.map(([,o,n])=>o?cl(o):Object.assign(cl(n),{del:1})),t('undone'),1);},
- rAdd:e=>{F.rows.push({k:e.v,d:today(),c:main(twoOut()),a:'',p:'kasa',q:'',desc:''});F.rd=1;drawF();},rDel:e=>{F.rows.splice(+e.i,1);F.rd=1;drawF();},zer:()=>{S.z=!S.z;render();},sendF:()=>sendF(),
- pdf:e=>{if(PB)return;toast(t('prep'),15000);ku(()=>{const r=rcp(e.i);pdf('Malta-'+rcNo(r.x)+'-'+dsh(r.x.d),r.ti,r.rows,rcpTxt(e.i),1);});},
- repPdf:async()=>{if(PB)return;toast(t('prep'),15000);if(API&&Date.now()-SYNCED>30000)await Promise.race([sync(),new Promise(o=>setTimeout(o,5000))]);repPdf();},
- fin:e=>put([Object.assign({},rec(e.i),{st:1,dd:today()})]),
+ rAdd:e=>{F.rows.push({k:e.v,d:today(),c:main(twoOut()),a:'',p:'kasa',q:'',desc:''});F.rd=1;drawF();},rDel:e=>{F.rows.splice(+e.i,1);F.rd=1;drawF();},zer:()=>{S.z=!S.z;render();},sendF:async(e,b)=>{await sendF();sentB(b);},
+ pdf:async(e,b)=>{if(PB||b.disabled)return;b.disabled=true;toast(t('prep'),15000);const ok=await fresh();b.disabled=false;if(!ok)return toast(t('noNet'),4000);if(!rec(e.i)||rec(e.i).del)return CUR&&CUR();SOK=0;await ku(()=>{const r=rcp(e.i);return pdf('Malta-'+rcNo(r.x)+'-'+dsh(r.x.d),r.ti,r.rows,rcpTxt(e.i),1);});sentB(b);},
+ repPdf:async()=>{if(PB)return;toast(t('prep'),15000);if(!await fresh())return toast(t('noNet'),4000);repPdf();},
+ fin:(e,b)=>ask(b)&&put([Object.assign({},rec(e.i),{st:1,dd:today()})]),
  did:e=>put([Object.assign({},rec(e.i),{done:1})]),mk:e=>{const x=rec(e.i);show(()=>openF('op',null,'',{pat:x.pat,ph:x.ph,job:x.job}));},
  allP:()=>{CS.forEach(c=>{F['a'+c]=F['t'+c]||'';F['q'+c]='';});F.rd=1;drawF();},
  supDel:(e,b)=>{if(!ask(b))return;const x=rec(e.i);put([Object.assign({},x,live(DB.tx).some(y=>y.acc===x.i)?{hid:1}:{del:1})],t('deleted'));},
