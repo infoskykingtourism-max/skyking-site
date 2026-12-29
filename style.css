@@ -131,3 +131,5 @@ form:has(#iq)>.bar:last-child{position:sticky;bottom:calc(-20px - env(safe-area-
 .pfl{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:.95rem;color:var(--mut)}.pfl b{color:var(--ink)}.pfl .pos{color:var(--pos)}.pfl .neg{color:var(--neg)}
 .mo{margin:4px 0 14px}.mo summary{cursor:pointer;font-weight:700;color:var(--drape);padding:10px 2px}
 #iqc .chips{max-height:178px;overflow:auto}
+
+.hk{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.hk:first-child{border-top:0}.hk .g{flex:1;min-width:0}.hk .gun{flex:0 0 64px;align-self:flex-start;background:var(--mint);color:var(--drape);border-radius:12px;padding:7px 3px;text-align:center;display:flex;flex-direction:column;line-height:1.25;font-size:.74rem;white-space:normal}.hk .gun b{font-size:1.4rem}.hk .pl{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}

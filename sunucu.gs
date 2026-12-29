@@ -76,7 +76,7 @@ function doktorlar(){var o={},k=P.getProperty('SHILAN_KEY'),j=k?shilanOku(k):nul
    Gönderen adres MAIL_FROM özelliğinde durur, dosyaya yazılmaz. */
 function kurMail(){if(!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='hatirGonder';}))ScriptApp.newTrigger('hatirGonder').timeBased().everyHours(1).create();}
 /* Kuyruk (Posta sekmesi: [no, zaman, e-posta]). Gönderen ayrı program (gonderen.gs) op 'posta' ile alır, gönderince siler. İlk bağlananın anahtarı kaydedilir. */
-function postaIs(q){var k=String(q.k||''),s=P.getProperty('MAIL_KEY'),L=LockService.getScriptLock();if(!/^[A-Z0-9]{40,80}$/.test(k))return {bad:1};L.waitLock(25000);
+function postaIs(q){var k=String(q.k||''),s=P.getProperty('MAIL_KEY'),L=LockService.getScriptLock();if(!/^[A-Z0-9]{40,80}$/.test(k))return {bad:1};if(k===s&&!q.bitti)try{hatirGonder(5000);}catch(e){Logger.log(e);}L.waitLock(25000);
   try{if(!s){s=P.getProperty('MAIL_KEY');if(!s)P.setProperty('MAIL_KEY',s=k);}if(k!==s)return {bad:1};
     var h=siteTab('Posta',['id','zaman','json']),n=h.getLastRow()-1,i;
     if(q.bitti){if(n>0){var a=h.getRange(2,1,n,1).getValues();for(i=n-1;i>=0;i--)if(a[i][0]===q.bitti)h.deleteRow(i+2);}return {ok:true};}
@@ -91,7 +91,7 @@ function mailIs(q,id){
     if(!/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(to)||to.length>120)return {ok:false,adr:1};
     if(c.on&&(e.to!==to||!e.on)){/* yeni adres: hemen deneme e-postası; günde en çok 5 */
       var g=Utilities.formatDate(new Date(),'Asia/Baghdad','yyyyMMdd'),d=(P.getProperty('MD_'+id)||'').split('|'),n=d[0]===g?+d[1]||0:0;if(n>=5)return {ok:false,cok:1};P.setProperty('MD_'+id,g+'|'+(n+1));
-      try{mailAt(c,c.l==='ar'?'تم التفعيل ✓':'هاتە کارپێکرن ✓',[c.l==='ar'?'ستصل التذكيرات إلى هذا البريد الساعة '+c.h+':00.':'بیرئینان دێ دەمژمێر '+c.h+':00 بۆ ڤێ ئیمەیلێ هێن.']);}catch(x){return {ok:false,git:1};}}
+      try{mailAt(c,c.l==='ar'?'تم التفعيل ✓':'هاتە کارپێکرن ✓',[c.l==='ar'?'ستصل التذكيرات إلى هذا البريد في وقتها.':'بیرئینان دێ د دەمێ خوە دا بۆ ڤێ ئیمەیلێ هێن.']);}catch(x){return {ok:false,git:1};}}
     P.setProperty('MAIL_'+id,JSON.stringify(c));}finally{L.releaseLock();}}
   return {ok:true,from:fr,m:mailOku(id)};
 }
@@ -107,17 +107,30 @@ function sktGonder(s,id,c,g){var h=s.getSheetByName('SKT'),r=h&&sktSat(h,id);if(
 function mailAt(c,bas,l){var es=function(s){return String(s).replace(/[&<>"]/g,function(k){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k];});},ad=c.l==='ar'?'عيادات مالطا':'کلینیکێن مالتایێ';
   postala({to:c.to,name:ad,subject:'⏰ '+bas,body:bas+'\n\n'+l.join('\n')+'\n\nhttps://malta-clinics.github.io/',
     html:'<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #d5e5e1;border-radius:14px;overflow:hidden"><div style="background:#0E4F4A;color:#fff;padding:14px 18px;font-size:18px;font-weight:bold">'+ad+'</div><div style="padding:16px 18px;font-size:16px;color:#12302E"><b>⏰ '+es(bas)+'</b>'+l.map(function(x){return '<div style="margin-top:10px;padding:10px 12px;background:#F1F7F5;border-radius:10px;white-space:pre-wrap">'+es(x)+'</div>';}).join('')+'<p style="margin:18px 0 4px"><a href="https://malta-clinics.github.io/" style="background:#0E4F4A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;display:inline-block">'+(c.l==='ar'?'افتح البرنامج':'بەرنامەی ڤەکە')+'</a></p></div></div>'});}
-/* saatte bir çalışır: seçilen saatten sonra, günü gelmiş ve daha önce gönderilmemiş hatırlatmalar tek e-postada gider */
-function hatirGonder(){
-  var L=LockService.getScriptLock();if(!L.tryLock(60000))return;try{
-  var n=new Date(),g=Utilities.formatDate(n,'Asia/Baghdad','yyyy-MM-dd'),H=+Utilities.formatDate(n,'Asia/Baghdad','H'),es=Utilities.formatDate(new Date(n.getTime()-3*864e5),'Asia/Baghdad','yyyy-MM-dd'),U=ekip(),s=SpreadsheetApp.openById(P.getProperty('SHEET'));
-  ['mahdi'].concat(Object.keys(U)).forEach(function(id){var c=mailOku(id);if(!c||!c.on||!c.to||H<c.h)return;
-    if(U[id]&&U[id].role==='pharm')try{sktGonder(s,id,c,g);}catch(e){Logger.log('skt '+id+': '+e);}
+/* Hatırlatma zamanı (hatir.js ile sunucu.gs'de AYNI): saatler Irak saati, UTC gibi sayılır. x: d asıl gün, tm saat, rep tekrar, ld ne kadar önce ('d:3' / 'm:1'), s kayıt anı, ak görülen */
+function hsAy(y,m,g){return Math.min(g,new Date(Date.UTC(y,m+1,0)).getUTCDate());}
+function hsGun(x,k){var a=x.d.split('-'),b=(x.tm||'08:00').split(':'),y=+a[0],m=+a[1]-1,g=+a[2],r=x.rep||'once',h=+b[0],n=+b[1],d;
+  if(r==='daily'||r==='weekly')return Date.UTC(y,m,g+k*(r==='daily'?1:7),h,n);
+  if(r==='once')return Date.UTC(y,m,g,h,n);
+  m+=r==='yearly'?12*k:k;if(r!=='lastdow')return Date.UTC(y,m,hsAy(y,m,g),h,n);
+  d=new Date(Date.UTC(y,m+1,0));return Date.UTC(y,m,d.getUTCDate()-(d.getUTCDay()-new Date(Date.UTC(y,+a[1]-1,g)).getUTCDay()+7)%7,h,n);}
+function hsOnce(w,l){var p=String(l||'0').split(':'),n=+p[1]||0,d;if(!n)return w;if(p[0]!=='m')return w-n*864e5;d=new Date(w);var y=d.getUTCFullYear(),m=d.getUTCMonth()-n;return Date.UTC(y,m,hsAy(y,m,d.getUTCDate()),d.getUTCHours(),d.getUTCMinutes());}
+/* s/sg: en son gelen haber ve asıl günü, n/ng: sıradaki */
+function hsBul(x,w){var r=x.rep||'once',ad={daily:1,weekly:7,monthly:31,lastdow:31,yearly:366}[r],b=hsGun(x,0),k=ad?Math.max(0,Math.floor((w-b)/(ad*864e5))-3):0,o={s:0,sg:0,n:0,ng:0},g,h,i,t0=Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10));
+  for(i=0;i<800;i++,k++){g=hsGun(x,k);if(g<t0)continue;h=hsOnce(g,x.ld);if(h>w){o.n=h;o.ng=g;break;}if(h>=(x.s||0)){o.s=h;o.sg=g;}if(!ad)break;}return o;}
+/* Beş dakikada bir (gönderen kuyruğu sorarken) ve saatte bir çalışır: saati gelen hatırlatma bir kez gider. Saatsiz eski kayıtlar ve ilaç tarihleri seçilen saatten sonra gider. */
+function hatirGonder(ms){
+  var L=LockService.getScriptLock();if(!L.tryLock(typeof ms==='number'?ms:60000))return;try{
+  var n=new Date(),g=Utilities.formatDate(n,'Asia/Baghdad','yyyy-MM-dd'),H=+Utilities.formatDate(n,'Asia/Baghdad','H'),w=Date.UTC(+g.slice(0,4),+g.slice(5,7)-1,+g.slice(8,10),H,+Utilities.formatDate(n,'Asia/Baghdad','m')),es=new Date(w-3*864e5).toISOString().slice(0,10),U=ekip(),s=null;
+  ['mahdi'].concat(Object.keys(U)).forEach(function(id){var c=mailOku(id);if(!c||!c.on||!c.to)return;s=s||SpreadsheetApp.openById(P.getProperty('SHEET'));
+    if(H>=c.h&&U[id]&&U[id].role==='pharm')try{sktGonder(s,id,c,g);}catch(e){Logger.log('skt '+id+': '+e);}
     try{var h=s.getSheetByName(id==='mahdi'?'Data':'U_'+id),k=h?h.getLastRow()-1:0;if(k<1)return;var st={};try{st=JSON.parse(P.getProperty('MS_'+id)||'{}');}catch(x){}
-      var l=[];h.getRange(2,1,k,5).getValues().forEach(function(v){if(v[2]!=='rem')return;var x;try{x=JSON.parse(v[4]);}catch(e){return;}if(x.del||x.done||!x.d||x.d>g||x.d<es||st[x.i]===x.d)return;l.push(x);});
-      if(!l.length)return;l.sort(function(a,b){return a.d<b.d?-1:1;});
-      mailAt(c,(c.l==='ar'?'تذكير: ':'بیرئینان: ')+(l.length===1?String(l[0].text||'').replace(/\s+/g,' ').slice(0,60):l.length),l.map(function(x){return (x.text||'')+(x.d<g?'  ('+x.d.split('-').reverse().join('.')+')':'');}));
-      var y={};Object.keys(st).forEach(function(i){if(st[i]>=es)y[i]=st[i];});l.forEach(function(x){y[x.i]=x.d;});P.setProperty('MS_'+id,JSON.stringify(y));
+      var l=[],v=h.getRange(2,3,k,1).getValues(),i,x,o,z;for(i=0;i<k;i++){if(v[i][0]!=='rem')continue;try{x=JSON.parse(h.getRange(i+2,5,1,1).getValues()[0][0]);}catch(e){continue;}if(x.del||x.done||!x.d)continue;
+        if(x.s){o=hsBul(x,w);if(!o.s||o.s<=(x.ak||0)||o.s<w-3*864e5)continue;z=new Date(o.s).toISOString().slice(0,16);if(st[x.i]===z)continue;o=new Date(o.sg).toISOString();l.push([x,z,'📅 '+o.slice(0,10).split('-').reverse().join('.')+'  '+o.slice(11,16)]);}
+        else{if(H<c.h||x.ak||x.d>g||x.d<es||st[x.i]===x.d)continue;l.push([x,x.d,'📅 '+x.d.split('-').reverse().join('.')]);}}
+      if(!l.length)return;l.sort(function(a,b){return a[1]<b[1]?-1:1;});
+      mailAt(c,(c.l==='ar'?'تذكير: ':'بیرئینان: ')+(l.length===1?String(l[0][0].text||'').replace(/\s+/g,' ').slice(0,60):l.length),l.map(function(a){return (a[0].text||'')+(a[0].nt?'\n'+a[0].nt:'')+'\n'+a[2];}));
+      var y={};Object.keys(st).forEach(function(i){if(st[i]>=es)y[i]=st[i];});l.forEach(function(a){y[a[0].i]=a[1];});P.setProperty('MS_'+id,JSON.stringify(y));
     }catch(e){Logger.log(id+': '+e);}});
   }finally{L.releaseLock();}}
 /* Günlük yedek: her sekmenin gizli kopyası "Yedek tarih ad", son 14 gün. (Drive'ın tamamına izin istememek için ayrı dosya açmaz.) */
