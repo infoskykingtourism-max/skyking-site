@@ -20,7 +20,7 @@ patients:'Hastalar',time:'Saat',newAppt:'Yeni Randevu',newNote:'Yeni Not',newRem
 lang:'Dil',swK:'Bütün anahtarlar',swN:'Hesabı aç',sw:'Hesap değiştir',key:'Giriş anahtarı',enter:'Giriş',badKey:'Anahtar yanlış',noNet:'İnternet yok, tekrar dene',keyOnce:'Bu cihazda anahtarı bir kez yaz.',
 clinic:'Klinik adı',places:'Para yerleri',addPlace:'Yeni yer',backup:'Veri yedeği',dl:'İndir',ul:'Geri yükle',trash:'Silinenler',restore:'Geri getir',
 demo:'Bu örnektir: adlar ve rakamlar gerçek değil.',clr:'Örneği sil ve başla',
-receipt:'Makbuz',rTitle:'Ödeme makbuzu',dear:'Sayın',tot:'Genel toplam',thanks:'Geldiğiniz için teşekkür ederiz.',direct:'Hastanın WhatsApp’ı',share:'PDF gönder',
+receipt:'Makbuz',rNo:'Makbuz no',vRet:'İade makbuzu',vExp:'Masraf makbuzu',vBuy:'Alış makbuzu',vGive:'Ödeme (çıkış) makbuzu',vAppt:'Randevu makbuzu',sign:'İmza',waB:'WhatsApp',adr:'Duhok, Yukarı Malta, Endüstri Lisesi karşısı',rTitle:'Ödeme makbuzu',dear:'Sayın',tot:'Genel toplam',thanks:'Geldiğiniz için teşekkür ederiz.',direct:'Hastanın WhatsApp’ı',share:'PDF gönder',
 eName:'Adı yaz.',eAmt:'Tutarı yaz.',eOver:'Kalan borçtan fazla: ',eEq:'Karşılığını yaz.',eSame:'İki yer aynı.',
 sync:'Bağlı',off:'Sadece bu cihazda',hist:'Ödemeler',exps:'Bu işin masrafları',debtL:'Hasta borçları',all:'Hepsi',
 back:'Geri',log:'Günlük',again:'Bir daha bas',sentOk:'Gönderildi ✓',failS:'Gönderilmedi',prep:'Hazırlanıyor…',ready:'PDF hazır',send:'Gönder',ret:'Para iadesi',eRet:'Alınan paradan fazla: ',ddone:'Bitiş tarihi',zeroA:'Borcu olmayanlar',theyT:'Onlarda param',nw:'Yeni',chg:'Değişti',later:'Sonradan değişmiş, geri alınamaz',hasTx:'İşlemleri var, silinemez',
