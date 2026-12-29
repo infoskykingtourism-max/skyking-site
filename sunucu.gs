@@ -24,6 +24,7 @@ function doPost(e){
   if(!own&&!me){Utilities.sleep(1500);return out({bad:1});}
   if(String(q.op).indexOf('site')===0)return out(siteIs(q,own,me,U));
   if(q.op==='mail')return out(mailIs(q,own?'mahdi':me));
+  if(q.op==='skt')return out(sktYaz(q,me,U));
   var L=LockService.getScriptLock();L.waitLock(25000);var r;
   try{
     U=ekip();
@@ -38,6 +39,7 @@ function doPost(e){
     if(own){r.units=U;r.docs={};Object.keys(U).forEach(function(i){var s=(q.ds||{})[i]||0,d=birlestir('U_'+i,[],{},s);r.docs[i]={places:d.set.places,sv:d.sv,part:s?1:0,tx:d.tx.filter(function(x){return (s||!x.del)&&['note','rem'].indexOf(x.t)<0;}).map(function(x){if(x.del)return {i:x.i,t:x.t,u:x.u,del:1};delete x.ph;delete x.note;return x;})};});}
     else r.me={id:me,role:U[me].role,name:U[me].name};
   }finally{L.releaseLock();}
+  r.ml=1;
   if(own){var o=doktorlar();if(o.shilan)r.docs.shilan=o.shilan;}
   return out(r);
 }
@@ -87,6 +89,15 @@ function mailIs(q,id){
     P.setProperty('MAIL_'+id,JSON.stringify(c));}finally{L.releaseLock();}}
   return {ok:true,from:fr,m:mailOku(id)};
 }
+/* Eczane: son kullanması yazılı partiler. SKT sekmesi: [kim, liste, gönderilenler]. Liste programdan gelir, her parti bir kez haber verilir. */
+function sktYaz(q,id,U){if(!id||!U[id]||U[id].role!=='pharm'||!Array.isArray(q.l))return {ok:false};
+  var l=q.l.filter(function(x){return Array.isArray(x)&&/^\d{4}-\d\d$/.test(x[2])&&+x[3]>0;}).map(function(x){return [String(x[0]).slice(0,24),String(x[1]).slice(0,60),x[2],+x[3],Math.min(36,Math.max(1,+x[4]||3))];}),j=JSON.stringify(l);while(j.length>48000){l.length=Math.floor(l.length*.8);j=JSON.stringify(l);}
+  var L=LockService.getScriptLock();L.waitLock(25000);try{var h=siteTab('SKT',['id','liste','giden']),r=sktSat(h,id);h.getRange(r||h.getLastRow()+1,1,1,2).setNumberFormat('@').setValues([[id,j]]);}finally{L.releaseLock();}return {ok:true};}
+function sktSat(h,id){var n=h.getLastRow()-1,r=0;if(n>0)h.getRange(2,1,n,1).getValues().forEach(function(v,i){if(v[0]===id)r=i+2;});return r;}
+function sktGonder(s,id,c,g){var h=s.getSheetByName('SKT'),r=h&&sktSat(h,id);if(!r)return;var v=h.getRange(r,2,1,2).getValues()[0],l=JSON.parse(v[0]||'[]'),st=JSON.parse(v[1]||'{}'),ar=c.l==='ar',ay=+g.slice(0,4)*12+ +g.slice(5,7),
+  no=function(e){return +e.slice(0,4)*12+ +e.slice(5,7);},b=l.filter(function(x){return no(x[2])-x[4]<=ay&&!st[x[0]+x[2]];}).slice(0,60);if(!b.length)return;
+  mailAt(c,ar?'أدوية قريبة الانتهاء: '+b.length:'دەرمانێن نێزیکی بەسەرچوونێ: '+b.length,b.map(function(x){return x[1]+'\n'+(no(x[2])<ay?(ar?'منتهي الصلاحية: ':'بەسەرچوویە: '):(ar?'ينتهي: ':'بەسەرچوون: '))+x[2].slice(5)+'/'+x[2].slice(0,4)+' · '+x[3]+' '+(ar?'علبة':'پاکێت');}));
+  var y={};l.forEach(function(x){var k=x[0]+x[2];if(st[k])y[k]=1;});b.forEach(function(x){y[x[0]+x[2]]=1;});h.getRange(r,3).setNumberFormat('@').setValue(JSON.stringify(y));}
 function mailAt(c,bas,l){var es=function(s){return String(s).replace(/[&<>"]/g,function(k){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k];});},ad=c.l==='ar'?'عيادات مالطا':'کلینیکێن مالتایێ';
   var ok=postaci({op:'gonder',to:c.to,name:ad,subject:'⏰ '+bas,body:bas+'\n\n'+l.join('\n')+'\n\nhttps://malta-clinics.github.io/',
     html:'<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #d5e5e1;border-radius:14px;overflow:hidden"><div style="background:#0E4F4A;color:#fff;padding:14px 18px;font-size:18px;font-weight:bold">'+ad+'</div><div style="padding:16px 18px;font-size:16px;color:#12302E"><b>⏰ '+es(bas)+'</b>'+l.map(function(x){return '<div style="margin-top:10px;padding:10px 12px;background:#F1F7F5;border-radius:10px;white-space:pre-wrap">'+es(x)+'</div>';}).join('')+'<p style="margin:18px 0 4px"><a href="https://malta-clinics.github.io/" style="background:#0E4F4A;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;display:inline-block">'+(c.l==='ar'?'افتح البرنامج':'بەرنامەی ڤەکە')+'</a></p></div></div>'});if(!ok)throw new Error('e-posta gitmedi');}
@@ -95,6 +106,7 @@ function hatirGonder(){
   var L=LockService.getScriptLock();if(!L.tryLock(60000))return;try{
   var n=new Date(),g=Utilities.formatDate(n,'Asia/Baghdad','yyyy-MM-dd'),H=+Utilities.formatDate(n,'Asia/Baghdad','H'),es=Utilities.formatDate(new Date(n.getTime()-3*864e5),'Asia/Baghdad','yyyy-MM-dd'),U=ekip(),s=SpreadsheetApp.openById(P.getProperty('SHEET'));
   ['mahdi'].concat(Object.keys(U)).forEach(function(id){var c=mailOku(id);if(!c||!c.on||!c.to||H<c.h)return;
+    if(U[id]&&U[id].role==='pharm')try{sktGonder(s,id,c,g);}catch(e){Logger.log('skt '+id+': '+e);}
     try{var h=s.getSheetByName(id==='mahdi'?'Data':'U_'+id),k=h?h.getLastRow()-1:0;if(k<1)return;var st={};try{st=JSON.parse(P.getProperty('MS_'+id)||'{}');}catch(x){}
       var l=[];h.getRange(2,1,k,5).getValues().forEach(function(v){if(v[2]!=='rem')return;var x;try{x=JSON.parse(v[4]);}catch(e){return;}if(x.del||x.done||!x.d||x.d>g||x.d<es||st[x.i]===x.d)return;l.push(x);});
       if(!l.length)return;l.sort(function(a,b){return a.d<b.d?-1:1;});

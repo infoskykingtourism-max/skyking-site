@@ -38,3 +38,4 @@ Object.assign(TR,{svc:"Fiyat listesi",svcN:"Yeni iş ve fiyat",clin:"Klinik",cli
 var TRG=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 Object.assign(TR,{k_slp:'Satış fiyatı',k_slI:'Satış fiyatı (dinar)',k_slU:'Satış fiyatı (dolar)'});
 Object.assign(TR,{em_t:'Hatırlatma e-postası',em_from:'Bu e-postadan gider',em_to:'Bu e-postaya gelir',em_off:'Kapat',em_ok:'Deneme e-postası gönderildi. Gelen kutusuna (Spam da olabilir) bak.',em_bad:'E-posta yanlış',em_many:'Bugün çok değiştirildi. Yarın dene.'});
+TR.k_ay='Kaç ay önce hatırlatsın';
