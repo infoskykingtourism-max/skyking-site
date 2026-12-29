@@ -238,7 +238,7 @@ function liveF(){cartLive();const x=F.id?rec(F.id):null;
  if($('#oz')&&['op','pay','ret'].includes(F.ty)){let h='';try{const l=FORMS[F.ty].out(x),ids=l.map(y=>y.i),T=DB.tx.filter(y=>!ids.includes(y.i)).concat(l);h=ozB(F.ty==='op'?l[0]:rec(F.ref),T);}catch(e){}$('#oz').innerHTML=h;}
  if($('#ddb'))$('#ddb').style.display=+F.st?'':'none';
  const er=$('.sheet .err');if(er)er.textContent='';
- let h='';if(!['acct','appt','note','rem','item','svc','bulk'].includes(F.ty)){const g=()=>{try{h=ioTable(FORMS[F.ty].out(x));}catch(e){}$('#io').innerHTML=h;if($('#chg'))$('#chg').innerHTML=F.ch?'<div class="io tot"><div class="kv"><b>'+t('k_chng')+'</b><b>'+N(F.ch)+'</b></div></div>':'';};/* çok kayıtta yazarken takılmasın */clearTimeout(ioW);if(DB.tx.length>4000&&$('#io').innerHTML)ioW=setTimeout(()=>{if(F&&$('#io'))g();},350);else g();}
+ let h='';if(!['acct','appt','note','rem','item','svc'].includes(F.ty)){const g=()=>{try{h=ioTable(FORMS[F.ty].out(x));}catch(e){}$('#io').innerHTML=h;if($('#chg'))$('#chg').innerHTML=F.ch?'<div class="io tot"><div class="kv"><b>'+t('k_chng')+'</b><b>'+N(F.ch)+'</b></div></div>':'';};/* çok kayıtta yazarken takılmasın */clearTimeout(ioW);if(DB.tx.length>4000&&$('#io').innerHTML)ioW=setTimeout(()=>{if(F&&$('#io'))g();},350);else g();}
  if(!F.id){const d=rd(DLS,{});d[dk()]=Object.assign({},F,{on:today()});wr(DLS,d);}}
 const dropD=()=>{const d=rd(DLS,{});delete d[dk()];wr(DLS,d);};
 /* rakam kutusu: Arapça/Türkçe klavyenin ondalık işareti de nokta sayılır; dinarda küsur yok, 25.000 = 25,000 */
@@ -247,7 +247,7 @@ const mup=e=>{const el=e.target;if(el.dataset.rg&&e.type==='change'){S[el.datase
 document.addEventListener('change',mup);
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='q'){S.q=el.value;$('#ol').innerHTML=opsL();return;}
  if(el.id==='pq'){const q=fold(el.value);document.querySelectorAll('#pl .op').forEach(o=>o.style.display=fold(o.textContent).includes(q)?'':'none');return;}
- const ds=el.dataset;if(!F||!(ds.f||ds.r))return;if(ds.num)numT(el,e,/IQD$/.test(ds.f||'')||ds.r&&/:a$/.test(ds.r)&&F.rows[ds.r.split(':')[0]].c==='IQD'||F.ty==='fx'&&(ds.f==='a1'&&fxC()[0]==='IQD'||ds.f==='a2'&&fxC()[1]==='IQD'));
+ const ds=el.dataset;if(!F||!(ds.f||ds.r))return;if(ds.num)numT(el,e,/IQD$/.test(ds.f||'')||F.ty==='item'&&F.cu==='IQD'&&/^(co|sp|ss)$/.test(ds.f||'')||ds.r&&/:a$/.test(ds.r)&&F.rows[ds.r.split(':')[0]].c==='IQD'||F.ty==='fx'&&(ds.f==='a1'&&fxC()[0]==='IQD'||ds.f==='a2'&&fxC()[1]==='IQD'));
  if(ds.r){const[i,k]=ds.r.split(':');F.rows[i][k]=el.value;liveF();return;}
  F[ds.f]=el.value;if(F.ty==='fx'&&/^(a1|a2|rt)$/.test(ds.f))fxFill(ds.f);
  if(F.ty==='ret'&&/^a(USD|IQD)$/.test(ds.f))F.gt=1;
