@@ -349,7 +349,9 @@ function sugg(field,cur){var list=names(field);var q0=String(cur||'').toLowerCas
 function fldSugg(id,field){var el=document.getElementById(id);if(!el)return;var host=document.getElementById(id+'-sg');if(host)host.innerHTML=sugg(field,el.value);}
 function curSeg(id,cur){return '<div class="seg" id="'+id+'"><button type="button" data-v="USD" class="'+(cur==='USD'?'on':'')+'">$ '+t('usd')+'</button><button type="button" data-v="IQD" class="'+(cur==='IQD'?'on':'')+'">'+t('iqd')+'</button></div>';}
 function segVal(id){var b=document.querySelector('#'+id+' button.on');return b?b.dataset.v:'';}
-function openModal(html){document.getElementById('modal').innerHTML='<div class="modal" id="modalBg"><div class="sheet">'+html+'</div></div>';}
+function siteUrl(){return 'https://infoskykingtourism-max.github.io/skyking-site/dr-shilan/?l='+(DB.set.lang==='en'?'en':'ku');}
+function siteBtn(){return '<a id="hSite" class="btn pri" style="display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin:0 0 10px;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="'+siteUrl()+'">🌐 '+L3('مالپەرێ من','My website','Web sitem')+'</a>';}
+function openModal(html){document.getElementById('modal').innerHTML='<div class="modal" id="modalBg"><div class="sheet"><div class="shbk"><button type="button" data-act="closeM">‹ '+t('back')+'</button></div>'+html+'</div></div>';}
 function closeModal(){document.getElementById('modal').innerHTML='';}
 function v(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 /* ===== views ===== */
@@ -501,7 +503,7 @@ function maltaBox(){if(!DB.set.syncKey)return '';var on=maltaOn();return '<div c
 /* v134: tanıtım sitesine foto/yazı; anahtar yalnız malta-clinics.github.io penceresine verilir */
 var MALTA_SITE='https://malta-clinics.github.io';
 function mySite(){if(document.getElementById('msOv'))return;var o=document.createElement('div');o.id='msOv';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#F3F7F6;display:flex;flex-direction:column';
- o.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#0E4F4A;color:#fff"><button type="button" style="min-width:48px;min-height:44px;border:0;border-radius:12px;background:#fff;color:#0E4F4A;font-size:1.3rem;font-weight:700" aria-label="×">×</button><b>'+L3('مالپەرێ من','My website','Sitem')+'</b></div><iframe title="site" style="flex:1;width:100%;border:0" src="'+MALTA_SITE+'/s/duzen.html?u=shilan"></iframe>';
+ o.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#0E4F4A;color:#fff"><button type="button" style="min-width:48px;min-height:44px;border:0;border-radius:12px;background:#fff;color:#0E4F4A;font-size:1rem;font-weight:700;padding:0 14px">‹ '+t('back')+'</button><b>'+L3('مالپەرێ من','My website','Sitem')+'</b></div><iframe title="site" style="flex:1;width:100%;border:0" src="'+MALTA_SITE+'/s/duzen.html?u=shilan"></iframe>';
  var f=o.querySelector('iframe');function msg(e){if(e.origin===MALTA_SITE&&e.source===f.contentWindow&&e.data&&e.data.maltaSite)f.contentWindow.postMessage({malta:1,k:DB.set.syncKey,l:DB.set.lang},MALTA_SITE);}
  function pop(e){e.stopImmediatePropagation();window.removeEventListener('popstate',pop,true);window.removeEventListener('message',msg);o.remove();}
  window.addEventListener('message',msg);window.addEventListener('popstate',pop,true);history.pushState(history.state,'');o.querySelector('button').onclick=function(){history.back();};document.body.appendChild(o);}
@@ -906,6 +908,7 @@ function formStat(cat){var rg=rangeDates();
 /* ===== render & actions ===== */
 var NAVST=[{view:'home',pat:null,lab:null,sup:null}],NAVREST=false;
 
+try{if(!history.state||typeof history.state.ni!=='number'){history.replaceState({ni:0},'');history.pushState({ni:0},'');}}catch(e){}
 function navTrack(){if(NAVREST)return;var st={view:S.view,pat:S.pat,lab:S.lab,sup:S.sup};var last=NAVST[NAVST.length-1];
  if(last&&last.view===st.view&&last.pat===st.pat&&last.lab===st.lab&&last.sup===st.sup)return;
  NAVST.push(st);try{history.pushState({ni:NAVST.length-1},'');}catch(e){}}
@@ -1390,11 +1393,10 @@ window.vHome=function(){var td=today(),m=td.slice(0,7),mc=monthCalc(m);var pd={U
  var sd={USD:0,IQD:0};names('sup').forEach(function(n){if(isJointSup(n))return;var b=supBal(n);sd.USD+=b.USD;sd.IQD+=b.IQD;});var rx=rhxBal();
  var dueR=DB.tx.filter(function(x){return x.t==='rem'&&!x.del&&!x.done&&x.d<=td&&!x.me;});
  var h=(dueR.length?'<div class="card" style="background:#fdecea;border-color:#efc4c0"><h2 style="color:var(--neg)">⏰ '+t('dueRem')+' ('+dueR.length+')</h2>'+dueR.map(remRow).join('')+'</div>':'')
-  +'<div class="hkgrid">'+kpi2('inc','💰',L('کارێن هاتینە کرن','Treatments done','Yapılan işlemler'),fmtPair(mc.inc.USD,mc.inc.IQD),'g','ops')+kpi2('net','📈',L('زانیاریێن قازانجێ','Profit info','Kâr bilgisi'),fmtPair(mc.net.USD,mc.net.IQD),'b','profit')
+  +siteBtn()+'<div class="hkgrid">'+kpi2('inc','💰',L('کارێن هاتینە کرن','Treatments done','Yapılan işlemler'),fmtPair(mc.inc.USD,mc.inc.IQD),'g','ops')+kpi2('net','📈',L('زانیاریێن قازانجێ','Profit info','Kâr bilgisi'),fmtPair(mc.net.USD,mc.net.IQD),'b','profit')
   +kpi2('pat','👥',t('patientDebt'),fmtPair(pd.USD,pd.IQD),'r','debts')+kpi2('lab','🧪',t('labDebt'),fmtPair(ld.USD,ld.IQD),'p','lab')
   +kpi2('sup','📦',t('supDebt'),fmtPair(sd.USD,sd.IQD),'p','sups')+'<button type="button" class="hk t rhxk" data-sup="'+esc(rhxName())+'"><span class="hki">🦷</span><span class="hkl">Rhadex Implant ›</span><span class="hkv">'+fmtPair(rx.USD,rx.IQD)+'</span></button>'+kpi2('exp','🧾',t('expenses'),fmtPair(mc.cexp.USD+mc.jexp.USD,mc.cexp.IQD+mc.jexp.IQD),'o wide','exps')+'</div>'
   +'<div class="hbrow"><button class="hbig" data-act="newTreat" style="position:relative;overflow:hidden"><span>🦷</span>'+t('newTreat')+'</button><button class="hrf" data-act="refreshNow" title="'+t('refresh')+'">↻</button></div>';
- h+='<a class="btn" style="display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin:8px 0;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="https://infoskykingtourism-max.github.io/skyking-site/dr-shilan/?l='+(DB.set.lang==='en'?'en':'ku')+'">🌐 '+L('مالپەرێ من','My website','Web sitem')+'</a>';
  var nUnp=unpaidTreats().length;
  h+='<div class="htabs"><button class="'+(S.hUnp?'':'on')+'" data-sx2="htab" data-n="day">🧾 '+L('کارێن ڕۆژێ','Day’s work','Günün işleri')+'</button><button class="'+(S.hUnp?'on':'')+'" data-sx2="htab" data-n="unp">🔴 '+L('یێن نەهاتینە دان','Unpaid','Ödenmeyenler')+(nUnp?' <span class="cnt r">'+nUnp+'</span>':'')+'</button></div>';
  if(S.hUnp)return h+unpaidCard();
@@ -2144,6 +2146,13 @@ setInterval(hdate,60000);document.addEventListener('visibilitychange',hdate);
 var q=false;function run(){q=false;logo();hero();hdate();}
 new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true});run();})();
 </script>
+<style id="bk138">
+.shbk{position:sticky;top:-16px;z-index:6;background:#fff;margin:-4px 0 8px;padding:6px 0;display:flex}
+.shbk button{min-height:44px;padding:8px 16px;background:#fff;border:1px solid #d5dfe9;border-radius:12px;font:inherit;font-weight:700;color:#0b2e4f}
+.bk112,.phead{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:15}
+.bk112{width:max-content;max-width:100%}.bk112 button,.phead [data-act="goBack"],.phead .pbk{min-height:44px;min-width:44px}
+.phead{background:rgba(244,246,252,.96);border-radius:14px}
+</style>
 <style id="pro112">
 .hero .g1{display:none!important}
 .hero .hh img{width:76px!important;height:76px!important;border-width:3px!important}
@@ -2176,6 +2185,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 </script>
 <style id="fix114">
 html,body{overflow-x:hidden!important;max-width:100%}
+body{overflow-x:clip!important}
 main,header{max-width:100vw;overflow-x:clip}
 nav.tabs{width:100%;box-sizing:border-box;grid-template-columns:repeat(8,minmax(0,1fr))!important;overflow:hidden}
 .tab{min-width:0;overflow:hidden}.tab span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
