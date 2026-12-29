@@ -499,7 +499,14 @@ function vReport(){var mc=monthCalc(S.month);var half=function(o){return {USD:Ma
 /* v133: Malta klinikleri (Dr. Mahdi, sadece bakar) bağlantısı; anahtar yazılmaz, tek dokunuş */
 var MALTA_URL='https://script.google.com/macros/s/AKfycby8xH0AQWXKBOuRop4PjufVMuAGIk5DlfPf18i7bdCg4nfjJP3x864E86KrgfBqPFM_NQ/exec',maltaBusy=false;
 function maltaOn(){try{return localStorage.getItem('shilan_malta')==='1';}catch(e){return false;}}
-function maltaBox(){if(!DB.set.syncKey)return '';var on=maltaOn();return '<div class="fld" id="maltaBox"><button type="button" class="btn'+(on?'':' pri')+'" data-act="maltaLink" style="width:100%">'+(on?L3('گرێدانا کلینیکێن مالتایێ ببڕە','Disconnect Malta clinics','Malta klinikleri bağlantısını kes'):'🔗 '+L3('گرێدان ب کلینیکێن مالتایێ','Connect to Malta clinics','Malta kliniklerine bağla'))+'</button><div class="sub" style="margin-top:6px">'+(on?'🟢 ':'')+L3('د. مەهدی ب تنێ دبینیت: ناڤێن نەخۆشان، کار، ژڤان و پارە. ژمارا تەلەفۆنێ، هەستیاری، ڕەچەتە و تێبینی ناچن.','Dr. Mahdi can only view: patient names, work, appointments and money. Phones, allergies, prescriptions and notes are not sent.','Dr. Mahdi sadece bakar: hasta adları, işler, randevular ve paralar. Telefon, alerji, reçete ve notlar gitmez.')+'</div></div>';}
+function maltaBox(){if(!DB.set.syncKey)return '';var on=maltaOn();return '<div class="fld" id="maltaBox"><button type="button" class="btn pri" data-act="mySite" style="width:100%;margin-bottom:8px">🌐 '+L3('مالپەرێ من: وێنە و نڤیسین','My website: photos and text','Sitem: foto ve yazı')+'</button><button type="button" class="btn'+(on?'':' pri')+'" data-act="maltaLink" style="width:100%">'+(on?L3('گرێدانا کلینیکێن مالتایێ ببڕە','Disconnect Malta clinics','Malta klinikleri bağlantısını kes'):'🔗 '+L3('گرێدان ب کلینیکێن مالتایێ','Connect to Malta clinics','Malta kliniklerine bağla'))+'</button><div class="sub" style="margin-top:6px">'+(on?'🟢 ':'')+L3('د. مەهدی ب تنێ دبینیت: ناڤێن نەخۆشان، کار، ژڤان و پارە. ژمارا تەلەفۆنێ، هەستیاری، ڕەچەتە و تێبینی ناچن.','Dr. Mahdi can only view: patient names, work, appointments and money. Phones, allergies, prescriptions and notes are not sent.','Dr. Mahdi sadece bakar: hasta adları, işler, randevular ve paralar. Telefon, alerji, reçete ve notlar gitmez.')+'</div></div>';}
+/* v134: tanıtım sitesine foto/yazı; anahtar yalnız malta-clinics.github.io penceresine verilir */
+var MALTA_SITE='https://malta-clinics.github.io';
+function mySite(){if(document.getElementById('msOv'))return;var o=document.createElement('div');o.id='msOv';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#F3F7F6;display:flex;flex-direction:column';
+ o.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#0E4F4A;color:#fff"><button type="button" style="min-width:48px;min-height:44px;border:0;border-radius:12px;background:#fff;color:#0E4F4A;font-size:1.3rem;font-weight:700" aria-label="×">×</button><b>'+L3('مالپەرێ من','My website','Sitem')+'</b></div><iframe title="site" style="flex:1;width:100%;border:0" src="'+MALTA_SITE+'/s/duzen.html?u=shilan"></iframe>';
+ var f=o.querySelector('iframe');function msg(e){if(e.origin===MALTA_SITE&&e.source===f.contentWindow&&e.data&&e.data.maltaSite)f.contentWindow.postMessage({malta:1,k:DB.set.syncKey,l:DB.set.lang},MALTA_SITE);}
+ function pop(e){e.stopImmediatePropagation();window.removeEventListener('popstate',pop,true);window.removeEventListener('message',msg);o.remove();}
+ window.addEventListener('message',msg);window.addEventListener('popstate',pop,true);history.pushState(history.state,'');o.querySelector('button').onclick=function(){history.back();};document.body.appendChild(o);}
 function maltaLink(){if(maltaBusy)return;maltaBusy=true;var off=maltaOn();toast(L3('چاڤەڕێ بە…','Please wait…','Bekle…'));
  fetch(MALTA_URL,{method:'POST',body:JSON.stringify({op:'shilan',k:DB.set.syncKey,off:off?1:0})}).then(function(r){return r.json();}).then(function(j){maltaBusy=false;if(!j||!j.ok){toast(L3('نەهاتە گرێدان','Not connected','Bağlanamadı'));return;}
   try{if(off)localStorage.removeItem('shilan_malta');else sessionStorage.setItem('ro_malta','1');}catch(e){}
@@ -999,7 +1006,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='payChoice')payChoice();
  else if(a==='langCycle'){DB.set.lang=DB.set.lang==='ku'?'en':DB.set.lang==='en'?'tr':'ku';save();render();}
  else if(a==='refreshNow')refreshNow();
- else if(a==='maltaLink')maltaLink();
+ else if(a==='maltaLink')maltaLink();else if(a==='mySite')mySite();
  else if(a==='rgRange'){S.rgMode='range';S.from=S.day.slice(0,8)+'01';S.to=S.day;render();}
  else if(a==='rgDay'){S.rgMode='day';render();}
  else if(a==='rgToday'){S.day=today();render();}
@@ -1389,6 +1396,7 @@ window.vHome=function(){var td=today(),m=td.slice(0,7),mc=monthCalc(m);var pd={U
   +kpi2('pat','👥',t('patientDebt'),fmtPair(pd.USD,pd.IQD),'r','debts')+kpi2('lab','🧪',t('labDebt'),fmtPair(ld.USD,ld.IQD),'p','lab')
   +kpi2('sup','📦',t('supDebt'),fmtPair(sd.USD,sd.IQD),'p','sups')+'<button type="button" class="hk t rhxk" data-sup="'+esc(rhxName())+'"><span class="hki">🦷</span><span class="hkl">Rhadex Implant ›</span><span class="hkv">'+fmtPair(rx.USD,rx.IQD)+'</span></button>'+kpi2('exp','🧾',t('expenses'),fmtPair(mc.cexp.USD+mc.jexp.USD,mc.cexp.IQD+mc.jexp.IQD),'o wide','exps')+'</div>'
   +'<div class="hbrow"><button class="hbig" data-act="newTreat" style="position:relative;overflow:hidden"><span>🦷</span>'+t('newTreat')+'</button><button class="hrf" data-act="refreshNow" title="'+t('refresh')+'">↻</button></div>';
+ h+='<a class="btn" style="display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin:8px 0;text-decoration:none;box-sizing:border-box" target="_blank" rel="noopener" href="https://infoskykingtourism-max.github.io/skyking-site/dr-shilan/?l='+(DB.set.lang==='en'?'en':'ku')+'">🌐 '+L('مالپەرێ من','My website','Web sitem')+'</a>';
  var nUnp=unpaidTreats().length;
  h+='<div class="htabs"><button class="'+(S.hUnp?'':'on')+'" data-sx2="htab" data-n="day">🧾 '+L('کارێن ڕۆژێ','Day’s work','Günün işleri')+'</button><button class="'+(S.hUnp?'on':'')+'" data-sx2="htab" data-n="unp">🔴 '+L('یێن نەهاتینە دان','Unpaid','Ödenmeyenler')+(nUnp?' <span class="cnt r">'+nUnp+'</span>':'')+'</button></div>';
  if(S.hUnp)return h+unpaidCard();
