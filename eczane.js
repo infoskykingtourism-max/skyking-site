@@ -91,8 +91,8 @@ const PHF={
 op:{init:x=>x?{md:x.ln?'l':'t',ln:(x.ln||[]).map(l=>({i:l.i,q:gN(l.q),u:l.u,p:gN(l.p),cu:l.cu})),dUSD:gN((x.dc||{}).USD||''),dIQD:gN((x.dc||{}).IQD||'')}:{md:'l',ln:[],dUSD:'',dIQD:''},
  body:()=>mdSeg()+(F.md==='l'?cart():two('price')),
  out:o=>{if(F.md==='l'){o.ln=lnOk().map(l=>({i:l.i,q:nOf(l.q),u:l.u||'b',p:nOf(l.p),cu:l.cu||'IQD'}));o.dc={USD:nOf(F.dUSD),IQD:nOf(F.dIQD)};}else{delete o.ln;delete o.dc;}}},
-buy:{init:x=>x?{md:x.ln?'l':'t',cu:x.ln?x.cu:'IQD',no:x.no||'',dA:gN(x.dc||''),ln:(x.ln||[]).map(l=>({i:l.i,q:gN(l.q||''),b:gN(l.b||''),c:gN(l.c||''),e:eTx(l.e),sp:gN((rec(l.i)||{}).sp||'')}))}:{md:'l',cu:'IQD',no:'',dA:'',ln:[]},
- body:()=>mdSeg()+(F.md==='l'?seg('cu',curO())+cart():''),
+buy:{init:x=>x?{md:x.ln&&isPh()?'l':'t',cu:x.ln?x.cu:'IQD',no:x.no||'',dA:gN(x.dc||''),ln:(x.ln||[]).map(l=>({i:l.i,q:gN(l.q||''),b:gN(l.b||''),c:gN(l.c||''),e:eTx(l.e),sp:gN((rec(l.i)||{}).sp||'')}))}:{md:isPh()?'l':'t',cu:'IQD',no:'',dA:'',ln:[]},
+ body:()=>(isPh()?mdSeg():'')+(F.md==='l'?seg('cu',curO())+cart():''),
  out:(o,l)=>{o.no=F.no||'';if(F.md!=='l'){delete o.ln;delete o.dc;return;}o.cu=F.cu;o.amt=o.pr[F.cu];o.dc=nOf(F.dA);o.ln=lnOk().map(l=>({i:l.i,q:nOf(l.q),b:nOf(l.b),c:nOf(l.c),e:eIn(l.e)||''}));
   /* satış fiyatı alışta değiştiyse ilacın kartı da değişir */
   lnOk().forEach(w=>{const x=rec(w.i);if(x&&nOf(w.sp)>0&&nOf(w.sp)!==+x.sp&&!l.some(y=>y.i===x.i))l.push(Object.assign({},x,{sp:nOf(w.sp)}));});}},
