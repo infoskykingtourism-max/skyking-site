@@ -28,7 +28,7 @@ rb:'Saate geri dön',rbG:'Bu saate geri dön',rbN:'Bu saatten sonra değişen bi
 link1:'Dr. Şilan’ın programından bağlanır',link2:'Onun programını aç → Ayarlar → “Malta kliniklerine bağla”',
 noLink:'Henüz bağlanmadı',wName:'Adını yaz',
 ent:'Kulak burun boğaz doktoru',women:'Kadın doktoru',sonar:'Sonar (ultrason)',nurse:'Hemşire',lab:'Laboratuvar',other:'Çalışan',
-addU:'Çalışan ekle',uKey:'Anahtarı',sendK:'WhatsApp ile gönder',newKey:'Yeni anahtar',copy:'Kopyala',team:'Klinik ekibi',site:'Site',webM:'Web sitem',webO:'Siteyi aç',webE:'Foto ve yazı',webA:'Hepsinin siteleri',sites:'Siteler',myName:'Adım',
+addU:'Çalışan ekle',uKey:'Anahtarı',sendK:'WhatsApp ile gönder',newKey:'Yeni anahtar',copy:'Kopyala',team:'Klinik ekibi',site:'Site',webM:'Web sitem',webN:'Web sitem',webO:'Siteyi aç',webE:'Foto ve yazı',webA:'Hepsinin siteleri',sites:'Siteler',myName:'Adım',
 rx_ops:'Alış-Satış',rx_newOp:'Yeni Satış',rx_pat:'Müşteri adı',rx_job:'Ne satıldı',rx_owe:'Müşteri borçları',rx_debtL:'Müşteri borçları',rx_patDebt:'Müşterinin borcu',rx_work:'Satışların tutarı',rx_cnt:'Satış sayısı',rx_direct:'Müşterinin WhatsApp’ı',rx_buy:'Alış',rx_give:'Borç öde',rx_payIn:'Müşteri ödedi',rx_thanks:'Teşekkür ederiz.',
 sale:'Satış',buyT:'Yeni Alış',med:'İlaç deposu',sup:'Tıbbi malzeme',oth:'Diğer',kd_med:'İlaç',kd_sup:'Tıbbi malzeme',kd_oth:'Diğer',
 frm:'Nereden alındı',unreg:'Kayıtlı olmayan yer',supL:'Alış yerleri',addS:'Yeni yer ekle',once:'Sadece bu sefer',keep:'Listeye ekle',paidN:'Şimdi verilen para, nereden çıktı',allP:'Hepsi ödendi',debt:'Borca yazıldı',
