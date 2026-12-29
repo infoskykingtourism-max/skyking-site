@@ -112,11 +112,11 @@ function hsAy(y,m,g){return Math.min(g,new Date(Date.UTC(y,m+1,0)).getUTCDate())
 function hsGun(x,k){var a=x.d.split('-'),b=(x.tm||'08:00').split(':'),y=+a[0],m=+a[1]-1,g=+a[2],r=x.rep||'once',h=+b[0],n=+b[1],d;
   if(r==='daily'||r==='weekly')return Date.UTC(y,m,g+k*(r==='daily'?1:7),h,n);
   if(r==='once')return Date.UTC(y,m,g,h,n);
-  m+=r==='yearly'?12*k:k;if(r!=='lastdow')return Date.UTC(y,m,hsAy(y,m,g),h,n);
+  m+=r==='yearly'?12*k:/^m\d$/.test(r)?+r[1]*k:k;if(r!=='lastdow')return Date.UTC(y,m,hsAy(y,m,g),h,n);
   d=new Date(Date.UTC(y,m+1,0));return Date.UTC(y,m,d.getUTCDate()-(d.getUTCDay()-new Date(Date.UTC(y,+a[1]-1,g)).getUTCDay()+7)%7,h,n);}
 function hsOnce(w,l){var p=String(l||'0').split(':'),n=+p[1]||0,d;if(!n)return w;if(p[0]!=='m')return w-n*864e5;d=new Date(w);var y=d.getUTCFullYear(),m=d.getUTCMonth()-n;return Date.UTC(y,m,hsAy(y,m,d.getUTCDate()),d.getUTCHours(),d.getUTCMinutes());}
 /* s/sg: en son gelen haber ve asıl günü, n/ng: sıradaki */
-function hsBul(x,w){var r=x.rep||'once',ad={daily:1,weekly:7,monthly:31,lastdow:31,yearly:366}[r],b=hsGun(x,0),k=ad?Math.max(0,Math.floor((w-b)/(ad*864e5))-3):0,o={s:0,sg:0,n:0,ng:0},g,h,i,t0=Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10));
+function hsBul(x,w){var r=x.rep||'once',ad={daily:1,weekly:7,monthly:31,lastdow:31,m2:62,m3:93,m4:124,m6:184,yearly:366}[r],b=hsGun(x,0),k=ad?Math.max(0,Math.floor((w-b)/(ad*864e5))-3):0,o={s:0,sg:0,n:0,ng:0},g,h,i,t0=Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10));
   for(i=0;i<800;i++,k++){g=hsGun(x,k);if(g<t0)continue;h=hsOnce(g,x.ld);if(h>w){o.n=h;o.ng=g;break;}if(h>=(x.s||0)){o.s=h;o.sg=g;}if(!ad)break;}return o;}
 /* Beş dakikada bir (gönderen kuyruğu sorarken) ve saatte bir çalışır: saati gelen hatırlatma bir kez gider. Saatsiz eski kayıtlar ve ilaç tarihleri seçilen saatten sonra gider. */
 function hatirGonder(ms){

@@ -3,18 +3,18 @@ function hsAy(y,m,g){return Math.min(g,new Date(Date.UTC(y,m+1,0)).getUTCDate())
 function hsGun(x,k){var a=x.d.split('-'),b=(x.tm||'08:00').split(':'),y=+a[0],m=+a[1]-1,g=+a[2],r=x.rep||'once',h=+b[0],n=+b[1],d;
   if(r==='daily'||r==='weekly')return Date.UTC(y,m,g+k*(r==='daily'?1:7),h,n);
   if(r==='once')return Date.UTC(y,m,g,h,n);
-  m+=r==='yearly'?12*k:k;if(r!=='lastdow')return Date.UTC(y,m,hsAy(y,m,g),h,n);
+  m+=r==='yearly'?12*k:/^m\d$/.test(r)?+r[1]*k:k;if(r!=='lastdow')return Date.UTC(y,m,hsAy(y,m,g),h,n);
   d=new Date(Date.UTC(y,m+1,0));return Date.UTC(y,m,d.getUTCDate()-(d.getUTCDay()-new Date(Date.UTC(y,+a[1]-1,g)).getUTCDay()+7)%7,h,n);}
 function hsOnce(w,l){var p=String(l||'0').split(':'),n=+p[1]||0,d;if(!n)return w;if(p[0]!=='m')return w-n*864e5;d=new Date(w);var y=d.getUTCFullYear(),m=d.getUTCMonth()-n;return Date.UTC(y,m,hsAy(y,m,d.getUTCDate()),d.getUTCHours(),d.getUTCMinutes());}
 /* s/sg: en son gelen haber ve asıl günü, n/ng: sıradaki */
-function hsBul(x,w){var r=x.rep||'once',ad={daily:1,weekly:7,monthly:31,lastdow:31,yearly:366}[r],b=hsGun(x,0),k=ad?Math.max(0,Math.floor((w-b)/(ad*864e5))-3):0,o={s:0,sg:0,n:0,ng:0},g,h,i,t0=Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10));
+function hsBul(x,w){var r=x.rep||'once',ad={daily:1,weekly:7,monthly:31,lastdow:31,m2:62,m3:93,m4:124,m6:184,yearly:366}[r],b=hsGun(x,0),k=ad?Math.max(0,Math.floor((w-b)/(ad*864e5))-3):0,o={s:0,sg:0,n:0,ng:0},g,h,i,t0=Date.UTC(+x.d.slice(0,4),+x.d.slice(5,7)-1,+x.d.slice(8,10));
   for(i=0;i<800;i++,k++){g=hsGun(x,k);if(g<t0)continue;h=hsOnce(g,x.ld);if(h>w){o.n=h;o.ng=g;break;}if(h>=(x.s||0)){o.s=h;o.sg=g;}if(!ad)break;}return o;}
 /* ---- Hatırlatmalar: Skyking'in Hatırla sayfasının aynısı ---- */
 const hsNow=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes());};
 const hU=w=>new Date(w).toISOString(),hD=w=>hU(w).slice(0,10),hS=w=>hU(w).slice(11,16);
-const RMR=['once','daily','weekly','monthly','lastdow','yearly'],RML=['0','d:1','d:2','d:3','d:4','d:5','d:6','d:7','d:10','d:14','d:15','d:20','d:30','d:45','m:1','m:2','m:3','m:4','m:6','m:12'];
+const RMR=['once','daily','weekly','monthly','m2','m3','m4','m6','lastdow','yearly'],RML=['0','d:1','d:2','d:3','d:4','d:5','d:6','d:7','d:10','d:14','d:15','d:20','d:30','d:45','m:1','m:2','m:3','m:4','m:6','m:12'];
 const tn=(k,n)=>t(k).replace('{n}',n);
-const rmRep=(r,d)=>(r||'once')==='lastdow'?t('h_lastdow').replace('{g}',d?dayN(d):''):t('h_'+(r||'once'));
+const rmRep=(r,d)=>/^m\d$/.test(r)?(L()===1&&r==='m2'?'كل شهرين':tn('h_ayb',r[1])):(r||'once')==='lastdow'?t('h_lastdow').replace('{g}',d?dayN(d):''):t('h_'+(r||'once'));
 const rmLd=l=>{const[a,b]=String(l||'0').split(':');return !+b?t('h_on'):a==='m'?(+b===12?t('h_y1'):tn('h_m',b)):+b===7?t('h_w1'):+b===14?t('h_w2'):tn('h_d',b);};
 /* eski kayıtlar (saatsiz): günü gelince görünür */
 const rmDue=x=>{if(x.done||x.del)return 0;if(!x.s)return x.d<=today()&&!x.ak?1:0;const o=hsBul(x,hsNow());return o.s>(x.ak||0)?o.s:0;};
