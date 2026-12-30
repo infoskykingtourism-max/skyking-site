@@ -485,15 +485,60 @@ function askRegDel(el){var k=el.dataset.kind,n=el.dataset.name,w='';if(k==='emp'
  openModal('<h2>🗑 '+esc(n)+'</h2><p>'+t('confirmDel')+'</p><div class="hint">'+w+'</div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn danger" data-act="regDelYes" data-kind="'+k+'" data-name="'+esc(n)+'"'+(el.dataset.main?' data-main="1"':'')+'>'+t('del')+'</button></div>');}
 function payEmp(n){var e=emps().filter(function(q){return q.name===n;})[0],m=S.month;if(!e||empPaid(n,m))return;if((DB.set.closed||{})[m])return errT(L3('ئەڤ هەیڤە هاتیە داخستن','This month is closed','Bu ay kapatılmış'));
  if(!confirm(t('salary')+': '+n+' '+fmt(e.amt,e.cur)+' · '+m+' ?'))return;addTx({t:'salary',emp2:1,desc:n,amt:e.amt,cur:e.cur,d:m+'-01'});toast(t('saved'));render();}
-function vReport(){var mc=monthCalc(S.month);var half=function(o){return {USD:Math.round(o.USD/2*100)/100,IQD:Math.round(o.IQD/2)};};var hs=half(mc.net);
+/* ===== rapor süzgeci (v139, 30.12.2026): ay / tarih aralığı / kişi ===== */
+function repS(){if(!S.rep)S.rep={mode:'month',f:today().slice(0,8)+'01',t:today(),k:'',n:''};return S.rep;}
+function repR(){var r=repS();return r.mode==='range'?{f:r.f,t:r.t,m:''}:{f:S.month+'-01',t:S.month+'-31',m:S.month};}
+function monthLab(m){var p=m.split('-'),l=DB.set.lang,N={ku:['کانوونا دووێ','شوبات','ئادار','نیسان','گولان','حوزەیران','تیرمەه','تەباخ','ئیلوون','چریا ئێکێ','چریا دووێ','کانوونا ئێکێ'],en:['January','February','March','April','May','June','July','August','September','October','November','December'],tr:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']};return p[1]+'/'+p[0]+' · '+(N[l]||N.ku)[+p[1]-1];}
+function repTxt(R){return R.m?R.m.split('-')[1]+'/'+R.m.split('-')[0]:dshow(R.f)+' – '+dshow(R.t);}
+function repMonths(){var a=firstD().slice(0,7),b=today().slice(0,7),out=[];if(S.month<a)a=S.month;if(S.month>b)b=S.month;if(a<'2015-01')a='2015-01';
+ var p=b.split('-'),d=new Date(+p[0],+p[1]-1,1);while(ym(d)>=a&&out.length<240){out.push(ym(d));d.setMonth(d.getMonth()-1);}if(out.indexOf(S.month)<0)out.push(S.month);return out;}
+function repBar(){var r=repS(),b=function(k,tx){return '<button type="button" class="'+(r.mode===k?'on':'')+'" data-rpm="'+k+'">'+tx+'</button>';};
+ return '<div class="card rpb noprint"><div class="rpseg">'+b('month',L('هەیڤ','Month','Ay'))+b('range',L('ژ … هەتا …','Date range','Tarih aralığı'))+'</div>'
+ +(r.mode==='range'?'<div class="rgi rgi2"><label><span>'+L('ژ','From','Başlangıç')+'</span><input type="date" id="repF" value="'+r.f+'"></label><span class="ar">→</span><label><span>'+L('هەتا','To','Bitiş')+'</span><input type="date" id="repT" value="'+r.t+'"></label></div>'
+  :'<div class="rpmr"><button type="button" class="btn" data-act="mPrev" aria-label="'+L('هەیڤا بەری','Previous month','Önceki ay')+'">‹</button><select id="repM" aria-label="'+t('month')+'">'+repMonths().map(function(m){return '<option value="'+m+'"'+(m===S.month?' selected':'')+'>'+monthLab(m)+'</option>';}).join('')+'</select><button type="button" class="btn" data-act="mNext" aria-label="'+L('هەیڤا پاشی','Next month','Sonraki ay')+'">›</button></div>')
+ +'<div class="rpp"><button type="button" class="btn" data-rpo="1">👤 '+(r.n?esc(r.n):L('هەمی کەس','Everyone','Herkes'))+' ▾</button>'+(r.n?'<button type="button" class="btn" data-rpp="" aria-label="'+L('هەمی کەس','Everyone','Herkes')+'">✕</button>':'')+'</div></div>';}
+function repPeople(){var o=[],add=function(k,l){l.forEach(function(n){if(n)o.push({k:k,n:n});});};add('pat',patients().map(function(p){return p.name;}));add('lab',names('lab').sort());add('sup',names('sup').sort());
+ var e={};DB.tx.forEach(function(x){if(!x.del&&x.t==='salary'&&x.desc)e[x.desc]=1;});add('emp',Object.keys(e).sort());return o;}
+function repKind(k){return {pat:'👥 '+t('patients'),lab:'🧪 '+t('lab'),sup:'📦 '+t('suppliers'),emp:'💼 '+t('employee')}[k];}
+function repPick(){var P=repPeople(),last='';
+ openModal('<h2>👤 '+L('کەسی هەلبژێرە','Choose a person','Kişi seçin')+'</h2><input class="search" id="rppQ" placeholder="'+t('search')+'"><div id="rppL" style="margin-top:10px"><div class="row" data-rpp="" style="cursor:pointer"><div class="main"><b>'+L('هەمی کەس','Everyone','Herkes')+'</b></div></div>'
+ +P.map(function(o,i){var h=o.k!==last?'<div class="rph">'+repKind(o.k)+'</div>':'';last=o.k;return h+'<div class="row" data-rpp="'+o.k+'|'+esc(o.n)+'" style="cursor:pointer"><div class="main"><b>'+esc(o.n)+'</b></div></div>';}).join('')+'</div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button></div>');}
+function repPerson(){var r=repS(),R=repR(),n=r.n,k=r.k,tr=function(v){return String(v||'').trim();},c0=function(){return {USD:0,IQD:0};};
+ var hit=function(x){if(k==='pat'){if(x.t==='treat')return tr(x.pat)===n;if(x.t==='pay'){var q=findTx(x.ref);return !!q&&tr(q.pat)===n;}return false;}
+  return k==='lab'?(x.t==='lab'||x.t==='labpay')&&x.lab===n:k==='sup'?(x.t==='sup'||x.t==='suppay')&&x.sup===n:x.t==='salary'&&x.desc===n;};
+ var list=DB.tx.filter(function(x){return !x.del&&x.d&&x.d>=R.f&&x.d<=R.t&&hit(x);}).sort(sortNew),B=c0(),P=c0();
+ list.forEach(function(x){var q=x.t==='pay'?findTx(x.ref):null,c=(q&&q.cur)||x.cur||'IQD';if(x.t==='treat'){B[c]+= +x.total||0;P[c]+= +x.paid||0;}else if(x.t==='lab')B[c]+= +x.cost||0;else if(x.t==='sup')B[c]+= +x.amt||0;else P[c]+= +x.amt||0;});
+ var D=c0();if(k==='pat'){var p=patients().filter(function(q){return q.name===n;})[0];if(p)D=patDebt(p);}else if(k==='lab')D=labBal(n);else if(k==='sup')D=supBal(n);
+ return {R:R,n:n,k:k,list:list,B:B,P:P,D:D};}
+function repPersonCards(){var o=repPerson(),kv=function(l,v,c){return '<div class="kv"><span>'+l+'</span><b class="'+(c||'')+'">'+fmtPair(v.USD,v.IQD)+'</b></div>';},owe=o.D.USD>0.004||o.D.IQD>0.4;
+ return '<div class="card"><h2>'+esc(o.n)+' — \u2066'+repTxt(o.R)+'\u2069</h2>'+(o.k==='emp'?kv('💼 '+t('salary'),o.P):kv(o.k==='pat'?t('treatments'):o.k==='lab'?t('order'):t('buy'),o.B)+kv(L('د ڤی دەمی دا هاتیە دان','Paid in this period','Bu dönemde ödenen'),o.P,'pos')+kv(L('دەینێ مای یێ نوکە (هەمی دەم)','Debt now (all time)','Şimdiki kalan borç (tümü)'),o.D,owe?'neg':'pos'))
+ +'<div class="acts noprint"><button class="btn pri" data-rpdf="1">🖨 '+t('print')+'</button></div></div><div class="card"><h2>'+t('allTx')+' <span class="cnt">'+o.list.length+'</span></h2>'+opsTable(o.list,{noTot:true})+'</div>';}
+function repPersonPdf(){var o=repPerson(),r=function(l,v){return '<div class="r"><span class="k">'+l+'</span><span class="v">'+pairTxt(v)+'</span></div>';};
+ var rows=o.list.slice().reverse().map(function(x){var q=x.t==='pay'?findTx(x.ref):null,c=(q&&q.cur)||x.cur||'IQD',pay=['pay','labpay','suppay','salary'].indexOf(x.t)>=0,a=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost),pd=pay?x.amt:(x.t==='treat'?x.paid:0);
+  var w=x.t==='pay'?tk('payIn')+(q&&q.treat?' · '+q.treat:''):x.t==='labpay'||x.t==='suppay'?tk('payOut'):x.t==='salary'?tk('salary'):(x.treat||x.mat||x.item||'')+(x.teeth&&x.teeth.length?' · '+x.teeth.join(', '):'');
+  return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(w)+'</td><td class="n">'+(pay?'':fmt(a,c))+'</td><td class="n">'+(+pd>0?fmt(pd,c):'')+'</td></tr>';}).join('');
+ window.PDF_CTX={fname:'Report-'+fnSafe(o.n)+'-'+(o.R.m||o.R.f+'_'+o.R.t)};
+ pdfDoc(tk('report')+' — '+o.n,'<div class="info"><div class="r"><span class="k">'+tk('date')+'</span><span class="v">\u2066'+repTxt(o.R)+'\u2069</span></div>'+(o.k==='emp'?r(tk('salary'),o.P):r(o.k==='pat'?tk('treatments'):o.k==='lab'?tk('order'):tk('buy'),o.B)+r('د ڤی دەمی دا هاتیە دان',o.P)+r('دەینێ مای یێ نوکە (هەمی دەم)',o.D))+'</div>'
+ +'<table><tr><th>'+tk('date')+'</th><th>کار</th><th class="n">'+tk('amount')+'</th><th class="n">هاتیە دان</th></tr>'+(rows||'<tr><td colspan="4">—</td></tr>')+'</table>');}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rpm],[data-rpo],[data-rpp],[data-rpdf]');if(!b)return;ev.stopPropagation();var r=repS();
+ if(b.dataset.rpo){repPick();return;}if(b.dataset.rpdf){repPersonPdf();return;}
+ if(b.dataset.rpm){if(b.dataset.rpm==='range'&&r.mode!=='range'){var p=S.month.split('-');r.f=S.month+'-01';r.t=S.month===today().slice(0,7)?today():S.month+'-'+String(new Date(+p[0],+p[1],0).getDate()).padStart(2,'0');}r.mode=b.dataset.rpm;}
+ else{var a=b.dataset.rpp,i=a.indexOf('|');r.k=a?a.slice(0,i):'';r.n=a?a.slice(i+1):'';var m=document.getElementById('modal');if(m&&m.innerHTML)closeModal();}
+ render();},true);
+document.addEventListener('change',function(ev){var e=ev.target,r=repS();if(!e||!e.value)return;if(e.id==='repM')S.month=e.value;else if(e.id==='repF'||e.id==='repT'){r[e.id==='repF'?'f':'t']=e.value;if(r.f>r.t){var x=r.f;r.f=r.t;r.t=x;}}else return;render();});
+document.addEventListener('input',function(ev){if(!ev.target||ev.target.id!=='rppQ')return;var q=ev.target.value.trim().toLowerCase();document.querySelectorAll('#rppL .row').forEach(function(el){el.style.display=!q||el.textContent.toLowerCase().indexOf(q)>=0?'':'none';});document.querySelectorAll('#rppL .rph').forEach(function(el){el.style.display=q?'none':'';});});
+(function(){var s=document.createElement('style');s.textContent='.rpseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EEF4FA;border-radius:12px;padding:4px;margin-bottom:10px}.rpseg button{border:0;background:none;border-radius:9px;min-height:44px;padding:6px 8px;font:inherit;font-weight:700;color:#475569;cursor:pointer}.rpseg button.on{background:#fff;color:#0369A1;box-shadow:0 1px 4px rgba(30,58,138,.14)}.rpmr,.rpp{display:flex;gap:8px;align-items:stretch}.rpmr .btn{min-width:48px;font-size:1.2rem}.rpmr select{flex:1;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font:inherit;font-size:16px;font-weight:800;text-align:center;text-align-last:center;padding:6px 8px}.rpp{margin-top:10px}.rpp .btn{min-height:46px}.rpp .btn:first-child{flex:1;min-width:0}.rpb .rgi2 label{min-width:0;flex:1 1 0}.rpb .rgi2{gap:4px}.rpb .rgi2 input{box-sizing:border-box;width:100%;padding-inline:6px;min-width:0;min-height:46px;font-size:16px}.rph{font-weight:800;color:var(--muted);font-size:.85rem;margin:12px 0 2px}';document.head.appendChild(s);})();
+function vReport(mid){mid=mid||'';if(repS().n)return repBar()+repPersonCards()+mid;
+ var R=repR(),mc=rangeCalc(R.f,R.t);var half=function(o){return {USD:Math.round(o.USD/2*100)/100,IQD:Math.round(o.IQD/2)};};var hs=half(mc.net);
+ var inP=function(x){return !x.del&&x.d&&x.d>=R.f&&x.d<=R.t;},dip={USD:0,IQD:0};DB.tx.forEach(function(x){if(x.t==='diploma'&&inP(x))dip[x.cur||'USD']+= +x.amt||0;});
  var r=function(lab,o,cls){return '<tr class="'+(cls||'')+'"><td>'+lab+'</td><td class="n">'+fmt(o.USD,'USD')+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td></tr>';};
- var h=monthBar()+'<div class="card"><h2>'+t('monthEnd')+'</h2><div class="hint">'+t('sharedNote')+'</div><table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+
+ var h=repBar()+'<div class="card"><h2>'+(R.m?t('monthEnd'):t('report'))+' — \u2066'+repTxt(R)+'\u2069</h2><div class="hint">'+(R.m?t('sharedNote'):L('داهات کێم مەسرەفێن هەڤپشک دبیتە قازانج و نیڤ نیڤ دابەش دبیت.','Income minus shared costs = profit, split 50/50.','Gelir eksi ortak giderler = kâr, yarı yarıya bölünür.'))+'</div><table class="rep"><tr><th></th><th class="n">USD</th><th class="n">IQD</th></tr>'+
  r(t('collected'),mc.inc)+r(t('labCosts'),mc.lab)+r('🦷 '+L('ئیمپلانت (Rhadex) — هەڤپشک','Implant (Rhadex) — joint','İmplant (Rhadex) — ortak'),mc.imp)+r(t('supCosts'),mc.sup)+r(t('jointCosts'),mc.jexp)+r(t('salaryLine'),mc.sal)+
  r(t('netShared'),mc.net,'tot')+r('💙 '+t('shilanShare'),hs,'tot')+r('🤝 '+t('partnerShare')+(DB.set.partner?' ('+esc(DB.set.partner)+')':''),hs,'tot')+'</table>'+
- '<div class="kv"><span>🎓 '+t('diploma')+'</span><b>'+fmt(DB.set.diploma,'USD')+(monthPaid('diploma',S.month)?' ✓':'')+'</b></div>'+
+ '<div class="kv"><span>🎓 '+t('diploma')+'</span><b>'+(R.m?fmt(DB.set.diploma,'USD')+(monthPaid('diploma',R.m)?' ✓':''):pairTxt(dip))+'</b></div>'+
  '<div class="kv"><span>'+t('clinicExp')+'</span><b>'+fmt(mc.cexp.USD,'USD')+' · '+fmt(mc.cexp.IQD,'IQD')+'</b></div>'+
- '<div class="acts noprint"><button class="btn pri" data-act="pdfReport">🖨 '+t('print')+'</button><button class="btn" data-act="pdfAll">📄 '+t('pdfAll')+'</button></div></div>';
- var list=DB.tx.filter(function(x){return !x.del&&inMonth(x,S.month);}).sort(function(a,b){return a.d<b.d?1:-1;});
+ '<div class="acts noprint"><button class="btn pri" data-act="pdfReport">🖨 '+t('print')+'</button><button class="btn" data-act="pdfAll">📄 '+t('pdfAll')+'</button></div></div>'+mid;
+ var list=DB.tx.filter(inP).sort(function(a,b){return a.d<b.d?1:-1;});
  h+='<div class="card"><h2>'+t('allTx')+' — '+list.length+'</h2>'+(list.length?list.map(txRow).join(''):'<div class="empty">'+t('noData')+'</div>')+'</div>';
  return h;}
 /* v133: Malta klinikleri (Dr. Mahdi, sadece bakar) bağlantısı; anahtar yazılmaz, tek dokunuş */
@@ -849,19 +894,19 @@ function pdfReceipt(id){var x=DB.tx.filter(function(q){return q.i===id;})[0];if(
  var badge=R.badge==='ok'?'<span class="badge ok">PAID IN FULL</span>':R.badge==='due'?'<span class="badge due">BALANCE DUE</span>':'';
  var sum='<div class="sum">'+R.sum.map(function(r,i){return '<div class="r'+(i===R.sum.length-1?' grand':'')+'"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join('')+(badge?'<div class="r"><span></span>'+badge+'</div>':'')+'</div>';
  pdfDoc('RECEIPT',info+payRows+sum);}
-function pdfReport(){var m=S.month,mc=monthCalc(m);var hs={USD:Math.round(mc.net.USD/2*100)/100,IQD:Math.round(mc.net.IQD/2)};
+function pdfReport(R){R=R||{f:S.month+'-01',t:S.month+'-31',m:S.month};var m=R.m,mc=rangeCalc(R.f,R.t),pl='\u2066'+repTxt(R)+'\u2069',dip={USD:0,IQD:0};DB.tx.forEach(function(x){if(!x.del&&x.t==='diploma'&&x.d>=R.f&&x.d<=R.t)dip[x.cur||'USD']+= +x.amt||0;});var hs={USD:Math.round(mc.net.USD/2*100)/100,IQD:Math.round(mc.net.IQD/2)};
  var sh={USD:hs.USD-mc.cexp.USD-mc.sup.USD,IQD:hs.IQD-mc.cexp.IQD-mc.sup.IQD};
  var r=function(l,o,c){return '<tr class="'+(c||'')+'"><td>'+l+'</td><td class="n">'+fmt(o.IQD,'IQD')+'</td><td class="n">'+fmt(o.USD,'USD')+'</td></tr>';};
- var th='<tr><th>'+tk('month')+' '+m.split('-')[1]+'/'+m.split('-')[0]+'</th><th class="n">IQD</th><th class="n">USD</th></tr>';
+ var th='<tr><th>'+(m?tk('month')+' ':'')+pl+'</th><th class="n">IQD</th><th class="n">USD</th></tr>';
  var D=msDebts();var pn=DB.set.partner?esc(DB.set.partner)+' — ':'';
- pdfDoc(tk('monthEnd')+' — '+m.split('-')[1]+'/'+m.split('-')[0],
+ pdfDoc((m?tk('monthEnd'):tk('report'))+' — '+pl,
   '<h3>پشکا هەڤپشک (٥٠ / ٥٠)</h3><table>'+th+r('داهات (پارێ هاتیە وەرگرتن)',mc.inc)+r('− مختەبەر (هاتیە دان)',mc.lab)+r('− ئیمپلانت Rhadex (هاتیە دان)',mc.imp)+r('− مووچێ هاریکاری',mc.sal)+r('− مەسرەفێن هەڤپشک (ئیمپلانت و هتد)',mc.jexp)+r('= قازانجێ هەڤپشک',mc.net,'tot')+r('پشکا شیلانێ ½',hs,'tot')+r(pn+'پشکا هەڤپشکی ½',hs,'tot')+'</table>'
   +'<h3>یێن شیلانێ ب تنێ</h3><table>'+th+r('پشکا شیلانێ',hs)+r('− مەسرەفێن کلینیکێ',mc.cexp)+r('− مەکتەب (هاتیە دان)',mc.sup)+r('= یا شیلانێ دمینیت',sh,'tot')+'</table>'
   +'<h3>دەینێن مای (هێشتا نە د حسابێ دا)</h3><div class="info"><div class="r"><span class="k">دەینێن نەخۆشان</span><span class="v">'+fmt(D.pat.IQD,'IQD')+' · '+fmt(D.pat.USD,'USD')+'</span></div><div class="r"><span class="k">دەینێ مختەبەری (نیڤ ب نیڤ)</span><span class="v">'+fmt(D.lab.IQD,'IQD')+' · '+fmt(D.lab.USD,'USD')+'</span></div><div class="r"><span class="k">دەینێ مەکتەبێ (یێ شیلانێ)</span><span class="v">'+fmt(D.sup.IQD,'IQD')+' · '+fmt(D.sup.USD,'USD')+'</span></div></div>'
-  +'<div class="info"><div class="r"><span class="k">پارێ دیپلۆمێ ژ هەڤپشکی (جودا، نە د حسابێ دا)</span><span class="v">'+(monthPaid('diploma',m)?'✓ ':'')+fmt(DB.set.diploma,'USD')+'</span></div></div>');}
-function pdfAll(){var list=DB.tx.filter(function(x){return !x.del&&inMonth(x,S.month);}).sort(function(a,b){return a.d<b.d?-1:1;});
+  +'<div class="info"><div class="r"><span class="k">پارێ دیپلۆمێ ژ هەڤپشکی (جودا، نە د حسابێ دا)</span><span class="v">'+(m?(monthPaid('diploma',m)?'✓ ':'')+fmt(DB.set.diploma,'USD'):pairTxt(dip))+'</span></div></div>');}
+function pdfAll(){var R=repR();var list=DB.tx.filter(function(x){return !x.del&&x.d&&x.d>=R.f&&x.d<=R.t;}).sort(function(a,b){return a.d<b.d?-1:1;});
  var rows=list.map(function(x){var amt=x.t==='treat'?x.total:(x.amt!=null?x.amt:x.cost);var rt=x.t==='pay'?DB.tx.filter(function(y){return y.i===x.ref;})[0]:null;var nm=x.t==='rem'?(x.text||''):x.t==='pay'?(rt?rt.pat:tk('pay')):(x.pat||x.lab||x.sup||x.desc||x.t);return '<tr><td>'+dshow(x.d)+'</td><td>'+esc(nm)+'</td><td>'+esc(x.treat||x.mat||x.item||'')+'</td><td class="n">'+fmt(amt,x.cur||(rt?rt.cur:'IQD'))+'</td><td>'+esc(x.note||'')+'</td></tr>';}).join('');
- pdfDoc(tk('allTx')+' — '+S.month,'<table><tr><th>'+tk('date')+'</th><th>'+tk('patientName')+'</th><th>'+tk('treatment')+'</th><th class="n">'+tk('amount')+'</th><th>'+tk('note')+'</th></tr>'+rows+'</table>');}
+ pdfDoc(tk('allTx')+' — \u2066'+repTxt(R)+'\u2069','<table><tr><th>'+tk('date')+'</th><th>'+tk('patientName')+'</th><th>'+tk('treatment')+'</th><th class="n">'+tk('amount')+'</th><th>'+tk('note')+'</th></tr>'+rows+'</table>');}
 function statRow(ic,title,sub,amtHtml,id){return '<div class="row"><div style="font-size:1.2rem">'+ic+'</div><div class="main"><b>'+title+'</b><div class="sub">'+sub+'</div></div><div class="amt">'+amtHtml+'</div>'+(id?'<button class="mini" data-act="receiptTx" data-i="'+id+'" title="'+t('receipt')+'">🧾</button>':'')+'</div>';}
 function statBody(cat,from,to){
  var inR=function(x){return !x.del&&x.d>=from&&x.d<=to;};
@@ -1020,7 +1065,7 @@ document.addEventListener('click',function(ev){var el=ev.target.closest('[data-v
  else if(a==='saveKur'){DB.set.rate=nOf(v('kRate'))||DB.set.rate;save();closeModal();toast(t('saved'));render();}
  else if(a==='newNote'){openModal('<h2>📝 '+t('newNote')+'</h2><div class="fld"><textarea id="fNoteText" placeholder="'+t('noteText')+'"></textarea></div><div class="acts"><button class="btn" data-act="closeM">'+t('cancel')+'</button><button class="btn pri" data-act="saveNote">'+t('save')+'</button></div>');}
  else if(a==='saveNote'){if(!v('fNoteText'))return;addTx({t:'note',text:v('fNoteText'),who:'shilan',d:today()});closeModal();toast(t('saved'));render();}
- else if(a==='pdfReport')pdfReport();
+ else if(a==='pdfReport')pdfReport(repR());
  else if(a==='pdfAll')pdfAll();
 });
 
@@ -1105,7 +1150,7 @@ function makePdf(title,body){return libs().then(function(){
   return pdf.output('blob');
  },function(e){host.remove();throw e;});});}
 var CUR=null;
-window.pdfFlow=pdfFlow;window.fnSafe=fnSafe;
+window.pdfFlow=pdfFlow;window.fnSafe=fnSafe;window.firstD=firstD;window.sortNew=sortNew;window.opsTable=opsTable;window.pairTxt=pairTxt;
 function pdfFlow(title,body,ctx){ctx=ctx||{};if(ctx.text)ctx.text=kuOnly(ctx.text);
  openModal('<h2>📄 PDF</h2><div class="empty">'+L('PDF دهێتە ئامادەکرن…','Preparing PDF…','PDF hazırlanıyor…')+'</div>');
  makePdf(title,body).then(function(blob){
@@ -1469,7 +1514,7 @@ function opsPdf(which){var id=which==='exps'?'exps':'ops',r=rgGet(id,'month');
 /* ===== RAPOR MERKEZİ ===== */
 var _vReport=window.vReport;
 window.vReport=function(){var B=[['ops','💰',L('کارێن هاتینە کرن','Treatments done','Yapılan işlemler')],['profit','📈',L('زانیاریێن قازانجێ','Profit info','Kâr bilgisi')],['patients','👥',t('patients')],['debts','🔴',t('patientDebt')],['lab','🧪',t('lab')],['sups','📦',t('suppliers')],['exps','🧾',t('expenses')],['log','🕘',L('مێژوویا کاران','Activity log','İşlem geçmişi')]];
- var hb=B.map(function(b){return '<button type="button" class="rh" data-go="'+b[0]+'"><span>'+b[1]+'</span>'+b[2]+'</button>';});hb.splice(6,0,'<button type="button" class="rh rhx" data-sup="'+esc(rhxName())+'"><span>🦷</span>Rhadex Implant</button>');return '<div class="rhub">'+hb.join('')+'</div>'+_vReport();};
+ var hb=B.map(function(b){return '<button type="button" class="rh" data-go="'+b[0]+'"><span>'+b[1]+'</span>'+b[2]+'</button>';});hb.splice(6,0,'<button type="button" class="rh rhx" data-sup="'+esc(rhxName())+'"><span>🦷</span>Rhadex Implant</button>');return _vReport('<div class="rhub">'+hb.join('')+'</div>');};
 vReport=window.vReport;
 /* Günlük = Skyking'deki Günlük İşlemler (her ekleme/düzenleme/silme + geri al) */
 window.vDaily=function(){return window.vLog();};vDaily=window.vDaily;
