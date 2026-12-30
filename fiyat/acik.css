@@ -97,3 +97,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);border-co
 .btn.ghost{background:#fff;border-color:#C5CEDA}
 .tbl th{background:#E8F0FD;color:#16202E;border-bottom:2px solid #1D5FD1}
 input::placeholder,textarea::placeholder{color:#6B7686}
+/* 30.12.2026: beyaz zeminde soluk yazı kalmasın */
+.dtB small,.legT span,.mleg small,.chip small,.gain small{opacity:1!important}
+.dtB small{color:#55606F}.legT span{color:#16202E}

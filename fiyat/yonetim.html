@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sky King – Kawar</title>
-<link rel="stylesheet" href="style.css?v=1798207428">
+<link rel="stylesheet" href="acik.css?v=1798650000">
 <style>
  body{direction:ltr}
  .tbl td input[type=number]{width:78px}
  .tbl td input.w{min-width:170px}
  .tbl td input.ar{direction:rtl;min-width:200px}
  .sec{margin-top:16px}
- .sec h2{font-size:17px;color:var(--gold);margin:0 0 10px}
+ .sec h2{font-size:17px;color:var(--txt);margin:0 0 10px}
  .stick{position:sticky;top:83px;z-index:10}
  dialog{background:var(--navy);color:var(--txt);border:1px solid var(--gold2);border-radius:16px;max-width:640px;width:94%}
  dialog::backdrop{background:rgba(0,0,0,.6)}
  .cb{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--mut);margin:0 4px}
- .calc b{color:#5fe0a8}
- td.calc{background:rgba(54,192,138,.10)!important}
- th.c{background:#36c08a!important;color:#05301a}
+ .calc b{color:#0A6B36}
+ td.calc{background:#E6F5EC!important}
+ th.c{background:#CDEBD8!important;color:#0A4A26}
  details.card>summary{cursor:pointer;list-style:none}
  details.card>summary::-webkit-details-marker{display:none}
  details.card>summary h2:before{content:'▸ ';color:var(--mut)}
@@ -35,7 +35,8 @@
  .tbl td{padding:6px 5px}
  .dirty{outline:2px solid var(--gold);}
 .tbl input.warn{outline:3px solid #ff5d5d;background:#ffe3e3!important;color:#900!important}
-#warnBox{background:#4a1520;border:1px solid #ff5d5d;color:#ffd6d6;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+#warnBox{background:#FDECEC;border:1px solid #C62828;color:#A31D1D;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+@media(max-width:560px){.top{flex-wrap:wrap;gap:8px}.top .btn{padding:7px 10px;font-size:13px}.top .sp{display:none}}
 </style>
 </head>
 <body>
@@ -46,7 +47,7 @@
   <button class="btn hide" id="bSave">💾 Kaydet ve Yayınla</button></div>
 <div class="wrap" id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="common.js?v=1798462873"></script>
+<script src="common.js?v=1798650000"></script>
 <script>
 (function(){
 const {$,$$,esc} = SK;
@@ -178,7 +179,7 @@ function seasonTable(d){
   const ph = (h, k) => { const v = SK.num(h[k]) != null ? SK.num(h[k]) : SK.num((d.costs||{})[k]); return v != null ? `placeholder="${v}"` : ''; };
   return `<p style="margin:0 0 12px">🎄 <b>Yılbaşı fiyatları</b> – sadece Yılbaşı grubu için. <b>Bütün normal oteller burada fiyatsız durur; fiyat yazdığınız oteller çalışan sayfasında Yılbaşı'nda görünür.</b> Pas, Transfer, Komisyon, Transfer single boş kalırsa soluk yazılı normal rakam kullanılır.</p>
     <div class="scroll"><table class="tbl"><thead>
-      <tr><th colspan="2" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Yılbaşı oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($) – boş = normal</th></tr>
+      <tr><th colspan="2" style="background:#DCE8FB">Otel</th><th colspan="5" class="g1">Yılbaşı oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($) – boş = normal</th></tr>
       <tr><th>Otel adı</th><th>Bölge</th>
         <th class="g1">Single</th><th class="g1">Double</th><th class="g1">Triple</th><th class="g1">Family</th><th class="g1">Connection</th>
         <th class="g2">Ne zamana kadar?</th>
@@ -196,13 +197,13 @@ function outBox(d){
   const L = d.hotels.map((h,i) => [h,i]).filter(([h]) => h.active === false);
   return `<div class="sec card" id="outBox"><h2>📦 Çıkarılan oteller (${L.length})</h2>
     <p class="mut" style="font-size:13px;margin:0 0 10px">Buradaki oteller çalışan sayfasında ve müşteride görünmez. "Geri ekle" deyince fiyatlarıyla birlikte listeye döner.</p>
-    ${L.length ? L.map(([h,i]) => `<div class="row" style="gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)"><span style="flex:1;min-width:170px"><b>${esc(h.name||'(isimsiz)')}</b> <span class="mut" style="font-size:13px">${esc(h.loc||'')}${SK.num(h.dbl)!=null?` · Double ${esc(String(h.dbl))}$`:''}</span></span><button class="btn sm" data-inh="${i}">↩ Geri ekle</button><button class="btn sm ghost" data-delh="${i}">Tamamen sil</button></div>`).join('') : '<p class="mut" style="margin:0">Çıkarılan otel yok.</p>'}</div>`;
+    ${L.length ? L.map(([h,i]) => `<div class="row" style="gap:10px;align-items:center;padding:8px 0;border-top:1px solid #D5DDE8"><span style="flex:1;min-width:170px"><b>${esc(h.name||'(isimsiz)')}</b> <span class="mut" style="font-size:13px">${esc(h.loc||'')}${SK.num(h.dbl)!=null?` · Double ${esc(String(h.dbl))}$`:''}</span></span><button class="btn sm" data-inh="${i}">↩ Geri ekle</button><button class="btn sm ghost" data-delh="${i}">Tamamen sil</button></div>`).join('') : '<p class="mut" style="margin:0">Çıkarılan otel yok.</p>'}</div>`;
 }
 // Bu cihazda GitHub anahtarı yoksa en üstte tek kutu: bir defa yapıştırılır, sonra hiç sorulmaz
 const KEYURL = 'https://github.com/settings/personal-access-tokens/new?name=Skyking%20Fiyat&target_name=infoskykingtourism-max&expires_in=365&contents=write';
 function keyBox(){
   const old = $('#keyBox'); if (SK.DEMO || gh().token) { if (old) old.remove(); return; } if (old) return;
-  const k = document.createElement('div'); k.id = 'keyBox'; k.className = 'card'; k.style.cssText = 'margin-bottom:12px;border:2px solid #e9c46a';
+  const k = document.createElement('div'); k.id = 'keyBox'; k.className = 'card'; k.style.cssText = 'margin-bottom:12px;border:2px solid #1D5FD1';
   k.innerHTML = `<b style="color:var(--gold)">🔑 Bu cihazdan kaydetmek için GitHub anahtarını bir defa yapıştırın</b>
     <p class="mut" style="font-size:13px;margin:6px 0 10px">Anahtar olmadan yaptığınız değişiklik çalışanlara ve müşteriye gitmez. Sadece bu cihazda saklanır, bir daha sorulmaz. Anahtarınız yoksa: <a href="${KEYURL}" target="_blank" rel="noopener" style="color:var(--gold)">yeni anahtar oluştur</a> → "Only select repositories" → skyking-site → "Generate token" → kopyalayın.</p>
     <div class="row" style="gap:8px"><input id="keyT" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:200px"><button class="btn" id="keyOk">Kaydet</button></div>`;
@@ -315,7 +316,7 @@ function render(){
     <p style="margin:0 0 12px">Excel'deki gibi yazın. Burada yaptığınız değişiklik soru sormadan kendiliğinden kaydedilir ve çalışan sayfasına yansır. Müşteriye daha önce gönderilen linkler eski fiyatla kalır.</p>
     <datalist id="dlValid"><option value="Tüm sezon"><option value="Teyit et"></datalist>
     <div class="scroll"><table class="tbl"><thead>
-      <tr><th colspan="4" style="background:#e9c46a">Otel</th><th colspan="5" class="g1">Oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($)</th><th colspan="3" style="background:#c9a24a">Görünüm</th></tr>
+      <tr><th colspan="4" style="background:#DCE8FB">Otel</th><th colspan="5" class="g1">Oda fiyatları – 1 gece ($)</th><th class="g2">Fiyat geçerliliği</th><th colspan="4" class="g3">Kişi başı masraflar ($)</th><th colspan="3" style="background:#E9EEF5">Görünüm</th></tr>
       <tr><th>Sıra</th><th>Çıkar</th><th>Otel adı</th><th>Bölge</th>
         <th class="g1">Single</th><th class="g1">Double</th><th class="g1">Triple</th><th class="g1">Family</th><th class="g1">Connection</th>
         <th class="g2">Ne zamana kadar?</th>
