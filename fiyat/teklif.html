@@ -114,14 +114,15 @@
  .pk .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-weight:700}.pk .ft b{font-size:20px;color:var(--txt)}.pk .ft .go{background:var(--gold);color:var(--navy);border-radius:12px;padding:9px 14px;font-size:14px}
  .tk-lang .bkb{margin-inline-end:auto;background:var(--gold);color:var(--navy)}
  .dtc{display:flex;gap:8px;align-items:stretch;margin:10px 0}
- .dtc>div{flex:1 1 0;min-width:0;text-align:center;padding:10px 6px;border-radius:14px;background:#F6F8FB;border:1px solid var(--gold2)}
- .dtc small{display:block;color:var(--gold);font-weight:700;font-size:13px}.dtc b{display:block;font-size:18px;color:var(--txt);line-height:1.5}.dtc i{display:block;font-style:normal;font-size:12.5px;color:var(--mut)}
+ .dtc>div{flex:1 1 0;min-width:0;text-align:center;padding:8px 6px;border-radius:14px;background:#F6F8FB;border:1px solid var(--gold2)}
+ .dtc small{display:block;color:var(--gold);font-weight:700;font-size:13px}.dtc b{display:block;font-size:18px;color:var(--txt);line-height:1.5}.dtc small{white-space:nowrap}.dtc i{font-style:normal;font-size:12.5px;font-weight:500;color:var(--mut);margin-inline-start:4px}
  .dtc .dn{flex:0 0 auto;align-self:center;border:0;background:none;padding:0 2px;font-size:12.5px;font-weight:700;color:var(--gold);line-height:1.6}
  .incb{margin:20px 0 6px;padding:14px 16px;border-radius:16px;background:#F6F8FB;border:1px solid var(--gold2)}
  .incb h3{margin:0 0 8px;color:var(--gold);font-size:17px}
  .incb ul{margin:0;padding:0 18px 0 0;line-height:2;font-size:15px}
  .hr .pr small{white-space:normal}
  .pk h2,.tk-hero h1,.incb h3{color:#16202E}.pk{border-color:#C5CEDA}.dtc>div{background:#fff;border-color:#C5CEDA}.tk-tabs .vbtn,.tk-tabs .pbtn{background:#fff!important;border-color:#1D5FD1!important}.tk-tabs .vbtn b,.tk-tabs .pbtn b{color:#1D5FD1!important}.tk-tabs .vbtn.on{background:#1D5FD1!important}.tk-tabs .vbtn.on b{color:#fff!important}.tk-lang button:not(.bkb){color:#1D5FD1}.hr .pr div.m{background:#E8F0FD}
+ @media(max-width:365px){.dtc small{font-size:12px}.dtc i{font-size:11px;margin-inline-start:2px}.tk-tabs:not(.one) .vbtn b,.tk-tabs .pbtn b{font-size:12.5px!important}}
 </style>
 <style id="dvcss">#dvx{position:fixed;inset:0;z-index:9999;background:#060a16;display:none;flex-direction:column;padding:10px 10px 14px}#dvx.on{display:flex}#dvx .dvh{display:flex;align-items:center;gap:8px;margin-bottom:8px}#dvx .dvt{flex:1;color:#fff;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dvx .dvc{width:40px;height:40px;border-radius:50%;border:1px solid #3a4566;background:#141b30;color:#fff;font-size:20px;line-height:1;cursor:pointer}#dvx .dvf{flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#000;position:relative}#dvx iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#dvx .dvl{display:flex;gap:6px;overflow-x:auto;padding-top:10px;scrollbar-width:none}#dvx .dvl::-webkit-scrollbar{display:none}#dvx .dvl button{flex:none;border:1px solid #3a4566;background:#141b30;color:#dfe6ff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}#dvx .dvl button.on{background:#1D5FD1;color:#fff;border-color:#1D5FD1;font-weight:800}</style>
 </head>
@@ -228,7 +229,7 @@ async function pickPage(){
 }
 function dates(tok, Q){
   if (!tok.dt) return ''; const l = SK.dtList(tok.dt, lang), ar = lang === 'ar'; if (!l.length) return '';
-  const box = x => `<div><small>${x.k === 'a' ? '🛫' : '🛬'} ${esc(x.lab)}</small><b dir="ltr">${x.date}</b><i>${esc(x.wd)}</i></div>`;
+  const box = x => `<div><small>${x.k === 'a' ? '🛫' : '🛬'} ${esc(x.lab)} <i>${esc(x.wd)}</i></small><b dir="ltr">${x.date}</b></div>`;
   const n = Q.P.nights, g = Q.P.days || n + 1, mid = `<div class="dn">${Q.P.roomOnly ? esc(tx(Q.P.nTxt, lang)) : ar ? `${n} ليالٍ<br>${g} أيام` : `${n} شەڤ<br>${g} ڕۆژ`}</div>`;
   return `<div class="dtc">${l.length > 1 ? box(l[0]) + mid + box(l[1]) : box(l[0])}</div>`;
 }
