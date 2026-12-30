@@ -650,31 +650,28 @@
     const H = headH + legH + thH + rows.length * rowH + footH;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
-    const NAVY = '#0d1b3e', NAVY2 = '#1b2d5c', GOLD = '#e9c46a';
+    const NAVY = '#16202E', GOLD = '#1D5FD1';   // 30.12.2026: açık tema
     const rr = (X, Y, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); };
     x.fillStyle = '#f5f7fb'; x.fillRect(0, 0, W, H);
-    const g = x.createLinearGradient(0, 0, W, headH); g.addColorStop(0, '#081129'); g.addColorStop(0.55, '#0f1f48'); g.addColorStop(1, NAVY2);
-    x.fillStyle = g; x.fillRect(0, 0, W, headH);
-    { const rg = x.createRadialGradient(172, headH / 2, 10, 172, headH / 2, 230); rg.addColorStop(0, 'rgba(233,196,106,.20)'); rg.addColorStop(1, 'rgba(233,196,106,0)'); x.fillStyle = rg; x.fillRect(0, 0, 420, headH); }
-    x.strokeStyle = 'rgba(233,196,106,.10)'; x.lineWidth = 1; for (let i = -headH; i < W; i += 46) { x.beginPath(); x.moveTo(i, headH); x.lineTo(i + headH, 0); x.stroke(); }
-    const gl = x.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, '#b8892c'); gl.addColorStop(.5, '#f6dc8c'); gl.addColorStop(1, '#b8892c');
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, headH);
+    const gl = x.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, GOLD); gl.addColorStop(1, GOLD);
     x.fillStyle = gl; x.fillRect(0, headH - 6, W, 6);
     // logo: Sky King kanatlı logo (04.12.2026)
-    if (ag) { if (ag.n) { let fs = 44; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = GOLD; x.font = `700 ${fs}px ${F}`; while (fs > 18 && x.measureText(ag.n).width > 290) { fs -= 2; x.font = `700 ${fs}px ${F}`; } x.fillText(ag.n, 178, headH / 2 - (ag.p ? 18 : 6)); if (ag.p) { x.direction = 'ltr'; x.fillStyle = '#fff'; x.font = `600 26px ${F}`; x.fillText(SK.telTx(ag.p), 178, headH / 2 + 34); } } }
-    else try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-cut.png?v=1', ME).href; await im.decode();
+    if (ag) { if (ag.n) { let fs = 44; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = GOLD; x.font = `700 ${fs}px ${F}`; while (fs > 18 && x.measureText(ag.n).width > 290) { fs -= 2; x.font = `700 ${fs}px ${F}`; } x.fillText(ag.n, 178, headH / 2 - (ag.p ? 18 : 6)); if (ag.p) { x.direction = 'ltr'; x.fillStyle = NAVY; x.font = `600 26px ${F}`; x.fillText(SK.telTx(ag.p), 178, headH / 2 + 34); } } }
+    else try { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = new URL('../img/sk-logo-lacivert.png?v=1', ME).href; await im.decode();
       const lw = 300, lh = Math.round(lw * im.naturalHeight / im.naturalWidth), lx = 28, ly = Math.max(24, Math.round((headH - lh) / 2) - 6);
       x.drawImage(im, lx, ly, lw, lh);   // 07.12.2026: lacivert logo (siyah yerine)
     } catch (e) { }
     x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
-    x.fillStyle = GOLD; { let fs = 46; x.font = `700 ${fs}px ${F}`; while (fs > 26 && x.measureText(SK.tx(P.name, lang)).width > W - 400) { fs -= 2; x.font = `700 ${fs}px ${F}`; } } x.fillText(SK.tx(P.name, lang), W - 40, 70);
+    x.fillStyle = NAVY; { let fs = 46; x.font = `700 ${fs}px ${F}`; while (fs > 26 && x.measureText(SK.tx(P.name, lang)).width > W - 400) { fs -= 2; x.font = `700 ${fs}px ${F}`; } } x.fillText(SK.tx(P.name, lang), W - 40, 70);
     { let px = W - 40; x.font = `700 24px ${F}`; pills.forEach((t, i) => { const w = x.measureText(t).width + 40, last = i >= nP || i === nP - 1;
-        rr(px - w, 116, w, 46, 23); x.fillStyle = last ? GOLD : 'rgba(255,255,255,.10)'; x.fill(); if (!last) { x.strokeStyle = 'rgba(233,196,106,.65)'; x.lineWidth = 2; x.stroke(); }
-        x.fillStyle = last ? NAVY : '#fff'; x.fillText(t, px - 20, 140); px -= w + 12; }); }
+        rr(px - w, 116, w, 46, 23); x.fillStyle = last ? GOLD : '#E8F0FD'; x.fill(); if (!last) { x.strokeStyle = '#A9C4F2'; x.lineWidth = 2; x.stroke(); }
+        x.fillStyle = last ? '#fff' : NAVY; x.fillText(t, px - 20, 140); px -= w + 12; }); }
     if (chipL.length) {
       x.fillStyle = GOLD; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'incTitle') + ':', W - 40, 196 - pOff);
       x.font = `600 22px ${F}`; chipL.forEach((ln, r) => { let px = W - 40; const yy = 222 - pOff + r * 50;
-        ln.forEach(([t, w]) => { rr(px - w, yy, w, 40, 20); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 1.5; x.stroke();
-          x.fillStyle = '#7ee2a0'; x.fillText('✓', px - 16, yy + 21); x.fillStyle = '#eef2fb'; x.fillText(t, px - 42, yy + 21); px -= w + 10; }); });
+        ln.forEach(([t, w]) => { rr(px - w, yy, w, 40, 20); x.fillStyle = '#F3F5F8'; x.fill(); x.strokeStyle = '#D5DDE8'; x.lineWidth = 1.5; x.stroke();
+          x.fillStyle = '#0A7A3E'; x.fillText('✓', px - 16, yy + 21); x.fillStyle = NAVY; x.fillText(t, px - 42, yy + 21); px -= w + 10; }); });
     }
     x.direction = 'rtl'; x.textAlign = 'right';
     const defs = [
@@ -689,12 +686,12 @@
     const pr = rows.map(pk), srt = pr.filter(v => v != null && !isNaN(v)).sort((a, b) => a - b), nn = srt.length;
     const n1 = nn < 3 ? (nn ? 1 : 0) : Math.max(1, Math.round(nn * 0.2)), n3 = nn < 3 ? (nn > 1 ? 1 : 0) : Math.max(1, Math.round(nn * 0.3));
     const tierOf = v => { if (v == null || isNaN(v) || !nn) return 2; const i = srt.indexOf(v); return i < n1 ? 1 : i >= nn - n3 ? 3 : 2; };
-    const TC = { 1: { bg: '#dff3e5', bar: '#2e9e5b', fg: '#0d1b3e', pr: '#1d7a43', ln: '#bfe0c9' }, 2: { bg: '#fdf1d6', bar: '#e0a526', fg: '#0d1b3e', pr: '#0d1b3e', ln: '#ecdcb3' }, 3: { bg: '#0d1b3e', bar: '#e9c46a', fg: '#ffffff', pr: '#e9c46a', ln: '#33477a' } };
+    const TC = { 1: { bg: '#E6F5EC', bar: '#0A7A3E', fg: NAVY, pr: '#0A6B36', ln: '#C6E5D2' }, 2: { bg: '#FFF6E0', bar: '#E0A526', fg: NAVY, pr: '#16202E', ln: '#F0DFB4' }, 3: { bg: '#E8F0FD', bar: '#1D5FD1', fg: NAVY, pr: '#174FB0', ln: '#C6D8F7' } };
     const total = defs.reduce((a, c) => a + c.w, 0); const scale = (W - 40) / total;
     let cx = W - 20; defs.forEach(c => { c.w *= scale; c.r = cx; cx -= c.w; c.c = c.r - c.w / 2; });
     let y = headH;
     x.fillStyle = GOLD; x.fillRect(20, y + 8, W - 40, thH - 8);
-    x.fillStyle = NAVY; x.textAlign = 'center';
+    x.fillStyle = '#fff'; x.textAlign = 'center';
     defs.forEach(c => {
       if (c.t) { const p = String(c.t).split(' – '); x.font = `700 20px ${F}`; if (p.length > 1) { x.fillText(fitT(x, p[0], c.w - 8), c.c, y + 32); x.font = `600 17px ${F}`; x.fillText(fitT(x, p.slice(1).join(' – '), c.w - 8), c.c, y + 58); } else x.fillText(fitT(x, p[0], c.w - 8), c.c, y + 42); }
       else if (c.h) { const [a, b] = SK.L(lang, c.h).split('|'); x.font = `700 21px ${F}`; x.fillText(a, c.c, y + 32); x.font = `600 17px ${F}`; x.fillText(b, c.c, y + 58); }
@@ -702,7 +699,7 @@
     });
     y += thH;
     rows.forEach((R, idx) => {
-      const h = R.h, vals = R.v, b = tierOf(pr[idx]), T = TC[b], dark = b === 3;
+      const h = R.h, vals = R.v, b = tierOf(pr[idx]), T = TC[b], dark = false;
       x.fillStyle = T.bg; x.fillRect(20, y, W - 40, rowH);
       x.fillStyle = T.bar; x.fillRect(W - 28, y, 8, rowH);
       x.fillStyle = T.ln; x.fillRect(20, y + rowH - 1, W - 40, 1);
@@ -720,15 +717,17 @@
       });
       y += rowH;
     });
-    x.fillStyle = NAVY; x.fillRect(0, y + 18, W, H - y - 18);
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, y + 18, W, H - y - 18);
     x.fillStyle = gl; x.fillRect(0, y + 18, W, 4);
-    x.textAlign = 'right'; x.direction = 'rtl'; x.fillStyle = '#ffd6d6'; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'note'), W - 40, y + 58);
+    x.textAlign = 'right'; x.direction = 'rtl'; x.fillStyle = '#B3261E'; x.font = `700 22px ${F}`; x.fillText(SK.L(lang, 'note'), W - 40, y + 58);
     x.fillStyle = GOLD; x.font = `700 27px ${F}`; cnL.forEach((l, i) => x.fillText(l, W - 40, y + 106 + i * 42));
     // 07.12.2026: altta sadece not kalır (tarih, Sky King yazısı ve WhatsApp numaraları kaldırıldı)
     return cv;
     function fitT(ctx, s, w) { s = String(s); if (ctx.measureText(s).width <= w) return s; while (s.length > 3 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
   };
 
+  /* 30.12.2026: açık tema – eski şehir sayfasının lacivert stilinin üstüne yazılır */
+  SK.LIGHT = `.cty button.on{color:#fff!important}.t .p2,.p2{background:#E9EEF5;color:#16202E}.pnote{color:#6B4E00;background:#FFF9E8;border-color:#E3C56A}.g-sea,.g-near,.g-city,.g-uz{background:#E8F0FD;border-color:#A9C4F2}:host,:root{color-scheme:light;--bg:#F3F5F8;--bg2:#F6F8FB;--card:#FFFFFF;--line:#D5DDE8;--gold:#1D5FD1;--gold2:#1D5FD1;--tx:#16202E;--txt:#16202E;--mu:#55606F;--mut:#55606F;--ok:#0A7A3E}:host{color:#16202E}.h,.t,.mopt,.grp,.fol,.mgr,.xb,.faqb{box-shadow:0 1px 3px rgba(20,32,46,.07)}.skp b{color:#16202E}.skp .m{background:#E8F0FD}.skp .m b{color:#1D5FD1}.hi,.tags span,.gi{background:#E9EEF5}.chip.on,.chip.back,.vbtn.on,.vbtn.need,.h .rib{color:#fff}.fhead{background:#E6F5EC;border-color:#0A7A3E}.fhead p{color:#24563A}.fd.y{background:#E6F5EC;color:#0A6B36}.fd.n{background:#FDECEC;color:#B3261E}.t .p{background:#E8F0FD;color:#1D5FD1}.free{border-color:#0A7A3E;box-shadow:none}.vd.off{background:#E9EEF5!important;color:#55606F!important}.viph{background:#FFF9E8;border-color:#E3C56A}.viph h2{color:#6B4E00}.viph p{color:#4A3B12}.h.hvip{background:#fff;box-shadow:0 1px 3px rgba(20,32,46,.07)}.acts a:not(.vd):not(.hsoc):not(.wa):not(.vsoc):not(.vig):not(.vfb){background:#fff;border-color:#C5CEDA}`;
   SK.ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
   // 15.12.2026: kod/şifre bu cihazda kalıcı: sadece şifre gerçekten yanlışsa (çözülemezse) silinir, internet hatasında silinmez
   /* 25.12.2026: rakam kutuları sadece yazarak değişir – fare tekerleği / trackpad, ok tuşları ve küçük oklar rakamı değiştirmez */
