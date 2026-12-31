@@ -1270,22 +1270,60 @@
           buildPairs().forEach(function (p) { data[p[0]] = p[1]; });
           var pk = photo ? packPhoto() : '';
           for (var pi = 0; pi * 1000 < pk.length; pi++) data[PHOTO_KEY + (pi + 1)] = pk.substr(pi * 1000, 1000);
-          function failed() {
-            btn.disabled = false;
-            btn.textContent = label;
-            formError.textContent = 'فورم نەهاتە ڤرێکرن. ئینتەرنێتا خو بپشکنە و دووبارە لێبدە. زانیاریێن تە نەچووینە.';
+          btn.textContent = label;
+          btn.disabled = false;
+          try { store().setItem(OUT_KEY, JSON.stringify({ h: thisHash, w: val('f-name') + ' - ' + phoneDigits(), b: { name: val('f-name'), phone: phoneDigits(), data: data, token: tok } })); } catch (err) {}
+          outMem = { h: thisHash, w: val('f-name') + ' - ' + phoneDigits(), b: { name: val('f-name'), phone: phoneDigits(), data: data, token: tok } };
+          sendOut();
+        });
+
+        /* ---- Outbox: a finished application stays on this phone until the collector confirms it.
+           3 quick tries, then once a minute, when the internet returns and when the page is opened again.
+           The collector keeps one application per phone number, so sending twice never makes two. ---- */
+        var OUT_KEY = 'skf_out_v1', outMem = null, outBusy = false, outTimer = null;
+        try { outMem = JSON.parse(store().getItem(OUT_KEY)); } catch (e) {}
+        function outClear() { outMem = null; clearTimeout(outTimer); try { store().removeItem(OUT_KEY); } catch (e) {} }
+        function outTry(o, n) {
+          var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 40000);
+          return fetch(SAVE_URL, { method: 'POST', body: JSON.stringify(o.b), signal: ac.signal })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (!j || !j.ok) throw new Error('no'); return j; })
+            .finally(function () { clearTimeout(t); })
+            .catch(function (e) {
+              if (n >= 3) throw e;
+              return new Promise(function (ok) { setTimeout(ok, n * 2000); }).then(function () { return outTry(o, n + 1); });
+            });
+        }
+        function sendOut() {
+          var o = outMem, b = submitBar.querySelector('.submit-btn');
+          if (!o || !o.b || outBusy || TEST) return;
+          outBusy = true;
+          clearTimeout(outTimer);
+          var label = b.textContent;
+          b.disabled = true;
+          b.textContent = 'دهێتە ڤرێکرن…';
+          function done() { outBusy = false; b.disabled = false; b.textContent = label; duhokGate(); }
+          outTry(o, 1).then(function (j) {
+            done();
+            outClear();
+            sentHash = o.h;
+            markSent();
+            try { store().setItem('skf_who_v2', o.w); } catch (e) {}
+            if (j.already) showLocked(); else showThanks();
+          }, function () {
+            done();
+            if (outMem !== o) return outMem && sendOut();
+            formError.textContent = 'فورما تە هێشتا نەهاتیە ڤرێکرن، بەلێ زانیاریێن تە پاراستینە و دێ ب خو دووبارە هێنە ڤرێکرن. ڤێ پەیجێ ڤەکری بهێلە یان پاشی دووبارە ڤەکە.';
             formError.classList.add('show');
             formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-          fetch(SAVE_URL, { method: 'POST', body: JSON.stringify({ name: val('f-name'), phone: phoneDigits(), data: data, token: tok }) })
-            .then(function (r) { return r.json(); })
-            .then(function (j) {
-              if (!j || !j.ok) return failed();
-              markSent();
-              if (j.already) showLocked(); else showThanks();
-            })
-            .catch(failed);
-        });
+            outTimer = setTimeout(sendOut, 60000);
+          });
+        }
+        /* changing an answer cancels the waiting copy; the applicant presses send again */
+        form.addEventListener('input', function () { if (outMem && !outBusy) { outClear(); formError.classList.remove('show'); } });
+        window.addEventListener('online', sendOut);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) sendOut(); });
+        if (store() && store().getItem(DONE_KEY) === '1') outClear(); else sendOut();
       })();
     </script>
   </body>
