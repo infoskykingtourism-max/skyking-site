@@ -4,12 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1f3d'/%3E%3Cpath d='M7 12h18v12H7zM12 12V9h8v3' fill='none' stroke='%23e8c95a' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <meta name="robots" content="noindex" />
     <meta name="description" content="جهەکێ گەشت و گوزاریێ ل دهوکێ – فورمێ تژی بکە" />
     <meta property="og:title" content="فورما وەرگرتنا کارمەندان" />
     <meta property="og:description" content="جهەکێ گەشت و گوزاریێ ل دهوکێ – فورمێ تژی بکە" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://infoskykingtourism-max.github.io/skyking-site/form/" />
+    <meta property="og:image" content="https://infoskykingtourism-max.github.io/skyking-site/form/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>فورما وەرگرتنا کارمەندان</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -562,7 +567,12 @@
       footer { font-size: 12.5px; line-height: 1.7; padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); max-width: 680px; margin: 0 auto; }
       footer .foot-links { gap: 6px; margin-bottom: 4px; }
       footer .foot-links a { border-color: var(--line); font-size: 12px; padding: 5px 10px; }
-      footer .own a { display: inline-block; padding: 4px 8px; color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 5px; }
+      .vcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 10px; }
+      footer .vcards a { display: flex; align-items: center; gap: 9px; padding: 8px; background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(10, 31, 61, .06), 0 6px 18px rgba(10, 31, 61, .07); text-align: start; color: var(--ink); }
+      .vcards video { flex: none; width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #dbe1eb; }
+      .vcards b { display: block; text-align: right; font-size: 12px; line-height: 1.55; }
+      .vcards small { font-size: 11px; color: var(--ink-soft); }
+      @media (max-width: 350px) { .vcards video { width: 42px; height: 42px; } .vcards b { font-size: 11px; } }
       footer .adr { font-size: 11.5px; }
       @media (min-width: 640px) {
         .job-card, section.card { padding-inline: 30px; }
@@ -634,6 +644,27 @@
         <section class="card" aria-labelledby="s1">
           <h2 id="s1"><span class="num">١</span> زانیاریێن کەسی</h2>
 
+          <div class="field">
+            <label class="q" for="f-city">تو ل کیڤە دژی؟&nbsp;<span class="req">*</span></label>
+            <select id="f-city">
+              <option value="" selected>هەلبژێرە…</option>
+              <option value="دهوک">دهوک</option>
+              <option value="جهەکێ دی">جهەکێ دی (زاخو، دەوروبەرێن دهوکێ، ...)</option>
+            </select>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+            <div id="duhok-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل ناڤ باژێرێ دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
+          </div>
+
+          <div class="field" data-required>
+            <span class="q" id="q-marital">تو شویکری یان سینگل؟&nbsp;<span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-marital">
+              <label class="radio-pill"><input type="radio" name="marital" value="شویکری" />شویکری</label>
+              <label class="radio-pill"><input type="radio" name="marital" value="سینگل" />سینگل</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+            <div id="marital-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، ئەڤ کارە بتنێ بو کەسێن سینگل یە.</div>
+          </div>
+
           <div class="field" data-required>
             <label class="q" for="f-name">ناڤێ تە سێ قولی&nbsp;<span class="req">*</span></label>
             <input type="text" id="f-name" autocomplete="name" placeholder="ناڤێ تە یێ تەمام بنڤێسە" />
@@ -669,15 +700,6 @@
             <input type="text" id="f-major" placeholder="ب ئارەزوویا تەیە" />
           </div>
 
-          <div class="field">
-            <label class="q" for="f-city">تو ل کیڤە دژی؟&nbsp;<span class="req">*</span></label>
-            <select id="f-city">
-              <option value="دهوک" selected>دهوک</option>
-              <option value="جهەکێ دی">جهەکێ دی (زاخو، دەوروبەرێن دهوکێ، ...)</option>
-            </select>
-            <div id="duhok-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن ل ناڤ باژێرێ دهوکێ دژین دشێن ڤێ فورمێ تژی بکەن.</div>
-          </div>
-
           <div class="field" data-required>
             <label class="q" for="f-area">مالا تە ل کیڤەیە؟ ناڤێ تاخی ب هویری بنڤێسە&nbsp;<span class="req">*</span></label>
             <input type="text" id="f-area" placeholder="ناڤێ تاخی ب هویری" />
@@ -693,16 +715,6 @@
             <label class="q" for="f-about">ب کورتی بەحسێ خو بکە&nbsp;<span class="req">*</span></label>
             <textarea id="f-about" placeholder="تو کی یی، چ حەز دکەی…"></textarea>
             <div class="err-msg">تکایە ب کورتی بەحسێ خو بکە.</div>
-          </div>
-
-          <div class="field" data-required>
-            <span class="q" id="q-marital">تو شویکری یان سینگل؟&nbsp;<span class="req">*</span></span>
-            <div class="radios" role="radiogroup" aria-labelledby="q-marital">
-              <label class="radio-pill"><input type="radio" name="marital" value="شویکری" />شویکری</label>
-              <label class="radio-pill"><input type="radio" name="marital" value="سینگل" />سینگل</label>
-            </div>
-            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
-            <div id="marital-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، ئەڤ کارە بتنێ بو کەسێن سینگل یە.</div>
           </div>
 
           <div class="field">
@@ -790,7 +802,7 @@
             <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
           </div>
 
-          <div class="field">
+          <div class="field" id="phone-why">
             <label class="q" for="f-phone-note">ئەگەر ئاریشە هەیە، بنڤێسە</label>
             <input type="text" id="f-phone-note" placeholder="ب ئارەزوویا تەیە" />
           </div>
@@ -913,14 +925,16 @@
     </div>
 
         <footer>
+          <div class="vcards">
+            <a href="https://infoskykingtourism-max.github.io/skyking-site/kawar/" target="_blank" rel="noopener"><video muted loop playsinline preload="none" disablepictureinpicture poster="../kawar/avatar.jpg" data-src="../kawar/avatar.mp4" aria-hidden="true"></video><span><b>کاوار معصوم عبدالقادر</b><small>خودانێ جهی</small></span></a>
+            <a href="https://infoskykingtourism-max.github.io/skyking-site/services/" target="_blank" rel="noopener"><video muted loop playsinline preload="none" disablepictureinpicture poster="halay.jpg" data-src="halay.mp4" aria-hidden="true"></video><span><b dir="ltr">Skyking Tourism</b><small>مالپەرێ مە</small></span></a>
+          </div>
           <div class="foot-links" dir="rtl">
-            <a href="https://infoskykingtourism-max.github.io/skyking-site/services/" target="_blank" rel="noopener">مالپەر</a>
             <a href="https://www.instagram.com/skyking.tourism/" target="_blank" rel="noopener">Instagram</a>
             <a href="https://www.facebook.com/tourism.skyking/" target="_blank" rel="noopener">Facebook</a>
             <a href="https://www.tiktok.com/@skykingtourism" target="_blank" rel="noopener">TikTok</a>
             <a href="https://www.google.com/maps/search/?api=1&amp;query=Skyking+Tourism+Duhok" target="_blank" rel="noopener">نەخشە</a>
           </div>
-          <div class="own"><a href="https://infoskykingtourism-max.github.io/skyking-site/kawar/" target="_blank" rel="noopener">خودانێ جهی: کاوار معصوم عبدالقادر</a></div>
           <div class="adr">ناڤنیشان: دهوک - گەلی / جادا دێرا (مريم العذراء) بەرامبەر کولیژا دهوک یا زانستێن تەندروستی</div>
         </footer>
 
@@ -1173,7 +1187,7 @@
             ['دەستپێکرنا کاری', radioVal('start')],
             ['پشتی کاری، تلەفونا نڤیسینگەهێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone')]
           ];
-          if (val('f-phone-note')) pairs.push(['تێبینی ل سەر تلەفونێ', val('f-phone-note')]);
+          if (radioVal('companyphone') === 'نەخێر' && val('f-phone-note')) pairs.push(['تێبینی ل سەر تلەفونێ', val('f-phone-note')]);
           pairs.push(['بەرسڤدانا تلەفونان تا ١٢ێ شەڤێ ل هاڤینێ', radioVal('night')]);
           pairs.push(['هاتنا کاری', radioVal('transport')]);
           pairs.push(['گیروبوون ١–٢ دەمژمێر ل هاڤینێ', radioVal('late')]);
@@ -1203,13 +1217,13 @@
         }
 
         loadDraft();
-        function beforeWhy() { document.getElementById('before-why').style.display = radioVal('before') === 'ئەرێ' ? '' : 'none'; }
+        function beforeWhy() { document.getElementById('before-why').style.display = radioVal('before') === 'ئەرێ' ? '' : 'none'; document.getElementById('phone-why').style.display = radioVal('companyphone') === 'نەخێر' ? '' : 'none'; }
         form.addEventListener('change', beforeWhy);
         beforeWhy();
 
         /* ---- Progress and salary with thousands separators ---- */
         function progress() {
-          var req = ['f-name', 'f-phone', 'f-birth', 'f-area', 'f-about', 'f-work', 'f-salary'];
+          var req = ['f-city', 'f-name', 'f-phone', 'f-birth', 'f-area', 'f-about', 'f-work', 'f-salary'];
           if (radioVal('before') === 'ئەرێ') req.push('f-before');
           var done = req.filter(function (id) { return val(id); }).length + RADIOS.filter(radioVal).length + SL.filter(function (k) { return chosen[k]; }).length;
           var p = Math.round(done / (req.length + RADIOS.length + SL.length) * 100);
@@ -1230,7 +1244,7 @@
         function duhokGate() {
           var no = false, bar = document.getElementById('gate-no');
           bar.textContent = '';
-          [['duhok-no', val('f-city') !== 'دهوک'], ['marital-no', radioVal('marital') === 'شویکری'], ['ku-no', zero('ku-speak')], ['pc-no', zero('computer')]].forEach(function (g) {
+          [['duhok-no', val('f-city') && val('f-city') !== 'دهوک'], ['marital-no', radioVal('marital') === 'شویکری'], ['ku-no', zero('ku-speak')], ['pc-no', zero('computer')]].forEach(function (g) {
             var el = document.getElementById(g[0]);
             el.style.display = g[1] ? 'block' : 'none';
             if (!g[1]) return;
@@ -1246,6 +1260,22 @@
         }
         ['input', 'change', 'pointerup'].forEach(function (ev) { form.addEventListener(ev, duhokGate); });
         duhokGate();
+
+        /* ---- Footer videos load only when they come into view ---- */
+        var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!still && window.IntersectionObserver) {
+          var vo = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              var v = e.target;
+              if (!e.isIntersecting) return v.pause();
+              if (!v.src) v.src = v.getAttribute('data-src');
+              v.muted = true;
+              var pr = v.play();
+              if (pr) pr.catch(function () {});
+            });
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('.vcards video'), function (v) { vo.observe(v); });
+        }
 
         /* ---- Submit ---- */
         var firstBad = null;
