@@ -514,6 +514,10 @@
       .job-card ul li { display: flex; align-items: center; gap: 12px; padding: 0; margin: 0; font-size: 14.5px; line-height: 1.75; }
       .job-card ul li::before { display: none; }
       .job-card li svg { flex: none; width: 42px; height: 42px; padding: 10px; border-radius: 13px; background: #fbf4dc; color: var(--gold-ink); }
+      .hours { display: flex; align-items: center; gap: 12px; background: #fbf4dc; border-radius: 16px; padding: 13px 14px; margin-bottom: 12px; }
+      .hours svg { flex: none; width: 28px; height: 28px; color: var(--gold-ink); }
+      .hours b { display: block; font-size: 14.5px; line-height: 1.8; }
+      .hours span { display: block; font-size: 13px; color: var(--ink-soft); }
       .job-card .job-closing { background: var(--navy); color: #fff; border: 0; border-radius: 14px; font-size: 14.5px; padding: 12px 14px; }
       .truth-notice { box-shadow: none; border: 0; background: #fbf4dc; font-size: 14px; border-radius: 16px; }
       section.card { padding: 22px 18px 8px; }
@@ -628,13 +632,16 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>کارکرن ب کومپیوتەری: نڤێسینا نامەیان، تژیکرنا فورمان و رێکخستنا زانیاریان</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-6v14L3 14z"/><path d="M11.600 16.800a3 3 0 1 1-5.800-1.600"/></svg><span>هاریکاری د ریکلام و سوشیال مێدیایا نڤیسینگەهێ دا</span></li>
           </ul>
+          <div class="hours">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div><b>دەمێ کاری: ژ ١٠ێ سپێدێ هەتا ٦ێ ئێڤاری</b><span>بتنێ ئەینی بێهنڤەدانە. ل هاڤینێ جاران هەتا ٢ دەمژمێران گیرۆ دبین.</span></div>
+          </div>
+          <div class="hours">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/><path d="M6 12h.01M18 12h.01"/></svg>
+            <div><b>مووچە: ٥٠٠٬٠٠٠ دینار د هەیڤێ دا</b><span>ل دویڤ سالێن کاری و شارەزاییا تە دهێتە گوهۆڕین.</span></div>
+          </div>
           <p class="job-closing">ئەگەر تو ب ڤی کاری رازی یی، فورمێ ل خارێ تژی بکە.</p>
         </section>
-
-        <div class="truth-notice" role="note">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-          <span>هیڤییە زانیاریێن تو دنڤێسی پێدڤیە د راست و درستبن.</span>
-        </div>
 
         <div id="form-error" role="alert">تکایە هەمی خانەیێن ب ئەستێرک (*) دیارکری تژی بکە.</div>
 
@@ -704,11 +711,6 @@
             <label class="q" for="f-area">مالا تە ل کیڤەیە؟ ناڤێ تاخی ب هویری بنڤێسە&nbsp;<span class="req">*</span></label>
             <input type="text" id="f-area" placeholder="ناڤێ تاخی ب هویری" />
             <div class="err-msg">تکایە ناڤێ تاخێ خو بنڤێسە.</div>
-          </div>
-
-          <div class="field">
-            <label class="q" for="f-near">مالا تە نێزیکی چ جهەکێ یە؟</label>
-            <input type="text" id="f-near" placeholder="ب ئارەزوویا تەیە" />
           </div>
 
           <div class="field" data-required>
@@ -1044,7 +1046,7 @@
 
         /* ---- Keep a half-filled form on this device ---- */
         var DRAFT_KEY = 'skf_draft_v2';
-        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-city', 'f-area', 'f-near', 'f-about', 'f-salary', 'f-work', 'f-phone-note', 'f-before'];
+        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-city', 'f-area', 'f-about', 'f-salary', 'f-work', 'f-phone-note', 'f-before'];
         var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video', 'before'];
         /* ---- Optional photo: shrunk on the phone so it fits inside the application itself ----
            The collector keeps at most 40 answers of 1000 characters, so the photo travels as up to 12 pieces. */
@@ -1175,7 +1177,6 @@
             ['پشکا خواندنێ', val('f-major')],
             ['باژێر', val('f-city')],
             ['تاخ', val('f-area')],
-            ['نێزیکی', val('f-near')],
             ['بەحسێ خو', val('f-about')],
             ['کار دگەل مشتەریان', radioVal('exp')],
             ['مووچەیێ چاڤەرێکری (دینار)', latin(val('f-salary'))],
@@ -1320,7 +1321,7 @@
 
         /* ---- Three steps: each one is checked before the next opens ---- */
         var cards = Array.prototype.slice.call(form.querySelectorAll('section.card')), step = 0;
-        var intro = [form.querySelector('.job-card'), form.querySelector('.truth-notice')];
+        var intro = [form.querySelector('.job-card')];
         function showStep(n, jump) {
           step = n;
           cards.forEach(function (c, i) { c.classList.toggle('away', i !== n); });
