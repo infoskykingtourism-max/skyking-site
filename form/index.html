@@ -485,14 +485,17 @@
         overflow-y: auto;
       }
       /* ---------- Optional photo ---------- */
-      .photo-box { display: flex; align-items: center; gap: 14px; }
-      .photo-prev { flex: none; width: 84px; height: 84px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--field-bg); display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; }
-      .photo-prev img { width: 100%; height: 100%; object-fit: cover; }
-      .photo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-      .photo-btns label, .photo-btns button { display: inline-flex; align-items: center; min-height: 46px; padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--gold); background: var(--field-bg); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-      .photo-btns button { border-color: var(--line); }
       #f-photo { position: absolute; width: 1px; height: 1px; opacity: 0; }
-      #f-photo:focus-visible + .photo-box label { outline: 3px solid var(--gold); }
+.photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 420px; }
+      .photos > * { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; }
+      .photos img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+      .photos button { position: absolute; top: 5px; left: 5px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(10, 31, 61, .82); color: #fff; font-size: 16px; line-height: 34px; cursor: pointer; }
+      .photos label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 2px dashed #b9c3d3; background: #f7f9fc; color: var(--ink-soft); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+      .photos label svg { width: 28px; height: 28px; color: var(--gold-ink); }
+      .photos .wait { background: #e9edf4; display: flex; align-items: center; justify-content: center; }
+      .photos .wait::after { content: ""; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #c3ccda; border-top-color: var(--navy); animation: don .8s linear infinite; }
+      @keyframes don { to { transform: rotate(1turn); } }
+      #f-photo:focus-visible ~ .photos label { outline: 3px solid var(--gold); }
       .thanks-only { text-align: center; padding: 18px 6px 8px; }
       .thanks-line { font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.9; margin: 0 0 6px; }
       .btn-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--gold); color: #0a1f3d; border: 0; border-radius: 12px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
@@ -546,8 +549,6 @@
       input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: 7px solid var(--navy); box-shadow: 0 3px 10px rgba(10, 31, 61, .3); }
       input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 7px solid var(--navy); }
       input[type="range"]:focus-visible { outline: 3px solid var(--gold); border-radius: 12px; }
-      .photo-prev { border-radius: 50%; }
-      .photo-btns label, .photo-btns button { border-radius: 14px; font-size: 14.5px; }
       /* steps */
       .prog { flex-wrap: wrap; border: 0; border-radius: 18px; padding: 12px 16px; gap: 10px 12px; box-shadow: 0 8px 22px rgba(10, 31, 61, .1); }
       .steps { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -720,15 +721,9 @@
           </div>
 
           <div class="field">
-            <span class="q" id="q-photo">وێنەیێ تە <span style="font-weight:400">(ب ئارەزوویا تەیە)</span></span>
-            <input type="file" id="f-photo" accept="image/*,.heic,.heif" aria-labelledby="q-photo" />
-            <div class="photo-box">
-              <div class="photo-prev" id="photo-prev" aria-hidden="true">📷</div>
-              <div class="photo-btns">
-                <label for="f-photo">وێنەی هەلبژێرە</label>
-                <button type="button" id="photo-del" style="display:none">ژێببە</button>
-              </div>
-            </div>
+            <span class="q" id="q-photo">وێنەیێن تە <span style="font-weight:400">(ب ئارەزوویا تەیە، هەتا ٣ وێنەیان)</span></span>
+            <input type="file" id="f-photo" accept="image/*,.heic,.heif" multiple aria-labelledby="q-photo" />
+            <div class="photos" id="photos"></div>
             <p class="hint" id="photo-msg" role="status" style="margin:6px 0 0"></p>
           </div>
         </section>
@@ -1048,12 +1043,12 @@
         var DRAFT_KEY = 'skf_draft_v2';
         var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-city', 'f-area', 'f-about', 'f-salary', 'f-work', 'f-phone-note', 'f-before'];
         var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video', 'before'];
-        /* ---- Optional photo: shrunk on the phone so it fits inside the application itself ----
-           The collector keeps at most 40 answers of 1000 characters, so the photo travels as up to 12 pieces. */
-        var PHOTO_KEY = 'وێنە ', PHOTO_BYTES = 20900, photo = '';
+        /* ---- Up to 3 optional photos: shrunk on the phone so they fit inside the application itself ----
+           Each photo travels as up to 12 answers of 1000 characters. */
+        var PHOTO_KEYS = ['وێنە ', 'وێنەB ', 'وێنەC '], PHOTO_BYTES = 20900, photos = [], waiting = 0;
         function photoBytes(u) { return Math.floor((u.length - u.indexOf(',') - 1) * 3 / 4); }
         /* 14 bits per character, so twelve pieces hold about 21 KB: '2w<bytes>:' (webp) or '2j<bytes>:' (jpeg), then the data */
-        function packPhoto() {
+        function packPhoto(photo) {
           var b = atob(photo.slice(photo.indexOf(',') + 1)), out = '', acc = 0, bits = 0;
           for (var i = 0; i < b.length; i++) {
             acc = (acc << 8) | b.charCodeAt(i);
@@ -1064,23 +1059,45 @@
           return '2' + (photo.indexOf('data:image/webp') === 0 ? 'w' : 'j') + b.length + ':' + out;
         }
         function paintPhoto() {
-          var p = document.getElementById('photo-prev');
-          p.textContent = photo ? '' : '📷';
-          if (photo) { var im = new Image(); im.alt = ''; im.src = photo; p.appendChild(im); }
-          document.getElementById('photo-del').style.display = photo ? '' : 'none';
+          var box = document.getElementById('photos');
+          box.textContent = '';
+          photos.forEach(function (u, i) {
+            var d = document.createElement('div'), im = new Image(), x = document.createElement('button');
+            im.alt = '';
+            im.src = u;
+            x.type = 'button';
+            x.textContent = '✕';
+            x.setAttribute('aria-label', 'ژێببە');
+            x.addEventListener('click', function () { photos.splice(i, 1); photoMsg(''); paintPhoto(); saveDraft(); });
+            d.appendChild(im);
+            d.appendChild(x);
+            box.appendChild(d);
+          });
+          for (var w = 0; w < waiting; w++) { var e = document.createElement('div'); e.className = 'wait'; box.appendChild(e); }
+          if (photos.length + waiting < PHOTO_KEYS.length) {
+            var l = document.createElement('label');
+            l.htmlFor = 'f-photo';
+            l.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.500" r="3.500"/></svg><span></span>';
+            l.lastChild.textContent = (photos.length + waiting) + ' / 3';
+            box.appendChild(l);
+          }
         }
+        function photoMsg(t) { document.getElementById('photo-msg').textContent = t; }
+        /* The big original is drawn once; every smaller try starts from that copy, so weak phones do not run out of memory */
         function shrink(img) {
+          var W = img.naturalWidth, H = img.naturalHeight, base = null;
+          if (!W || !H) return '';
           var types = ['image/webp', 'image/jpeg'], sizes = [900, 760, 640, 540, 440, 340, 260, 180], qs = [0.8, 0.7, 0.6];
           for (var a = 0; a < sizes.length; a++) {
-            var k = Math.min(1, sizes[a] / Math.max(img.naturalWidth, img.naturalHeight));
-            var c = document.createElement('canvas');
-            c.width = Math.max(1, Math.round(img.naturalWidth * k));
-            c.height = Math.max(1, Math.round(img.naturalHeight * k));
+            var k = Math.min(1, sizes[a] / Math.max(W, H)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(W * k));
+            c.height = Math.max(1, Math.round(H * k));
             var x = c.getContext('2d');
             x.fillStyle = '#fff';
             x.fillRect(0, 0, c.width, c.height);
             x.imageSmoothingQuality = 'high';
-            x.drawImage(img, 0, 0, c.width, c.height);
+            x.drawImage(base || img, 0, 0, c.width, c.height);
+            if (!base) base = c;
             for (var q = 0; q < qs.length; q++) for (var t = 0; t < types.length; t++) {
               var u = c.toDataURL(types[t], qs[q]);
               if (u.indexOf('data:' + types[t]) === 0 && photoBytes(u) <= PHOTO_BYTES) return u;
@@ -1088,43 +1105,51 @@
           }
           return '';
         }
-        document.getElementById('f-photo').addEventListener('change', function () {
-          var file = this.files && this.files[0], input = this, msg = document.getElementById('photo-msg');
-          if (!file) return;
-          msg.textContent = '';
-          function end(u) {
-            input.value = '';
-            if (!u) { msg.textContent = 'ئەڤ وێنە ڤەنەبوو، ئێکێ دی هەلبژێرە.'; return; }
-            photo = u;
-            paintPhoto();
-            saveDraft();
-          }
-          function read(blob, fail) {
-            var url = URL.createObjectURL(blob), img = new Image();
-            img.onload = function () { var u = ''; try { u = shrink(img); } catch (e) {} URL.revokeObjectURL(url); end(u); };
-            img.onerror = function () { URL.revokeObjectURL(url); fail(); };
+        function readPhoto(blob) {
+          return new Promise(function (ok, no) {
+            var url = URL.createObjectURL(blob), img = new Image(), t = setTimeout(function () { end(''); }, 30000);
+            function end(u) { clearTimeout(t); URL.revokeObjectURL(url); img.src = ''; img.onload = img.onerror = null; if (u) ok(u); else no(new Error('photo')); }
+            img.onload = function () { var u = ''; try { u = shrink(img); } catch (e) {} end(u); };
+            img.onerror = function () { end(''); };
             img.src = url;
-          }
-          /* iPhone HEIC photos open by themselves only on Apple devices; elsewhere the converter is loaded just for them */
-          read(file, function () {
-            msg.textContent = '…';
-            function convert() {
-              window.HeicTo({ blob: file, type: 'image/jpeg', quality: 0.9 })
-                .then(function (j) { msg.textContent = ''; read(j, function () { end(''); }); })
-                .catch(function () { end(''); });
-            }
-            if (window.HeicTo) return convert();
+          });
+        }
+        /* iPhone HEIC photos open by themselves only on Apple devices; elsewhere the converter is loaded just for them */
+        var heicLoad = null;
+        function heic(file) {
+          if (!heicLoad) heicLoad = new Promise(function (ok, no) {
             var s = document.createElement('script');
             s.src = 'heic-to.js';
-            s.onload = convert;
-            s.onerror = function () { end(''); };
+            s.onload = ok;
+            s.onerror = function () { heicLoad = null; s.remove(); no(new Error('heic')); };
             document.head.appendChild(s);
           });
+          return heicLoad.then(function () { return window.HeicTo({ blob: file, type: 'image/jpeg', quality: 0.9 }); }).then(readPhoto);
+        }
+        document.getElementById('f-photo').addEventListener('change', function () {
+          var free = PHOTO_KEYS.length - photos.length - waiting, all = Array.prototype.slice.call(this.files || []), list = all.slice(0, Math.max(0, free)), bad = 0;
+          this.value = '';
+          if (!all.length) return;
+          photoMsg(all.length > list.length ? 'بتنێ ٣ وێنە دهێنە وەرگرتن.' : '');
+          waiting += list.length;
+          paintPhoto();
+          /* one after another, so three big photos never sit in memory together */
+          list.reduce(function (p, f) {
+            return p.then(function () {
+              return readPhoto(f).catch(function () { return heic(f); }).then(function (u) { photos.push(u); }, function () { bad++; });
+            }).then(function () {
+              waiting--;
+              paintPhoto();
+              saveDraft();
+              if (bad) photoMsg('ئەڤ وێنە ڤەنەبوو، ئێکێ دی هەلبژێرە.');
+              if (!waiting && sendWait) { sendWait = false; submitBar.querySelector('.submit-btn').click(); }
+            });
+          }, Promise.resolve());
         });
-        document.getElementById('photo-del').addEventListener('click', function () { photo = ''; paintPhoto(); saveDraft(); });
+        var sendWait = false;
 
         function saveDraft() {
-          var d = { t: {}, r: {}, s: {}, p: photo };
+          var d = { t: {}, r: {}, s: {}, ps: photos };
           TEXT_IDS.forEach(function (id) { d.t[id] = document.getElementById(id).value; });
           RADIOS.forEach(function (n) { d.r[n] = radioVal(n); });
           SL.forEach(function (k) { if (chosen[k]) d.s[k] = document.getElementById('s-' + k).value; });
@@ -1134,7 +1159,7 @@
           var d;
           try { d = JSON.parse(store().getItem(DRAFT_KEY)); } catch (e) {}
           if (!d) return;
-          if (/^data:image\/(webp|jpeg);base64,/.test(d.p || '')) { photo = d.p; paintPhoto(); }
+          photos = (d.ps || (d.p ? [d.p] : [])).filter(function (u) { return /^data:image\/(webp|jpeg);base64,/.test(u); }).slice(0, 3);
           TEXT_IDS.forEach(function (id) { if (d.t[id]) document.getElementById(id).value = d.t[id]; });
           RADIOS.forEach(function (n) {
             Array.prototype.forEach.call(form.querySelectorAll('input[name="' + n + '"]'), function (el) { if (el.value === d.r[n]) el.checked = true; });
@@ -1183,7 +1208,7 @@
             ['دەم هەتا ئۆفیسێ', radioVal('commute')],
             ['شویکری / سینگل', radioVal('marital')],
             ['کارێن بەری نوکە', val('f-work')],
-            /* one answer, not two: the collector keeps at most 40 (12 of them may be the photo) */
+            /* one answer, not two: the collector keeps at most 80 (36 of them may be photos) */
             ['داخازیا بەری نوکە ل Skyking', radioVal('before') + (radioVal('before') === 'ئەرێ' ? ' — ' + val('f-before') : '')],
             ['دەستپێکرنا کاری', radioVal('start')],
             ['پشتی کاری، تلەفونا نڤیسینگەهێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone')]
@@ -1218,6 +1243,7 @@
         }
 
         loadDraft();
+        paintPhoto();
         function beforeWhy() { document.getElementById('before-why').style.display = radioVal('before') === 'ئەرێ' ? '' : 'none'; document.getElementById('phone-why').style.display = radioVal('companyphone') === 'نەخێر' ? '' : 'none'; }
         form.addEventListener('change', beforeWhy);
         beforeWhy();
@@ -1355,6 +1381,7 @@
           e.preventDefault();
           if (step < cards.length - 1) return nextStep();
           var ok = validate();
+          if (ok && waiting) { sendWait = true; return; }
 
           if (!ok) {
             formError.textContent = 'تکایە هەمی خانەیێن ب ئەستێرک (*) دیارکری تژی بکە.';
@@ -1390,8 +1417,10 @@
           }
           var data = {};
           buildPairs().forEach(function (p) { data[p[0]] = p[1]; });
-          var pk = photo ? packPhoto() : '';
-          for (var pi = 0; pi * 1000 < pk.length; pi++) data[PHOTO_KEY + (pi + 1)] = pk.substr(pi * 1000, 1000);
+          photos.forEach(function (u, n) {
+            var pk = packPhoto(u);
+            for (var pi = 0; pi * 1000 < pk.length; pi++) data[PHOTO_KEYS[n] + (pi + 1)] = pk.substr(pi * 1000, 1000);
+          });
           btn.textContent = label;
           btn.disabled = false;
           try { store().setItem(OUT_KEY, JSON.stringify({ h: thisHash, w: val('f-name') + ' - ' + phoneDigits(), b: { name: val('f-name'), phone: phoneDigits(), data: data, token: tok } })); } catch (err) {}
