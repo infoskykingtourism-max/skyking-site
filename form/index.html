@@ -693,6 +693,21 @@
           </div>
 
           <div class="field" data-required>
+            <span class="q" id="q-before">تە بەری نوکە داخازیا کاری ل Skyking کریە؟ <span class="req">*</span></span>
+            <div class="radios" role="radiogroup" aria-labelledby="q-before">
+              <label class="radio-pill"><input type="radio" name="before" value="ئەرێ" />ئەرێ</label>
+              <label class="radio-pill"><input type="radio" name="before" value="نەخێر" />نەخێر</label>
+            </div>
+            <div class="err-msg">تکایە ئێکێ هەلبژێرە.</div>
+          </div>
+
+          <div class="field" id="before-why" data-required style="display:none">
+            <label class="q" for="f-before">تو بوچی نەهاتی وەرگرتن؟ تکایە بنڤێسە <span class="req">*</span></label>
+            <textarea id="f-before" maxlength="500"></textarea>
+            <div class="err-msg">تکایە ئەگەرێ بنڤێسە.</div>
+          </div>
+
+          <div class="field" data-required>
             <label class="q" for="f-salary">مووچەیێ مەهانە یێ تو چاڤەرێ دکەی چەندە؟ (دینار) <span class="req">*</span></label>
             <input type="text" id="f-salary" inputmode="numeric" dir="ltr" style="text-align:left" />
             <div class="err-msg">تکایە مووچەی بنڤێسە.</div>
@@ -965,8 +980,8 @@
 
         /* ---- Keep a half-filled form on this device ---- */
         var DRAFT_KEY = 'skf_draft_v2';
-        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-city', 'f-area', 'f-near', 'f-about', 'f-salary', 'f-work', 'f-phone-note'];
-        var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video'];
+        var TEXT_IDS = ['f-name', 'f-phone', 'f-birth', 'f-major', 'f-city', 'f-area', 'f-near', 'f-about', 'f-salary', 'f-work', 'f-phone-note', 'f-before'];
+        var RADIOS = ['marital', 'edu', 'start', 'exp', 'commute', 'companyphone', 'night', 'transport', 'late', 'adv_audio', 'adv_video', 'before'];
         /* ---- Optional photo: shrunk on the phone so it fits inside the application itself ----
            The collector keeps at most 40 answers of 1000 characters, so the photo travels as up to 12 pieces. */
         var PHOTO_KEY = 'وێنە ', PHOTO_BYTES = 20900, photo = '';
@@ -1103,6 +1118,8 @@
             ['دەم هەتا ئۆفیسێ', radioVal('commute')],
             ['شویکری / سینگل', radioVal('marital')],
             ['کارێن بەری نوکە', val('f-work')],
+            /* one answer, not two: the collector keeps at most 40 (12 of them may be the photo) */
+            ['داخازیا بەری نوکە ل Skyking', radioVal('before') + (radioVal('before') === 'ئەرێ' ? ' — ' + val('f-before') : '')],
             ['دەستپێکرنا کاری', radioVal('start')],
             ['پشتی کاری، تلەفونا نڤیسینگەهێ ل مال ل دەف من بیت، ئاریشە نینە', radioVal('companyphone')]
           ];
@@ -1136,10 +1153,14 @@
         }
 
         loadDraft();
+        function beforeWhy() { document.getElementById('before-why').style.display = radioVal('before') === 'ئەرێ' ? '' : 'none'; }
+        form.addEventListener('change', beforeWhy);
+        beforeWhy();
 
         /* ---- Progress and salary with thousands separators ---- */
         function progress() {
           var req = ['f-name', 'f-phone', 'f-birth', 'f-area', 'f-about', 'f-work', 'f-salary'];
+          if (radioVal('before') === 'ئەرێ') req.push('f-before');
           var done = req.filter(function (id) { return val(id); }).length + RADIOS.filter(radioVal).length + SL.filter(function (k) { return chosen[k]; }).length;
           var p = Math.round(done / (req.length + RADIOS.length + SL.length) * 100);
           document.getElementById('prog-fill').style.width = p + '%';
@@ -1199,6 +1220,8 @@
           check(form.querySelector('#f-about').closest('.field'), val('f-about') === '');
           check(form.querySelector('#f-salary').closest('.field'), !/[0-9]/.test(latin(val('f-salary'))));
           check(form.querySelector('input[name="exp"]').closest('.field'), radioVal('exp') === '');
+          check(form.querySelector('input[name="before"]').closest('.field'), radioVal('before') === '');
+          check(document.getElementById('before-why'), radioVal('before') === 'ئەرێ' && val('f-before') === '');
           check(form.querySelector('input[name="commute"]').closest('.field'), radioVal('commute') === '');
           check(form.querySelector('input[name="start"]').closest('.field'), radioVal('start') === '');
           check(form.querySelector('input[name="companyphone"]').closest('.field'), radioVal('companyphone') === '');
