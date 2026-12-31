@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <meta name="robots" content="noindex" />
     <meta name="description" content="جهەکێ گەشت و گوزاریێ ل دهوکێ – فورمێ تژی بکە" />
@@ -13,7 +13,7 @@
     <title>فورما وەرگرتنا کارمەندان</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <style>
       :root {
         --navy: #0a1f3d;
@@ -30,18 +30,6 @@
         --danger-bg: #fdf0ee;
         --ok: #1e7d46;
         --radius: 14px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --page-bg: #060f22;
-          --card-bg: #0d2142;
-          --ink: #eef2f9;
-          --ink-soft: #a9b6cc;
-          --line: #27406b;
-          --field-bg: #0a1a33;
-          --danger: #ff8a7a;
-          --danger-bg: #3a1d18;
-        }
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -142,9 +130,6 @@
         font-size: 14px;
         flex: none;
       }
-      @media (prefers-color-scheme: dark) {
-        section.card h2 .num { background: var(--gold); color: var(--navy); }
-      }
 
       /* ---------- Job description ---------- */
       .job-card {
@@ -175,9 +160,6 @@
         align-items: center;
         justify-content: center;
         flex: none;
-      }
-      @media (prefers-color-scheme: dark) {
-        .job-card h2 .job-icon { background: var(--gold); color: var(--navy); }
       }
       .job-card .job-intro { margin: 0 0 10px; font-size: 16.5px; }
       .job-card ul {
@@ -278,9 +260,6 @@
         border-color: var(--navy);
         color: #fff;
       }
-      @media (prefers-color-scheme: dark) {
-        .radio-pill:has(input:checked) { background: var(--gold); border-color: var(--gold); color: var(--navy); }
-      }
       .radio-pill:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
 
       /* ---------- Sliders ---------- */
@@ -305,9 +284,6 @@
         min-width: 64px;
         text-align: center;
         direction: ltr;
-      }
-      @media (prefers-color-scheme: dark) {
-        .pct { color: var(--gold-soft); background: #241d05; }
       }
       input[type="range"] {
         width: 100%;
@@ -378,13 +354,7 @@
         line-height: 1.6;
         box-shadow: 0 6px 24px rgba(10, 31, 61, 0.08);
       }
-      @media (prefers-color-scheme: dark) {
-        .truth-notice { background: #241d05; }
-      }
       .truth-notice svg { flex: none; color: #97760f; }
-      @media (prefers-color-scheme: dark) {
-        .truth-notice svg { color: var(--gold-soft); }
-      }
       .bar-notice {
         margin: 0 0 8px;
         font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", sans-serif;
@@ -478,7 +448,6 @@
         color: var(--ok);
         display: flex; align-items: center; justify-content: center;
       }
-      @media (prefers-color-scheme: dark) { .check { background: #0f2c1c; } }
       .success-card h2 { font-size: 22px; margin: 0 0 8px; }
       .success-card p { margin: 0 0 18px; color: var(--ink-soft); font-size: 16px; }
       .btn {
@@ -522,6 +491,81 @@
       .thanks-only { text-align: center; padding: 18px 6px 8px; }
       .thanks-line { font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.9; margin: 0 0 6px; }
       .btn-pdf { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--gold); color: #0a1f3d; border: 0; border-radius: 12px; padding: 12px 20px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+      /* ===== 31.12.2026: 3 steps, light, airy ===== */
+      :root { --page-bg: #f3f5f9; --field-bg: #ffffff; --line: #dbe1eb; --gold-ink: #7d6208; --radius: 20px; }
+      body, input, textarea, select, .bar-notice, footer { font-family: "Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, sans-serif !important; }
+      body { line-height: 1.75; -webkit-tap-highlight-color: transparent; }
+      header { padding: 30px 18px 74px; background: radial-gradient(120% 140% at 85% 0%, #1d4378 0%, var(--navy-2) 42%, var(--navy) 100%); }
+      header::after { display: none; }
+      header h1 { font-size: 25px; font-weight: 800; }
+      header p { font-size: 14.5px; }
+      main { max-width: 680px; margin-top: -46px; padding-bottom: 4px; }
+      .job-card, section.card, .success-card { border: 0; box-shadow: 0 1px 2px rgba(10, 31, 61, .06), 0 10px 30px rgba(10, 31, 61, .07); }
+      .job-card { padding: 22px 18px 18px; }
+      .job-card h2, section.card h2 { border-bottom: 0; padding-bottom: 0; }
+      .job-card h2 { font-size: 18px; margin-bottom: 6px; }
+      .job-card .job-intro { font-size: 14.5px; color: var(--ink-soft); margin-bottom: 14px; }
+      .job-card ul { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+      .job-card ul li { display: flex; align-items: center; gap: 12px; padding: 0; margin: 0; font-size: 14.5px; line-height: 1.75; }
+      .job-card ul li::before { display: none; }
+      .job-card li svg { flex: none; width: 42px; height: 42px; padding: 10px; border-radius: 13px; background: #fbf4dc; color: var(--gold-ink); }
+      .job-card .job-closing { background: var(--navy); color: #fff; border: 0; border-radius: 14px; font-size: 14.5px; padding: 12px 14px; }
+      .truth-notice { box-shadow: none; border: 0; background: #fbf4dc; font-size: 14px; border-radius: 16px; }
+      section.card { padding: 22px 18px 8px; }
+      section.card h2 { font-size: 19px; font-weight: 800; margin-bottom: 20px; }
+      section.card h2 .num { width: 34px; height: 34px; border-radius: 11px; font-size: 16px; }
+      .field { margin-bottom: 26px; }
+      label.q, .q { font-size: 15px; font-weight: 700; line-height: 1.8; margin-bottom: 10px; }
+      input[type="text"], input[type="tel"], textarea, select { font-size: 16px; border-radius: 14px; padding: 12px 15px; min-height: 54px; transition: border-color .15s, box-shadow .15s; }
+      input::placeholder, textarea::placeholder { color: #6b7890; font-size: 14.5px; opacity: 1; }
+      input:focus, textarea:focus, select:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 162, 39, .2); }
+      select { appearance: none; -webkit-appearance: none; padding-left: 42px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%234a5872' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat left 14px center; }
+      .radios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .radio-pill { min-height: 54px; border-radius: 14px; font-size: 14.5px; line-height: 1.6; padding: 9px 10px; }
+      .radio-pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .radio-pill input[type="radio"] { appearance: none; -webkit-appearance: none; width: 0; height: 0; opacity: 0; position: absolute; }
+      .radio-pill:has(input:checked)::before { content: "✓"; color: var(--gold-soft); font-weight: 800; }
+      .radio-pill:has(input:checked) { box-shadow: 0 6px 16px rgba(10, 31, 61, .22); }
+      @media (hover: hover) { .radio-pill:not(:has(input:checked)):hover { border-color: var(--gold); background: #fffcf1; } }
+      .slider-row { background: #f7f9fc; border-radius: 16px; padding: 14px 16px 12px; margin-bottom: 14px; }
+      .slider-row.error { background: var(--danger-bg); }
+      .slider-head { align-items: center; }
+      .pct { border: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--line); border-radius: 10px; font-size: 16px; padding: 3px 10px; }
+      input[type="range"] { appearance: none; -webkit-appearance: none; background: transparent; --p: 0%; }
+      input[type="range"]::-webkit-slider-runnable-track { height: 10px; border-radius: 9px; background: linear-gradient(to left, var(--gold) var(--p), #dbe1eb var(--p)); }
+      input[type="range"]::-moz-range-track { height: 10px; border-radius: 9px; background: linear-gradient(to left, var(--gold) var(--p), #dbe1eb var(--p)); }
+      input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: 7px solid var(--navy); box-shadow: 0 3px 10px rgba(10, 31, 61, .3); }
+      input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 7px solid var(--navy); }
+      input[type="range"]:focus-visible { outline: 3px solid var(--gold); border-radius: 12px; }
+      .photo-prev { border-radius: 50%; }
+      .photo-btns label, .photo-btns button { border-radius: 14px; font-size: 14.5px; }
+      /* steps */
+      .prog { flex-wrap: wrap; border: 0; border-radius: 18px; padding: 12px 16px; gap: 10px 12px; box-shadow: 0 8px 22px rgba(10, 31, 61, .1); }
+      .steps { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .steps span { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+      .steps i { font-style: normal; font-size: 13px; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #e6ebf3; color: var(--ink-soft); flex: none; }
+      .steps .on { color: var(--ink); font-weight: 800; }
+      .steps .on i { background: var(--navy); color: #fff; }
+      .steps .ok i { background: var(--gold); color: var(--navy); }
+      .away { display: none !important; }
+      section.card { animation: gel .28s ease-out; }
+      @keyframes gel { from { opacity: 0; transform: translateY(10px); } }
+      @media (prefers-reduced-motion: reduce) { section.card { animation: none; } }
+      .submit-bar { background: none; border: 0; box-shadow: none; padding: 0 14px 8px; }
+      .submit-bar .inner { max-width: 652px; }
+      .confirm-pill { border-radius: 16px; font-size: 14px; background: #fff; padding: 14px; }
+      .nav { display: flex; gap: 10px; }
+      .submit-btn, .next-btn { flex: 1; width: auto; min-height: 58px; border-radius: 16px; font-size: 17px; font-weight: 800; }
+      .next-btn { border: 0; background: var(--navy); color: #fff; font-family: inherit; cursor: pointer; }
+      .back-btn { min-height: 58px; padding: 0 22px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+      .next-btn:focus-visible, .back-btn:focus-visible, .submit-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      footer { font-size: 13.5px; padding: 14px 18px calc(26px + env(safe-area-inset-bottom)); max-width: 680px; margin: 0 auto; }
+      footer .foot-links a { border-color: var(--line); font-size: 13.5px; }
+      @media (min-width: 640px) {
+        .job-card, section.card { padding-inline: 30px; }
+        .job-card ul { grid-template-columns: 1fr 1fr; }
+        .steps span { font-size: 14px; }
+      }
     </style>
   </head>
   <body>
@@ -564,12 +608,12 @@
           <h2 id="job-title"><span class="job-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span> کار چیە؟ دێ چ کەی ل ئۆفیسێ؟</h2>
           <p class="job-intro">ئەڤە جهەکێ گەشت و گوزاریێ یە ل دهوکێ. کارمەندێ ئۆفیسێ دێ ڤان کاران کەت:</p>
           <ul>
-            <li>بەرسڤدانا تلەفون و واتساپا مشتەریان و رێنیشاندانا وان</li>
-            <li>ئامادەکرنا فایلێن ڤیزەیێ و دویڤچوونا وان تا دەرکەفتنێ</li>
-            <li>گرتن و رێکخستنا پلێتێن فڕۆکێ و گەشتێن گروپێ (ب تایبەت بو تورکیا)</li>
-            <li>وەرگرتن و رادەستکرنا پوست و گەهاندنا DHL</li>
-            <li>کارکرن ب کومپیوتەری: نڤێسینا نامەیان، تژیکرنا فورمان و رێکخستنا زانیاریان</li>
-            <li>هاریکاری د ریکلام و سوشیال مێدیایا نڤیسینگەهێ دا</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2z"/></svg><span>بەرسڤدانا تلەفون و واتساپا مشتەریان و رێنیشاندانا وان</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg><span>ئامادەکرنا فایلێن ڤیزەیێ و دویڤچوونا وان تا دەرکەفتنێ</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg><span>گرتن و رێکخستنا پلێتێن فڕۆکێ و گەشتێن گروپێ (ب تایبەت بو تورکیا)</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg><span>وەرگرتن و رادەستکرنا پوست و گەهاندنا DHL</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>کارکرن ب کومپیوتەری: نڤێسینا نامەیان، تژیکرنا فورمان و رێکخستنا زانیاریان</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-6v14L3 14z"/><path d="M11.600 16.800a3 3 0 1 1-5.800-1.600"/></svg><span>هاریکاری د ریکلام و سوشیال مێدیایا نڤیسینگەهێ دا</span></li>
           </ul>
           <p class="job-closing">ئەگەر تو ب ڤی کاری رازی یی، فورمێ ل خارێ تژی بکە.</p>
         </section>
@@ -581,32 +625,32 @@
 
         <div id="form-error" role="alert">تکایە هەمی خانەیێن ب ئەستێرک (*) دیارکری تژی بکە.</div>
 
-        <div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div><b id="prog-n">0%</b></div>
+        <div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="steps" id="steps"><span><i>١</i>کەسی</span><span><i>٢</i>کار و دەم</span><span><i>٣</i>زمان</span></div><div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div><b id="prog-n">0%</b></div>
 
         <!-- Section 1 -->
         <section class="card" aria-labelledby="s1">
           <h2 id="s1"><span class="num">١</span> زانیاریێن کەسی</h2>
 
           <div class="field" data-required>
-            <label class="q" for="f-name">ناڤێ تە سێ قولی <span class="req">*</span></label>
+            <label class="q" for="f-name">ناڤێ تە سێ قولی&nbsp;<span class="req">*</span></label>
             <input type="text" id="f-name" autocomplete="name" placeholder="ناڤێ تە یێ تەمام بنڤێسە" />
             <div class="err-msg">تکایە ناڤێ خو یێ سێ قولی بنڤێسە.</div>
           </div>
 
           <div class="field" data-required>
-            <label class="q" for="f-phone">ژمارا واتساپا تە <span class="req">*</span></label>
+            <label class="q" for="f-phone">ژمارا واتساپا تە&nbsp;<span class="req">*</span></label>
             <input type="tel" id="f-phone" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:left" placeholder="07xx xxx xxxx" />
             <div class="err-msg">تکایە ژمارا واتساپا خو بنڤێسە.</div>
           </div>
 
           <div class="field" data-required>
-            <label class="q" for="f-birth">سالا ژدایکبوونا تە <span class="req">*</span></label>
+            <label class="q" for="f-birth">سالا ژدایکبوونا تە&nbsp;<span class="req">*</span></label>
             <input type="text" id="f-birth" inputmode="numeric" maxlength="4" dir="ltr" style="text-align:left" placeholder="2000" />
             <div class="err-msg">تکایە سالا ژدایکبوونێ ب دروستی بنڤێسە.</div>
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-edu">خواندنا تە <span class="req">*</span></span>
+            <span class="q" id="q-edu">خواندنا تە&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-edu">
               <label class="radio-pill"><input type="radio" name="edu" value="ناڤنجی" />ناڤنجی</label>
               <label class="radio-pill"><input type="radio" name="edu" value="ئامادەیی" />ئامادەیی</label>
@@ -623,7 +667,7 @@
           </div>
 
           <div class="field">
-            <label class="q" for="f-city">تو ل کیڤە دژی؟ <span class="req">*</span></label>
+            <label class="q" for="f-city">تو ل کیڤە دژی؟&nbsp;<span class="req">*</span></label>
             <select id="f-city">
               <option value="دهوک" selected>دهوک</option>
               <option value="جهەکێ دی">جهەکێ دی (زاخو، دەوروبەرێن دهوکێ، ...)</option>
@@ -632,7 +676,7 @@
           </div>
 
           <div class="field" data-required>
-            <label class="q" for="f-area">مالا تە ل کیڤەیە؟ ناڤێ تاخی ب هویری بنڤێسە <span class="req">*</span></label>
+            <label class="q" for="f-area">مالا تە ل کیڤەیە؟ ناڤێ تاخی ب هویری بنڤێسە&nbsp;<span class="req">*</span></label>
             <input type="text" id="f-area" placeholder="ناڤێ تاخی ب هویری" />
             <div class="err-msg">تکایە ناڤێ تاخێ خو بنڤێسە.</div>
           </div>
@@ -643,13 +687,13 @@
           </div>
 
           <div class="field" data-required>
-            <label class="q" for="f-about">ب کورتی بەحسێ خو بکە <span class="req">*</span></label>
+            <label class="q" for="f-about">ب کورتی بەحسێ خو بکە&nbsp;<span class="req">*</span></label>
             <textarea id="f-about" placeholder="تو کی یی، چ حەز دکەی…"></textarea>
             <div class="err-msg">تکایە ب کورتی بەحسێ خو بکە.</div>
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-marital">تو شویکری یان سینگل؟ <span class="req">*</span></span>
+            <span class="q" id="q-marital">تو شویکری یان سینگل؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-marital">
               <label class="radio-pill"><input type="radio" name="marital" value="شویکری" />شویکری</label>
               <label class="radio-pill"><input type="radio" name="marital" value="سینگل" />سینگل</label>
@@ -677,13 +721,13 @@
           <h2 id="s2"><span class="num">٢</span> کار و دەم</h2>
 
           <div class="field" data-required>
-            <label class="q" for="f-work">تە بەری نوکە چ کار کرینە؟ ب کورتی بنڤێسە <span class="req">*</span></label>
+            <label class="q" for="f-work">تە بەری نوکە چ کار کرینە؟ ب کورتی بنڤێسە&nbsp;<span class="req">*</span></label>
             <textarea id="f-work" placeholder="کارێن خو یێن بەری نوکە ب کورتی بنڤێسە"></textarea>
             <div class="err-msg">تکایە ب کورتی کارێن خو یێن بەری نوکە بنڤێسە.</div>
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-exp">تە بەری نوکە کار دگەل مشتەریان کریە؟ <span class="req">*</span></span>
+            <span class="q" id="q-exp">تە بەری نوکە کار دگەل مشتەریان کریە؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-exp">
               <label class="radio-pill"><input type="radio" name="exp" value="نەخێر" />نەخێر</label>
               <label class="radio-pill"><input type="radio" name="exp" value="کێمتر ژ سالەکێ" />کێمتر ژ سالەکێ</label>
@@ -693,7 +737,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-before">تە بەری نوکە داخازیا کاری ل Skyking کریە؟ <span class="req">*</span></span>
+            <span class="q" id="q-before">تە بەری نوکە داخازیا کاری ل Skyking کریە؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-before">
               <label class="radio-pill"><input type="radio" name="before" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="before" value="نەخێر" />نەخێر</label>
@@ -702,19 +746,19 @@
           </div>
 
           <div class="field" id="before-why" data-required style="display:none">
-            <label class="q" for="f-before">تو بوچی نەهاتی وەرگرتن؟ تکایە بنڤێسە <span class="req">*</span></label>
+            <label class="q" for="f-before">تو بوچی نەهاتی وەرگرتن؟ تکایە بنڤێسە&nbsp;<span class="req">*</span></label>
             <textarea id="f-before" maxlength="500"></textarea>
             <div class="err-msg">تکایە ئەگەرێ بنڤێسە.</div>
           </div>
 
           <div class="field" data-required>
-            <label class="q" for="f-salary">مووچەیێ مەهانە یێ تو چاڤەرێ دکەی چەندە؟ (دینار) <span class="req">*</span></label>
+            <label class="q" for="f-salary">مووچەیێ مەهانە یێ تو چاڤەرێ دکەی چەندە؟ (دینار)&nbsp;<span class="req">*</span></label>
             <input type="text" id="f-salary" inputmode="numeric" dir="ltr" style="text-align:left" />
             <div class="err-msg">تکایە مووچەی بنڤێسە.</div>
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-commute">ژ مالا تە هەتا ئۆفیسێ (گەلی / جادا دێرا، مريم العذراء، بەرامبەر کولیژا دهوک یا زانستێن تەندروستی) چەند دەم دڤێت؟ <span class="req">*</span></span>
+            <span class="q" id="q-commute">ژ مالا تە هەتا ئۆفیسێ (گەلی / جادا دێرا، مريم العذراء، بەرامبەر کولیژا دهوک یا زانستێن تەندروستی) چەند دەم دڤێت؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-commute">
               <label class="radio-pill"><input type="radio" name="commute" value="ب پیادە دهێم" />ب پیادە دهێم</label>
               <label class="radio-pill"><input type="radio" name="commute" value="کێمتر ژ ١٥ خولەکان" />کێمتر ژ ١٥ خولەکان</label>
@@ -725,7 +769,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-start">تو کەنگی دشێی دەست ب کاری بکەی؟ <span class="req">*</span></span>
+            <span class="q" id="q-start">تو کەنگی دشێی دەست ب کاری بکەی؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-start">
               <label class="radio-pill"><input type="radio" name="start" value="ئێکسەر" />ئێکسەر</label>
               <label class="radio-pill"><input type="radio" name="start" value="پشتی دوو حەفتیان" />پشتی دوو حەفتیان</label>
@@ -735,7 +779,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-companyphone">پشتی کاری، تلەفونا نڤیسینگەهێ ل مال ل دەف تە بیت، تە چ ئاریشە نینن؟ <span class="req">*</span></span>
+            <span class="q" id="q-companyphone">پشتی کاری، تلەفونا نڤیسینگەهێ ل مال ل دەف تە بیت، تە چ ئاریشە نینن؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-companyphone">
               <label class="radio-pill"><input type="radio" name="companyphone" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="companyphone" value="نەخێر" />نەخێر</label>
@@ -749,7 +793,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-night">ل هاڤینێ جاران ب شەڤ تلەفون دهێن تا ١٢ێ شەڤێ، دێ شێی بەرسڤ بدەی؟ <span class="req">*</span></span>
+            <span class="q" id="q-night">ل هاڤینێ جاران ب شەڤ تلەفون دهێن تا ١٢ێ شەڤێ، دێ شێی بەرسڤ بدەی؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-night">
               <label class="radio-pill"><input type="radio" name="night" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="night" value="نەخێر" />نەخێر</label>
@@ -758,7 +802,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-transport">تە ترومبێل هەیە یان دێ ئیشتراکێ چێکەی پشتی وەرگرتنا تە بو هاتنا کاری؟ <span class="req">*</span></span>
+            <span class="q" id="q-transport">تە ترومبێل هەیە یان دێ ئیشتراکێ چێکەی پشتی وەرگرتنا تە بو هاتنا کاری؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-transport">
               <label class="radio-pill"><input type="radio" name="transport" value="ترومبێلا من هەیە" />ترومبێلا من هەیە</label>
               <label class="radio-pill"><input type="radio" name="transport" value="دێ ئیشتراکێ چێکەم" />دێ ئیشتراکێ چێکەم</label>
@@ -767,7 +811,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-late">ل هەیڤێن هاڤینێ دێ شێی ١–٢ دەمژمێر گیروببی ئەگەر پێدڤی کر؟ <span class="req">*</span></span>
+            <span class="q" id="q-late">ل هەیڤێن هاڤینێ دێ شێی ١–٢ دەمژمێر گیروببی ئەگەر پێدڤی کر؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-late">
               <label class="radio-pill"><input type="radio" name="late" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="late" value="نەخێر" />نەخێر</label>
@@ -776,7 +820,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-adv-audio">تو دشێی د داهاتیدا ریکلاما بو نڤیسینگەهێ بکەی ب دەنگ؟ <span class="req">*</span></span>
+            <span class="q" id="q-adv-audio">تو دشێی د داهاتیدا ریکلاما بو نڤیسینگەهێ بکەی ب دەنگ؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-adv-audio">
               <label class="radio-pill"><input type="radio" name="adv_audio" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="adv_audio" value="نەخێر" />نەخێر</label>
@@ -785,7 +829,7 @@
           </div>
 
           <div class="field" data-required>
-            <span class="q" id="q-adv-video">تو دشێی د داهاتیدا ریکلاما بو نڤیسینگەهێ بکەی ب دەنگ و رەنگ؟ <span class="req">*</span></span>
+            <span class="q" id="q-adv-video">تو دشێی د داهاتیدا ریکلاما بو نڤیسینگەهێ بکەی ب دەنگ و رەنگ؟&nbsp;<span class="req">*</span></span>
             <div class="radios" role="radiogroup" aria-labelledby="q-adv-video">
               <label class="radio-pill"><input type="radio" name="adv_video" value="ئەرێ" />ئەرێ</label>
               <label class="radio-pill"><input type="radio" name="adv_video" value="نەخێر" />نەخێر</label>
@@ -801,7 +845,7 @@
 
           <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-ku-speak">زمانێ کوردی – ئاخفتن <span class="req">*</span></label>
+              <label class="q" for="s-ku-speak">زمانێ کوردی – ئاخفتن&nbsp;<span class="req">*</span></label>
               <span class="pct" id="v-ku-speak">—</span>
             </div>
             <input type="range" id="s-ku-speak" min="0" max="100" step="5" value="0" />
@@ -812,7 +856,7 @@
 
           <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-ar-speak">زمانێ عەربی – ئاخفتن <span class="req">*</span></label>
+              <label class="q" for="s-ar-speak">زمانێ عەربی – ئاخفتن&nbsp;<span class="req">*</span></label>
               <span class="pct" id="v-ar-speak">—</span>
             </div>
             <input type="range" id="s-ar-speak" min="0" max="100" step="5" value="0" />
@@ -822,7 +866,7 @@
 
           <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-en-speak">زمانێ ئینگلیزی – ئاخفتن <span class="req">*</span></label>
+              <label class="q" for="s-en-speak">زمانێ ئینگلیزی – ئاخفتن&nbsp;<span class="req">*</span></label>
               <span class="pct" id="v-en-speak">—</span>
             </div>
             <input type="range" id="s-en-speak" min="0" max="100" step="5" value="0" />
@@ -832,7 +876,7 @@
 
           <div class="slider-row field" data-required>
             <div class="slider-head">
-              <label class="q" for="s-computer">بکارئینانا کومپیوتەری <span class="req">*</span></label>
+              <label class="q" for="s-computer">بکارئینانا کومپیوتەری&nbsp;<span class="req">*</span></label>
               <span class="pct" id="v-computer">—</span>
             </div>
             <input type="range" id="s-computer" min="0" max="100" step="5" value="0" />
@@ -841,6 +885,29 @@
             <div id="pc-no" style="display:none;color:var(--danger);font-weight:700;margin-top:8px">ببورە، بتنێ ئەو کەسێن کومپیوتەری دزانن دشێن ڤێ فورمێ تژی بکەن.</div>
           </div>
         </section>
+
+      </form>
+    </main>
+
+    <div class="submit-bar" id="submit-bar">
+      <div class="inner">
+        <div class="field confirm-field" id="confirm-field">
+          <label class="confirm-pill" for="f-confirm">
+            <input type="checkbox" id="f-confirm" form="apply-form" />
+            <span>ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن.&nbsp;<span class="req">*</span></span>
+          </label>
+          <div class="err-msg">تکایە ڤێ پشتڕاستکرنێ هەلبژێرە.</div>
+        </div>
+        <div id="gate-no" role="status" style="display:none;color:var(--danger);font-weight:700;text-align:center;margin-bottom:10px"></div>
+        <div class="nav">
+          <button type="button" class="back-btn" id="step-back">زڤڕین</button>
+          <button type="button" class="next-btn" id="step-next">بەردەوام بە</button>
+          <button type="submit" form="apply-form" class="submit-btn">
+          ڤرێکرن
+        </button>
+        </div>
+      </div>
+    </div>
 
         <footer>
           <p class="foot-t">لینکێن مە</p>
@@ -857,24 +924,6 @@
           </div>
           <div>ناڤنیشان: دهوک - گەلی / جادا دێرا (مريم العذراء) بەرامبەر کولیژا دهوک یا زانستێن تەندروستی</div>
         </footer>
-      </form>
-    </main>
-
-    <div class="submit-bar" id="submit-bar">
-      <div class="inner">
-        <div class="field confirm-field" id="confirm-field">
-          <label class="confirm-pill" for="f-confirm">
-            <input type="checkbox" id="f-confirm" form="apply-form" />
-            <span>ئەز پشتڕاست دکەم کو زانیاریێن من د راست و درستن. <span class="req">*</span></span>
-          </label>
-          <div class="err-msg">تکایە ڤێ پشتڕاستکرنێ هەلبژێرە.</div>
-        </div>
-        <div id="gate-no" role="status" style="display:none;color:var(--danger);font-weight:700;text-align:center;margin-bottom:10px"></div>
-        <button type="submit" form="apply-form" class="submit-btn">
-          ڤرێکرن
-        </button>
-      </div>
-    </div>
 
     <script>
       (function () {
@@ -968,7 +1017,9 @@
         var chosen = {};
         function pick(k) {
           chosen[k] = true;
-          document.getElementById('v-' + k).textContent = document.getElementById('s-' + k).value + '%';
+          var r = document.getElementById('s-' + k);
+          document.getElementById('v-' + k).textContent = r.value + '%';
+          r.style.setProperty('--p', r.value + '%');
         }
         SL.forEach(function (k) {
           var input = document.getElementById('s-' + k);
@@ -1198,12 +1249,13 @@
         duhokGate();
 
         /* ---- Submit ---- */
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
+        var firstBad = null;
+        function validate(scope) {
           var ok = true;
-          var firstBad = null;
+          firstBad = null;
 
           function check(field, bad) {
+            if (scope && !scope.contains(field)) return;
             setError(field, bad);
             if (bad) { ok = false; if (!firstBad) firstBad = field; }
           }
@@ -1234,10 +1286,50 @@
           ['ku-speak', 'computer'].forEach(function (k) { if (zero(k)) check(document.getElementById('s-' + k).closest('.field'), true); });
           check(confirmField, !confirmBox.checked);
 
+          return ok;
+        }
+
+        /* ---- Three steps: each one is checked before the next opens ---- */
+        var cards = Array.prototype.slice.call(form.querySelectorAll('section.card')), step = 0;
+        var intro = [form.querySelector('.job-card'), form.querySelector('.truth-notice')];
+        function showStep(n, jump) {
+          step = n;
+          cards.forEach(function (c, i) { c.classList.toggle('away', i !== n); });
+          intro.forEach(function (c) { c.classList.toggle('away', n !== 0); });
+          Array.prototype.forEach.call(document.getElementById('steps').children, function (c, i) { c.className = i === n ? 'on' : i < n ? 'ok' : ''; });
+          var last = n === cards.length - 1;
+          confirmField.classList.toggle('away', !last);
+          submitBar.querySelector('.submit-btn').classList.toggle('away', !last);
+          document.getElementById('step-next').classList.toggle('away', last);
+          document.getElementById('step-back').classList.toggle('away', n === 0);
+          if (jump) window.scrollTo(0, Math.max(0, document.getElementById('prog').parentNode.getBoundingClientRect().top + window.scrollY - 8));
+        }
+        function toBad() {
+          var i = cards.findIndex(function (c) { return c.contains(firstBad); });
+          if (i >= 0 && i !== step) showStep(i);
+          (firstBad || formError).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function nextStep() {
+          if (!validate(cards[step])) return toBad();
+          formError.classList.remove('show');
+          showStep(step + 1, true);
+          try { history.pushState({ s: step }, ''); } catch (e) {}
+        }
+        document.getElementById('step-next').addEventListener('click', nextStep);
+        document.getElementById('step-back').addEventListener('click', function () { showStep(step - 1, true); });
+        window.addEventListener('popstate', function (e) { showStep(Math.min((e.state && e.state.s) || 0, step), true); });
+        try { history.replaceState({ s: 0 }, ''); } catch (e) {}
+        showStep(0);
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (step < cards.length - 1) return nextStep();
+          var ok = validate();
+
           if (!ok) {
             formError.textContent = 'تکایە هەمی خانەیێن ب ئەستێرک (*) دیارکری تژی بکە.';
             formError.classList.add('show');
-            (firstBad || formError).scrollIntoView({ behavior: 'smooth', block: 'center' });
+            toBad();
             return;
           }
 
